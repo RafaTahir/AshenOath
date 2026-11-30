@@ -3,6 +3,7 @@ extends RefCounted
 const RiverSection = preload("res://scripts/zones/river_section.gd")
 const BridgeSurfaceContract = preload("res://scripts/bridge_surface_contract.gd")
 const LandscapePresentation = preload("res://scripts/world_landscape_presentation.gd")
+const CartSites = preload("res://scripts/builders/wychwood_cart_sites.gd")
 const Terrain = preload("res://scripts/core/wychwood_ground_geometry.gd")
 const BUILD_STEPS := 31
 
@@ -34,7 +35,7 @@ func build_step(context: ZoneBuildContext, step: int) -> bool:
 		13: _make_forest_floor_layer(presentation,context)
 		14: _make_path_floor_edges(presentation,context)
 		15: _make_path_rock_edges(presentation)
-		16: _make_clue_sightline_markers(presentation,context)
+		16: _make_clue_sightlines(presentation)
 		17: _make_clearing_frame(presentation,context)
 		18: _build_forest_frame(context)
 		19: _build_investigation_route(context)
@@ -219,21 +220,13 @@ func _make_path_rock_edges(parent: Node3D) -> void:
 	batch.set_meta("source_pack", "Quaternius Stylized Nature MegaKit CC0")
 	parent.add_child(batch)
 
-func _make_clue_sightline_markers(parent: Node3D, context: ZoneBuildContext) -> void:
+func _make_clue_sightlines(parent: Node3D) -> void:
 	var route := Node3D.new()
 	route.name = "WychwoodClueSightlines"
-	route.set_meta("count", 5)
+	route.set_meta("count", CartSites.SITES.size())
 	route.set_meta("route_width", 5.2)
 	route.set_meta("order_independent", true)
 	parent.add_child(route)
-	var positions := [Vector3(-2.0, 0.0, 7.4), Vector3(-4.0, 0.0, 4.0), Vector3(3.8, 0.0, 2.2), Vector3(2.5, 0.0, 4.8), Vector3(0.0, 0.0, -4.2)]
-	for index in range(5):
-		var marker := Node3D.new()
-		marker.name = "ClueSightline_%02d" % index
-		marker.set_meta("clearance", 1.35)
-		marker.set_meta("purpose", "readable_layby")
-		marker.position = positions[index]
-		route.add_child(marker)
 
 func _make_clearing_frame(parent: Node3D, context: ZoneBuildContext) -> void:
 	var arena := Node3D.new()
@@ -493,11 +486,8 @@ func _build_combat_clearing(context: ZoneBuildContext) -> void:
 
 func _build_gameplay_content(context: ZoneBuildContext) -> void:
 	context.make_zone_gate("Back to Greyfen", Vector3(0, 0, 15), "greyfen", Vector3(0, 1, -13))
-	context.make_clue("corpse", "Identify Bram by his cart ledger", Vector3(-0.9, 0, 9.0), "main_road_of_crows", "bram", Color(0.32, 0.18, 0.16))
-	context.make_clue("black_feathers", "Identify Sella by the red-thread feathers", Vector3(0.9, 0, 7.3), "main_road_of_crows", "sella", Color(0.03, 0.03, 0.035))
-	context.make_clue("oren_token", "Recover Oren's scratched shrine token", Vector3(3.8, 0, 2.2), "main_road_of_crows", "oren", Color(0.46, 0.28, 0.12))
-	context.make_clue("claw_marks", "Recover the blackened Vargan wire", Vector3(-0.8, 0, 5.6), "main_road_of_crows", "vargan_wire", Color(0.18, 0.18, 0.18))
-	context.make_clue("tracks", "Read the deliberate drag marks", Vector3(0, 0, -4.2), "main_road_of_crows", "drag_marks", Color(0.15, 0.11, 0.08))
+	var sites := context.zone_root.get_node("WychwoodAuthoredPresentation/WychwoodClueSightlines")
+	CartSites.build_sites(context, sites)
 	if context.is_quest_active("main_teeth_in_rain") and context.is_objective_done("main_teeth_in_rain", "read_chapel_names"):
 		if not context.is_objective_done("main_teeth_in_rain", "name_the_dead"):
 			context.make_clue("ritual_stones", "Speak Oren's name at the ritual stones", Vector3(8, 0, -10), "main_teeth_in_rain", "name_the_dead", Color(0.38, 0.38, 0.36))

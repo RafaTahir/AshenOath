@@ -2,6 +2,7 @@ extends RefCounted
 
 ## Presentation consumes explicit knowledge; it never completes objectives or
 ## treats a document, old quest completion, or a person's silence as consent.
+const CartAccount = preload("res://scripts/core/novel/road_account.gd")
 const Routes = preload("res://scripts/story_route_catalog.gd")
 const RouteText = preload("res://scripts/views/journal_route_text.gd")
 const PEOPLE_PATH := "res://data/journal_people.json"
@@ -195,7 +196,7 @@ static func _people_entries(campaign: Dictionary, quests, state) -> Array[Dictio
 				lines.append("Current personal commitment: Kael and " + str(person.get("title", id)) + " explicitly chose each other. This does not supply testimony, evidence or consent to speak publicly.")
 			for fact in person.get("facts", []):
 				if typeof(fact) == TYPE_DICTIONARY and _gate(fact.get("gate", {}), quests, state):
-					lines.append(str(fact.get("body", "")))
+					lines.append(CartAccount.person_fact(state, id, fact))
 			for resolved in _resolved_outcomes(campaign, state):
 				if str(resolved.flag) in person.get("decision_flags", []):
 					lines.append("Recorded commitment: " + str(resolved.title) + "\n" + str(resolved.body))
@@ -294,12 +295,12 @@ static func _evidence_entries(campaign: Dictionary, quests, state, zone_id: Stri
 			var evidence: Dictionary = raw_evidence
 			# Detail prose, provenance aliases and related quests are presentation
 			# only. They never broaden the established discovery predicate.
-			if str(evidence.get("kind", "observed")) != kind or not _discovered(evidence, quests, state):
+			if str(evidence.get("kind", "observed")) != kind:
 				continue
 			var id: String = str(evidence.get("id", ""))
-			if id == "":
+			if id == "" or not (_discovered(evidence, quests, state) or CartAccount.has_field_record(state, id)):
 				continue
-			var authored: Dictionary = preload("res://scripts/core/novel/road_account.gd").detail(state,id,authored_by_id.get(id, {}))
+			var authored: Dictionary = CartAccount.detail(state,id,authored_by_id.get(id, {}))
 			var blocks: Array[Dictionary] = _evidence_blocks(authored, quests, state)
 			var recorded_text: String = str(evidence.get("text", "")) if authored.is_empty() else ""
 			var compact: String = recorded_text
@@ -321,7 +322,7 @@ static func _evidence_entries(campaign: Dictionary, quests, state, zone_id: Stri
 			entries.append({
 				"id": "evidence:" + id,
 				"detail_id": "evidence:" + id,
-				"title": str(evidence.get("title", "Record")),
+				"title": str(authored.get("title", evidence.get("title", "Record"))),
 				"body": body,
 				"kind": kind,
 				"kind_label": _evidence_kind_label(kind),
@@ -335,6 +336,8 @@ static func _evidence_entries(campaign: Dictionary, quests, state, zone_id: Stri
 				"known_relevance": _evidence_known_lead(authored, quests, state, zone_id),
 				"links": []
 			})
+			if authored.has("cart_clue"):
+				entries.back().cart_clue = authored.cart_clue
 	if state != null:
 		for id: String in state.evidence:
 			if not (id.begins_with("saga_") or id.begins_with("everyday_") or id.begins_with("novel:")) or not state.evidence[id] is Dictionary:
@@ -650,7 +653,7 @@ static func _gate(raw: Variant, quests, state) -> bool:
 			return typeof(actual) in [TYPE_INT, TYPE_FLOAT] and float(actual) >= float(gate.min)
 		if gate.has("values"):
 			return actual in gate.values
-		return actual != null and actual != false and str(actual) != ""
+		return actual != null and not is_same(actual, false) and str(actual) != ""
 	if gate.has("quest") and gate.has("objective"):
 		if quests == null:
 			return false

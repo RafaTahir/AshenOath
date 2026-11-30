@@ -299,6 +299,7 @@ def compile_layout(defer_environment=False, require_prepared_forest=False):
     # The standalone base includes HUD scripts through a filter. Its view
     # dependencies need explicit resource selection for Godot to emit bytecode.
     files["Runtime Pack Base"].add("res://scripts/views/dialogue_button_dispatch.gd")
+    files[adjacent].add("res://scripts/builders/wychwood_cart_sites.gd")
     # The compiler proves identical arrays, bounds and effective flat materials.
     # Keep raw authoring files locally, but never load their obsolete imported
     # materials through a later pack after their prepared replacement is owned.
@@ -328,6 +329,9 @@ def compile_layout(defer_environment=False, require_prepared_forest=False):
             "res://scripts/views/wychwood_counterplay.gd",
             "res://scripts/views/wychwood_hunter_wardrobe.gd",
             "res://scripts/views/wychwood_burden_view.gd",
+            "res://scripts/views/novel/broken_cart_inspection.gd",
+            "res://scripts/views/novel/broken_cart_stage.gd",
+            "res://scripts/views/novel/cart_witness_prop.gd",
             "res://shaders/monster_pigment.gdshader",
             "res://shaders/monster_pigment_clearcoat.gdshader",
             "res://shaders/monster_pigment_common.gdshaderinc",

@@ -31,6 +31,11 @@ func _build_evidence_content(quests: Variant, state: Variant, zone_id: String, s
 		_evidence_position_key = "record:" + str(detail.get("id", ""))
 		inventory_text.text = _evidence_detail_text(detail)
 		_add_evidence_return_controls()
+		var cart_clue := str(detail.get("cart_clue", ""))
+		if not cart_clue.is_empty():
+			var inspect := _preparation_button("Look closer", "evidence_cart_inspection", _preparation_actions)
+			inspect.pressed.connect(func() -> void:
+				load("res://scripts/views/novel/broken_cart_inspection.gd").replay(view, cart_clue, inspect))
 		var links: Array = detail.get("links", [])
 		var heading_added: bool = false
 		for raw: Variant in links:

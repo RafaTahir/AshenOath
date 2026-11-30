@@ -9,6 +9,8 @@ const Novel = preload("res://scripts/core/novel/novel_campaign.gd")
 const Scenes = preload("res://scripts/views/novel/novel_scenes.gd")
 const Accounts = preload("res://scripts/core/novel/road_account.gd")
 const Revision = preload("res://scripts/campaign_revision.gd")
+const Journal = preload("res://scripts/story_journal.gd")
+const Dialogue = preload("res://scripts/dialogue_manager.gd")
 var failures: Array[String] = []
 var checks := 0
 
@@ -19,6 +21,9 @@ func expect(truth: bool, description: String) -> void:
 		push_error(description)
 
 func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
 	var quests := Quest.new()
 	quests.load_quests("res://data/quests.json")
 	var state := Story.new()
@@ -49,6 +54,9 @@ func _initialize() -> void:
 				var route := Scenes.route(state,"novel_"+str(scene.id))
 				expect(route.get("next_action")==beat.prompt and route.get("destination_zone")==beat.zone,"guidance "+str(scene.id)+" "+str(i))
 				steps += 1
+	var witnesses: Array = ids.two_pass.beats
+	expect(str(witnesses[0].line).contains("Feel the second one bite?") and witnesses[0].reply == "Ease the tension and take back the wire", "Tor presents and returns the two-pass wire")
+	expect(str(witnesses[1].line).contains("off his fingers") and str(witnesses[1].result).contains("You take the handle"), "Anwen holds and returns the brush")
 	expect(chapters.size()==38,"the full literary span is represented")
 	for q: String in Novel.REQUIRED:
 		var listed: Array=quests.quest_defs[q].objectives.map(func(o):return o.id)
@@ -83,6 +91,8 @@ func _initialize() -> void:
 	echo.record_evidence("novel:archive_wire",{"kind":"observed"})
 	var late := Accounts.detail(echo,"vargan_wire",{})
 	expect(first.sections[1].body != late.sections[1].body,"wire interpretation changes only with later proof")
+	check_cart_accounts()
+	check_witness_props()
 	for ending: String in ["witness","mercy","duty","ash","concord","open_road"]:
 		var spring: Dictionary=ids.get("spring_"+ending,{})
 		expect(not spring.is_empty() and spring.when.flags.final_covenant==ending and spring.when.flags.final_choice_completed==true,"spring gates on enacted "+ending)
@@ -97,3 +107,100 @@ func check_gates(gates: Dictionary,defs: Dictionary) -> void:
 		expect(defs.has(quest),"existing quest gate "+quest)
 	for pair: Array in gates.get("objectives",[]):
 		expect(defs.has(pair[0]) and defs[pair[0]].objectives.any(func(o):return o.id==pair[1]),"existing objective "+str(pair))
+
+func check_cart_accounts() -> void:
+	var state := Story.new()
+	var quests := Quest.new()
+	quests.load_quests("res://data/quests.json")
+	state.set_flag("novel_edition", 1)
+	state.set_flag("campaign_revision", Revision.EXPANDED)
+	quests.configure_campaign_revision(Revision.EXPANDED, true)
+	quests.start_quest("main_road_of_crows")
+	var dialogue := Dialogue.new()
+	dialogue.setup(state, quests)
+	dialogue.load_dialogue("res://data/campaign_dialogue.json")
+	for id: String in Accounts.CART_CLUES:
+		expect(Journal.evidence_detail(id, quests, state).is_empty(), "unseen cart clue absent: " + id)
+	for id: String in ["sella", "bram", "drag_marks"]:
+		quests.complete_evidence("main_road_of_crows", id)
+		var record := Journal.evidence_detail(id, quests, state)
+		expect(record.get("cart_clue") == Accounts.CART_CLUES[id], "discovered physical detail: " + id)
+	state.record_evidence("person:anwen", {"kind": "speaker"})
+	var people := Journal.Model._people_entries(Journal.campaign_for(state), quests, state)
+	expect(people.any(func(person): return person.id == "person:anwen" and str(person.body).contains("A fine grey thread crossed the red cord")), "Anwen’s journal entry describes the field mark")
+	expect(people.any(func(person): return person.id == "person:sella" and str(person.body).contains("A second knot crossed the first.")), "Sella’s journal entry retains the two knots")
+	var report: Dictionary = dialogue.get_dialogue("report_decision")
+	for page: Dictionary in report.pages:
+		Accounts.revise_page(state, page)
+	Accounts.finish_report(state, report)
+	var transcript: String = JSON.stringify(report.pages)
+	expect(transcript.contains(Accounts.REPORT_DETAILS.sella), "Anwen answers the knots Kael brought")
+	expect(not transcript.contains(Accounts.REPORT_DETAILS.oren) and not transcript.contains("Vargan wire"), "partial report omits the absent crow and wire")
+	expect(not Journal.evidence_detail("sella", quests, state).blocks.any(func(b): return b.kind == "testimony"), "Anwen’s wrapping remains unknown")
+	state.set_flag("novel_anwen_admitted", true)
+	expect(Journal.evidence_detail("sella", quests, state).blocks.any(func(b): return b.kind == "testimony"), "the later admission is attributed to Anwen")
+	quests.complete_evidence("main_road_of_crows", "vargan_wire")
+	var wire := Journal.evidence_detail("vargan_wire", quests, state)
+	expect(wire.get("cart_clue") == "claw_marks" and wire.title == "Two flat turns", "wire label names only the observed shape")
+	state.record_evidence("novel:two_pass", {"kind": "testimony"})
+	wire = Journal.evidence_detail("vargan_wire", quests, state)
+	expect(wire.blocks.any(func(b): return b.kind == "testimony") and not wire.blocks.any(func(b): return b.id == "stock"), "the smith knows the method before the archive")
+	state.record_evidence("novel:archive_wire")
+	wire = Journal.evidence_detail("vargan_wire", quests, state)
+	expect(wire.blocks.any(func(b): return b.id == "stock"), "the archive comparison is earned separately")
+	quests.complete_objective("main_road_of_crows", "speak_anwen")
+	quests.complete_objective("main_road_of_crows", "fight_ghoulkin")
+	expect(quests.complete_choice("main_road_of_crows", "return_village"), "partial report filed")
+	state.set_flag("evidence_report", "private")
+	state.record_evidence("oren_token", {"zone": "greyfen", "kind": "fact"})
+	expect(Journal.evidence_detail("oren", quests, state).is_empty(), "another zone cannot supply cart provenance")
+	state.evidence.erase("oren_token")
+	state.record_evidence("oren_token", {"zone": "wychwood", "kind": "fact"})
+	var late_pickup := Journal.evidence_detail("oren", quests, state)
+	expect(late_pickup.get("cart_clue") == "oren_token", "a later Wychwood pickup can be revisited")
+	expect(not quests.is_objective_done("main_road_of_crows", "oren") and quests.is_completed("main_road_of_crows") and state.get_flag("evidence_report") == "private", "late pickup leaves the filed account intact")
+	state.set_flag("novel_edition", 0)
+	expect(Journal.evidence_detail("oren", quests, state).is_empty(), "legacy editions keep their original discovery rules")
+	expect(not Journal.evidence_detail("vargan_wire", quests, state).has("cart_clue"), "earlier editions keep the original detail view")
+	dialogue.free()
+	quests.free()
+	state.free()
+
+
+class WitnessDriver extends Node:
+	var skeleton: Skeleton3D
+	func is_valid() -> bool:
+		return true
+
+class WitnessHud extends Node:
+	signal dialogue_closed
+
+func check_witness_props() -> void:
+	var hud := WitnessHud.new()
+	root.add_child(hud)
+	for index in 2:
+		var actor := Node3D.new()
+		var driver := WitnessDriver.new()
+		driver.name = "CharacterAnimationDriver"
+		actor.add_child(driver)
+		driver.skeleton = Skeleton3D.new()
+		actor.add_child(driver.skeleton)
+		var rig := driver.skeleton
+		rig.add_bone("hand_r")
+		rig.add_bone("middle_01_r")
+		rig.set_bone_parent(1, 0)
+		rig.set_bone_rest(1, Transform3D(Basis.IDENTITY, Vector3(0, 0.062, 0)))
+		rig.reset_bone_poses()
+		root.add_child(actor)
+		var page: Dictionary = {}
+		preload("res://scripts/views/novel/cart_witness_prop.gd").prepare(page, actor, index, hud)
+		var socket := rig.get_node_or_null("CartWitnessKeepsake") as BoneAttachment3D
+		expect(socket != null and socket.bone_name == &"hand_r", "earned object belongs to the speaker’s right hand")
+		if socket != null:
+			var props := socket.find_children("*", "MeshInstance3D", true, false)
+			expect(props.size() == (1 if index == 0 else 3), "wire or bound brush is visible during the performance")
+			expect(page.get("speaker_actor_id") == actor.get_instance_id(), "conversation camera uses the present speaker")
+			hud.dialogue_closed.emit()
+			expect(socket.is_queued_for_deletion(), "closing or leaving the performance releases the keepsake")
+		actor.free()
+	hud.free()

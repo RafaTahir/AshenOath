@@ -109,6 +109,8 @@ func _handle_interaction(area) -> void:
 		# The displayed page owns its exact-text recording. A legacy scene-wide
 		# sequence here would cancel that page and could speak a different turn.
 	elif area.interaction_type == "clue":
+		if area.is_queued_for_deletion():
+			return
 		if area.interaction_id == "chapel_door" and not _systems["quest"]._chapel_can_open():
 			if not quests.is_objective_done("main_bell_beneath_greyfen", "grave_truth"):
 				hud.toast("The chapel seal has no keyhole. The disturbed graves must explain the bell.")
@@ -143,25 +145,8 @@ func _handle_interaction(area) -> void:
 			quests.complete_evidence(area.quest_id, area.objective_id)
 		story_state.record_evidence(str(area.interaction_id), {"zone": current_zone_id, "kind": "fact", "title": str(area.prompt)})
 		_present_castle_clue(str(area.interaction_id), str(area.prompt))
-		if area.interaction_id == "tracks":
-			if quests.is_objective_done("main_road_of_crows", "fight_ghoulkin"):
-				hud.toast("The tracks change after the Ghoulkin falls: boots beside claws, both leading back toward Greyfen.")
-				_show_current_objective_guidance(5.5)
-				audio.play_event("tracks_found", 0.02)
-				audio.play_voice("voice_player_return_report_01")
-				audio.set_music_state("return_report")
-			else:
-				hud.toast("The tracks pass untouched food and lead toward the tokens. These things are following names, not hunger.", 5.5)
-				audio.play_voice("voice_player_clue_observation_01")
-			audio.play_event("reveal", 0.02)
-		elif area.interaction_id == "corpse":
-			hud.toast("Bram's ledger. A page of debts, all crossed out. His hand still grips the cart brake.", 5.5)
-		elif area.interaction_id == "claw_marks":
-			hud.toast(preload("res://scripts/core/novel/road_account.gd").field_note(story_state, "claw_marks", "Vargan binding wire. Someone fastened a name to these creatures, then tried to burn it off."), 5.5)
-		elif area.interaction_id == "black_feathers":
-			hud.toast(preload("res://scripts/core/novel/road_account.gd").field_note(story_state, "black_feathers", "Sella's red thread. The knot is Anwen's. The feathers were tied here, not scattered by a bird."), 5.5)
-		elif area.interaction_id == "oren_token":
-			hud.toast(preload("res://scripts/core/novel/road_account.gd").field_note(story_state, "oren_token", "Oren's wooden crow. The wings are worn smooth; only his name has been scraped away."), 5.5)
+		if area.interaction_id in ["tracks", "corpse", "claw_marks", "black_feathers", "oren_token"]:
+			load("res://scripts/views/novel/broken_cart_inspection.gd").show_field_clue(_host, str(area.interaction_id))
 		elif area.interaction_id == "chapel_names":
 			story_state.set_flag("chapel_names_read", true)
 			_try_complete_oren_thread_trace()

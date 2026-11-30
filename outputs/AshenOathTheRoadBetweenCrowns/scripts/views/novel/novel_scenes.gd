@@ -48,6 +48,11 @@ static func _book(act: int) -> Array:
 		if not parsed is Dictionary or parsed.get("version") != 1 or not parsed.get("scenes") is Array:
 			push_error("Unreadable narrative act: " + path)
 			return []
+		if act == 1:
+			for scene: Dictionary in parsed.scenes:
+				if scene.id == "two_pass":
+					for beat: Dictionary in scene.beats:
+						beat.merge(preload("res://scripts/core/novel/road_account.gd").WITNESS_BEATS.get(beat.actor, {}), true)
 		books[act] = parsed.scenes
 	return books[act]
 
@@ -205,6 +210,8 @@ func activate(key: String, index: int, area: Node3D) -> void:
 		if beat.has("actor"):
 			game._stage_dialogue_moment(area)
 			preload("res://scripts/story_performance.gd").begin(area,game.player,content,game.story_state)
+			if key == "two_pass":
+				preload("res://scripts/views/novel/cart_witness_prop.gd").prepare(page,area,index,game.hud)
 		game.get_tree().paused = true
 		game.audio.set_game_paused(true)
 		game.hud.show_dialogue(content)

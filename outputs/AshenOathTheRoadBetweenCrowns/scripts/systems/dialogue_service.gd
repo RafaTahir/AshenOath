@@ -369,6 +369,7 @@ func _prepare_dialogue_presence(content: Dictionary) -> Dictionary:
 			page["speaker_id"] = "narrator"
 			page["voice"] = ""
 			page.erase("speaker_actor_id")
+	preload("res://scripts/core/novel/road_account.gd").finish_report(story_state, result)
 	return result
 
 func _stage_dialogue_moment(area) -> void:

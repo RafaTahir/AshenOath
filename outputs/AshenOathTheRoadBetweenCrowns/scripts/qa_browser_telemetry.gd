@@ -25,8 +25,7 @@ var _catalog_bridge_surfaces: Array = []
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	# QA telemetry is intentionally available only in the disposable QA Web
-	# preset. Production builds must not expose state mutation or teleport hooks.
+	# State snapshots and diagnostic commands belong only to the disposable QA Web preset.
 	if not OS.has_feature("web") or not OS.has_feature("ashenoath_qa"):
 		set_process(false)
 		return
@@ -136,6 +135,7 @@ func snapshot_for_game(game: Node) -> Dictionary:
 		"camera": {},
 		"focus": {},
 		"focus_candidates": [],
+		"ui": {"focused_control": str(get_viewport().gui_get_focus_owner().name) if get_viewport().gui_get_focus_owner() != null else ""},
 		"gates": [],
 		"interactions": [],
 		"dialogue": {"visible": false, "page": -1, "pages": 0},

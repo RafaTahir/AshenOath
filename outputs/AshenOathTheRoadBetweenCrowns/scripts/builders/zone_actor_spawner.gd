@@ -354,16 +354,6 @@ func _make_narrative_aftermath(zone_id: String) -> void:
 			_host._append_prepared_detail("WychwoodPackBrokenBinding_c070cc1a73")
 		if bool(_host.story_state.get_flag("all_road_evidence", false)) and not _host.quests.is_objective_done("main_road_of_crows", "fight_ghoulkin"):
 			_host._make_all_evidence_safe_edge()
-		for evidence in [
-			["bram", Vector3(-2.0, 0.10, 7.4), Color(0.30, 0.18, 0.12)],
-			["sella", Vector3(-4.0, 0.10, 4.0), Color(0.24, 0.035, 0.03)],
-			["oren", Vector3(3.8, 0.10, 2.2), Color(0.48, 0.36, 0.18)],
-			["vargan_wire", Vector3(2.5, 0.10, 4.8), Color(0.14, 0.14, 0.13)],
-			["drag_marks", Vector3(0.0, 0.09, -4.2), Color(0.09, 0.055, 0.035)]
-		]:
-			if _host.quests.is_objective_done("main_road_of_crows", str(evidence[0])) or bool(_host.story_state.get_flag("road_evidence_%s" % evidence[0], false)):
-				var marker: Variant = _host._make_visual_box("ExaminedEvidence_%s" % evidence[0], evidence[1], Vector3(0.34, 0.025, 0.34), evidence[2])
-				_host.write_construction_tag(marker, "narrative_state", "examined")
 	elif zone_id == "greyfen":
 		var report_method: Variant = str(_host.story_state.get_flag("evidence_report", ""))
 		if report_method != "":

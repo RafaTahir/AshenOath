@@ -381,6 +381,7 @@ func _initialize() -> void:
 										_fail("Real E input did not record Bram's ledger evidence")
 									else:
 										print("REAL_INPUT bram_ledger=PASS position=%s" % game.player.global_position)
+										await _leave_cart_inspection(game)
 							await _use_south_bank_clue(game, "black_feathers", "sella", KEY_D, 0.75, 9.0)
 							await _use_south_bank_clue(game, "claw_marks", "vargan_wire", KEY_A, -0.7, 7.3)
 							if failures.is_empty() and not game.quests.is_objective_done("main_road_of_crows", "evidence_ready"):
@@ -666,6 +667,17 @@ func _use_south_bank_clue(game: Node, clue_id: String, objective_id: String, sid
 		_fail("Real E input did not record %s evidence" % objective_id)
 	else:
 		print("REAL_INPUT %s=PASS position=%s" % [objective_id, game.player.global_position])
+		await _leave_cart_inspection(game)
+
+func _leave_cart_inspection(game: Node) -> void:
+	if game.hud.get_node_or_null("BrokenCartInspection") == null:
+		return
+	_key(KEY_ESCAPE, true)
+	await _frames(2)
+	_key(KEY_ESCAPE, false)
+	await _frames(3)
+	if game.hud.get_node_or_null("BrokenCartInspection") != null or paused or not game.input_router.is_gameplay_context():
+		_fail("Back from a cart clue must restore control before walking to the next layby")
 
 func _advance_toward_combat_target(game: Node, enemy: Node3D) -> void:
 	var offset: Vector3 = enemy.global_position - game.player.global_position

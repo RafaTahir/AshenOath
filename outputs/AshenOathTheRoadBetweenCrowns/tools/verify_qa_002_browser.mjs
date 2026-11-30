@@ -3160,6 +3160,14 @@ async function runOpeningCampaign(cdp, url, checkpoints, onStartupReady, reportI
     if (!(await freshTelemetry(cdp)).quests.evidence_ready) {
       for (const clue of ["corpse", "black_feathers", "claw_marks"]) {
         await useInteraction(cdp, clue, checkpoints, false);
+        const shot = await freshTelemetry(cdp);
+        if (["InspectionAdvance", "InspectionReturn"].includes(shot?.ui?.focused_control)) {
+          await tapKey(cdp, "Escape", "Escape");
+          await waitFor(async () => {
+            const returned = await freshTelemetry(cdp);
+            return returned && !returned.paused && !["InspectionAdvance", "InspectionReturn"].includes(returned.ui?.focused_control);
+          }, `${clue} returned to the road`, 8000);
+        }
       }
     }
     await waitFor(

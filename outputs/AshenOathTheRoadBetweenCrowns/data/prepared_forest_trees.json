@@ -9,7 +9,7 @@
       4.2196502685546875
     ],
     "compiled_bytes": 122613,
-    "compiled_sha256": "00c3c8a3d712f8883ceeb93f38310f53909fd4b5150b87d4267a94fd31420c08",
+    "compiled_sha256": "b3071f59630a6c77a3d7c3d8de62b7dfc07f89d321e5d64bc336e7e3d6447712",
     "compiler_fingerprints": {
       "res://scripts/prepared_forest_trees.gd": {
         "bytes": 7874,
@@ -25,7 +25,7 @@
       }
     },
     "contract_version": 1,
-    "geometry_sha256": "9f3029dce7e13638f691d341576c1a7bc0a1382ac92ec3c9b30116746f06232c",
+    "geometry_sha256": "d5867bf221bb0723f49ade02b2647a41ffde828b447213a5ce993089169ddac8",
     "material_sha256": "dfcbb656e5e5c04b9046e8fd63001c80c1370e56e49016670c60869e4e39f538",
     "path": "res://assets_external/environment/prepared/forest_tree_CommonTree_5.res",
     "resource_dependencies": [],
@@ -43,7 +43,7 @@
         "sha256": "3d0b4b8e8fd625f9cad74ab3a66d846d1e73c667caa5459767cf370ceab11d63"
       }
     },
-    "source_geometry_sha256": "9f3029dce7e13638f691d341576c1a7bc0a1382ac92ec3c9b30116746f06232c",
+    "source_geometry_sha256": "d5867bf221bb0723f49ade02b2647a41ffde828b447213a5ce993089169ddac8",
     "source_path": "res://assets_external/environment/forest/CommonTree_5.obj",
     "source_scene_dependencies": [],
     "surface_names": [
@@ -60,8 +60,8 @@
       18.949203491210938,
       9.202588081359863
     ],
-    "compiled_bytes": 387109,
-    "compiled_sha256": "aeec638d169224a901212e5e951e8ca3bdc0d39446e84535aae157e8e0ad304c",
+    "compiled_bytes": 387107,
+    "compiled_sha256": "b3c52a584608c48a7251448ece6916b45df18330f624b881548f7795fd1b3c01",
     "compiler_fingerprints": {
       "res://scripts/prepared_forest_trees.gd": {
         "bytes": 7874,
@@ -77,7 +77,7 @@
       }
     },
     "contract_version": 1,
-    "geometry_sha256": "2109afb189e5cf084669ee50402aaaac7969e4123719ab8738d4e534c5365b4f",
+    "geometry_sha256": "64ec7af9de79e7c57e3c387ff6b8c9c9f35cbb060dd4d99400f77eb9328e6292",
     "material_sha256": "85ee2713a76dd3251696b19ba6d706f8575d01f74b369968953ef31ff80d71fe",
     "path": "res://assets_external/environment/prepared/forest_tree_TwistedTree_2.res",
     "resource_dependencies": [],
@@ -95,7 +95,7 @@
         "sha256": "606b9ca00ff6dbb6b78cc63f89414f0b3b1e1e65e3b78b639667acf4f29d0ba3"
       }
     },
-    "source_geometry_sha256": "2109afb189e5cf084669ee50402aaaac7969e4123719ab8738d4e534c5365b4f",
+    "source_geometry_sha256": "64ec7af9de79e7c57e3c387ff6b8c9c9f35cbb060dd4d99400f77eb9328e6292",
     "source_path": "res://assets_external/environment/forest/TwistedTree_2.obj",
     "source_scene_dependencies": [],
     "surface_names": [
@@ -113,7 +113,7 @@
       11.293086051940918
     ],
     "compiled_bytes": 411209,
-    "compiled_sha256": "35b41ee9e0f70a294e21efa4ec487033ec2f959e72a50142f57d02963bedbbf6",
+    "compiled_sha256": "3d7fb5b35f89b5c6249a05662f5febb0cdb075fe8172e7e880fb5b7087fb9b38",
     "compiler_fingerprints": {
       "res://scripts/prepared_forest_trees.gd": {
         "bytes": 7874,
@@ -129,7 +129,7 @@
       }
     },
     "contract_version": 1,
-    "geometry_sha256": "30d99bace72e367c1d218aa77e65df94f2b261b124f5edd5116d18b5e51cc516",
+    "geometry_sha256": "62d794cab1fe6c29ae656a5cb411015f4b16f8deaca33e039759fd0fe71cca80",
     "material_sha256": "85ee2713a76dd3251696b19ba6d706f8575d01f74b369968953ef31ff80d71fe",
     "path": "res://assets_external/environment/prepared/forest_tree_TwistedTree_4.res",
     "resource_dependencies": [],
@@ -147,7 +147,7 @@
         "sha256": "75bae4f67dcd094ade5836ea95fe1ffd91bfa1495e75e85e3b2222ddeb1a1b14"
       }
     },
-    "source_geometry_sha256": "30d99bace72e367c1d218aa77e65df94f2b261b124f5edd5116d18b5e51cc516",
+    "source_geometry_sha256": "62d794cab1fe6c29ae656a5cb411015f4b16f8deaca33e039759fd0fe71cca80",
     "source_path": "res://assets_external/environment/forest/TwistedTree_4.obj",
     "source_scene_dependencies": [],
     "surface_names": [

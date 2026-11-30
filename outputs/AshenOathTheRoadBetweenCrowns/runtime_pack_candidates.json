@@ -1,429 +1,523 @@
 {
   "schema_version": 2,
-  "build_id": "first-route-20261123t154039z",
-  "generated_from_commit": "e6fc0e5a3e1f0f588167e8c8bf647747ee780da9",
+  "generated_at_utc": "2026-11-30T18:51:46.6676486Z",
+  "build_id": "broken-cart-mint-review",
+  "generated_from_commit": "2f784b2ec00173cd9bdaf7c036bf50b77b287a36",
   "source_dirty": true,
-  "artifact_directory": "external_runtime_packs",
+  "artifact_directory": "/media/linux/AshenOath-Mint/broken-cart-review/.release-gate/broken-cart-web/runtime-packs",
   "artifacts_are_external": true,
   "max_deployment_bytes": 268435456,
   "deployment_policy_id": "vercel-git-256mib-v1",
-  "total_bytes": 171085316,
+  "total_bytes": 179109680,
   "packs": [
     {
       "id": "base",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack Base",
-      "version": "first-route-20261123t154039z",
       "artifact": "base.pck",
-      "sha256": "8dbfad02d79b6bec2523b2d316016a037fdac6709cf4c75fd09fec981a6d247f",
-      "bytes": 5902808,
-      "status": "candidate_external"
+      "bytes": 5965444,
+      "sha256": "454ae09da187140b85aa952b402e6f918c1f4724ebdab794d3490a81de7aaf47",
+      "status": "candidate_external",
+      "log": "logs/pack-base.stdout.log"
     },
     {
       "id": "opening",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack Opening",
-      "version": "first-route-20261123t154039z",
       "artifact": "opening.pck",
-      "sha256": "ff929a6c16b5d0ec73557fe18424a83e41ea33c47b81a507a9115f39f4487437",
-      "bytes": 45355820,
-      "status": "candidate_external"
+      "bytes": 29999428,
+      "sha256": "e18e36d26afce3762eaa1d5051e3c3354d5c029de9a7f4155b8f45b71b8bcb9c",
+      "status": "candidate_external",
+      "log": "logs/pack-opening.stdout.log"
     },
     {
       "id": "campaign",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack Campaign",
-      "version": "first-route-20261123t154039z",
       "artifact": "campaign.pck",
-      "sha256": "baab6d606a5bbe2a8f2482528cfeceb6c305ef6c9c69d6a6452037e60ffd54bd",
       "bytes": 7449336,
-      "status": "candidate_external"
+      "sha256": "baab6d606a5bbe2a8f2482528cfeceb6c305ef6c9c69d6a6452037e60ffd54bd",
+      "status": "candidate_external",
+      "log": "logs/pack-campaign.stdout.log"
     },
     {
       "id": "characters",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack Characters",
-      "version": "first-route-20261123t154039z",
       "artifact": "characters.pck",
-      "sha256": "b18d4107bab3ee048786cc47b175d78c061549d6157ed1c16d211c94715c2663",
       "bytes": 56528,
-      "status": "candidate_external"
+      "sha256": "8feaf82dcd8a25d55e85bd365a57217ebb5cb5e4cce4956313dfaa8d1359e422",
+      "status": "candidate_external",
+      "log": "logs/pack-characters.stdout.log"
     },
     {
       "id": "monsters",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack Monsters",
-      "version": "first-route-20261123t154039z",
       "artifact": "monsters.pck",
-      "sha256": "7c350ab6bafd1c1636f26d51f0eb7ef430f4c77d7913e1ddbfe83f15051959af",
       "bytes": 148220,
-      "status": "candidate_external"
+      "sha256": "7c350ab6bafd1c1636f26d51f0eb7ef430f4c77d7913e1ddbfe83f15051959af",
+      "status": "candidate_external",
+      "log": "logs/pack-monsters.stdout.log"
     },
     {
       "id": "audio",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack Audio",
-      "version": "first-route-20261123t154039z",
       "artifact": "audio.pck",
-      "sha256": "998ca749e087b972421360066a3e9dc2da4f5d1e5bca754aac4b3fcd43424344",
-      "bytes": 21158476,
-      "status": "candidate_external"
+      "bytes": 21122816,
+      "sha256": "f89649878ff89edeaa048905bff570da1e21e866956657f9175b98aa04b8ff70",
+      "status": "candidate_external",
+      "log": "logs/pack-audio.stdout.log"
     },
     {
       "id": "adjacent",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack Adjacent",
-      "version": "first-route-20261123t154039z",
       "artifact": "adjacent.pck",
-      "sha256": "0020806b8b25e2ae692f0c781b7f2f438676e04ffa5fa8fa3ddcaa0e30ee4f95",
-      "bytes": 3030712,
-      "status": "candidate_external"
+      "bytes": 3524368,
+      "sha256": "d1eb52fb2ab82653c4d0b2e72ad4881a57a06827f19077a6b27f39f7caefa47e",
+      "status": "candidate_external",
+      "log": "logs/pack-adjacent.stdout.log"
     },
     {
       "id": "quality_materials",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack Quality Materials",
-      "version": "first-route-20261123t154039z",
       "artifact": "quality_materials.pck",
-      "sha256": "ba6883162cab55716e6a49545a62b7a48a1c1dac1d562e28f0ccc3316c377b62",
       "bytes": 7172164,
-      "status": "candidate_external"
+      "sha256": "ba6883162cab55716e6a49545a62b7a48a1c1dac1d562e28f0ccc3316c377b62",
+      "status": "candidate_external",
+      "log": "logs/pack-quality_materials.stdout.log"
     },
     {
       "id": "actor_c01",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_c01",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_c01.pck",
-      "sha256": "dc21b4207b57828f9a7c481b36f38609dba9db24324cfeea7cdb38c0a178011b",
       "bytes": 4824064,
-      "status": "candidate_external"
+      "sha256": "dc21b4207b57828f9a7c481b36f38609dba9db24324cfeea7cdb38c0a178011b",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_c01.stdout.log"
     },
     {
       "id": "actor_c02",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_c02",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_c02.pck",
-      "sha256": "dee5b1f918a668fb719b83bd2857267b9ade838b45a3c183715b4c3921d9a364",
       "bytes": 2046144,
-      "status": "candidate_external"
+      "sha256": "dee5b1f918a668fb719b83bd2857267b9ade838b45a3c183715b4c3921d9a364",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_c02.stdout.log"
     },
     {
       "id": "actor_c03",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_c03",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_c03.pck",
-      "sha256": "b436495c803d67397ca81ec8b13a5ea542b8c36b1648623aecab49764c4ebae3",
       "bytes": 1945824,
-      "status": "candidate_external"
+      "sha256": "b436495c803d67397ca81ec8b13a5ea542b8c36b1648623aecab49764c4ebae3",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_c03.stdout.log"
     },
     {
       "id": "actor_c04",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_c04",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_c04.pck",
-      "sha256": "21165fd54ee85e942fdd1250a457252914af308251220cd4aa2ae87cb04ad4d3",
       "bytes": 1967664,
-      "status": "candidate_external"
+      "sha256": "21165fd54ee85e942fdd1250a457252914af308251220cd4aa2ae87cb04ad4d3",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_c04.stdout.log"
     },
     {
       "id": "actor_c05",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_c05",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_c05.pck",
-      "sha256": "546dbb90587815a1577a2449b16ea70816f9c1c2de60a1f418ff9ed67c0f12d6",
       "bytes": 3213716,
-      "status": "candidate_external"
+      "sha256": "546dbb90587815a1577a2449b16ea70816f9c1c2de60a1f418ff9ed67c0f12d6",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_c05.stdout.log"
     },
     {
       "id": "actor_c06",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_c06",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_c06.pck",
-      "sha256": "71d68a070ff4a724e5c378dd7f8801b00c476e759966f79a95fe4295c2a6fc8e",
       "bytes": 2166344,
-      "status": "candidate_external"
+      "sha256": "71d68a070ff4a724e5c378dd7f8801b00c476e759966f79a95fe4295c2a6fc8e",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_c06.stdout.log"
     },
     {
       "id": "actor_c07",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_c07",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_c07.pck",
-      "sha256": "23edf96b6c10cb6d68ed347044c983d72d256a9fd4677a4a2027f74f87873f39",
       "bytes": 2426516,
-      "status": "candidate_external"
+      "sha256": "23edf96b6c10cb6d68ed347044c983d72d256a9fd4677a4a2027f74f87873f39",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_c07.stdout.log"
     },
     {
       "id": "actor_c08",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_c08",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_c08.pck",
-      "sha256": "ef0267573d28e9404f7c94e79c623545c076e5c7542b99fce82819dc96b16fe1",
       "bytes": 2128784,
-      "status": "candidate_external"
+      "sha256": "ef0267573d28e9404f7c94e79c623545c076e5c7542b99fce82819dc96b16fe1",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_c08.stdout.log"
     },
     {
       "id": "actor_c09",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_c09",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_c09.pck",
-      "sha256": "0587740e031d5559c04c60e0eff9b1a3b4c5407e125c130920a144f7c16cff33",
       "bytes": 2037804,
-      "status": "candidate_external"
+      "sha256": "0587740e031d5559c04c60e0eff9b1a3b4c5407e125c130920a144f7c16cff33",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_c09.stdout.log"
     },
     {
       "id": "actor_c10",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_c10",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_c10.pck",
-      "sha256": "1f9ffc2673bffc431119b96cd1f0506f1889f58014384552c0d43eccae356443",
       "bytes": 2221784,
-      "status": "candidate_external"
+      "sha256": "1f9ffc2673bffc431119b96cd1f0506f1889f58014384552c0d43eccae356443",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_c10.stdout.log"
     },
     {
       "id": "actor_c11",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_c11",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_c11.pck",
-      "sha256": "4b0170fffca419fe46859d4e437b5ba619a4cc266f94fc76faf8a2fce8984c54",
       "bytes": 1983164,
-      "status": "candidate_external"
+      "sha256": "4b0170fffca419fe46859d4e437b5ba619a4cc266f94fc76faf8a2fce8984c54",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_c11.stdout.log"
     },
     {
       "id": "actor_c12",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_c12",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_c12.pck",
-      "sha256": "74488c8fccb7edc12754b66a83a55247fb264e35e51ecac6752e59d0ae107ca2",
       "bytes": 1931920,
-      "status": "candidate_external"
+      "sha256": "74488c8fccb7edc12754b66a83a55247fb264e35e51ecac6752e59d0ae107ca2",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_c12.stdout.log"
     },
     {
       "id": "actor_m01",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_m01",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_m01.pck",
-      "sha256": "bbee58f0d9296289f9ac6766bbd35b742d95b400f3f1e2d4a429163dc60e13f6",
-      "bytes": 859716,
-      "status": "candidate_external"
+      "bytes": 1512504,
+      "sha256": "2687bad4ee2d3d87df88adfee0a9d87a06b2fd6c4b78ccfa6aa5ee91a2e120dd",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_m01.stdout.log"
     },
     {
       "id": "actor_m02",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_m02",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_m02.pck",
-      "sha256": "a6742e53b54abd91cefc2c26deb3ec7c219fe035115831210957888a15b7d7b0",
-      "bytes": 3799268,
-      "status": "candidate_external"
+      "bytes": 4149784,
+      "sha256": "1d525c9222acc518696ec6ad3e85995b8b8502a0cf1b1f8f5bf8b8ed8b9b257f",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_m02.stdout.log"
     },
     {
       "id": "actor_m03",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_m03",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_m03.pck",
-      "sha256": "23bc9f0a998946e791d1823d76a43254cb3fb302d6e9ec5c52ad82227f5c16c7",
       "bytes": 1002860,
-      "status": "candidate_external"
+      "sha256": "23bc9f0a998946e791d1823d76a43254cb3fb302d6e9ec5c52ad82227f5c16c7",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_m03.stdout.log"
     },
     {
       "id": "actor_m04",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_m04",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_m04.pck",
-      "sha256": "1ec9f28273a37fa3254e590499a238cba574e8b1ff51987a910df9c19dd2e209",
-      "bytes": 1002152,
-      "status": "candidate_external"
+      "bytes": 1623232,
+      "sha256": "f4c53c0584c0105c0c855bca8901ad6cc3cef8b05e131d3e848e30c5ed92150c",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_m04.stdout.log"
     },
     {
       "id": "actor_m05",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_m05",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_m05.pck",
-      "sha256": "3f7e35620dbaebcf307c1aa08d129dfe3329562e950fe4b19d5069a8982f5691",
       "bytes": 1100400,
-      "status": "candidate_external"
+      "sha256": "3f7e35620dbaebcf307c1aa08d129dfe3329562e950fe4b19d5069a8982f5691",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_m05.stdout.log"
     },
     {
       "id": "actor_m06",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_m06",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_m06.pck",
-      "sha256": "665c6446d3702046dab11d02856bb257136641cb3efc118390f94aa1de7da88b",
       "bytes": 2104008,
-      "status": "candidate_external"
+      "sha256": "665c6446d3702046dab11d02856bb257136641cb3efc118390f94aa1de7da88b",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_m06.stdout.log"
     },
     {
       "id": "actor_m07",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_m07",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_m07.pck",
-      "sha256": "32644acbc0301db17c880ee89c7d48b6bab7b5f91a193cadcb230588efb215eb",
       "bytes": 1655028,
-      "status": "candidate_external"
+      "sha256": "32644acbc0301db17c880ee89c7d48b6bab7b5f91a193cadcb230588efb215eb",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_m07.stdout.log"
     },
     {
       "id": "actor_m08",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_m08",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_m08.pck",
-      "sha256": "fce69699a92e89921121b00e0f89056d1959777298771595bbc0f6af55e7e1a0",
       "bytes": 1233108,
-      "status": "candidate_external"
+      "sha256": "fce69699a92e89921121b00e0f89056d1959777298771595bbc0f6af55e7e1a0",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_m08.stdout.log"
     },
     {
       "id": "actor_m09",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_m09",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_m09.pck",
-      "sha256": "dfee97d47ff20c0ccf989c22e4df282b8809539f40478e75473ed552317f9900",
       "bytes": 1026372,
-      "status": "candidate_external"
+      "sha256": "dfee97d47ff20c0ccf989c22e4df282b8809539f40478e75473ed552317f9900",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_m09.stdout.log"
     },
     {
       "id": "actor_m10",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_m10",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_m10.pck",
-      "sha256": "d567930b6faea80227bcc600bad099f9e61e7ff13c02368f597d52d92da70f2e",
       "bytes": 945236,
-      "status": "candidate_external"
+      "sha256": "d567930b6faea80227bcc600bad099f9e61e7ff13c02368f597d52d92da70f2e",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_m10.stdout.log"
     },
     {
       "id": "actor_m11",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_m11",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_m11.pck",
-      "sha256": "2e5fc7a72132ebba9ac90802b6d0f3de1a5d2efcb1928ec0d810765127bef30e",
       "bytes": 1105844,
-      "status": "candidate_external"
+      "sha256": "2e5fc7a72132ebba9ac90802b6d0f3de1a5d2efcb1928ec0d810765127bef30e",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_m11.stdout.log"
     },
     {
       "id": "actor_m12",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_m12",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_m12.pck",
-      "sha256": "83f474554d55e1998d9a8c131c4beba35ec41b12e4f9db6b012cf8b0701ed368",
       "bytes": 964900,
-      "status": "candidate_external"
+      "sha256": "83f474554d55e1998d9a8c131c4beba35ec41b12e4f9db6b012cf8b0701ed368",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_m12.stdout.log"
     },
     {
       "id": "actor_m13",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_m13",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_m13.pck",
-      "sha256": "b06568d107bee92ecd41b07c7ba2c0092311583b67a1db5882e7e77e80af1e15",
       "bytes": 2044484,
-      "status": "candidate_external"
+      "sha256": "b06568d107bee92ecd41b07c7ba2c0092311583b67a1db5882e7e77e80af1e15",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_m13.stdout.log"
     },
     {
       "id": "actor_m14",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_m14",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_m14.pck",
-      "sha256": "a9c3cbffb18f75f59ff95f9b64601ebba8eb0681ad2635aea3b3a95ac4225d3c",
       "bytes": 1140452,
-      "status": "candidate_external"
+      "sha256": "a9c3cbffb18f75f59ff95f9b64601ebba8eb0681ad2635aea3b3a95ac4225d3c",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_m14.stdout.log"
     },
     {
       "id": "actor_m15",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_m15",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_m15.pck",
-      "sha256": "0757aada4663d83cec71f966a1a7ca3bd19413e2970c6d1d5848d8c543e53907",
       "bytes": 3984432,
-      "status": "candidate_external"
+      "sha256": "0757aada4663d83cec71f966a1a7ca3bd19413e2970c6d1d5848d8c543e53907",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_m15.stdout.log"
     },
     {
       "id": "actor_m16",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_m16",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_m16.pck",
-      "sha256": "6673c0da7dfaf0e5b6d6067986aee0043c59ebfe2dcc70f1c15ea723dd747f78",
       "bytes": 1108996,
-      "status": "candidate_external"
+      "sha256": "6673c0da7dfaf0e5b6d6067986aee0043c59ebfe2dcc70f1c15ea723dd747f78",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_m16.stdout.log"
     },
     {
       "id": "actor_m17",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_m17",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_m17.pck",
-      "sha256": "db34e65834f6067692b3da3da0d244640d8ba79946cb54f433de392c4ce39c78",
       "bytes": 1491732,
-      "status": "candidate_external"
+      "sha256": "db34e65834f6067692b3da3da0d244640d8ba79946cb54f433de392c4ce39c78",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_m17.stdout.log"
     },
     {
       "id": "actor_m18",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_m18",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_m18.pck",
-      "sha256": "1958d43ec13dc30cf34305fb8aa68ea00545680a42118aee0cf745073f6e4384",
       "bytes": 1229860,
-      "status": "candidate_external"
+      "sha256": "1958d43ec13dc30cf34305fb8aa68ea00545680a42118aee0cf745073f6e4384",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_m18.stdout.log"
     },
     {
       "id": "actor_m19",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_m19",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_m19.pck",
-      "sha256": "e44a1ef280acf92d60c10eeaf33a5ed15252ce88e334a0a014ae3ddfde43a99f",
-      "bytes": 875848,
-      "status": "candidate_external"
+      "bytes": 1627480,
+      "sha256": "84a7fbb122eb9966a04744ff035298c5d542723e08f1955f8ec21bab8a04be7d",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_m19.stdout.log"
     },
     {
       "id": "actor_m20",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_m20",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_m20.pck",
-      "sha256": "8b70c3593490c10fc72ed0717961f758b940e6c8fc7b24c29df7bf561e2aa16e",
-      "bytes": 895032,
-      "status": "candidate_external"
+      "bytes": 1648356,
+      "sha256": "32d59477d06a39bc9243c2d2588564826decc9f2efb78b08d92c9cffa4ea81df",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_m20.stdout.log"
     },
     {
       "id": "actor_p01",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_p01",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_p01.pck",
-      "sha256": "1ae96b44e90bf1e218b0933cd3e44d0b81dea860314bc1b931ef1ea196469fc0",
       "bytes": 2331968,
-      "status": "candidate_external"
+      "sha256": "1ae96b44e90bf1e218b0933cd3e44d0b81dea860314bc1b931ef1ea196469fc0",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_p01.stdout.log"
     },
     {
       "id": "actor_shared",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack actor_shared",
-      "version": "first-route-20261123t154039z",
       "artifact": "actor_shared.pck",
-      "sha256": "3a2612f8a56447dcc64633c05d3ffb879162894cd68d9b14d7ded307fa113789",
       "bytes": 5928656,
-      "status": "candidate_external"
+      "sha256": "3a2612f8a56447dcc64633c05d3ffb879162894cd68d9b14d7ded307fa113789",
+      "status": "candidate_external",
+      "log": "logs/pack-actor_shared.stdout.log"
     },
     {
       "id": "leisure",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack Leisure",
-      "version": "first-route-20261123t154039z",
       "artifact": "leisure.pck",
-      "sha256": "00ea3c8422d92a0e97b3422b797d4587a20b6b6d06a87b1337554acffe6a806b",
       "bytes": 210356,
-      "status": "candidate_external"
+      "sha256": "d93e8fdcd7214426f9ad9b3cef9a8175c9da3784fe0ea1eacc6a4cddf556db3e",
+      "status": "candidate_external",
+      "log": "logs/pack-leisure.stdout.log"
     },
     {
       "id": "community",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack community",
-      "version": "first-route-20261123t154039z",
       "artifact": "community.pck",
-      "sha256": "f5fe15b42ac127336ccc7780b6c8452668530c506afa30b417c28f65f2b2a425",
-      "bytes": 252320,
-      "status": "candidate_external"
+      "bytes": 240748,
+      "sha256": "d753f4c6a375c59fc102aca30ff058f29ca0cfa99a445fb00b7b498e9c13b5df",
+      "status": "candidate_external",
+      "log": "logs/pack-community.stdout.log"
     },
     {
       "id": "community_voice",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack community_voice",
-      "version": "first-route-20261123t154039z",
       "artifact": "community_voice.pck",
-      "sha256": "3b33f6de5f39007a5a900ee9cd4cf8c7c3749af94bdc2d8393f59dc74b45403b",
       "bytes": 5078892,
-      "status": "candidate_external"
+      "sha256": "3b33f6de5f39007a5a900ee9cd4cf8c7c3749af94bdc2d8393f59dc74b45403b",
+      "status": "candidate_external",
+      "log": "logs/pack-community_voice.stdout.log"
     },
     {
       "id": "living_cast_voice",
+      "version": "broken-cart-mint-review",
       "preset": "Runtime Pack living_cast_voice",
-      "version": "first-route-20261123t154039z",
       "artifact": "living_cast_voice.pck",
-      "sha256": "6e1eb5a58610dfd63996772fe7458d984b582494ba5a43f224447176aad8c072",
       "bytes": 8545604,
-      "status": "candidate_external"
+      "sha256": "6e1eb5a58610dfd63996772fe7458d984b582494ba5a43f224447176aad8c072",
+      "status": "candidate_external",
+      "log": "logs/pack-living_cast_voice.stdout.log"
+    },
+    {
+      "id": "masonry",
+      "version": "broken-cart-mint-review",
+      "preset": "Runtime Pack Masonry",
+      "artifact": "masonry.pck",
+      "bytes": 18953564,
+      "sha256": "db7c16997f6c3b9007c48cdcdc4f429bf86b14dc591879985cca713fb2d2e885",
+      "status": "candidate_external",
+      "log": "logs/pack-masonry.stdout.log"
+    },
+    {
+      "id": "novel_field_willow",
+      "version": "broken-cart-mint-review",
+      "preset": "Runtime Pack novel_field_willow",
+      "artifact": "novel_field_willow.pck",
+      "bytes": 404428,
+      "sha256": "8f3283d8c2dce1fc2cea99210db2cdbc5686fbc5bfe690938bf33b8d78e350a9",
+      "status": "candidate_external",
+      "log": "logs/pack-novel_field_willow.stdout.log"
+    },
+    {
+      "id": "novel_field_gallery",
+      "version": "broken-cart-mint-review",
+      "preset": "Runtime Pack novel_field_gallery",
+      "artifact": "novel_field_gallery.pck",
+      "bytes": 173832,
+      "sha256": "1cec0f92baad85643c6b23845b2432328aafd9a6717b8531116ac462dd5f48fb",
+      "status": "candidate_external",
+      "log": "logs/pack-novel_field_gallery.stdout.log"
+    },
+    {
+      "id": "novel_field_culvert",
+      "version": "broken-cart-mint-review",
+      "preset": "Runtime Pack novel_field_culvert",
+      "artifact": "novel_field_culvert.pck",
+      "bytes": 210532,
+      "sha256": "c147c338ccae5ccce332548cc3634e4bba693e1c1556aa626e329ee3719ad709",
+      "status": "candidate_external",
+      "log": "logs/pack-novel_field_culvert.stdout.log"
     }
   ],
   "errors": [],
-  "generated_at_utc": "2026-11-23T16:42:17.731476Z"
+  "selected_web_export": {
+    "build_id": "broken-cart-mint-review",
+    "artifact_directory": "/media/linux/AshenOath-Mint/broken-cart-review/.release-gate/broken-cart-web/export",
+    "generated_from_commit": "2f784b2ec00173cd9bdaf7c036bf50b77b287a36",
+    "artifacts_total_bytes": 181615896,
+    "root_pck_sha256": "309d784a68d50a0ae1c46a497f6c581ab46e3c5c2abfed49a07e9f1d77d4de44",
+    "note": "Selected export uses gzip transport; native pack records describe decoded build artifacts."
+  }
 }
