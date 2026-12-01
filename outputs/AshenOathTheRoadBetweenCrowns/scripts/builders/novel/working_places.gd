@@ -14,6 +14,9 @@ const PLACES := {
 	"hart_glade":[["final_covenant","ash","burnt_bed",[-3.0,6.3],"burnt_bed",""]]
 }
 
+const COURT_DOORS := [[12.05,8.55],[13.17,8.55]]
+const OLD_DOORS := [[-4.4,8.7],[-1.1,7.8]]
+
 const SPRING_WORK := {
 	"greyfen":[["witness",[-2.0,6.3],"public_copy"],["mercy",[-2.0,6.3],"closed_case"]],
 	"hart_glade":[["duty",[1.9,5.8],"watch_meal"],["ash",[1.9,5.8],"seed_bed"]],
@@ -22,10 +25,11 @@ const SPRING_WORK := {
 
 static func project(owner: Node, zone: String, state: Node) -> void:
 	var rows: Array = PLACES.get(zone,[]).duplicate()
-	if zone == "cemetery":
-		var doors := int(state.get_flag("novel_step_two_doors",0))
-		if doors >= 1: rows.append(["novel_oren_buried",false,"bram_door",[-4.4,8.7],"laid_door",""])
-		if doors >= 2: rows.append(["novel_oren_buried",false,"second_door",[-1.1,7.8],"laid_door",""])
+	if zone in ["greyfen", "cemetery"]:
+		var layout: Array = COURT_DOORS if zone == "greyfen" else OLD_DOORS
+		var steps := int(state.get_flag("novel_step_two_doors",0))
+		for index in mini(steps,2):
+			rows.append(["novel_oren_buried",false,"bram_door" if index == 0 else "second_door",layout[index],"laid_door",""])
 	if zone == "assembly":
 		if int(state.get_flag("novel_step_grain_lane",0)) > 0: rows.append(["novel_edition",1,"grain_by_scales",[-1.87,5.4],"cleared_sack",""])
 		if state.get_flag("novel_assent_separated",false): rows.append(["novel_assent_separated",true,"food_register",[1.67,5.7],"food_register",""])

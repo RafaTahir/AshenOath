@@ -7,7 +7,7 @@ const Covenant = preload("res://scripts/covenant_resolution.gd")
 const Decisions = preload("res://scripts/story_decision_coordinator.gd")
 const StoryPerformance = preload("res://scripts/story_performance.gd")
 const RESCUE_STATIONS := {
-	"departure_load": "Read back BeraÃ¢â‚¬â„¢s and SivÃ¢â‚¬â„¢s shelter requests and prepare the lower landing",
+	"departure_load": "Read back Bera’s and Siv’s shelter requests and prepare the lower landing",
 	"departure_delivery": "Count the rescued households and help Anwen at the east landing",
 	"departure_arrival": "Check all seven inside Hearthward and help Mira settle them",
 }
@@ -46,8 +46,8 @@ func configure(owner: Node, build_stations: bool = true) -> void:
 		_station("survey:far","Inspect the far landing and its approach",Vector3(11,0,-1),{"operation":"survey","id":"far","seconds":3.0,"kind":"inspect"})
 		_station("delivery","Set down the first load at the far landing",Vector3(11,0,1.5),{"operation":"delivery","quest":"main_road_kept_open","seconds":3.0,"kind":"haul"})
 		_station("ferry","Board the ferry with the first load",Vector3(1.7,0,0.65) if Ending.novel_departure(game.story_state) else Vector3(3.0,0,0.8),{"operation":"ferry","dock":"west","seconds":7.5,"kind":"haul"})
-		_station("departure_return_ferry","Return with the ferryman for SivÃ¢â‚¬â„¢s household",Vector3(10.5,0,0.8),{"operation":"ferry","dock":"east","seconds":7.5,"kind":"haul"})
-		_station("departure_second_rescue","Help SivÃ¢â‚¬â„¢s father aboard and free the snagged bow strap",Vector3(2,0,-1.5),{"operation":"departure_second_rescue","seconds":4.0,"kind":"haul"})
+		_station("departure_return_ferry","Return with the ferryman for Siv’s household",Vector3(10.5,0,0.8),{"operation":"ferry","dock":"east","seconds":7.5,"kind":"haul"})
+		_station("departure_second_rescue","Help Siv’s father aboard and free the snagged bow strap",Vector3(2,0,-1.5),{"operation":"departure_second_rescue","seconds":4.0,"kind":"haul"})
 	if zone == "hearthward":
 		_station("departure_handover","Reconcile arrivals and take the stores check with Merrow",Vector3(-4.5,0,4.5),{"operation":"departure_handover","seconds":5.0,"kind":"sort"})
 	for operation: String in ["departure_load","departure_delivery","departure_arrival"]:
@@ -90,7 +90,7 @@ func refresh() -> void:
 			area.set("display_name",str(RESCUE_STATIONS[id]))
 		if id == "ferry" and enabled:
 			var leg := Ending.next_departure_leg(game.story_state) if _novel_rescue_active() else {}
-			area.set("prompt", "Board the ferry with the first load" if leg.is_empty() else "Cross with %sÃ¢â‚¬â„¢s household (%d of %d aboard)" % [str(leg.group).capitalize(), int(leg.aboard), int(leg.capacity)])
+			area.set("prompt", "Board the ferry with the first load" if leg.is_empty() else "Cross with %s’s household (%d of %d aboard)" % [str(leg.group).capitalize(), int(leg.aboard), int(leg.capacity)])
 			if not leg.is_empty(): area.set("display_name",str(area.get("prompt")))
 		area.visible = enabled
 		area.set_interaction_enabled(enabled)
@@ -455,7 +455,7 @@ func _crossing_finished(rescue_leg: int = 0) -> void:
 	game.call_deferred("_persist_story_action")
 	var hint := "The households and load have crossed. Secure them at the far landing." if Ending.departing(game.story_state) else "The first load has crossed. Set it down at the far landing."
 	match rescue_leg:
-		1: hint = "BeraÃ¢â‚¬â„¢s four are safely ashore. Return with the ferryman for SivÃ¢â‚¬â„¢s three."
+		1: hint = "Bera’s four are safely ashore. Return with the ferryman for Siv’s three."
 		2: hint = "The ferry is back on the west bank. Help Siv get her father aboard."
 		3: hint = "All seven are across. Count them ashore and help Anwen at the east landing."
 	game.hud.set_guidance_hint(hint,6.0)

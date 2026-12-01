@@ -110,6 +110,9 @@ func refresh() -> void:
 static func resolve_beat(base: Dictionary, state: Node, quests: Node, scene_id: String = "", sector: String = "") -> Dictionary:
 	# Fresh journeys walk to Greyfen’s cemetery court. A save in the former
 	# standalone sector keeps its original grave, model and receipt.
+	if scene_id == "two_doors" and base.has("door_slot") and sector != "cemetery":
+		var doors: Array = preload("res://scripts/builders/novel/working_places.gd").COURT_DOORS
+		return base.merged({"zone":"greyfen", "at":doors[int(base.door_slot)], "place":"Greyfen cemetery"}, true)
 	if scene_id == "willow_frame" and base.zone == "cemetery" and sector != "cemetery":
 		return base.merged({"zone":"greyfen", "at":preload("res://scripts/cemetery_staging.gd").WILLOW_FAMILY_GRAVES, "place":"Greyfen cemetery"}, true)
 	for variant: Dictionary in base.get("variants",[]):

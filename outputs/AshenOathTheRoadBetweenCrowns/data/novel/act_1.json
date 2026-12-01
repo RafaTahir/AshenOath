@@ -247,6 +247,7 @@
             8.7
           ],
           "object": "door",
+          "door_slot": 0,
           "prompt": "Lay out a door for Bram",
           "seconds": 1.8,
           "result": "An ordinary latch knocks against the earth.",
@@ -270,6 +271,7 @@
             7.8
           ],
           "object": "door",
+          "door_slot": 1,
           "prompt": "Fit the second door beside the first",
           "seconds": 2,
           "result": "Two bodies, two doors. The empty patch beyond them is left bare.",

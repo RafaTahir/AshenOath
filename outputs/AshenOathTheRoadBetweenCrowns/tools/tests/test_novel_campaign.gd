@@ -54,6 +54,10 @@ func _run() -> void:
 				var route := Scenes.route(state,"novel_"+str(scene.id),quests,beat.zone)
 				expect(route.get("next_action")==beat.prompt and route.get("destination_zone")==beat.zone,"guidance "+str(scene.id)+" "+str(i))
 				steps += 1
+	for door: Dictionary in ids.two_doors.beats:
+		var local_door := Scenes.resolve_beat(door, state, quests, "two_doors", "greyfen")
+		expect(local_door.zone == "greyfen" and local_door.at != door.at and local_door.work_steps == door.work_steps, "Kael reaches the original burial work in the village court")
+		expect(Scenes.resolve_beat(door, state, quests, "two_doors", "cemetery") == door, "An existing standalone save keeps its burial door")
 	var grave: Dictionary = ids.willow_frame.beats.back()
 	var district := Scenes.resolve_beat(grave, state, quests, "willow_frame", "greyfen")
 	expect(district.zone == "greyfen" and district.at == [13.25,8.65] and district.set == grave.set, "Greyfen’s local court receives the original burial receipt")
