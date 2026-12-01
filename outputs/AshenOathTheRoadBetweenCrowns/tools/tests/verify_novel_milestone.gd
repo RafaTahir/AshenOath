@@ -1,5 +1,11 @@
 extends "res://tools/verify_community_world_input.gd"
 
+const GUARDIAN_CHOICES := {
+	"relocated": "Move its protection path beyond the farms",
+	"supervised": "Keep it at the fold under a disclosed village watch",
+	"killed": "End the dangerous guardian",
+}
+
 const WILLOW_GRIPS := {
 	"novel_willow_frame_0": "Weight the tree side",
 	"novel_willow_frame_1": "Match the two heels",
@@ -143,9 +149,12 @@ func _initialize() -> void:
 	output = OS.get_environment("ASHEN_NOVEL_EVIDENCE")
 	case_id = output.get_file()
 	var scene_key := str(FileAccess.get_file_as_string(output.path_join("scene.txt"))).strip_edges()
+	var guardian := scene_key.trim_prefix("black_dog_") if scene_key.begins_with("black_dog_") else ""
+	if guardian in GUARDIAN_CHOICES or guardian in ["legacy_spared", "legacy_hidden", "legacy_killed", "legacy_conflict"]:
+		scene_key = "black_dog"
 	var willow_boundary := str({"willow_graves_greyfen":"greyfen", "willow_graves_legacy":"greyfen"}.get(scene_key,""))
 	if not willow_boundary.is_empty(): scene_key = "willow_frame"
-	if output.is_empty() or scene_key not in ["willow_frame","tor_wrist","seals","dry_floor","spring_open_road","old_gate_memory","omitted_return","siv_crossing"] or DisplayServer.get_name().to_lower()=="headless":
+	if output.is_empty() or scene_key not in ["black_dog","willow_frame","tor_wrist","seals","dry_floor","spring_open_road","old_gate_memory","omitted_return","siv_crossing"] or DisplayServer.get_name().to_lower()=="headless":
 		quit(2)
 		return
 	start_ms = Time.get_ticks_msec()
@@ -164,11 +173,15 @@ func _initialize() -> void:
 		if available or game.startup_prepare_failed: break
 		await process_frame
 	await _button("Continue")
-	region = {"willow_frame":"wychwood","siv_crossing":"lantern_reach","tor_wrist":"old_mill","seals":"record_hall","dry_floor":"hearthward","spring_open_road":"hearthward","old_gate_memory":"hart_glade","omitted_return":"hearthward"}[scene_key]
+	region = {"black_dog":"greyfen","willow_frame":"wychwood","siv_crossing":"lantern_reach","tor_wrist":"old_mill","seals":"record_hall","dry_floor":"hearthward","spring_open_road":"hearthward","old_gate_memory":"hart_glade","omitted_return":"hearthward"}[scene_key]
 	if not willow_boundary.is_empty(): region = willow_boundary
 	await _ready(region)
 	report_extra={"seed":"synthetic_boundary","scene":scene_key,"full_campaign_proof":false}
 	if not failures.is_empty():
+		await _finish()
+		return
+	if scene_key == "black_dog":
+		await _guardian_report(guardian)
 		await _finish()
 		return
 	var story=game.story_state
@@ -287,3 +300,98 @@ func _evacuate() -> void:
 		await _interact("novel_borrowed_bow_0")
 		await _wait_flag("novel_departure_spare_bow",true,12)
 		_check(game.player.equipment_loadout.bow_available,"Kael can equip a replacement after collecting it")
+
+func _guardian_report(case_plan: String) -> void:
+	var story = game.story_state
+	var legacy := case_plan.begins_with("legacy_")
+	var expected: String = {"legacy_conflict": "supervised", "legacy_spared": "", "legacy_hidden": "", "legacy_killed": "killed"}.get(case_plan, case_plan)
+	var fate := "killed" if expected == "killed" else "spared"
+	if case_plan in ["legacy_hidden", "legacy_conflict"]: fate = "hidden"
+	report_extra["guardian_case"] = case_plan
+	if not legacy:
+		_check(game.quests.is_objective_done("side_black_dog", "find_dog") and not game.quests.is_completed("side_black_dog"), "Toma's report is still open after the investigation")
+		_guardian_props("")
+		await _interact("farmer_toma")
+		await _dialogue_button(GUARDIAN_CHOICES[case_plan])
+		await _frames(12)
+	_check(str(story.get_flag("black_dog_fate", "")) == fate, "Toma's recorded fate is preserved")
+	_check(game.quests.is_completed("side_black_dog"), "The Black Dog report is complete")
+	_check(str(story.get_flag("guardian_plan", "")) == ("" if case_plan == "legacy_killed" else expected), "The recorded guardian plan was preserved")
+	_guardian_props(expected)
+	if failures.is_empty() and not expected.is_empty():
+		var outside := expected == "relocated"
+		var stance := Vector3(11, 0, -12.05) if outside else Vector3(11, 0, -11.8)
+		await _walk_to(stance)
+		await _face(Vector3(11.8, 0, -14.3) if outside else Vector3(13.7, 0, -11.8))
+		await _frames(18)
+		await _snapshot("farm_lane_" + case_plan)
+		var lane_zoom := float(game.camera_rig.distance)
+		await _look_at_guardian_place(Vector3(12.6, 0.88, -14.3) if outside else Vector3(13.8, 0.87, -11.8))
+		var camera := root.get_camera_3d()
+		var focus := game.zone_root.find_child("GuardianGrave" if expected == "killed" else "GuardianWaterBowl", true, false) as Node3D
+		if focus != null:
+			var point := focus.global_position + Vector3.UP * 0.15
+			_check(camera.is_position_in_frustum(point), "The bowl or grave falls within the playable camera")
+			await _snapshot("guardian_" + case_plan, {"subject_position": str(point), "viewport_point": str(camera.unproject_position(point))})
+		if not failures.is_empty(): return
+		if outside:
+			await _guardian_zoom(lane_zoom)
+			await _face(Vector3(11.8, 0, -14.3))
+	elif failures.is_empty():
+		await _snapshot("guardian_" + case_plan)
+	if legacy or not failures.is_empty(): return
+	if expected == "relocated":
+		await _cross_boundary("wychwood")
+		await _cross_boundary("greyfen")
+		if not failures.is_empty(): return
+		_guardian_props(expected)
+		await _snapshot("returned_to_greyfen")
+	await _save_reload("guardian_" + expected)
+	_guardian_props(expected)
+	_check(str(story.get_flag("guardian_plan", "")) == expected and str(story.get_flag("black_dog_fate", "")) == fate and game.quests.is_completed("side_black_dog"), "Continue retained Toma's decision")
+
+func _look_at_guardian_place(point: Vector3) -> void:
+	# Use the player's normal close-view control to read the sign and see the pan below it.
+	await _guardian_zoom(0.0)
+	_check(game.camera_rig.is_first_person(), "The normal mouse wheel reached the close view")
+	if not failures.is_empty(): return
+	await _face(point)
+	var rig = game.camera_rig
+	var direction := root.get_camera_3d().global_position.direction_to(point)
+	var desired_pitch := asin(direction.y)
+	var look := InputEventMouseMotion.new()
+	look.device = 0
+	look.relative = Vector2(0, (desired_pitch - float(rig.pitch)) / float(rig.sensitivity) * (1.0 if rig.invert_y else -1.0))
+	look.screen_relative = look.relative
+	Input.parse_input_event(look)
+	input_events += 1
+	mouse_events += 1
+	await _frames(8)
+
+func _guardian_zoom(distance: float) -> void:
+	for index in range(16):
+		var delta := distance - float(game.camera_rig.distance)
+		if absf(delta) <= (0.05 if distance == 0.0 else 0.33): return
+		var wheel := InputEventMouseButton.new()
+		wheel.device = 0
+		wheel.button_index = MOUSE_BUTTON_WHEEL_UP if delta < 0.0 else MOUSE_BUTTON_WHEEL_DOWN
+		wheel.pressed = true
+		Input.parse_input_event(wheel)
+		input_events += 1
+		mouse_events += 1
+		await process_frame
+		await process_frame
+
+func _guardian_props(plan: String) -> void:
+	var expected := {
+		"GuardianWaterBowl": plan in ["relocated", "supervised"],
+		"GuardianBoundarySign": plan == "relocated",
+		"GuardianBoundaryPostLeft": plan == "relocated",
+		"GuardianBoundaryPostRight": plan == "relocated",
+		"GuardianWatchSign": plan == "supervised",
+		"GuardianGrave": plan == "killed",
+		"GuardianMarker": plan == "killed",
+	}
+	for id: String in expected:
+		var nodes: Array[Node] = game.zone_root.find_children(id, "Node3D", true, false)
+		_check(nodes.size() == (1 if expected[id] else 0), "Greyfen projects the expected count of " + id + " for plan '" + plan + "'")

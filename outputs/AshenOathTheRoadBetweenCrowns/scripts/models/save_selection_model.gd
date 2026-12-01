@@ -7,6 +7,27 @@ static func _slot_label(slot_id: String) -> String:
 		return "Manual save " + slot_id.trim_prefix("manual_")
 	return str({"quick": "Quick save", "auto": "Autosave", "checkpoint": "Checkpoint", "decision": "Before the last decision", "covenant": "Before the final covenant", "completed": "Completed campaign", "replay": "Replay autosave", "replay_quick": "Replay quick save", "replay_checkpoint": "Replay checkpoint", "replay_decision": "Before the replay decision", "replay_covenant": "Before the replay covenant"}.get(slot_id, "Saved journey"))
 
+static func recovery_preview(model: Dictionary, resume: Dictionary) -> String:
+	if not bool(model.get("available", false)):
+		return str(model.get("reason", "Open Saved Journeys to choose an available copy."))
+	var summary: Dictionary = model.get("summary", {})
+	var place := str(summary.get("place", "Place not recorded"))
+	var source := str(model.get("source_label", ""))
+	var lines := PackedStringArray([
+		place if source.is_empty() else "%s · %s" % [source, place],
+		str(summary.get("time_label", "Save time not recorded")),
+		"Your story and supplies return to this point."
+	])
+	var resume_slot := str(resume.get("selection", {}).get("slot_id", ""))
+	var manual_available := bool(resume.get("available", false)) and resume_slot.begins_with("manual_")
+	if manual_available and _matches_journey(resume.get("summary", {}), str(summary.get("journey_id", "")), bool(summary.get("replay", false))):
+		var resume_state := str(resume.get("state_token", ""))
+		var recovery_state := str(model.get("state_token", ""))
+		var source_name := str(resume.get("source_label", ""))
+		if "" not in [resume_state, recovery_state, source_name] and resume_state != recovery_state:
+			lines.append("Continue on the main menu opens %s." % source_name)
+	return "\n".join(lines)
+
 static func _empty_model(status: String, reason: String, summary: Dictionary = {}) -> Dictionary:
 	return {"available": false, "selection": {}, "summary": summary, "source_label": "", "status": status, "reason": reason, "backup_available": false, "recovery": []}
 

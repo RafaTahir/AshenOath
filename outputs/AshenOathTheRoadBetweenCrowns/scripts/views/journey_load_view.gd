@@ -1,8 +1,28 @@
 extends "res://scripts/hud/hud_component.gd"
+
+var _recovery_preview: Label
+var _wide_death_message := ""
+
+func add_recovery_preview(box: VBoxContainer, body: String) -> void:
+	_wide_death_message = body if body != "" else "Your story and supplies return to the moment recorded in this save."
+	_recovery_preview = _add_menu_text(box, "")
+	_recovery_preview.name = "RecoveryPreview"
+	_journey_card.visibility_changed.connect(_refresh_recovery_preview)
+	_refresh_recovery_preview()
+
+func _refresh_recovery_preview() -> void:
+	if active_menu != "death" or not is_instance_valid(_recovery_preview) or not is_instance_valid(_journey_card):
+		return
+	if _journey_card.is_visible_in_tree():
+		_recovery_preview.text = _wide_death_message
+	else:
+		_recovery_preview.text = preload("res://scripts/models/save_selection_model.gd").recovery_preview(_journey_models.get("recovery", {}), _journey_models.get("continue", {}))
+
 func set_journey_models(models: Dictionary) -> void:
 	for key: Variant in models.keys():
 		_journey_models[str(key)] = models[key]
 	_refresh_journey_card()
+	_refresh_recovery_preview()
 	if is_instance_valid(_journey_primary_button):
 		var kind: String = str(read_tag(_journey_primary_button, "journey_model_kind", ""))
 		if kind in ["continue", "recovery"]:

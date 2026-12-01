@@ -4,6 +4,7 @@ extends RefCounted
 ## of committed decisions, never a second authority for quest or moral state.
 const InteractableScript = preload("res://scripts/interactable.gd")
 const CompanionController = preload("res://scripts/companion_controller.gd")
+const GuardianFeedingPlace = preload("res://scripts/builders/guardian_feeding_place.gd")
 const LAYER_NAME := "StoryWorldLayer"
 const PRESENTATION_PHASE := 4
 const TIMBER := Color(0.24, 0.15, 0.08)
@@ -17,7 +18,7 @@ const WATCHED_FLAGS := [
 	"cart_helped", "road_repaired", "evidence_report", "names_policy",
 	"renewal_announced", "renewal_stopped", "kael_confessed", "mill_operation",
 	"mill_fate", "mira_treatment", "mira_truth", "iron_fate", "rook_disclosure",
-	"rook_map_fate", "guardian_plan", "confession_method", "assembly_relief_ready",
+	"rook_map_fate", "guardian_plan", "black_dog_fate", "confession_method", "assembly_relief_ready",
 	"witness_consent_rook", "witness_consent_anwen", "witness_consent_edric", "witness_consent_mira",
 	"final_covenant", "final_choice_completed", "rootbound_colossus_defeated",
 	"ashwing_defeated", "halvern_fate", "senn_fate", "mill_ventilation_open",
@@ -358,14 +359,13 @@ static func _rook(game, parent: Node3D) -> void:
 
 static func _guardian(game, parent: Node3D) -> void:
 	var plan := str(_flag(game, "guardian_plan"))
-	if plan == "": return
-	var pos := Vector3(13.9, 0, -10.0)
+	if plan.is_empty() and _flag(game, "black_dog_fate") == "killed": plan = "killed"
+	var pos := GuardianFeedingPlace.FOLD
 	if plan == "killed":
 		_box(game, parent, "GuardianGrave", pos + Vector3(0, 0.09, 0), Vector3(1.0, 0.18, 1.4), STONE)
-		_label(parent, "GuardianMarker", "THE GUARDIAN IS GONE\nThe fold must be watched", pos + Vector3(0, 1.5, 0))
-	else:
-		_box(game, parent, "GuardianWaterBowl", pos + Vector3(0, 0.10, 0), Vector3(0.5, 0.16, 0.5), STONE)
-		_notice(game, parent, pos + Vector3(0.8, 0, 0), "GUARDIAN RELOCATED\nToma tends the forest edge" if plan == "relocated" else "WATCHED SHEEPFOLD\nToma takes the night watch", GREEN)
+		GuardianFeedingPlace.memorial_marker(game, parent)
+	elif plan in ["relocated", "supervised"]:
+		GuardianFeedingPlace.build(game, parent, plan)
 
 static func _wychwood(game, parent: Node3D) -> void:
 	_notice(game, parent, Vector3(6.7, 0, -6.2), "A HUNTER'S COUNTERPLAY\nRead the drag line before closing\nKeep the bridge at your back")

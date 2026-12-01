@@ -373,7 +373,7 @@ func show_death_screen(body: String) -> void:
 	var box: VBoxContainer = _menu_box("Kael Falls", "A recorded road remains", "return to the journey")
 	_show_journey_card("recovery")
 	var model: Dictionary = _journey_models.get("recovery", {})
-	_add_menu_text(box, body if body != "" else "Loading returns the story and supplies recorded in this save. Changes made afterward are not included.")
+	view.journey_load_view.add_recovery_preview(box, body)
 	_journey_primary_button = _add_journey_load_button(box, JourneyMenuPanel.load_label(model, true), model, "recover_journey")
 	_journey_primary_button.set_meta("journey_model_kind", "recovery")
 	_add_journey_recovery_options(box, model)

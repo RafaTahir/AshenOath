@@ -201,6 +201,7 @@ func _scene_checks() -> void:
 	hud.show_pause_menu()
 	await process_frame
 	_check(hud.state.active_menu == "pause","pause shell remains functional")
+	await _recovery_screen(hud)
 	hud.clear_journey_transients(true)
 	hud.queue_free()
 	router.queue_free()
@@ -213,6 +214,41 @@ func _scene_checks() -> void:
 	_check(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) == orphans,"HUD/input teardown leaves no orphan nodes")
 	_scene_completed = true
 	print("HUD/shop: mounted real hud.gd; Tor/Mira buy and surplus sell signals; recovery selection, loading cancel and pause; no orphan growth.")
+
+func _recovery_screen(hud: Hud) -> void:
+	var checkpoint := {"available":true, "status":"ready", "state_token":"now", "source_label":"Checkpoint",
+		"selection":{"slot_id":"checkpoint", "source":"primary", "token":"A"},
+		"summary":{"title":"Checkpoint","place":"Bandit Road","time_label":"Saved 2026-12-01 14:00:11 UTC","journey_id":"road"}}
+	var manual: Dictionary = checkpoint.duplicate(true)
+	manual.merge({"state_token":"then","source_label":"Manual save 2","selection":{"slot_id":"manual_2","source":"primary","token":"M"}}, true)
+	hud.set_journey_models({"continue":manual, "recovery":checkpoint})
+	hud.apply_accessibility({"subtitle_scale":1.5})
+	hud.set_input_device("touch")
+	hud.set_display_metrics({"width":667,"height":375,"coarse_pointer":true})
+	hud.show_death_screen("The road keeps its dead.")
+	for frame in 8: await process_frame
+	var preview := hud.state._menu_content.get_node("RecoveryPreview") as Label
+	var recover := _button(hud, "recover_journey")
+	var scroll: Rect2 = hud.state._menu_scroll.get_global_rect()
+	_check(preview.is_visible_in_tree() and not hud.state._journey_card.is_visible_in_tree() and preview.text.contains("Bandit Road") and preview.text.contains("14:00:11 UTC"), "Compact defeat shows the recorded recovery place and time")
+	_check(preview.text.contains("Manual save 2") and scroll.grow(1).encloses(preview.get_global_rect()) and scroll.grow(1).encloses(recover.get_global_rect()), "The distinct manual Continue and entire recovery action fit on a 667 by 375 phone at large type")
+	var previous: Dictionary = checkpoint.duplicate(true)
+	previous.merge({"source_label":"Previous copy of Autosave","status":"recoverable","state_token":"backup","selection":{"slot_id":"auto","source":"backup","token":"B"}}, true)
+	previous.summary.merge({"place":"Greyfen","time_label":"Save time not recorded"}, true)
+	hud.set_journey_models({"recovery":previous,"continue":previous})
+	_check(preview.text.contains("Previous copy of Autosave") and preview.text.contains("Greyfen") and preview.text.contains("Save time not recorded") and not preview.text.contains("Manual save"), "Refreshing a backup changes the recovery preview and removes the superseded manual comparison")
+	recover.pressed.emit()
+	for frame in 3: await process_frame
+	_check(selections.size() == 2 and selections.back() == previous.selection, "The refreshed recovery action emits the exact previewed backup selection once")
+	hud.set_display_metrics({"width":1280,"height":720,"coarse_pointer":false})
+	hud.apply_accessibility({"subtitle_scale":1.0})
+	hud.set_input_device("keyboard")
+	for frame in 8: await process_frame
+	_check(hud.state._journey_card.is_visible_in_tree() and hud.state._journey_card.text.contains("Greyfen") and preview.text == "The road keeps its dead.", "Desktop defeat keeps the full selected journey card and original prose")
+	hud.set_display_metrics({"width":667,"height":375,"coarse_pointer":true})
+	hud.set_journey_models({"recovery":{"available":false,"reason":"No readable checkpoint for this journey."}})
+	for frame in 8: await process_frame
+	_check(recover.disabled and preview.text == "No readable checkpoint for this journey." and not _button(hud,"saved_journeys").disabled, "A missing checkpoint explains what happened and leaves Saved Journeys available")
 
 func _run() -> void:
 	_cast_checks()

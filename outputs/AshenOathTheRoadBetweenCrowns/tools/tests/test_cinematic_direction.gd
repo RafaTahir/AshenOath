@@ -10,6 +10,7 @@ const Story = preload("res://scripts/story_state.gd")
 const Scenes = preload("res://scripts/views/novel/novel_scenes.gd")
 const Area = preload("res://scripts/interactable.gd")
 const Settings = preload("res://scripts/settings_manager.gd")
+const Crow = preload("res://scripts/views/novel/painted_crow.gd")
 
 class Player extends CharacterBody3D:
 	var can_control := true
@@ -36,6 +37,11 @@ class Host extends Node:
 	var quests := preload("res://scripts/quest_manager.gd").new()
 	var story_save_pending := false
 	var writes := 0
+	func _resume_game() -> void:
+		get_tree().paused = false
+		get_viewport().disable_3d = false
+		audio.set_game_paused(false)
+		input_router.set_gameplay_context()
 	func _persist_story_action() -> void:
 		if story_save_pending: writes += 1
 		story_save_pending = false
@@ -164,6 +170,7 @@ func _run() -> void:
 	await process_frame
 	await _touch_and_safety()
 	await _station_handoff()
+	await _painted_crow()
 	game.free()
 	settings.free()
 	await process_frame
@@ -334,6 +341,81 @@ func _station_handoff() -> void:
 			if film != null: film.skip()
 		await process_frame
 	_check(game.writes == 2, "Exactly the two completed actions requested a durable save")
+
+func _painted_crow() -> void:
+	var desktop := {"width":1280, "height":720, "revision":20}
+	var short_screen := {"width":568, "height":320, "inset_left":18, "inset_right":12, "inset_bottom":8, "coarse_pointer":true, "revision":21}
+	game.hud.state._display_metrics = desktop
+	_check(Crow.present(game), "The prologue opens from a new novel journey")
+	var card := game.get_node("PaintedCrowMemory") as Crow
+	await process_frame
+	var usual := card.subtitle.get_theme_font_size("font_size")
+	settings.settings["subtitle_background_opacity"] = 0.25
+	settings.changed.emit(settings.settings)
+	_check(is_equal_approx(card.backdrop.bg_color.a, 0.25), "The opening uses the chosen subtitle backdrop")
+	settings.settings["subtitle_scale"] = 1.5
+	settings.settings["high_contrast"] = true
+	settings.changed.emit(settings.settings)
+	await process_frame
+	_check(card.subtitle.get_theme_font_size("font_size") == roundi(usual * 1.5) and card.backdrop.bg_color.a > 0.95, "The opening honors large captions and high contrast immediately")
+	await _crow_still("desktop")
+	game.hud.state._display_metrics = short_screen
+	if not OS.get_environment("ASHEN_CROW_CAPTURE_DIR").is_empty():
+		root.size = Vector2i(568, 320)
+	for index in Crow.CAPTIONS.size():
+		await process_frame
+		await process_frame
+		var metrics := Crow.Layout.resolve(root.get_visible_rect().size, short_screen, 1.5, "touch")
+		var safe: Rect2 = metrics.safe_rect
+		_check(card.cursor == index and card.subtitle.text == Crow.CAPTIONS[index][1] and card.next.text == Crow.VERBS[index], "The authored caption and action stay together on card %d" % index)
+		_check(card.subtitle.get_theme_font_size("font_size") == metrics.fonts.body and card.next.get_theme_font_size("font_size") == metrics.fonts.button, "Card %d keeps the chosen short-screen font sizes" % index)
+		_check(safe.encloses(card.reader.get_global_rect()) and safe.encloses(card.next.get_global_rect()) and safe.encloses(card.skip.get_global_rect()) and not card.reader.get_global_rect().intersects(card.next.get_global_rect()), "Card %d keeps its caption and actions inside the inset screen" % index)
+		_check(card.image.size.y >= safe.size.y * 0.2 and not card.image.get_global_rect().intersects(card.reader.get_global_rect()), "Card %d leaves the crow visible beside its text" % index)
+		_check(not card.reader.get_v_scroll_bar().visible and card.reader.get_global_rect().encloses(card.subtitle.get_global_rect()), "Card %d displays its complete large caption in short landscape" % index)
+		if index == 2:
+			await _crow_still("short")
+			var portrait := {"width":320, "height":568, "coarse_pointer":true, "revision":22}
+			game.hud.state._display_metrics = portrait
+			if not OS.get_environment("ASHEN_CROW_CAPTURE_DIR").is_empty():
+				root.size = Vector2i(320, 568)
+			await process_frame
+			await process_frame
+			_check(card.reader.get_v_scroll_bar().visible, "Rotation exposes a scrollable reader for the longest card")
+			var rotated_safe: Rect2 = Crow.Layout.resolve(root.get_visible_rect().size, portrait, 1.5, "touch").safe_rect
+			_check(rotated_safe.encloses(card.next.get_global_rect()) and rotated_safe.encloses(card.skip.get_global_rect()) and rotated_safe.encloses(card.reader.get_global_rect()), "The caption and both actions stay reachable after a live rotation")
+			_joy(JOY_BUTTON_DPAD_DOWN)
+			_check(card.reader.scroll_vertical > 0, "The D-pad reads further into the caption without advancing the story")
+			for line in 12: _key(KEY_DOWN)
+			await process_frame
+			_check(card.reader.scroll_vertical > 0 and card.subtitle.get_global_rect().end.y <= card.reader.get_global_rect().end.y + 1, "Directional input reveals the final line at the same reading size")
+			_check(root.gui_get_focus_owner() == card.next and card.cursor == index, "Reading the remaining lines keeps Advance focused on this card")
+			game.hud.state._display_metrics = short_screen
+			if not OS.get_environment("ASHEN_CROW_CAPTURE_DIR").is_empty():
+				root.size = Vector2i(568, 320)
+			await process_frame
+			await process_frame
+		if index % 2 == 0: _key(KEY_ENTER)
+		else: _joy(JOY_BUTTON_A)
+	await process_frame
+	_check(game.story_state.get_flag("novel_prologue_presentation") == "witnessed" and not paused and game.input_router.is_gameplay_context(), "Keyboard and controller can finish the entire memory and return to Greyfen")
+	game.story_state.set_flag("novel_prologue_closed", false)
+	game.story_state.set_flag("novel_prologue_cursor", 0)
+	Crow.present(game)
+	card = game.get_node("PaintedCrowMemory") as Crow
+	await process_frame
+	_key(KEY_RIGHT)
+	_check(root.gui_get_focus_owner() == card.skip, "The second action stays reachable after reflow")
+	_key(KEY_ENTER)
+	await process_frame
+	_check(game.story_state.get_flag("novel_prologue_presentation") == "skipped" and not paused, "Continue to Greyfen preserves the skip receipt")
+
+func _crow_still(id: String) -> void:
+	var directory := OS.get_environment("ASHEN_CROW_CAPTURE_DIR")
+	if directory.is_empty(): return
+	await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	image.resize(root.size.x, root.size.y, Image.INTERPOLATE_LANCZOS)
+	_check(image.save_png(directory.path_join(id + ".png")) == OK, "Capture " + id)
 
 func _active() -> Direction:
 	return layer.get_node_or_null("CinematicDirection") as Direction

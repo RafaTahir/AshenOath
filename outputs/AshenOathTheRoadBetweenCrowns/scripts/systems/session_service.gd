@@ -2,6 +2,7 @@ extends "res://scripts/systems/game_bindings.gd"
 ## Owns session operations; configure() injects dependencies.
 signal session_started()
 
+const Handoff = preload("res://scripts/core/session_handoff.gd")
 var _quit_pending := false
 
 func _gameplay_script(id: String) -> Script:
@@ -67,7 +68,7 @@ func _prepare_opening_after_menu_render() -> void:
 		JavaScriptBridge.eval("window.dispatchEvent(new CustomEvent('ashen-oath-ui-ready'));", false)
 	opening_startup_metrics["loading_view_ready_ms"] = Time.get_ticks_msec()
 	await _host.get_tree().process_frame
-	if resource_shutdown_prepared or game_started or _journey_load_pending(): return
+	if resource_shutdown_prepared or game_started or new_game_start_pending or _journey_load_pending(): return
 	if not bool(hud._journey_models.get("continue", {}).get("available", false)):
 		_on_launch_accepted()
 		return
@@ -348,7 +349,11 @@ func _ensure_gameplay_runtime() -> void:
 	boss_defs = _read_json("res://data/bosses.json")
 
 func _new_game() -> void:
-	if game_started or new_game_start_pending or zone_transition_pending or zone_load_request_pending or _journey_load_pending():
+	if resource_shutdown_prepared or new_game_start_pending or zone_transition_pending or zone_load_request_pending or _journey_load_pending():
+		return
+	if game_started:
+		if is_instance_valid(player) and player.health_component.dead and hud.active_menu in ["death", "main"]:
+			Handoff.restart_after_defeat(_host)
 		return
 	var received_usec := Time.get_ticks_usec()
 	opening_startup_metrics["new_game_input_received_ms"] = float(received_usec) / 1000.0
@@ -436,23 +441,8 @@ func _handle_quit_request() -> void:
 		return
 	_quit_pending = true
 	var tree := _host.get_tree()
-	tree.paused = true
-	_host.prepare_resource_shutdown()
-	# Cancellation must resume loading coroutines before their services die.
-	# Retired render hierarchies keep their existing frame-grace ownership.
-	for frame in range(ZoneResidencyService.ZONE_RETIRE_FRAMES + 2):
-		await tree.process_frame
-	var deadline := Time.get_ticks_msec() + 5000
-	while pending_zone_retirements > 0 and Time.get_ticks_msec() < deadline:
-		await tree.process_frame
-	var retirement_failed := pending_zone_retirements > 0
-	if retirement_failed:
-		push_error("Native shutdown: zone retirement did not finish")
-	_host.finalize_resource_shutdown()
-	for frame in range(3):
-		await tree.process_frame
-	RenderingServer.force_sync()
-	tree.quit(1 if retirement_failed else 0)
+	var clean := await Handoff.retire(_host)
+	tree.quit(0 if clean else 1)
 
 func _read_json(path: String):
 	if not FileAccess.file_exists(path):

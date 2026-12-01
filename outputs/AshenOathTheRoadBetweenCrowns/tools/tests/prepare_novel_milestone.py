@@ -1,4 +1,11 @@
-"""Prepare one isolated chapter boundary for the rendered novel milestone driver."""
+"""Prepare an isolated boundary for the rendered milestone driver.
+
+For example, from the project directory on Linux:
+
+    python3 tools/tests/prepare_novel_milestone.py black_dog_relocated /tmp/guardian-replay
+    XDG_DATA_HOME=/tmp/guardian-replay/user ASHEN_NOVEL_EVIDENCE=/tmp/guardian-replay \
+        godot --path . --script res://tools/tests/verify_novel_milestone.gd
+"""
 import argparse
 import json
 import sys
@@ -26,6 +33,30 @@ CASES = {
 }
 
 
+GUARDIAN_CASES = ("relocated", "supervised", "killed", "legacy_spared", "legacy_hidden", "legacy_killed", "legacy_conflict")
+for guardian_case in GUARDIAN_CASES:
+    CASES["black_dog_" + guardian_case] = ("lantern_crossing", "greyfen", "main_teeth_in_rain",
+                                           "fight_bog_wretch", [10.9, 1, -12.0])
+
+
+def prepare_guardian_report(case, flags, quests, objectives):
+    quest = "side_black_dog"
+    flags.update(black_dog_sheepfold_inspected=True, black_dog_bandit_camp_inspected=True,
+                 black_dog_bandits_resolved=True)
+    quests["unlocked"][quest] = True
+    if case.startswith("legacy_"):
+        # Records before guardian_plan cannot locate a spared or hidden guardian.
+        # Mixed saves retain their explicit plan alongside the older description.
+        flags["black_dog_fate"] = "hidden" if case == "legacy_conflict" else case.removeprefix("legacy_")
+        if case == "legacy_conflict":
+            flags["guardian_plan"] = "supervised"
+        quests["completed"][quest] = True
+        quests["completed_objectives"][quest] = {row["id"]: True for row in objectives}
+    else:
+        quests["active"][quest] = {"objectives": [dict(row, done=row["id"] == "find_dog") for row in objectives]}
+        quests["completed_objectives"][quest] = {"find_dog": True}
+
+
 def prepare(case, output):
     source, sector, chapter, objective, position = CASES[case]
     payload, _ = build_seed(source)
@@ -45,6 +76,8 @@ def prepare(case, output):
                                       if key in quests["completed"]}
     flags = payload["story_state"]["flags"]
     flags.update(novel_edition=1, novel_prologue_closed=True)
+    if case.startswith("black_dog_"):
+        prepare_guardian_report(case.removeprefix("black_dog_"), flags, quests, definitions["side_black_dog"]["objectives"])
     if case in ("willow_graves_greyfen", "willow_graves_legacy"):
         flags["novel_step_willow_frame"] = 4
     if case == "siv_crossing":
