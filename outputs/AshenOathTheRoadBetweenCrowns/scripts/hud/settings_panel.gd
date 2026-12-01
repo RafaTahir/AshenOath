@@ -107,6 +107,7 @@ func _settings_entries(s: Dictionary) -> Array:
 		{"label": "Reduce Flashes    %s" % _on_off(bool(s.get("flash_reduction", false))), "action": "flash_reduction"},
 		{"label": "Blood Effects     %s" % _on_off(bool(s.get("blood_effects", true))), "action": "blood_effects"},
 		{"label": "Camera Shake      %d%%" % int(round(float(s.get("camera_shake", 1.0)) * 100.0)), "action": "camera_shake"},
+		{"label": "Assisted work alignment    %s" % _on_off(bool(s.get("assisted_work", false))), "action": "assisted_work"},
 		{"label": "Reduced Motion    %s" % _on_off(bool(s.get("reduced_motion", false))), "action": "reduced_motion"},
 		{"label": "High Contrast     %s" % _on_off(bool(s.get("high_contrast", false))), "action": "high_contrast"},
 		{"label": "Control Layout    %s" % str(s.get("control_preset", "standard")).replace("_", " ").capitalize(), "action": "control_preset"}

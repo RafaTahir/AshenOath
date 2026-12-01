@@ -13,7 +13,7 @@ static func resolve(scene_id: String, beat_index: int, phase: String, state: Nod
 			match [beat_index, phase]:
 				[0, "before"]:
 					shots = [_cut("MillFloor", "pair", 4.4, "The wheelkeeper is still under the gallery.", "wood_contact"),
-						_cut("LoadedHand", "insert", 3.8, "Tor has both hands under the sill.")]
+						_cut("LoadedHand", "insert", 3.8, "Tor’s right hand still grips the wheelkeeper’s belt.")]
 				[1, "before"]:
 					shots = [_cut("LooseGrip", "insert", 4.8, "His left hand stays open."),
 						_cut("Cratewood", "insert", 3.9, "Two strips of cratewood. Linen already unwound.", "wood_contact"),

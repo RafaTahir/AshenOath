@@ -47,6 +47,7 @@ const DEFAULT_SETTINGS := {
 	"camera_shake": 1.0,
 	"reduced_motion": false,
 	"high_contrast": false,
+	"assisted_work": false,
 	"control_preset": "standard",
 }
 
@@ -56,7 +57,7 @@ const OPTION_GROUPS := {
 	"Play": ["difficulty", "targeting_assist", "block_mode", "sprint_mode"],
 	"Controls": ["control_preset", "touch_controls", "touch_aim_mode", "gamepad_vibration", "pause_on_focus_loss"],
 	"Camera": ["mouse_sensitivity", "gamepad_look_sensitivity", "touch_look_sensitivity", "invert_y", "camera_shake"],
-	"Accessibility": ["subtitle_scale", "subtitle_background_opacity", "subtitle_speaker_names", "high_contrast", "reduced_motion", "flash_reduction", "blood_effects"],
+	"Accessibility": ["assisted_work", "subtitle_scale", "subtitle_background_opacity", "subtitle_speaker_names", "high_contrast", "reduced_motion", "flash_reduction", "blood_effects"],
 	"Audio": ["master_volume", "music_volume", "sfx_volume", "voice_volume"],
 	"Display": ["quality_preset", "shadow_quality", "vsync", "fullscreen"],
 }
@@ -419,7 +420,7 @@ func cycle_accessibility(action: String) -> bool:
 	match action:
 		"subtitle_background_opacity":
 			settings[action] = _cycle_float(float(settings.get(action, 0.55)), [0.0, 0.25, 0.55, 0.75, 0.92, 1.0])
-		"subtitle_speaker_names", "flash_reduction", "targeting_assist":
+		"assisted_work", "subtitle_speaker_names", "flash_reduction", "targeting_assist":
 			settings[action] = not bool(settings.get(action, false))
 		"block_mode", "sprint_mode", "touch_aim_mode":
 			settings[action] = "toggle" if str(settings.get(action, "hold")) == "hold" else "hold"

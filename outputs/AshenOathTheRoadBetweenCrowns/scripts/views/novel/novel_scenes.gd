@@ -15,6 +15,8 @@ var turns: Dictionary = {}
 var pending: Dictionary = {}
 var menu: Dictionary = {}
 var generation := 0
+const ManualWork = preload("res://scripts/views/novel/field_work.gd")
+var manual_work: ManualWork
 var elapsed := 0.0
 var work_start := Vector3.ZERO
 var refresh_queued := false
@@ -294,6 +296,11 @@ func _begin_work(key: String, index: int, area: Node3D, option: Dictionary) -> v
 	pending = {"key":key,"index":index,"area":weakref(area),"option":option}
 	work_start = game.player.global_position
 	elapsed = 0.0
+	if beat.has("work_steps"):
+		manual_work = ManualWork.new()
+		add_child(manual_work)
+		manual_work.begin(self,area,beat)
+		return
 	if float(beat.get("seconds",0)) <= 0:
 		_finish()
 		return
@@ -320,6 +327,7 @@ func _physics_process(delta: float) -> void:
 	if not _valid(pending.key,pending.index,area) or game.player.global_position.distance_to(work_start) > 0.55:
 		cancel()
 		return
+	if manual_work != null: return
 	elapsed += delta
 	if pending.key=="refusal_book" and turns[pending.key].beat.get("mechanic","")=="pry":
 		Tableau.loosen_chest(area.get_node_or_null("Workpiece"),elapsed/float(turns[pending.key].beat.seconds))
@@ -328,7 +336,13 @@ func _physics_process(delta: float) -> void:
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_PAUSED, NOTIFICATION_EXIT_TREE, NOTIFICATION_APPLICATION_FOCUS_OUT]: cancel()
 
+func work_is_current(site: Node3D) -> bool:
+	return not pending.is_empty() and not get_tree().paused and _valid(pending.key,pending.index,site)
+
 func cancel() -> void:
+	if manual_work != null:
+		manual_work.close()
+		manual_work = null
 	if pending.is_empty(): return
 	if pending.key=="refusal_book":
 		var station: Node3D = pending.area.get_ref()

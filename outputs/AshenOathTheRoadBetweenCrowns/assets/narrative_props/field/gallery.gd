@@ -37,7 +37,9 @@ func set_beat(index: int) -> void:
 		0:
 			_actor("wheelkeeper", "generic_villager_01", "supported", Vector3(.90,.235,-.60), Vector3(0,0,-1))
 			var tor := _actor("blacksmith_tor", "blacksmith_tor", "brace_load", Vector3(-.40,0,-1.08), Vector3(.15,0,-.99))
-			_hand(tor, "LeftHand", Vector3(-.38,1.13,-1.369))
+			var nera := _actor("saga_nera", "saga_nera", "work", Vector3(-.75,0,.60), Vector3(.1,0,-1))
+			_hand(nera, "RightHand", Vector3(-.65,.97,.26))
+			_hand(tor, "LeftHand", Vector3(-.60,.64,-.92))
 			_hand(tor, "RightHand", Vector3(-.03,1.01,-1.369))
 		1:
 			var tor := _actor("blacksmith_tor", "blacksmith_tor", "seated", Vector3(-.05,.49,-1.21), Vector3(.12,0,.99))
@@ -64,10 +66,14 @@ func set_work(progress: float) -> void:
 	load_mesh.rotation.z = deg_to_rad(angle)
 	if beat == 0:
 		var tor := get_node("Actors/blacksmith_tor") as Marker3D
-		for hand in ["LeftHand", "RightHand"]:
-			var along := .85 if hand == "LeftHand" else 1.13
-			var contact: Vector3 = HINGE + Basis(Vector3.BACK, deg_to_rad(angle)) * Vector3(along,-.144,.15)
-			tor.get_node(hand).position = tor.transform.affine_inverse() * contact
+		var keeper := get_node("Actors/wheelkeeper") as Marker3D
+		var nera := get_node("Actors/saga_nera") as Marker3D
+		var drawn := smoothstep(0.56,1.0,progress)
+		keeper.position = Vector3(.36,.12,-.93).lerp(Vector3(.20,.23,-.18),drawn)
+		tor.position = Vector3(-.40,0,-1.08).lerp(Vector3(-.46,.12,-.32),drawn)
+		nera.position.z = lerpf(.68,.26,smoothstep(.48,.78,progress))
+		tor.get_node("RightHand").position = tor.transform.affine_inverse() * (keeper.position + Vector3(-.19,.76,.04))
+		tor.get_node("LeftHand").position = tor.transform.affine_inverse() * (tor.position + Vector3(-.20,.64,.16))
 
 func _actor(id: String, role: String, pose: String, at: Vector3, forward: Vector3) -> ActorMark:
 	var marker := ActorMark.new()

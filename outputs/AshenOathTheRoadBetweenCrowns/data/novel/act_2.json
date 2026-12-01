@@ -352,9 +352,30 @@
             5.4
           ],
           "object": "sill",
-          "prompt": "Hold the fallen sill off the wheelkeeper",
+          "prompt": "Reach Tor from the upper step",
           "seconds": 2.4,
-          "result": "The wheelkeeper rolls clear. Tor lets go with his left hand and cannot close it again."
+          "result": "Nera takes your coat. Together you draw both men onto the step. Tor opens his right hand at last. His left wrist has changed shape.",
+          "mechanic": "field_work",
+          "work_steps": [
+            {
+              "cue": "Tor’s right fist is hooked in the wheelkeeper’s belt. His left arm hangs loose above the stone.",
+              "left": "Take his forearm",
+              "right": "Reach under his arm",
+              "use": "Take the weight",
+              "support": 1,
+              "ready": "Your shoulder fits beneath Tor’s arm. His right hand stays on the belt.",
+              "warning": "Tor flinches. His broken wrist cannot take the load."
+            },
+            {
+              "cue": "Your boots slide on the upper step. Nera reaches down behind you.",
+              "left": "Lean back into Nera",
+              "right": "Pull from the edge",
+              "use": "Draw both men clear",
+              "support": -1,
+              "ready": "Nera has your coat. You feel the pull carried up through all three of you.",
+              "warning": "Grit runs under your boots. Nera’s hand is still out of reach."
+            }
+          ]
         },
         {
           "zone": "old_mill",
@@ -379,7 +400,19 @@
           "object": "pin",
           "prompt": "Mark the sill to Tor’s right-hand measurement",
           "seconds": 2,
-          "result": "Another pair of hands does the cutting. His mark still governs the fit."
+          "result": "Another pair of hands does the cutting. His mark still governs the fit.",
+          "mechanic": "field_work",
+          "work_steps": [
+            {
+              "cue": "Tor lays his right thumb against the square edge. The split end has sprung out of line.",
+              "left": "Follow his thumb",
+              "right": "Follow the split",
+              "use": "Scribe the sill",
+              "support": -1,
+              "ready": "The square sits flat beneath his thumb. Tor nods to Nera.",
+              "warning": "The split moves under the point. Tor keeps his thumb on the sound edge."
+            }
+          ]
         }
       ]
     },
