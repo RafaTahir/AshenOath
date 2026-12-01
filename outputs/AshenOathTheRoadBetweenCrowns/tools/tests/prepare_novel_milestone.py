@@ -10,11 +10,17 @@ from prepare_community_acceptance_seeds import build_seed
 from run_full_campaign_acceptance import chapter_ids
 
 CASES = {
+    "willow_frame": ("lantern_crossing", "wychwood", "main_teeth_in_rain", "fight_bog_wretch", [7.1, 1, -2.4]),
+    # Continue at the last station in either released representation of the cemetery.
+    "willow_graves_greyfen": ("lantern_crossing", "greyfen", "main_teeth_in_rain", "fight_bog_wretch", [-1.1, 1, -5.3]),
+    "willow_graves_legacy": ("lantern_crossing", "cemetery", "main_teeth_in_rain", "fight_bog_wretch", [-1.8, 1, 10.1]),
     "siv_crossing": ("seeded_departure_ferry", "lantern_reach", "main_hart_remembers", "hear_testimony", [0.4, 1, 2.5]),
     "tor_wrist": ("lantern_crossing", "old_mill", "main_ash_at_the_mill", "mill_encounter", [2.7, 1, 7.3]),
     "seals": ("hearth_distributed", "record_hall", "main_blood_under_stone", "recover_ledger", [-3.4, 1, 6.6]),
     "dry_floor": ("hearth_distributed", "hearthward", "main_house_many_names", "reach_hearthward", [3.5, 1, 4.6]),
-    "old_gate_memory": ("seeded_departure_ferry", "hart_glade", "main_hart_remembers", "enter_glade", [-2.3, 1, -3.7]),
+    # Begin on the clear southwest approach to the living Hart. The player
+    # still has to use the Hart, ask for the road, and earn every memory beat.
+    "old_gate_memory": ("seeded_departure_ferry", "hart_glade", "main_hart_remembers", "enter_glade", [-0.742462, 1, -8.257538]),
     "omitted_return": ("hearth_distributed", "hearthward", "main_house_many_names", "reach_hearthward", [-1.3, 1, 6.6]),
     "spring_open_road": ("seeded_departure_ferry", "hearthward", "main_hart_remembers", "enter_glade", [-2.8, 1, 8.8]),
 }
@@ -39,6 +45,8 @@ def prepare(case, output):
                                       if key in quests["completed"]}
     flags = payload["story_state"]["flags"]
     flags.update(novel_edition=1, novel_prologue_closed=True)
+    if case in ("willow_graves_greyfen", "willow_graves_legacy"):
+        flags["novel_step_willow_frame"] = 4
     if case == "siv_crossing":
         flags.update(final_covenant="open_road", covenant_ritual_started=True, covenant_ritual_step=3,
                      open_road_households=["water_carrier","quality_sweeper"], open_road_named_roster=[],
@@ -62,7 +70,8 @@ def prepare(case, output):
         quests["completed_objectives"][chapter] = {row["id"]: True for row in definitions[chapter]["objectives"] if not row.get("optional")}
     payload["acceptance_fixture"] = {"synthetic": True, "case": case, "proof": "boundary only"}
     output.mkdir(parents=True, exist_ok=False)
-    save_dir = output / "user/Godot/app_userdata/Ashen Oath- The Road Between Crowns"
+    data_directory = "godot" if sys.platform.startswith("linux") else "Godot"
+    save_dir = output / "user" / data_directory / "app_userdata/Ashen Oath- The Road Between Crowns"
     save_dir.mkdir(parents=True)
     (save_dir / "ashen_oath_save.json").write_text(json.dumps(payload), encoding="utf8")
     (output / "scene.txt").write_text(case, encoding="utf8")

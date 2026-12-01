@@ -107,3 +107,10 @@ static func _position(value: Array) -> Vector3:
 func _cohort_motion(velocity: Vector3) -> void:
 	for driver: Node in cohort_drivers:
 		if is_instance_valid(driver): driver.set_locomotion_motion(velocity,true)
+
+func _present_rescue_landing(leg: int) -> void:
+	if leg not in [1, 2, 3]: return
+	var layer := game.zone_root.get_node_or_null("StoryActivities/NovelScenes") as Node
+	var ferry := game.zone_root.get_node_or_null(FERRY_PATH) as Node3D
+	if layer != null and ferry != null:
+		preload("res://scripts/views/novel/cinematic_direction.gd").play(layer, "open_road_ferry", leg, "after", ferry)

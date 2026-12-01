@@ -51,9 +51,25 @@ func _run() -> void:
 					options += 1
 					check_gates(choice.get("when",{}),quests.quest_defs)
 				state.set_flag("novel_step_"+str(scene.id),i)
-				var route := Scenes.route(state,"novel_"+str(scene.id))
+				var route := Scenes.route(state,"novel_"+str(scene.id),quests,beat.zone)
 				expect(route.get("next_action")==beat.prompt and route.get("destination_zone")==beat.zone,"guidance "+str(scene.id)+" "+str(i))
 				steps += 1
+	var grave: Dictionary = ids.willow_frame.beats.back()
+	var district := Scenes.resolve_beat(grave, state, quests, "willow_frame", "greyfen")
+	expect(district.zone == "greyfen" and district.at == [13.25,8.65] and district.set == grave.set, "Greyfen’s local court receives the original burial receipt")
+	expect(Scenes.resolve_beat(grave, state, quests, "willow_frame", "cemetery") == grave, "a standalone cemetery save keeps the original grave")
+	expect(Scenes.route(state,"novel_willow_frame",quests,"wychwood").destination_zone == "greyfen", "the road points new journeys to the reachable cemetery district")
+	var packs := preload("res://scripts/core/novel/field_pack_requirements.gd")
+	for sector: String in ["greyfen", "cemetery"]:
+		expect("novel_field_willow" in packs.for_zone(sector,{"novel_edition":1,"novel_step_willow_frame":4},{}), "the grave field art mounts on Continue in " + sector)
+	var legacy_flags := {"campaign_revision":2, "novel_edition":1, "novel_step_willow_frame":4}
+	var old := {"version":14, "zone":"cemetery", "world_sector":"cemetery", "player_position":[0,1,10], "story_state":{"flags":legacy_flags}, "quests":{"active":{"main_teeth_in_rain":{}}}}
+	var restored := Codec.migrate(old)
+	expect(restored.world_sector == "greyfen" and restored.world_position == Fields._local_to_world(restored.player_position,"greyfen") and restored.story_state.flags == legacy_flags, "legacy Willow Continue relocates the unfinished work without minting a receipt")
+	expect(Codec.migrate(restored).player_position == restored.player_position, "a second Continue retains the new location")
+	for flags: Dictionary in [{"campaign_revision":1},{"campaign_revision":2,"novel_edition":1,"novel_step_willow_frame":3},{"campaign_revision":2,"novel_edition":1,"novel_step_willow_frame":5,"novel_oren_buried":true}]:
+		old.story_state.flags = flags
+		expect(Codec.migrate(old).world_sector == "cemetery", "unrelated cemetery saves preserve their destination")
 	var witnesses: Array = ids.two_pass.beats
 	expect(str(witnesses[0].line).contains("Feel the second one bite?") and witnesses[0].reply == "Ease the tension and take back the wire", "Tor presents and returns the two-pass wire")
 	expect(str(witnesses[1].line).contains("off his fingers") and str(witnesses[1].result).contains("You take the handle"), "Anwen holds and returns the brush")
@@ -93,6 +109,7 @@ func _run() -> void:
 	expect(first.sections[1].body != late.sections[1].body,"wire interpretation changes only with later proof")
 	check_cart_accounts()
 	check_witness_props()
+	check_hart_invitation(ids.hart_invitation)
 	for ending: String in ["witness","mercy","duty","ash","concord","open_road"]:
 		var spring: Dictionary=ids.get("spring_"+ending,{})
 		expect(not spring.is_empty() and spring.when.flags.final_covenant==ending and spring.when.flags.final_choice_completed==true,"spring gates on enacted "+ending)
@@ -107,6 +124,49 @@ func check_gates(gates: Dictionary,defs: Dictionary) -> void:
 		expect(defs.has(quest),"existing quest gate "+quest)
 	for pair: Array in gates.get("objectives",[]):
 		expect(defs.has(pair[0]) and defs[pair[0]].objectives.any(func(o):return o.id==pair[1]),"existing objective "+str(pair))
+
+func check_hart_invitation(scene: Dictionary) -> void:
+	var state := Story.new()
+	state.set_flag("campaign_revision", Revision.EXPANDED)
+	state.set_flag("novel_edition", 1)
+	state.set_flag("community_keeper_consent", {"anwen":true, "nera":true, "vale":true})
+	state.set_flag("community_route_ready", true)
+	state.set_flag("community_refuge_ready", true)
+	var quests := Quest.new()
+	quests.load_quests("res://data/quests.json")
+	quests.configure_campaign_revision(Revision.EXPANDED, true)
+	quests.completed["main_ash_at_the_mill"] = true
+	for id: String in Revision.NEW_CHAPTERS:
+		quests.completed[id] = true
+	var dialogue := Dialogue.new()
+	dialogue.setup(state, quests)
+	dialogue.load_dialogue("res://data/campaign_dialogue.json")
+	var content := dialogue.get_dialogue("white_hart")
+	var covenants: Array = content.actions.duplicate(true)
+	expect(covenants.map(func(action): return action.ending) == ["expose","free","bind","kill","share","depart"], "all six earned covenant choices are offered")
+	var layer := Scenes.new()
+	var actor := preload("res://scripts/interactable.gd").new()
+	actor.setup("white_hart", "dialogue", "")
+	layer.invitations(actor, content)
+	expect(content.actions == covenants, "unavailable road leaves all Hart choices in order")
+	layer.turns[scene.id] = {"beat":scene.beats[0], "index":0}
+	actor.setup("mira", "dialogue", "")
+	layer.invitations(actor, content)
+	expect(content.actions == covenants, "the road is offered only by the living Hart")
+	actor.setup("white_hart", "dialogue", "")
+	var before := state.save_state()
+	layer.invitations(actor, content)
+	expect(content.actions[0] == {"type":"novel_visit", "label":scene.beats[0].prompt, "id":scene.id, "index":0, "source":actor.get_instance_id()}, "the optional road precedes a covenant commitment")
+	expect(content.actions.slice(1) == covenants and state.save_state() == before, "opening the invitation list preserves every commitment and story receipt")
+	layer.turns.clear()
+	content = dialogue.get_dialogue("white_hart")
+	layer.invitations(actor, content)
+	expect(content.actions == covenants, "a consumed invitation leaves the six covenant choices intact")
+	actor.free()
+	layer.free()
+	dialogue.free()
+	quests.free()
+	state.free()
 
 func check_cart_accounts() -> void:
 	var state := Story.new()

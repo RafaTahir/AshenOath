@@ -1,38 +1,38 @@
 {
   "schema_version": 2,
-  "generated_at_utc": "2026-11-30T18:51:46.6676486Z",
-  "build_id": "broken-cart-mint-review",
-  "generated_from_commit": "2f784b2ec00173cd9bdaf7c036bf50b77b287a36",
+  "generated_at_utc": "2026-12-01T03:37:22.3294001Z",
+  "build_id": "story-cinematics-mint-ce45c148",
+  "generated_from_commit": "ce45c1481887e4e3bf49d391408aef1f325a2d27",
   "source_dirty": true,
-  "artifact_directory": "/media/linux/AshenOath-Mint/broken-cart-review/.release-gate/broken-cart-web/runtime-packs",
+  "artifact_directory": "/media/linux/AshenOath-Mint/campaign-cinematic-review/.release-gate/cinematics/runtime-packs",
   "artifacts_are_external": true,
   "max_deployment_bytes": 268435456,
   "deployment_policy_id": "vercel-git-256mib-v1",
-  "total_bytes": 179109680,
+  "total_bytes": 178850948,
   "packs": [
     {
       "id": "base",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack Base",
       "artifact": "base.pck",
-      "bytes": 5965444,
-      "sha256": "454ae09da187140b85aa952b402e6f918c1f4724ebdab794d3490a81de7aaf47",
+      "bytes": 5967588,
+      "sha256": "816089df3f2fb250b61875383574b65286eacc1a6c1753bc035c862eac01f0e7",
       "status": "candidate_external",
       "log": "logs/pack-base.stdout.log"
     },
     {
       "id": "opening",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack Opening",
       "artifact": "opening.pck",
-      "bytes": 29999428,
-      "sha256": "e18e36d26afce3762eaa1d5051e3c3354d5c029de9a7f4155b8f45b71b8bcb9c",
+      "bytes": 29738248,
+      "sha256": "0bdd6462b6698bc1d81ff0c9aeaf5a4930c9ff4f50d1e4556ce193fe7c471ba2",
       "status": "candidate_external",
       "log": "logs/pack-opening.stdout.log"
     },
     {
       "id": "campaign",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack Campaign",
       "artifact": "campaign.pck",
       "bytes": 7449336,
@@ -42,7 +42,7 @@
     },
     {
       "id": "characters",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack Characters",
       "artifact": "characters.pck",
       "bytes": 56528,
@@ -52,7 +52,7 @@
     },
     {
       "id": "monsters",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack Monsters",
       "artifact": "monsters.pck",
       "bytes": 148220,
@@ -62,7 +62,7 @@
     },
     {
       "id": "audio",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack Audio",
       "artifact": "audio.pck",
       "bytes": 21122816,
@@ -72,17 +72,17 @@
     },
     {
       "id": "adjacent",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack Adjacent",
       "artifact": "adjacent.pck",
       "bytes": 3524368,
-      "sha256": "d1eb52fb2ab82653c4d0b2e72ad4881a57a06827f19077a6b27f39f7caefa47e",
+      "sha256": "f80f255be50a777eeba8c9eb97a14b7f8730f513a8a4ffd45d435e31ca5dec21",
       "status": "candidate_external",
       "log": "logs/pack-adjacent.stdout.log"
     },
     {
       "id": "quality_materials",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack Quality Materials",
       "artifact": "quality_materials.pck",
       "bytes": 7172164,
@@ -92,7 +92,7 @@
     },
     {
       "id": "actor_c01",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_c01",
       "artifact": "actor_c01.pck",
       "bytes": 4824064,
@@ -102,7 +102,7 @@
     },
     {
       "id": "actor_c02",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_c02",
       "artifact": "actor_c02.pck",
       "bytes": 2046144,
@@ -112,7 +112,7 @@
     },
     {
       "id": "actor_c03",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_c03",
       "artifact": "actor_c03.pck",
       "bytes": 1945824,
@@ -122,7 +122,7 @@
     },
     {
       "id": "actor_c04",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_c04",
       "artifact": "actor_c04.pck",
       "bytes": 1967664,
@@ -132,7 +132,7 @@
     },
     {
       "id": "actor_c05",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_c05",
       "artifact": "actor_c05.pck",
       "bytes": 3213716,
@@ -142,7 +142,7 @@
     },
     {
       "id": "actor_c06",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_c06",
       "artifact": "actor_c06.pck",
       "bytes": 2166344,
@@ -152,7 +152,7 @@
     },
     {
       "id": "actor_c07",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_c07",
       "artifact": "actor_c07.pck",
       "bytes": 2426516,
@@ -162,7 +162,7 @@
     },
     {
       "id": "actor_c08",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_c08",
       "artifact": "actor_c08.pck",
       "bytes": 2128784,
@@ -172,7 +172,7 @@
     },
     {
       "id": "actor_c09",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_c09",
       "artifact": "actor_c09.pck",
       "bytes": 2037804,
@@ -182,7 +182,7 @@
     },
     {
       "id": "actor_c10",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_c10",
       "artifact": "actor_c10.pck",
       "bytes": 2221784,
@@ -192,7 +192,7 @@
     },
     {
       "id": "actor_c11",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_c11",
       "artifact": "actor_c11.pck",
       "bytes": 1983164,
@@ -202,7 +202,7 @@
     },
     {
       "id": "actor_c12",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_c12",
       "artifact": "actor_c12.pck",
       "bytes": 1931920,
@@ -212,7 +212,7 @@
     },
     {
       "id": "actor_m01",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_m01",
       "artifact": "actor_m01.pck",
       "bytes": 1512504,
@@ -222,7 +222,7 @@
     },
     {
       "id": "actor_m02",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_m02",
       "artifact": "actor_m02.pck",
       "bytes": 4149784,
@@ -232,7 +232,7 @@
     },
     {
       "id": "actor_m03",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_m03",
       "artifact": "actor_m03.pck",
       "bytes": 1002860,
@@ -242,7 +242,7 @@
     },
     {
       "id": "actor_m04",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_m04",
       "artifact": "actor_m04.pck",
       "bytes": 1623232,
@@ -252,7 +252,7 @@
     },
     {
       "id": "actor_m05",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_m05",
       "artifact": "actor_m05.pck",
       "bytes": 1100400,
@@ -262,7 +262,7 @@
     },
     {
       "id": "actor_m06",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_m06",
       "artifact": "actor_m06.pck",
       "bytes": 2104008,
@@ -272,7 +272,7 @@
     },
     {
       "id": "actor_m07",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_m07",
       "artifact": "actor_m07.pck",
       "bytes": 1655028,
@@ -282,7 +282,7 @@
     },
     {
       "id": "actor_m08",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_m08",
       "artifact": "actor_m08.pck",
       "bytes": 1233108,
@@ -292,7 +292,7 @@
     },
     {
       "id": "actor_m09",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_m09",
       "artifact": "actor_m09.pck",
       "bytes": 1026372,
@@ -302,7 +302,7 @@
     },
     {
       "id": "actor_m10",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_m10",
       "artifact": "actor_m10.pck",
       "bytes": 945236,
@@ -312,7 +312,7 @@
     },
     {
       "id": "actor_m11",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_m11",
       "artifact": "actor_m11.pck",
       "bytes": 1105844,
@@ -322,7 +322,7 @@
     },
     {
       "id": "actor_m12",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_m12",
       "artifact": "actor_m12.pck",
       "bytes": 964900,
@@ -332,7 +332,7 @@
     },
     {
       "id": "actor_m13",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_m13",
       "artifact": "actor_m13.pck",
       "bytes": 2044484,
@@ -342,7 +342,7 @@
     },
     {
       "id": "actor_m14",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_m14",
       "artifact": "actor_m14.pck",
       "bytes": 1140452,
@@ -352,7 +352,7 @@
     },
     {
       "id": "actor_m15",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_m15",
       "artifact": "actor_m15.pck",
       "bytes": 3984432,
@@ -362,7 +362,7 @@
     },
     {
       "id": "actor_m16",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_m16",
       "artifact": "actor_m16.pck",
       "bytes": 1108996,
@@ -372,7 +372,7 @@
     },
     {
       "id": "actor_m17",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_m17",
       "artifact": "actor_m17.pck",
       "bytes": 1491732,
@@ -382,7 +382,7 @@
     },
     {
       "id": "actor_m18",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_m18",
       "artifact": "actor_m18.pck",
       "bytes": 1229860,
@@ -392,7 +392,7 @@
     },
     {
       "id": "actor_m19",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_m19",
       "artifact": "actor_m19.pck",
       "bytes": 1627480,
@@ -402,7 +402,7 @@
     },
     {
       "id": "actor_m20",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_m20",
       "artifact": "actor_m20.pck",
       "bytes": 1648356,
@@ -412,7 +412,7 @@
     },
     {
       "id": "actor_p01",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_p01",
       "artifact": "actor_p01.pck",
       "bytes": 2331968,
@@ -422,7 +422,7 @@
     },
     {
       "id": "actor_shared",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack actor_shared",
       "artifact": "actor_shared.pck",
       "bytes": 5928656,
@@ -432,7 +432,7 @@
     },
     {
       "id": "leisure",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack Leisure",
       "artifact": "leisure.pck",
       "bytes": 210356,
@@ -442,17 +442,17 @@
     },
     {
       "id": "community",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack community",
       "artifact": "community.pck",
-      "bytes": 240748,
-      "sha256": "d753f4c6a375c59fc102aca30ff058f29ca0cfa99a445fb00b7b498e9c13b5df",
+      "bytes": 241052,
+      "sha256": "716bdde06fb747464b8ebcde74f6caab0849c6404063ae74d9725238ff47268f",
       "status": "candidate_external",
       "log": "logs/pack-community.stdout.log"
     },
     {
       "id": "community_voice",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack community_voice",
       "artifact": "community_voice.pck",
       "bytes": 5078892,
@@ -462,7 +462,7 @@
     },
     {
       "id": "living_cast_voice",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack living_cast_voice",
       "artifact": "living_cast_voice.pck",
       "bytes": 8545604,
@@ -472,7 +472,7 @@
     },
     {
       "id": "masonry",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack Masonry",
       "artifact": "masonry.pck",
       "bytes": 18953564,
@@ -482,42 +482,42 @@
     },
     {
       "id": "novel_field_willow",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack novel_field_willow",
       "artifact": "novel_field_willow.pck",
       "bytes": 404428,
-      "sha256": "8f3283d8c2dce1fc2cea99210db2cdbc5686fbc5bfe690938bf33b8d78e350a9",
+      "sha256": "dfc154b9ea241b5386226fadb45e0452474ee7d39fa228d33f37a6fd2cf4c594",
       "status": "candidate_external",
       "log": "logs/pack-novel_field_willow.stdout.log"
     },
     {
       "id": "novel_field_gallery",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack novel_field_gallery",
       "artifact": "novel_field_gallery.pck",
       "bytes": 173832,
-      "sha256": "1cec0f92baad85643c6b23845b2432328aafd9a6717b8531116ac462dd5f48fb",
+      "sha256": "d57186e7e577d973aa9776e3d369b3c92d7d7afc6b11c5d476077eb9f9e7f17f",
       "status": "candidate_external",
       "log": "logs/pack-novel_field_gallery.stdout.log"
     },
     {
       "id": "novel_field_culvert",
-      "version": "broken-cart-mint-review",
+      "version": "story-cinematics-mint-ce45c148",
       "preset": "Runtime Pack novel_field_culvert",
       "artifact": "novel_field_culvert.pck",
       "bytes": 210532,
-      "sha256": "c147c338ccae5ccce332548cc3634e4bba693e1c1556aa626e329ee3719ad709",
+      "sha256": "fcc6c551e0ca906ad225bfcc7ee9335fd3c2c7c4071d8796b94f2f6620313cbc",
       "status": "candidate_external",
       "log": "logs/pack-novel_field_culvert.stdout.log"
     }
   ],
   "errors": [],
   "selected_web_export": {
-    "build_id": "broken-cart-mint-review",
-    "artifact_directory": "/media/linux/AshenOath-Mint/broken-cart-review/.release-gate/broken-cart-web/export",
-    "generated_from_commit": "2f784b2ec00173cd9bdaf7c036bf50b77b287a36",
-    "artifacts_total_bytes": 181615896,
-    "root_pck_sha256": "309d784a68d50a0ae1c46a497f6c581ab46e3c5c2abfed49a07e9f1d77d4de44",
+    "build_id": "story-cinematics-mint-ce45c148",
+    "artifact_directory": "/media/linux/AshenOath-Mint/campaign-cinematic-review/.release-gate/cinematics/export",
+    "generated_from_commit": "ce45c1481887e4e3bf49d391408aef1f325a2d27",
+    "artifacts_total_bytes": 181591283,
+    "root_pck_sha256": "1b79aba7640c3e064fd20788f2b6b500eec473484060faa6a42be3fb20259315",
     "note": "Selected export uses gzip transport; native pack records describe decoded build artifacts."
   }
 }

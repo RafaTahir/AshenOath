@@ -28,7 +28,7 @@ static func for_zone(zone: String, flags: Dictionary, completed: Dictionary) -> 
 		packs.append("actor_m02") # Wychwood Stalker, shared with the existing hunt.
 
 	var willow := int(flags.get("novel_step_willow_frame",0))
-	if (zone == "wychwood" and willow < 3) or willow in [2,3] or (zone == "cemetery" and willow == 4):
+	if (zone == "wychwood" and willow < 3) or willow in [2,3] or (zone in ["greyfen","cemetery"] and willow == 4):
 		packs.append("novel_field_willow")
 
 	var gallery := int(flags.get("novel_step_tor_wrist",0))

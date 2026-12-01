@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 from partition_novel_pack import (
-    COMMUNITY_BOOT_SCRIPT, DEPARTURE_RULES, FIELD_PACK_PATHS, FIELD_VIEW_DEPENDENCIES,
+    COMMUNITY_BOOT_SCRIPT, DEPARTURE_RULES, DIRECTION_PROVIDERS, FIELD_PACK_PATHS, FIELD_VIEW_DEPENDENCIES,
     TYPED_FIELD_RUNTIME, partition_novel_pack,
 )
 from runtime_pack_validation import require_valid_pack_graph
@@ -18,6 +18,21 @@ PROJECT = Path(__file__).resolve().parents[1]
 
 
 class NovelPack(unittest.TestCase):
+    def test_dynamic_scene_directions_have_a_playable_owner(self):
+        sections = {"Web Browser": "web", "Runtime Pack Opening": "opening", "Runtime Pack Campaign": "campaign"}
+        config = {section: {} for section in sections.values()}
+        manifest = {"pack_presets": {"opening": "Runtime Pack Opening"}, "packs": {"opening": {}}}
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory)
+            for path in DIRECTION_PROVIDERS:
+                (project / path).parent.mkdir(parents=True, exist_ok=True)
+                (project / path).touch()
+            partition_novel_pack(project, config, sections, manifest)
+        for path in DIRECTION_PROVIDERS:
+            self.assertIn("res://" + path, selected_files(config["opening"]))
+            for other in ("web", "campaign"):
+                self.assertIn(path, filters(config[other], "exclude_filter"))
+
     def test_boot_preload_moves_rules_to_root_and_leaves_community_data_deferred(self):
         resource = "res://" + COMMUNITY_BOOT_SCRIPT
         data = "data/community_campaign.json"

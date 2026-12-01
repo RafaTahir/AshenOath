@@ -3,6 +3,7 @@ extends Node
 ## Installed by the published sector's StoryActivityDirector. Scene progress
 ## belongs to StoryState so a discarded sector can reconstruct unfinished work.
 const Edition = preload("res://scripts/core/novel/novel_campaign.gd")
+const Direction = preload("res://scripts/views/novel/cinematic_direction.gd")
 const Tableau = preload("res://scripts/builders/novel/tabletop.gd")
 const LAYER := "NovelScenes"
 static var books: Dictionary = {}
@@ -56,7 +57,7 @@ static func _book(act: int) -> Array:
 		books[act] = parsed.scenes
 	return books[act]
 
-static func route(state: Node, objective: String, quests: Node = null) -> Dictionary:
+static func route(state: Node, objective: String, quests: Node = null, sector: String = "") -> Dictionary:
 	if state == null or not objective.begins_with("novel_"): return {}
 	var id := objective.trim_prefix("novel_")
 	for act in range(1,5):
@@ -64,7 +65,7 @@ static func route(state: Node, objective: String, quests: Node = null) -> Dictio
 			if str(scene.id) != id: continue
 			var index := int(state.get_flag("novel_step_"+id,0))
 			if index < 0 or index >= scene.beats.size(): return {}
-			var beat := resolve_beat(scene.beats[index],state,quests)
+			var beat := resolve_beat(scene.beats[index],state,quests,id,sector)
 			return {"destination_zone":beat.zone,"destination_name":str(beat.zone).replace("_"," ").capitalize(),"next_action":beat.prompt,"target_ids":[beat.get("actor","novel_"+id+"_"+str(index))],"route_hint":str(beat.get("place",scene.title)),"pinpoint":true}
 	return {}
 
@@ -86,7 +87,7 @@ func refresh() -> void:
 			if not quest.is_empty() and not game.quests.is_active(quest): continue
 			var index := int(game.story_state.get_flag("novel_step_" + str(scene.id), 0))
 			if index < 0 or index >= scene.beats.size(): continue
-			var beat := resolve_beat(scene.beats[index],game.story_state,game.quests)
+			var beat := resolve_beat(scene.beats[index],game.story_state,game.quests,scene.id,zone)
 			if beat.zone != zone or not _allows(scene.get("when", {})) or not _allows(beat.get("when", {})): continue
 			var key := str(scene.id)
 			turns[key] = {"scene":scene, "index":index, "beat":beat}
@@ -103,7 +104,11 @@ func refresh() -> void:
 	preload("res://scripts/views/novel/field_performances.gd").project(self)
 	preload("res://scripts/views/novel/west_bank_encounter.gd").project(self)
 
-static func resolve_beat(base: Dictionary, state: Node, quests: Node) -> Dictionary:
+static func resolve_beat(base: Dictionary, state: Node, quests: Node, scene_id: String = "", sector: String = "") -> Dictionary:
+	# Fresh journeys walk to Greyfen’s cemetery court. A save in the former
+	# standalone sector keeps its original grave, model and receipt.
+	if scene_id == "willow_frame" and base.zone == "cemetery" and sector != "cemetery":
+		return base.merged({"zone":"greyfen", "at":preload("res://scripts/cemetery_staging.gd").WILLOW_FAMILY_GRAVES, "place":"Greyfen cemetery"}, true)
 	for variant: Dictionary in base.get("variants",[]):
 		if matches_rule(variant.get("when",{}),state,quests):
 			var resolved := base.merged(variant,true)
@@ -157,17 +162,20 @@ func invitations(area: Node3D, content: Dictionary) -> void:
 	for key: String in turns:
 		var turn: Dictionary = turns[key]
 		if str(turn.beat.get("actor", "")) == _actor_id(area):
-			content.actions.append({"type":"novel_visit","label":turn.beat.prompt,"id":key,"index":turn.index,"source":area.get_instance_id()})
+			var position: int = 0 if key == "hart_invitation" else content.actions.size()
+			content.actions.insert(position, {"type":"novel_visit","label":turn.beat.prompt,"id":key,"index":turn.index,"source":area.get_instance_id()})
 
 func _valid(key: String, index: int, area: Node3D) -> bool:
-	if not is_instance_valid(area) or not is_instance_valid(game.player) or not turns.has(key): return false
+	if not is_instance_valid(area) or area.is_queued_for_deletion() or not is_instance_valid(game.player) or not turns.has(key): return false
+	if not game.player.can_control or game.player.transition_locked or game.player.health_component.dead: return false
+	if game.zone_load_request_pending or not game.pending_player_restore.is_empty() or game._journey_load_pending(): return false
 	var turn: Dictionary = turns[key]
 	if game.zone_transition_pending or game.current_zone_id != zone or owner_director.get_parent() != game.zone_root or not game.zone_root.is_ancestor_of(area): return false
 	var required := Edition.owning_quest(key)
 	if not required.is_empty() and not game.quests.is_active(required): return false
 	if not area.is_visible_in_tree() or not area.is_interaction_enabled() or game.player.global_position.distance_to(area.global_position) > 3.6 or game._story_has_active_combat(): return false
 	if index != int(game.story_state.get_flag("novel_step_"+key,0)) or index != turn.index or not _allows(turn.scene.get("when", {})) or not _allows(turn.beat.get("when", {})): return false
-	if resolve_beat(turn.scene.beats[index],game.story_state,game.quests) != turn.beat: return false
+	if resolve_beat(turn.scene.beats[index],game.story_state,game.quests,key,zone) != turn.beat: return false
 	if turn.beat.has("actor"): return _actor_id(area) == str(turn.beat.actor)
 	return stations.get("novel_%s_%d"%[key,index]) == area
 
@@ -189,6 +197,14 @@ static func choose(host: Node, action: Dictionary) -> void:
 	else: host._resume_game()
 
 func activate(key: String, index: int, area: Node3D) -> void:
+	if not _valid(key,index,area) or not pending.is_empty() or get_node_or_null("CinematicDirection") != null: return
+	var source: WeakRef = weakref(area)
+	if not Direction.play(self, key, index, "before", area, _activate_after.bind(key, index, source)):
+		_activate_after(key, index, source)
+
+func _activate_after(key: String, index: int, source: WeakRef) -> void:
+	if not is_inside_tree() or is_queued_for_deletion() or not is_instance_valid(game) or game.get_tree().paused or not game.input_router.is_gameplay_context(): return
+	var area := source.get_ref() as Node3D
 	if not _valid(key,index,area) or not pending.is_empty(): return
 	var beat: Dictionary = turns[key].beat
 	var choices: Array = beat.get("choices", [])
@@ -301,7 +317,7 @@ func _physics_process(delta: float) -> void:
 	if alarm_count > 0: alarm_silence += delta
 	if pending.is_empty(): return
 	var area: Node3D = pending.area.get_ref()
-	if not _valid(pending.key,pending.index,area) or not game.player.can_control or game.player.global_position.distance_to(work_start) > 0.55:
+	if not _valid(pending.key,pending.index,area) or game.player.global_position.distance_to(work_start) > 0.55:
 		cancel()
 		return
 	elapsed += delta
@@ -341,3 +357,4 @@ func _finish() -> void:
 	if turns.has(request.key):
 		words += "  " + str(turns[request.key].beat.prompt) + "."
 	if words != "": game.hud.set_guidance_hint(words,7.0)
+	Direction.play(self, request.key, request.index, "after", request.area.get_ref())

@@ -35,6 +35,7 @@ class Driver extends Node:
 	var current_state := "idle"
 	var stopped_actions := 0
 	var dead := false
+	var story_dialogue_active := false
 	var distance_suspended := false
 	func get_visible_forward() -> Vector3: return -(get_parent() as Node3D).global_basis.z
 	func set_distance_suspended(_suspended: bool) -> void: pass
@@ -91,6 +92,7 @@ func _run() -> void:
 	_verify_temporary_restore(false)
 	_verify_temporary_restore(true)
 	_verify_regional_only()
+	_verify_off_shift_performance()
 	_verify_timed_handoff()
 	_verify_work_contact_lifecycle()
 	OS.remove_logger(error_log)
@@ -122,6 +124,38 @@ func _add_driver(actor: Node3D) -> void:
 	var driver := Driver.new()
 	driver.name = "CharacterAnimationDriver"
 	actor.add_child(driver)
+
+func _verify_off_shift_performance() -> void:
+	_check(CastProfile.load_region_life("hearthward", "res://data/community_cast_life.json"), "Load Hearthward’s authored shift data")
+	var host := Host.new()
+	host.current_zone_id = "hearthward"
+	root.add_child(host)
+	var nera := Node3D.new()
+	nera.name = "saga_nera"
+	nera.process_mode = Node.PROCESS_MODE_DISABLED
+	nera.hide()
+	host.zone_root.add_child(nera)
+	_add_driver(nera)
+	CastProfile.register_actor(host.zone_root, nera, "saga_nera")
+	var life := Life.new()
+	life.set_meta("staged_population", true)
+	host.zone_root.add_child(life)
+	life.configure(host, "balanced", true)
+	var presence = preload("res://scripts/character_presence.gd")
+	_check(presence.claim(nera, "work", life.get_instance_id()), "The off-shift resident accepts temporary staging")
+	nera.show()
+	life.enroll_region()
+	_check(not nera.has_meta("locomotion_owner") and life.actors.is_empty(), "A protected shot never starts a new shift")
+	_check(life._world_actor("saga_nera").is_empty() and not nera.has_meta("locomotion_owner"), "Lazy dialogue lookup also leaves the staged resident off shift")
+	presence.release(nera, "work", life.get_instance_id())
+	nera.hide()
+	life.enroll_region()
+	_check(not nera.visible and nera.process_mode == Node.PROCESS_MODE_DISABLED and not nera.has_meta("locomotion_owner"), "After staging, the resident remains off shift")
+	nera.process_mode = Node.PROCESS_MODE_INHERIT
+	nera.show()
+	life.enroll_region()
+	_check(str(nera.get_meta("locomotion_owner","")) == "greyfen_life" and life.actors.size() == 1 and life.actors[0].node == nera, "The next genuine shift enrolls the same resident")
+	_dispose({"life":life,"host":host})
 
 func _verify_promotion() -> void:
 	var fixture := _fixture()

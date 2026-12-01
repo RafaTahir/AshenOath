@@ -83,6 +83,23 @@ static func _normalize_position(raw_position: Variant, zone: String) -> Array:
 		result.append(value)
 	return result
 
+static func _restore_pending_willow_grave(data: Dictionary) -> void:
+	var flags: Dictionary = data.story_state.flags
+	if data.world_sector != "cemetery" or flags.get("novel_edition") != 1 or flags.get("novel_step_willow_frame") != 4: return
+	if flags.get("novel_oren_buried", false) or flags.get("novel_done_willow_frame", false) or not data.quests.active.has("main_teeth_in_rain"): return
+	# The old cemetery sector no longer has a standalone playable composition.
+	# Continue on the approach to the same unfinished work in the Greyfen district.
+	var grave: Array = preload("res://scripts/cemetery_staging.gd").WILLOW_FAMILY_GRAVES
+	var position := [grave[0], 1.0, float(grave[1]) - 1.2]
+	data.zone = "greyfen"
+	data.world_sector = "greyfen"
+	data.player_position = position
+	data.world_position = _local_to_world(position, "greyfen")
+	data.quest_presentation.zone_id = "greyfen"
+	data.quests.tracker_context_zone = "greyfen"
+	data.seamless_world.current_sector = "greyfen"
+	data.seamless_world.last_world_position = data.world_position.duplicate()
+
 static func _default_position(zone: String) -> Array:
 	var defaults := {
 		"greyfen": [0.0, 1.0, 7.0],

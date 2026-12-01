@@ -95,6 +95,7 @@ func _run() -> void:
 	if _add_kael():
 		await _willow()
 		await _gallery()
+		_check_off_shift()
 		await _culvert()
 		await _spring_chair()
 	if is_instance_valid(zone):
@@ -293,14 +294,41 @@ func _willow() -> void:
 
 func _gallery() -> void:
 	_stage_region("old_mill")
+	var worker := _actor("", "blacksmith_tor", "blacksmith_tor")
+	if worker.is_empty(): return
+	var body: Node3D = worker.area
+	body.position = Vector3(6, 0, 1)
+	var alias_area := Area.new()
+	alias_area.setup("saga_dain", "dialogue", "Speak with Tor")
+	zone.add_child(alias_area)
+	alias_area.position = body.position + Vector3(0.25, 0, -0.12)
+	var original_body := body.transform
+	var original_alias := alias_area.transform
+	services.player.write_presentation_tag(alias_area, &"saga_actor_instance", body.get_instance_id())
+	Profiles.register_actor(zone, alias_area, "saga_dain")
 	_stage_beat("tor_wrist", 0)
 	if not await _observe_state("Gallery before shoring", ["blacksmith_tor", "wheelkeeper"]):
 		return
+	_check(field.leases.blacksmith_tor.actor == body and Profiles.registered_actor(zone, "blacksmith_tor") == alias_area,
+		"The mill borrows the escort body through its registered dialogue interaction")
+	_check(alias_area.global_position.is_equal_approx(body.global_position), "Tor's dialogue follows the working body")
 	var tor_mark: Marker3D = field.leases.blacksmith_tor.mark
+	story.set_flag("mill_escort_started", true)
+	field._reconcile_people()
+	_check(not field.leases.has("blacksmith_tor") and body.transform.is_equal_approx(original_body),
+		"Starting the escort returns Tor to his existing route")
+	story.set_flag("mill_escort_started", false)
+	worker.driver.novel_injury = &"preexisting_wrist"
+	field._reconcile_people()
+	_check(field.leases.has("blacksmith_tor") and worker.driver.novel_injury == &"preexisting_wrist",
+		"An existing injury remains with the borrowed body")
 	services.danger = true
 	field._reconcile_people()
 	await _settle()
-	_check(field.leases.is_empty(), "Combat releases the mill performers")
+	_check(field.leases.is_empty() and worker.driver.novel_injury == &"preexisting_wrist", "Combat returns the mill performers with their prior injuries")
+	worker.driver.novel_injury = &""
+	_check(body.transform.is_equal_approx(original_body) and alias_area.transform.is_equal_approx(original_alias),
+		"The escort body and offset interaction return to their original places")
 	services.danger = false
 	services.player.global_position = tor_mark.global_position
 	field._reconcile_people()
@@ -319,7 +347,37 @@ func _gallery() -> void:
 	layer.turns.clear()
 	_refresh_field()
 	await _settle()
-	_check(field.leases.is_empty() and field.get_child_count() == 0, "Mill scene releases the temporary actors")
+	_check(field.leases.is_empty() and field.get_child_count() == 0, "Mill scene releases its performers")
+	_check(worker.driver.novel_injury == &"" and worker.driver.skeleton.find_child("TorLeftWristBrace", true, false) == null,
+		"The escort actor resumes its prior injury presentation")
+	_check(alias_area.is_interaction_enabled() and body.transform.is_equal_approx(original_body) and alias_area.transform.is_equal_approx(original_alias),
+		"The original dialogue remains available at its original offset")
+
+func _check_off_shift() -> void:
+	_stage_region("hearthward")
+	var nera := _actor("saga_nera", "saga_nera", "saga_nera")
+	if nera.is_empty(): return
+	var home: Area = nera.area
+	Profiles.register_actor(zone, home, "saga_nera")
+	home.position = Vector3(7, 0, 5)
+	home.hide()
+	home.process_mode = Node.PROCESS_MODE_DISABLED
+	home.set_interaction_enabled(false)
+	var mark := Fields.ActorMark.new()
+	layer.add_child(mark)
+	mark.pose = "seated"
+	var cast := Fields.Artist.new()
+	_check(not cast.take(services, zone, mark, "saga_nera", "saga_nera"), "Ordinary field work respects the hidden shift")
+	var old_clock: Dictionary = nera.driver.capture_clock()
+	_check(cast.take(services, zone, mark, "saga_nera", "saga_nera", {}, true), "The authored conversation can borrow an off-shift resident")
+	_check(home.is_visible_in_tree() and not home.interaction_enabled and nera.driver.skeleton.can_process(),
+		"The seated character can animate while her ordinary work interaction remains closed")
+	cast.release()
+	_check(not home.visible and home.position.is_equal_approx(Vector3(7, 0, 5)) and not nera.driver.skeleton.can_process() and nera.driver.capture_clock() == old_clock,
+		"The original shift visibility, location and animation state return")
+	services.player.write_presentation_tag(home, &"locomotion_owner", "relief_escort")
+	_check(not Fields.Artist.new().take(services, zone, mark, "saga_nera", "saga_nera", {}, true),
+		"The scene yields when a traveling escort owns the hidden resident")
 
 func _culvert() -> void:
 	_stage_region("marsh_crossing")

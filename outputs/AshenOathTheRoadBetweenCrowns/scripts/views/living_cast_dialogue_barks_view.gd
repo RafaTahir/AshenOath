@@ -219,7 +219,7 @@ func _world_actor(id: String) -> Dictionary:
 		var node: Variant = _life.CastProfile.registered_actor(_life.host.zone_root, actor_name)
 		if node == null:
 			node = _life.host.zone_root.find_child(actor_name, true, false) as Node3D
-		if not is_instance_valid(node) or not node.is_visible_in_tree() or str(_life.read_tag(node, "locomotion_owner", "")) not in ["", "greyfen_life"]: continue
+		if not _life.living_cast_population_view.can_enroll(node) or str(_life.read_tag(node, "locomotion_owner", "")) not in ["", "greyfen_life"]: continue
 		var driver: Variant = node.find_child("CharacterAnimationDriver", true, false)
 		if driver == null: continue
 		var entry: Variant = _life._make_entry(id, node, [node.global_position], 0.62, driver, true)

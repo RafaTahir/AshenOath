@@ -2,6 +2,11 @@ extends RefCounted
 var _life: Node
 func _init(life: Node) -> void:
 	_life = life
+func can_enroll(node: Node3D) -> bool:
+	if not is_instance_valid(node) or not node.is_visible_in_tree(): return false
+	# An off-shift resident can be visible solely for a protected story shot.
+	return node.process_mode != Node.PROCESS_MODE_DISABLED or not _life.Presence.has_protected_owner(node)
+
 func enroll_region() -> void:
 	preload("res://scripts/living_cast_stations.gd").ensure_region(_life.host)
 	var zone_id: Variant = str(_life.host.current_zone_id)
@@ -13,8 +18,7 @@ func enroll_region() -> void:
 		var node: Variant = _life.CastProfile.registered_actor(_life.host.zone_root, id)
 		if node == null:
 			node = _life.host.zone_root.find_child(str(definition.get("actor", id)), true, false) as Node3D
-		if not is_instance_valid(node) or not node.visible:
-			continue
+		if not can_enroll(node): continue
 		var existing: Dictionary = {}
 		for candidate: Dictionary in _life.actors:
 			if candidate.node == node:

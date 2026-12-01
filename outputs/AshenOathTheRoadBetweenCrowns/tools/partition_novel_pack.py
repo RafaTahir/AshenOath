@@ -21,6 +21,12 @@ DEPARTURE_RULES = "scripts/core/novel/departure_rules.gd"
 COMMUNITY_BOOT_SCRIPT = "scripts/community_campaign.gd"
 PROP_CATALOG = PROP_DIRECTORY + "library.json"
 ACT_FILES = {f"{ACT_DIRECTORY}act_{act}.json" for act in range(1, 5)}
+# Resolved by scene ID after an interaction. Select these dynamic script roots
+# alongside the act books so a Continue in any playable sector can run them.
+DIRECTION_PROVIDERS = {
+    "scripts/views/novel/cinematic_signature_scenes.gd",
+    "scripts/views/novel/cinematic_short_scenes.gd",
+}
 # Exact closures of the five field scenes. Their textures are embedded in these
 # resources; the three orchestration scripts under scripts/novel remain in base.
 FIELD_PACK_FILES = {
@@ -116,6 +122,7 @@ def partition_novel_pack(project, config, sections, manifest):
         if path.is_file() and not path.relative_to(project).as_posix().startswith(FIELD_DIRECTORY)
     }
     catalog = {PROP_CATALOG} if (project / PROP_CATALOG).is_file() else set()
+    providers = {path for path in DIRECTION_PROVIDERS if (project / path).is_file()}
     other_novel_files = {
         path.relative_to(project).as_posix()
         for path in (project / ACT_DIRECTORY).rglob("*")
@@ -163,6 +170,8 @@ def partition_novel_pack(project, config, sections, manifest):
             # discovers their dependencies during export.
             includes.update(ACT_FILES | catalog)
             selected.update("res://" + path for path in props)
+            selected.update("res://" + path for path in providers)
+            excludes.difference_update(providers)
             excludes = {pattern for pattern in excludes if not (
                 _is_novel_path(pattern) and any(
                     _matches(path, pattern)
@@ -173,6 +182,9 @@ def partition_novel_pack(project, config, sections, manifest):
             excludes.add(FIELD_DIRECTORY + "*")
         else:
             excludes.update({ACT_DIRECTORY + "*", PROP_DIRECTORY + "*"})
+        if name != opening:
+            selected.difference_update("res://" + path for path in providers)
+            excludes.update(providers)
         # Supplemental packs depend on base for the shared scripts.
         if name in WEB_ROOT_PRESETS:
             selected.update(root_resources)

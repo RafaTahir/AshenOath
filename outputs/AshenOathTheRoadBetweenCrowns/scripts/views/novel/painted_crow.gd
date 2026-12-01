@@ -137,6 +137,8 @@ func _show_frame() -> void:
 		daylight.light_color = shot.light
 		daylight.light_energy = shot.energy
 		_place_token(seat, shot.form)
+		if cursor == 0 and is_instance_valid(token):
+			preload("res://scripts/views/novel/crow_eye_composition.gd").frame(camera, token.global_transform)
 	else:
 		push_error("Missing prologue setting: " + shot.setting)
 	title.text = CAPTIONS[cursor][0]

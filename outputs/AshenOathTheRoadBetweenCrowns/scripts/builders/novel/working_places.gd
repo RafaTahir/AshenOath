@@ -4,7 +4,8 @@ const Workpiece = preload("res://scripts/builders/novel/tabletop.gd")
 ## Physical results of completed work remain after the corresponding Use target
 ## retires. Each arrangement is created once per resident sector.
 const PLACES := {
-	"greyfen":[["novel_bell_custody","returned","bell_home",[-4.6,7.5],"elna_bell","returned"]],
+	"greyfen":[["novel_bell_custody","returned","bell_home",[-4.6,7.5],"elna_bell","returned"],
+		["novel_oren_buried",true,"family_graves",preload("res://scripts/cemetery_staging.gd").WILLOW_FAMILY_GRAVES,"grave_flowers",""]],
 	"record_hall":[["novel_hinge_open",true,"opened_refusal_chest",[-4.7,1.7],"pried_case",""]],
 	"cemetery":[["novel_oren_buried",true,"family_graves",[-2.2,7.4],"grave_flowers",""]],
 	"old_mill":[["novel_tor_braced",true,"measuring_bench",[-2.4,8.6],"work_bench",""]],

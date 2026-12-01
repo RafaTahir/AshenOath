@@ -49,6 +49,7 @@ static func _migrate(raw_data: Dictionary, target_version: int) -> Dictionary:
 	var presentation_zone := Fields._normalize_zone(str(presentation.get("zone_id", data.zone)))
 	presentation["zone_id"] = presentation_zone
 	data["quest_presentation"] = presentation
+	Fields._restore_pending_willow_grave(data)
 	if source_version < 3 and Fields._legacy_road_complete(data.quests):
 		var story: Dictionary = data.story_state
 		var flags: Dictionary = story.get("flags", {}) if typeof(story.get("flags", {})) == TYPE_DICTIONARY else {}

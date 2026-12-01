@@ -428,6 +428,7 @@ func _crossing_finished(rescue_leg: int = 0) -> void:
 		3: hint = "All seven are across. Count them ashore and help Anwen at the east landing."
 	game.hud.set_guidance_hint(hint,6.0)
 	refresh()
+	_present_rescue_landing(rescue_leg)
 
 func _record_crossing(route: String) -> bool:
 	if Ending.crossing_needed(game.story_state) and not _cohort_ready(): return false

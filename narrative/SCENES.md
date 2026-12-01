@@ -2,6 +2,21 @@
 
 The 114 rows follow the scene breaks in the supplied Markdown. Line numbers refer to that immutable copy. An owner identifies where an event, decision or consequence is represented. A row may share a playable encounter with its neighbors. The implementation ledger records which sequences have rendered input evidence.
 
+## Real-time direction
+
+The four longer sequences span the player's existing actions. Control returns between shots for walking, work, and decisions. The scene IDs below refer to the same quest and evidence owners listed in the chapter tables.
+
+| Chapters | Directed moments | Player handover |
+|---|---|---|
+| Prologue, 2, 4 | Sella's and Kael's close views share the crow's brass-eye composition. `two_doors` frames the two occupied doors and the bare ground. `loaned_bell` follows Elna's answer about the bell. | Turn the crow, carry the account, or act on the loan terms she agreed to. |
+| 8 | `willow_frame` follows the safety line, the tied shoes, both bearers and the shrine entrance. The final shot is available after checking the graves. | Match the shoes and carry the frame across the field. |
+| 10, 14, 16 | `tally_house` distinguishes the receipt from the added handwriting. In `tor_wrist` Tor goes from holding the sill in both hands to giving its width with his right. In `rook_schedule` serving continues through the admission. | Fit the splints, mark the sill, and put Rook's schedule in front of the crew. |
+| 21, 23–24, 26 | `culvert` follows the grip on the line. `seals` dates the closure and Edric's later instruction separately. `pear_and_broth` shows the two hatches. `omitted_return` returns to the space between Nera's seat and the road. | Control the rescue, compare the documents, and decide whether Kael corrects his report. |
+| 31–35 | `grain_lane` frames food collection and the speaking list. `old_gate_memory` follows the wheel, saucepan and bar as the player walks the old road. The Open Road ferry returns to its landing view after each of the three crossing receipts. | Stand or withdraw at the hearing, choose the covenant, and operate the crossing. |
+| Epilogue | The six spring scenes close on the public copy, private packet, watch meal, clean seed, living rota, or chair according to the enacted covenant. | Choose the six-month visit and perform that route's final task. |
+
+The other manuscript rows retain the playable conversations, work, journeys and encounters in the chapter tables below.
+
 ## Adaptation choices
 
 - The Greyfen shrine supplies Sella’s viewpoint. Kael must discover the evidence himself. Private scenes involving Rook are discovered through his admission and the crew’s handling of the schedule.

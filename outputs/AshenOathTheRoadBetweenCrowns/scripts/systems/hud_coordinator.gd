@@ -7,7 +7,7 @@ func route_notification(what: int) -> void:
 		input_router.reset_transient_input("focus_lost")
 		if is_instance_valid(player) and player.has_method("cancel_buffered_input"):
 			player.cancel_buffered_input("focus_lost")
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and game_started and settings != null:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and game_started and settings != null and (input_router == null or input_router.get_context() != "cinematic"):
 		if bool(settings.settings.get("pause_on_focus_loss", true)) and not _host.get_tree().paused:
 			_pause_game()
 

@@ -6,12 +6,20 @@ const Area = preload("res://scripts/interactable.gd")
 const Presentation = preload("res://scripts/character_presentation.gd")
 const ActorMark = preload("res://scripts/views/novel/field_actor_mark.gd")
 const AnimationDriver = preload("res://scripts/character_animation_driver.gd")
+const Injury = preload("res://scripts/views/novel_cast_injury_view.gd")
 const Pose = preload("res://scripts/views/novel/field_body_pose.gd")
 
 var actor: Node3D
 var driver: AnimationDriver
 var mark: ActorMark
 var relay: RemoteTransform3D
+var alias_area: Node3D
+var mill_escort_body := false
+var alias_rest_offset := Vector3.ZERO
+var alias_relay: RemoteTransform3D
+var alias_injury: Injury
+var revealed_resident := false
+var visual_process_mode := -1
 var pose: Pose
 var temporary := false
 var prior_transform := Transform3D.IDENTITY
@@ -38,13 +46,30 @@ static func request_missing_actor(game: Node, role: String, path: String, reques
 	requested[pack_id] = true
 	packs.request_pack(pack_id, 20)
 
-func take(game: Node, parent: Node3D, point: ActorMark, identity: String, role: String, requested: Dictionary = {}) -> bool:
+func take(game: Node, parent: Node3D, point: ActorMark, identity: String, role: String, requested: Dictionary = {}, allow_hidden_resident: bool = false) -> bool:
 	id = identity
 	mark = point
 	actor = resident(game.zone_root, id)
 	if actor != null:
-		if not actor.is_visible_in_tree() or Presence.has_protected_owner(actor) or actor.is_queued_for_deletion():
+		if actor.is_queued_for_deletion() or Presence.has_protected_owner(actor):
 			return false
+		# A saga interaction can register the identity while its body lives in a
+		# different branch. Borrow the same person that ordinary dialogue uses.
+		var body_id := int(game.player.read_presentation_tag(actor, &"saga_actor_instance", 0))
+		if body_id != 0:
+			if not actor.is_visible_in_tree() or not is_instance_id_valid(body_id): return false
+			var body := instance_from_id(body_id) as Node3D
+			if body == null or not game.zone_root.is_ancestor_of(body) or body.is_queued_for_deletion() or Presence.has_protected_owner(body): return false
+			mill_escort_body = game.player.read_presentation_tag(body, &"locomotion_owner", "") == "mill_escort"
+			if escort_has_priority(game): return false
+			alias_area = actor
+			alias_rest_offset = body.to_local(alias_area.global_position)
+			actor = body
+		if not actor.is_visible_in_tree():
+			var ancestor := actor.get_parent_node_3d()
+			if not allow_hidden_resident or actor.visible or (ancestor != null and not ancestor.is_visible_in_tree()): return false
+			if not str(game.player.read_presentation_tag(actor, &"locomotion_owner", "")).is_empty(): return false
+			revealed_resident = true
 		driver = actor.find_child("CharacterAnimationDriver", true, false) as AnimationDriver
 	else:
 		# Prepared native packs may mount after the beat is reconstructed.
@@ -76,12 +101,25 @@ func take(game: Node, parent: Node3D, point: ActorMark, identity: String, role: 
 	if not Presence.claim(actor, "work", get_instance_id()):
 		_discard_temporary()
 		return false
+	if alias_area != null:
+		if not Presence.claim(alias_area, "work", get_instance_id()):
+			Presence.release(actor, "work", get_instance_id())
+			return false
+		game.player.write_presentation_tag(alias_area, &"cast_work_cancel", _yield_to_dialogue)
 	game.player.write_presentation_tag(actor, &"cast_work_cancel", _yield_to_dialogue)
 	prior_transform = actor.transform
 	prior_clock = driver.capture_clock()
 	driver.set_distance_suspended(false)
 	driver.set_external_tick(false)
-	if temporary: actor.show()
+	if revealed_resident and actor.process_mode == Node.PROCESS_MODE_DISABLED:
+		# The shift owns the interaction. Wake only the animated character.
+		visual_process_mode = driver.character_root.process_mode
+		driver.character_root.process_mode = Node.PROCESS_MODE_PAUSABLE
+	if temporary or revealed_resident: actor.show()
+	if alias_area != null and id == "blacksmith_tor" and driver.novel_injury == &"" and not driver.has_node("NovelCastInjury"):
+		alias_injury = Injury.new()
+		driver.add_child(alias_injury)
+		alias_injury.setup(driver, game.story_state, Injury.FLAGS[id])
 	# Transform the actor only while this marker owns it. Its original parent,
 	# interaction registration and capsule remain in place throughout.
 	var facing: Vector3 = driver.get_visible_forward()
@@ -95,6 +133,13 @@ func take(game: Node, parent: Node3D, point: ActorMark, identity: String, role: 
 	relay.update_scale = false
 	relay.remote_path = relay.get_path_to(actor)
 	actor.global_transform = Transform3D(basis.scaled_local(actor.global_basis.get_scale()), point.global_position)
+	if alias_area != null:
+		alias_relay = RemoteTransform3D.new()
+		actor.add_child(alias_relay)
+		alias_relay.update_rotation = false
+		alias_relay.update_scale = false
+		alias_relay.remote_path = alias_relay.get_path_to(alias_area)
+		alias_area.global_position = actor.global_position
 	pose = Pose.new()
 	pose.name = "FieldContactPose"
 	driver.skeleton.add_child(pose)
@@ -105,6 +150,12 @@ func take(game: Node, parent: Node3D, point: ActorMark, identity: String, role: 
 			hidden.append(item)
 			item.hide()
 	return true
+
+func escort_has_priority(game: Node) -> bool:
+	return mill_escort_body and game.story_state.get_flag("mill_escort_started", false)
+
+func has_protected_subject() -> bool:
+	return (is_instance_valid(actor) and Presence.has_protected_owner(actor)) or (is_instance_valid(alias_area) and Presence.has_protected_owner(alias_area))
 
 func _yield_to_dialogue() -> void:
 	# A higher-priority owner can use this person at the spot where Kael spoke.
@@ -125,18 +176,29 @@ func follow_bearer(floor_y: float, delta: float) -> void:
 	last_foot = floor_point
 
 func detach() -> void:
+	if is_instance_valid(alias_relay):
+		alias_relay.remote_path = NodePath()
+		alias_relay.free()
+	if is_instance_valid(alias_injury):
+		alias_injury.free()
+		if is_instance_valid(driver):
+			driver.novel_injury = &""
+			Injury.TorPerformance.sync(driver, false)
 	if is_instance_valid(relay):
 		relay.remote_path = NodePath()
 		relay.free()
 	if is_instance_valid(pose):
 		pose.active = false
 		pose.free()
+	if is_instance_valid(alias_area): Presence.release(alias_area, "work", get_instance_id())
 	if not is_instance_valid(actor): return
 	Presence.release(actor, "work", get_instance_id())
 	for item in hidden:
 		if is_instance_valid(item): item.show()
 	hidden.clear()
 	if is_instance_valid(driver) and not prior_clock.is_empty():
+		if visual_process_mode >= 0 and is_instance_valid(driver.character_root):
+			driver.character_root.process_mode = visual_process_mode
 		driver.restore_clock(prior_clock)
 		prior_clock.clear()
 
@@ -145,8 +207,11 @@ func release() -> void:
 	if is_instance_valid(actor):
 		if temporary:
 			_discard_temporary()
-		elif not actor.is_queued_for_deletion() and not Presence.has_protected_owner(actor) and (not is_instance_valid(driver) or not driver.dead):
+		elif not actor.is_queued_for_deletion() and not has_protected_subject() and (not is_instance_valid(driver) or not driver.dead):
 			actor.transform = prior_transform
+			if revealed_resident: actor.hide()
+			if is_instance_valid(alias_area) and alias_area.is_inside_tree() and actor.is_inside_tree():
+				alias_area.global_position = actor.to_global(alias_rest_offset)
 	actor = null
 
 func _discard_temporary() -> void:

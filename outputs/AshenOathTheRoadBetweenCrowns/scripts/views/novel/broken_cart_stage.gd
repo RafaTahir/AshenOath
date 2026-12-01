@@ -93,6 +93,14 @@ func compose(step: int) -> void:
 		"tracks":
 			eye = Vector3(-0.21, 0.78, 2.65) if step == 0 else Vector3(0.06, 3.6, 2.51)
 			target = Vector3(0, 0.01, 0.36 if step == 0 else 0.04)
+	_camera.keep_aspect = Camera3D.KEEP_WIDTH
+	if _clue == "oren_token" and step == 1 and _subject.get_child_count() > 0:
+		# The recovered token settles into the same framing as Sella’s paint
+		# board. Frame its settled pose even while the thorn is being cut.
+		var end_pose := Transform3D(Basis.from_euler(Vector3(3, -29, 14) * PI / 180.0), Vector3(0, 0.143, 0))
+		var keepsake := _subject.get_child(0) as Node3D
+		preload("res://scripts/views/novel/crow_eye_composition.gd").frame(_camera, global_transform * end_pose * keepsake.transform)
+		return
 	_camera.position = eye
 	_camera.look_at(target)
 

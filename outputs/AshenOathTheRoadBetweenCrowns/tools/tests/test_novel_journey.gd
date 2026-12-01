@@ -8,10 +8,12 @@ const Scenes = preload("res://scripts/views/novel/novel_scenes.gd")
 const Revision = preload("res://scripts/campaign_revision.gd")
 const Codec = preload("res://scripts/models/save_payload_codec.gd")
 const Ending = preload("res://scripts/community_ending.gd")
+const Direction = preload("res://scripts/core/novel/cinematic_catalog.gd")
 var catalog: Dictionary = {}
 var failures: Array[String] = []
 var checks := 0
 var saves := 0
+var directed_seconds := {}
 
 func expect(ok: bool, description: String) -> void:
 	checks += 1
@@ -24,6 +26,10 @@ func _initialize() -> void:
 		for scene: Dictionary in Scenes._book(act): catalog[scene.id]=scene
 	for route: String in ["witness","mercy","duty","ash","concord","open_road"]:
 		replay(route,["mercy","ash","open_road"].has(route))
+	for id: String in ["willow_frame", "tor_wrist", "omitted_return", "old_gate_memory"]:
+		var duration := 0.0
+		for seconds: float in directed_seconds.get(id, {}).values(): duration += seconds
+		expect(duration >= 35.0 and duration <= 60.01, "%s has %.1f directed seconds across player actions" % [id, duration])
 	print("NOVEL JOURNEYS: 6 route projections, %d codec restores, %d checks, %d failures"%[saves,checks,failures.size()])
 	quit(0 if failures.is_empty() else 1)
 
@@ -41,9 +47,31 @@ func perform(id: String, quests: Node, state: Node, alternate: bool) -> void:
 		for option: Dictionary in beat.get("choices",[]):
 			if Scenes.matches_rule(option.get("when",{}),state,quests): options.append(option)
 		var selected: Dictionary = {} if options.is_empty() else options[-1 if alternate else 0]
+		var spring: bool = id.begins_with("spring_") and i == 2
+		if spring: expect(Direction.resolve(id, i, "after", state).is_empty(), "spring closing image waits for completed work")
+		_inspect_direction(id, i, "before", state)
 		expect(Edition.record_step(state,quests,scene,beat,selected,i),"performed "+id+" "+str(i))
+		var sequence := _inspect_direction(id, i, "after", state)
+		if spring:
+			expect(not sequence.is_empty(), "earned closing image for " + id)
+			for other: String in ["witness","mercy","duty","ash","concord","open_road"]:
+				if id != "spring_" + other:
+					expect(Direction.resolve("spring_" + other, i, "after", state).is_empty(), "no other covenant appears in " + id)
 		expect(not Edition.record_step(state,quests,scene,beat,selected,i),"duplicate ignored "+id)
 	expect(state.get_flag("novel_done_"+id,false),"result "+id)
+
+func _inspect_direction(id: String, index: int, phase: String, state: Node) -> Dictionary:
+	var before: Dictionary = state.save_state().duplicate(true)
+	var direction: Dictionary = Direction.resolve(id, index, phase, state)
+	expect(state.save_state() == before, "looking up a shot preserves every story fact")
+	if direction.is_empty(): return direction
+	var seconds := 0.0
+	for shot: Dictionary in direction.shots:
+		expect(float(shot.seconds) > 0 and not str(shot.subject).is_empty(), id + " frames a subject for a positive duration")
+		seconds += float(shot.seconds)
+	if not directed_seconds.has(id): directed_seconds[id] = {}
+	directed_seconds[id][str(index) + phase] = seconds
+	return direction
 
 func restore(quests: Node, state: Node, zone: String) -> void:
 	var raw := {"version":Codec.CURRENT_VERSION,"zone":zone,"player_position":[1.0,1.0,2.0],"quests":quests.save_state(),"story_state":state.save_state()}

@@ -209,7 +209,12 @@ func _reconcile_people() -> void:
 	for id: String in leases.keys():
 		var lease = leases[id]
 		var point: ActorMark = desired.get(id)
-		if lease.interrupted and is_instance_valid(lease.actor) and Artist.Presence.has_protected_owner(lease.actor):
+		if lease.interrupted and lease.has_protected_subject():
+			desired.erase(id)
+			continue
+		if lease.escort_has_priority(game):
+			lease.release()
+			leases.erase(id)
 			desired.erase(id)
 			continue
 		var resident := Artist.resident(game.zone_root, id) if lease.temporary else null
