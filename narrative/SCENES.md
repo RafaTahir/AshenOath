@@ -331,3 +331,15 @@ The other manuscript rows retain the playable conversations, work, journeys and 
 | 11362–11445 | Tor fits the replacement chair; the inquiry and garden still require labor | spring_open_road; safe_public_page; three_workers |
 | 11446–11495 | Nera sets off again. Lift the next arrivals’ bedding with another pair of hands | ordinary_freight; departure_handover |
 
+## Playing the rescue scenes
+
+Kael picks a side with left or right and confirms the grip with Use. Each station describes the load, the consequence of the chosen grip, and what the crew needs next. Step back releases the current grip. A completed beat goes through the normal story save. Assisted work can line up a grip on Use and waits for confirmation.
+
+| Scene | What the player handles |
+|---|---|
+| Cemetery | Read the latch side and the bearers’ footing as the two doors are laid. |
+| Oren’s return | Set the frame, shoulder the near rail, allow the rear bearer to turn, and lower together. |
+| Old Mill | Find the supported side, transfer the load with Nera, and follow Tor’s measure after his wrist is bound. |
+| Culvert | Lever the wheel, make a litter, give Rook a rest, and hand him over in the washroom. |
+| Grain Lane | Move the sack out of the approach, let the customer reach the scales, and separate the food record from assent. |
+| Lantern Reach | Read the bow and hauling line, pay out or take up, then make fast at each landing. Completed legs determine who waits on each bank. |

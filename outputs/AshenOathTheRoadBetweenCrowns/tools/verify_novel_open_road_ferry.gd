@@ -73,6 +73,16 @@ func _check(condition: bool, message: String) -> void:
 func _initialize() -> void:
 	call_deferred("_verify")
 
+func _haul(activity, strokes: int) -> void:
+	for _i in strokes:
+		activity._line_command("left" if activity.ferry_line.needs_slack() else "right")
+		activity.tick(2.0)
+
+func _land(activity) -> void:
+	_haul(activity, 4 - activity.ferry_line.span)
+	activity._line_command("use")
+	activity.tick(0.05)
+
 func _verify() -> void:
 	var host := Host.new()
 	root.add_child(host)
@@ -118,7 +128,10 @@ func _verify() -> void:
 
 	host.player.position = west.position
 	activity.activate(west)
-	activity.tick(4.0)
+	activity.tick(10.0)
+	activity._line_command("left")
+	_check(activity.ferry_line.span == 0 and activity.ferry_line.mistake, "Waiting and an unsupported stroke cannot carry the first load")
+	_haul(activity,2)
 	_check(is_equal_approx(boat.position.x,6.5) and absf(host.player.position.x-boat.position.x) < 1.0, "Kael travels aboard the actual ferry")
 	_check(is_equal_approx(activity.rescue_cast.get_node("bera").global_position.x,boat.global_position.x), "Bera's group travels with the ferry")
 	_check(Ending.departure_manifest(state).arrived_passengers == 0, "A midstream ferry cannot count arrivals")
@@ -129,31 +142,31 @@ func _verify() -> void:
 	_check(west.visible and Ending.departure_manifest(state).completed_legs == 0, "An interrupted ferry can be retried")
 
 	activity.activate(west)
-	activity.tick(8.0)
+	_land(activity)
 	_check(Ending.departure_manifest(state).arrived_passengers == 4 and host.player.position.is_equal_approx(Vector3(10.5,0.02,1.5)), "The first leg lands with four people safe")
 	_check(not west.visible and east.visible and Route.departure(state).target_ids == ["community:departure_return_ferry"], "Only the east return is available after the first leg")
 	state.flags = JSON.parse_string(JSON.stringify(state.flags))
 	activity.refresh()
 	_check(is_equal_approx(boat.position.x,9.5) and not guide.visible, "Restored progress retains the east dock and guide loss")
 	activity.activate(east)
-	activity.tick(4.0)
+	_haul(activity,2)
 	_check(is_equal_approx(boat.position.x,6.5) and activity.rescue_cast.get_node("bera").position.x > 10.0 and activity.rescue_cast.get_node("siv").position.x < 3.5, "The return carries crew and leaves both groups ashore")
-	activity.tick(4.0)
+	_land(activity)
 	_check(Ending.departure_manifest(state).arrived_passengers == 4 and not west.visible and not east.visible and host.player.position.x < 3.5, "The empty return lands on the west bank and requires the rescue")
 
-	_check(not Ending.complete_action("departure_second_rescue","lantern_reach",state), "Siv’s rescue waits for the actual bank encounter")
+	_check(not Ending.complete_action("departure_second_rescue","lantern_reach",state), "Sivâ€™s rescue waits for the actual bank encounter")
 	state.set_flag("novel_bank_cleared",true) # Encounter boundary; the rendered river journey covers this trigger.
 	_check(Ending.complete_action("departure_second_rescue","lantern_reach",state), "Prepare Siv's three after the empty return")
 	activity.refresh()
 	activity.activate(west)
-	activity.tick(4.0)
+	_haul(activity,2)
 	_check(is_equal_approx(activity.rescue_cast.get_node("siv").global_position.x,boat.global_position.x), "The second outbound carries Siv's group")
 	activity.cancel(false)
 	state.flags = JSON.parse_string(JSON.stringify(state.flags))
 	activity.refresh()
 	_check(west.visible and host.player.position.x < 3.5 and state.get_flag("novel_departure_calf_injured") == true and state.get_flag("novel_departure_bow_lost") == true, "The canceled second crossing restores the west dock and preserves the wound and bow loss")
 	activity.activate(west)
-	activity.tick(8.0)
+	_land(activity)
 	_check(Ending.departure_manifest(state).arrived_passengers == 7 and not Ending.ready_to_finish(state), "The second loaded trip lands with all seven and handover pending")
 	_check(state.get_flag("community_route") == "crossing", "Temporary use of the ferry preserves the public route choice")
 	for failure: String in failures: push_error(failure)

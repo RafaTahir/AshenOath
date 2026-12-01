@@ -194,7 +194,28 @@
             "novel_rook_ribs": true,
             "novel_route_book": "nera",
             "novel_lost_blankets": true
-          }
+          },
+          "mechanic": "field_work",
+          "work_steps": [
+            {
+              "cue": "The patrolman’s sleeve is pinned. The hauling line is slack beside the cart.",
+              "left": "Tug at the sleeve",
+              "right": "Pass the hauling line",
+              "use": "Take the strain",
+              "support": 1,
+              "ready": "The crew braces. The wheel lifts a finger’s breadth.",
+              "warning": "The cloth tightens around the patrolman’s wrist."
+            },
+            {
+              "cue": "A fold of sleeve hangs loose beneath the raised rim.",
+              "left": "Free the loose fold",
+              "right": "Pull at the cuff",
+              "use": "Draw him clear",
+              "support": -1,
+              "ready": "The sleeve slips free. His elbow is clear of the wheel.",
+              "warning": "The cuff snags on the spoke. The hauling crew waits."
+            }
+          ]
         },
         {
           "zone": "marsh_crossing",
@@ -205,7 +226,19 @@
           "object": "frame",
           "prompt": "Carry Elna’s coat-litter up past the fork",
           "seconds": 2,
-          "result": "The meal runs down the bank. The people reach high ground. Elna says Rook owes her a lining; this time he saves his breath."
+          "result": "The meal runs down the bank. The people reach high ground. Elna says Rook owes her a lining; this time he saves his breath.",
+          "mechanic": "field_work",
+          "work_steps": [
+            {
+              "cue": "Elna’s coat is slung between two poles. Rook swallows a shallow breath.",
+              "left": "Lift at his ribs",
+              "right": "Lift by the poles",
+              "use": "Carry to high ground",
+              "support": 1,
+              "ready": "The lining stays clear of his chest. He nods to lift.",
+              "warning": "Rook catches his breath. Give the cloth some room."
+            }
+          ]
         },
         {
           "zone": "vargan_approach",
@@ -216,7 +249,19 @@
           "object": "bedding",
           "prompt": "Set the litter down by the washroom",
           "seconds": 1.8,
-          "result": "Give Rook a small breath before moving him again. Nera keeps the route book. He still gets a bed and hot food."
+          "result": "Give Rook a small breath before moving him again. Nera keeps the route book. He still gets a bed and hot food.",
+          "mechanic": "field_work",
+          "work_steps": [
+            {
+              "cue": "The bed stands broadside to the door. Elna waits with the rear pole.",
+              "left": "Bring the litter alongside",
+              "right": "Turn across the foot",
+              "use": "Set Rook down",
+              "support": -1,
+              "ready": "Mira can reach him from the bed. Elna bends her knees.",
+              "warning": "The lower pole catches at the foot of the bed."
+            }
+          ]
         }
       ]
     },

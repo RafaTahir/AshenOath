@@ -7,7 +7,7 @@ const Covenant = preload("res://scripts/covenant_resolution.gd")
 const Decisions = preload("res://scripts/story_decision_coordinator.gd")
 const StoryPerformance = preload("res://scripts/story_performance.gd")
 const RESCUE_STATIONS := {
-	"departure_load": "Read back Bera’s and Siv’s shelter requests and prepare the lower landing",
+	"departure_load": "Read back BeraÃ¢â‚¬â„¢s and SivÃ¢â‚¬â„¢s shelter requests and prepare the lower landing",
 	"departure_delivery": "Count the rescued households and help Anwen at the east landing",
 	"departure_arrival": "Check all seven inside Hearthward and help Mira settle them",
 }
@@ -24,7 +24,6 @@ var crossing_entered := false
 var ferry_control := true
 var ferry_safe := Vector3.ZERO
 var published_shift := ""
-var cohort: Node3D
 
 func configure(owner: Node, build_stations: bool = true) -> void:
 	director = owner
@@ -47,8 +46,8 @@ func configure(owner: Node, build_stations: bool = true) -> void:
 		_station("survey:far","Inspect the far landing and its approach",Vector3(11,0,-1),{"operation":"survey","id":"far","seconds":3.0,"kind":"inspect"})
 		_station("delivery","Set down the first load at the far landing",Vector3(11,0,1.5),{"operation":"delivery","quest":"main_road_kept_open","seconds":3.0,"kind":"haul"})
 		_station("ferry","Board the ferry with the first load",Vector3(1.7,0,0.65) if Ending.novel_departure(game.story_state) else Vector3(3.0,0,0.8),{"operation":"ferry","dock":"west","seconds":7.5,"kind":"haul"})
-		_station("departure_return_ferry","Return with the ferryman for Siv’s household",Vector3(10.5,0,0.8),{"operation":"ferry","dock":"east","seconds":7.5,"kind":"haul"})
-		_station("departure_second_rescue","Help Siv’s father aboard and free the snagged bow strap",Vector3(2,0,-1.5),{"operation":"departure_second_rescue","seconds":4.0,"kind":"haul"})
+		_station("departure_return_ferry","Return with the ferryman for SivÃ¢â‚¬â„¢s household",Vector3(10.5,0,0.8),{"operation":"ferry","dock":"east","seconds":7.5,"kind":"haul"})
+		_station("departure_second_rescue","Help SivÃ¢â‚¬â„¢s father aboard and free the snagged bow strap",Vector3(2,0,-1.5),{"operation":"departure_second_rescue","seconds":4.0,"kind":"haul"})
 	if zone == "hearthward":
 		_station("departure_handover","Reconcile arrivals and take the stores check with Merrow",Vector3(-4.5,0,4.5),{"operation":"departure_handover","seconds":5.0,"kind":"sort"})
 	for operation: String in ["departure_load","departure_delivery","departure_arrival"]:
@@ -91,7 +90,7 @@ func refresh() -> void:
 			area.set("display_name",str(RESCUE_STATIONS[id]))
 		if id == "ferry" and enabled:
 			var leg := Ending.next_departure_leg(game.story_state) if _novel_rescue_active() else {}
-			area.set("prompt", "Board the ferry with the first load" if leg.is_empty() else "Cross with %s’s household (%d of %d aboard)" % [str(leg.group).capitalize(), int(leg.aboard), int(leg.capacity)])
+			area.set("prompt", "Board the ferry with the first load" if leg.is_empty() else "Cross with %sÃ¢â‚¬â„¢s household (%d of %d aboard)" % [str(leg.group).capitalize(), int(leg.aboard), int(leg.capacity)])
 			if not leg.is_empty(): area.set("display_name",str(area.get("prompt")))
 		area.visible = enabled
 		area.set_interaction_enabled(enabled)
@@ -173,7 +172,7 @@ func _open_board(area: Node3D) -> void:
 	if objective in ["prepare_kitchen","secure_route","prepare_refuge","test_arrangements"]:
 		status = "Work still needed:"
 		for id: String in Rules.work_ids(quest,game.story_state):
-			if not Rules._true(game.story_state,"community_work:"+id): status += "\n• "+str(Rules.data().work[id].prompt)
+			if not Rules._true(game.story_state,"community_work:"+id): status += "\nÃ¢â‚¬Â¢ "+str(Rules.data().work[id].prompt)
 	pages.append_array(preload("res://scripts/core/community_route_details.gd").public_records(zone, Rules.data(), game.story_state))
 	if pages.is_empty() and status=="": status="The completed work remains open to anyone who needs it."
 	# Live checklists are a reading surface. Authored narration stays in separate
@@ -278,11 +277,21 @@ func _begin_work(area: Node3D, action: Dictionary) -> void:
 		ferry_safe = _ferry_landing(str(action.get("dock","west")))
 		if _novel_rescue_active(): work["rescue_leg"] = Ending.next_departure_leg(game.story_state)
 		var boat := game.zone_root.get_node_or_null(FERRY_PATH) as Node3D
-		if boat != null: boat.add_to_group("open_road_in_transit")
+		if boat != null:
+			boat.add_to_group("open_road_in_transit")
+			ferry_yaw = boat.rotation.y
+		if work.has("rescue_leg"):
+			ferry_line = FerryLine.new(int(work.rescue_leg.leg))
+			if game.hud is CanvasLayer:
+				ferry_controls = WorkControls.new()
+				director.add_child(ferry_controls)
+				ferry_controls.command.connect(_line_command)
+				ferry_controls.open(game)
+				_line_caption()
 		ferry_control = game.player.can_control
 		game.player.can_control = false
 		game.player._request_equipment(game.player.weapon_mode,game.player.get_selected_blade_id(),false)
-		var guidance := ". Hold steady until you reach the landing." if work.has("rescue_leg") else ". Stay beside the work; move to stop."
+		var guidance := ". Tend the hauling line." if work.has("rescue_leg") else ". Stay beside the work; move to stop."
 		game.hud.set_guidance_hint(str(area.get("prompt"))+guidance,float(action.seconds)+3.0)
 	else:
 		game.hud.set_guidance_hint(str(area.get("prompt"))+". Stay beside the work; move to stop.",float(action.seconds)+3.0)
@@ -353,6 +362,10 @@ func tick(delta: float) -> void:
 				_show(area,"Hearthward handover",[{"speaker":"The road","speaker_id":"narrator","text":result,"read_only":true}],[])
 
 func cancel(invalidate_menu: bool = true) -> void:
+	if is_instance_valid(ferry_controls): ferry_controls.close()
+	ferry_controls = null
+	ferry_line = null
+	ferry_words = ""
 	_cohort_motion(Vector3.ZERO)
 	if not work.is_empty() and str(work.operation)=="ferry" and game != null and is_instance_valid(game.player):
 		if director.get_parent()==game.zone_root and str(game.current_zone_id)==zone:
@@ -360,7 +373,9 @@ func cancel(invalidate_menu: bool = true) -> void:
 			game.player.velocity = Vector3.ZERO
 			game.player.global_position = ferry_safe
 		var boat := game.zone_root.get_node_or_null(FERRY_PATH) as Node3D if is_instance_valid(game.zone_root) else null
-		if boat != null and boat.is_in_group("open_road_in_transit"): boat.remove_from_group("open_road_in_transit")
+		if boat != null and boat.is_in_group("open_road_in_transit"):
+			boat.rotation.y = ferry_yaw
+			boat.remove_from_group("open_road_in_transit")
 		if director.get_parent()==game.zone_root and is_instance_valid(cohort): _refresh_cohort()
 		if director.get_parent()==game.zone_root and work.has("rescue_leg"): _refresh_rescue_cast()
 	if gesture != "" and game != null and is_instance_valid(game.player) and game.player.animation_driver != null and game.player.animation_driver.current_state == gesture:
@@ -389,6 +404,17 @@ func _tick_crossing() -> void:
 	if crossing_entered and position.x>=9.5 and absf(position.z)<=1.5 and _record_crossing("crossing"):
 		_crossing_finished()
 
+func _line_command(action: String) -> void:
+	if action == "cancel":
+		cancel()
+		return
+	if ferry_line == null: return
+	var assisted := false
+	if is_instance_valid(ferry_controls) and game.input_router.settings_manager != null:
+		assisted = bool(game.input_router.settings_manager.settings.get("assisted_work",false))
+	ferry_line.command(action,assisted)
+	_line_caption()
+
 func _tick_ferry(delta: float) -> void:
 	var boat := game.zone_root.get_node_or_null(FERRY_PATH) as Node3D
 	var leg: Dictionary = work.get("rescue_leg",{})
@@ -402,7 +428,13 @@ func _tick_ferry(delta: float) -> void:
 	elapsed += maxf(delta,0)
 	var destination := str(leg.get("to","east"))
 	var eastbound := destination == "east"
-	boat.position.x = lerpf(3.5 if eastbound else 9.5,9.5 if eastbound else 3.5,clampf(elapsed/float(work.seconds),0,1))
+	var progress := clampf(elapsed/float(work.seconds),0,1)
+	if ferry_line != null:
+		ferry_line.tick(delta)
+		progress = ferry_line.position
+		boat.rotation.y = ferry_yaw + ferry_line.yaw
+		_line_caption()
+	boat.position.x = lerpf(3.5 if eastbound else 9.5,9.5 if eastbound else 3.5,progress)
 	game.player.velocity=Vector3.ZERO
 	# FerryDeck is centred at .15 with .18 height: feet rest just above .24.
 	game.player.global_position=boat.to_global(Vector3(0 if leg.is_empty() else .68,0.25,0))
@@ -412,7 +444,7 @@ func _tick_ferry(delta: float) -> void:
 		cohort.position=Vector3(boat.position.x,0.25,0)
 		for index in cohort.get_child_count(): cohort.get_child(index).position=Vector3(-.72 if index==0 else .72,0,0)
 		_cohort_motion(Vector3.ZERO)
-	if elapsed<float(work.seconds): return
+	if progress < 1.0 or (ferry_line != null and not ferry_line.secured): return
 	var applied := _record_crossing("ferry") if leg.is_empty() else Ending.complete_departure_leg(int(leg.leg),game.story_state)
 	if applied: ferry_safe = _ferry_landing(destination)
 	cancel()
@@ -423,7 +455,7 @@ func _crossing_finished(rescue_leg: int = 0) -> void:
 	game.call_deferred("_persist_story_action")
 	var hint := "The households and load have crossed. Secure them at the far landing." if Ending.departing(game.story_state) else "The first load has crossed. Set it down at the far landing."
 	match rescue_leg:
-		1: hint = "Bera’s four are safely ashore. Return with the ferryman for Siv’s three."
+		1: hint = "BeraÃ¢â‚¬â„¢s four are safely ashore. Return with the ferryman for SivÃ¢â‚¬â„¢s three."
 		2: hint = "The ferry is back on the west bank. Help Siv get her father aboard."
 		3: hint = "All seven are across. Count them ashore and help Anwen at the east landing."
 	game.hud.set_guidance_hint(hint,6.0)
@@ -433,37 +465,6 @@ func _crossing_finished(rescue_leg: int = 0) -> void:
 func _record_crossing(route: String) -> bool:
 	if Ending.crossing_needed(game.story_state) and not _cohort_ready(): return false
 	return Ending.player_crossed(route,game.story_state) if Ending.crossing_needed(game.story_state) else Rules.record_route_crossing(route,game.story_state,game.quests)
-
-func _refresh_cohort() -> void:
-	var state=game.story_state
-	var visible := Ending.departing(state) and Rules._true(state,"open_road_relocation_started") and ((zone=="lantern_reach" and not Rules._true(state,"open_road_route_delivered")) or (zone=="hearthward" and Rules._true(state,"open_road_route_delivered")))
-	if not visible:
-		if is_instance_valid(cohort): cohort.queue_free()
-		cohort=null; cohort_drivers.clear()
-		return
-	if not is_instance_valid(cohort):
-		cohort=Node3D.new(); cohort.name="OpenRoadHouseholds"
-		game.zone_root.add_child(cohort)
-		for index in range(2):
-			var role := "villager_human" if index==0 else "villager_female_human"
-			var visual=game._make_role_visual(role,"characters",Vector3.ONE)
-			if visual==null:
-				push_error("Required relocated household visual is unavailable: "+role)
-				continue
-			var body := Node3D.new()
-			body.name=Ending.HOUSEHOLDS[index]; body.position.z=-.36 if index==0 else .36
-			body.rotation.y=-PI/2.0
-			body.set_meta("locomotion_owner","community_activity")
-			cohort.add_child(body); body.add_child(visual)
-			visual.set_meta("locomotion_owner","community_activity")
-			game._configure_npc_animation(visual,role)
-			var driver=visual.get_node_or_null("CharacterAnimationDriver")
-			if driver!=null: driver.set_update_rate_hz(30); cohort_drivers.append(driver)
-	var progress := clampf(float(state.get_flag("open_road_crossing_progress",0.0)),0.0,1.0)
-	cohort.position=Vector3(-8.4,0,3.4) if zone=="hearthward" else Vector3(lerpf(3.0,10.5,progress),.185,0)
-	if zone=="lantern_reach" and str(state.get_flag("community_route",""))=="ferry": cohort.position=Vector3(10.8,0,-1.5) if progress>=1.0 else Vector3(2,0,0)
-	for index in cohort.get_child_count(): cohort.get_child(index).position=Vector3(0,0,-.36 if index==0 else .36)
-	_cohort_motion(Vector3.ZERO)
 
 func _tick_cohort(delta: float) -> void:
 	if not _cohort_ready() or zone!="lantern_reach" or not Ending.crossing_needed(game.story_state) or str(game.story_state.get_flag("community_route",""))!="crossing" or not _passage_safe():
@@ -478,6 +479,3 @@ func _tick_cohort(delta: float) -> void:
 	# The existing activity owner saves progress; no new controller/disk writes.
 	game.story_state.flags["open_road_crossing_progress"]=clampf((cohort.position.x-3.0)/7.5,0.0,1.0)
 	if Ending.finish_crossing(game.story_state): _crossing_finished()
-
-func _cohort_ready() -> bool:
-	return is_instance_valid(cohort) and cohort.get_child_count()==2 and cohort_drivers.size()==2 and cohort.get_children().all(func(body): return body.is_visible_in_tree()) and cohort_drivers.all(func(driver): return is_instance_valid(driver) and driver.has_method("is_valid") and driver.is_valid())

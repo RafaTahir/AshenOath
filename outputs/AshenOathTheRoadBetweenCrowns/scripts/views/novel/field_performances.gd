@@ -25,6 +25,12 @@ var leases: Dictionary[String, Artist] = {}
 var requested_packs := {}
 var rescan := 0.0
 var work_position := -1.0
+var frame_yaw := 0.0
+var has_bearing := false
+var bearer_warned := false
+var distance_carried := 0.0
+var rest_time := 0.0
+var last_carry_position := Vector3.INF
 var front_pose: Artist.Pose
 
 static func project(owner_layer: Node) -> void:
@@ -148,7 +154,7 @@ func _physics_process(delta: float) -> void:
 		if is_instance_valid(ground):
 			ground.set_work(progress)
 	if is_instance_valid(carry):
-		_place_carry(progress)
+		_place_carry(progress, delta)
 		for lease in leases.values():
 			if is_instance_valid(lease.mark) and carry.is_ancestor_of(lease.mark) and lease.mark.pose == "carry":
 				lease.follow_bearer(layer.game.player.global_position.y, delta)
@@ -157,7 +163,7 @@ func _physics_process(delta: float) -> void:
 		rescan = 0.24
 		_reconcile_people()
 
-func _place_carry(progress: float) -> void:
+func _place_carry(progress: float, delta: float = 0.0) -> void:
 	if not is_instance_valid(carry): return
 	var player: Node3D = layer.game.player
 	var forward := -player.global_basis.z.normalized()
@@ -165,6 +171,26 @@ func _place_carry(progress: float) -> void:
 		var visible: Vector3 = player.animation_driver.get_visible_forward()
 		if not visible.is_zero_approx(): forward = visible
 	var facing := Basis.looking_at(forward, Vector3.UP)
+	var target_yaw := facing.get_euler().y
+	if not has_bearing:
+		frame_yaw = target_yaw
+		has_bearing = true
+	frame_yaw = rotate_toward(frame_yaw,target_yaw,2.2 * delta)
+	facing = Basis(Vector3.UP,frame_yaw)
+	var travelled := 0.0
+	if last_carry_position.is_finite():
+		travelled = last_carry_position.slide(Vector3.UP).distance_to(player.global_position.slide(Vector3.UP))
+	last_carry_position = player.global_position
+	distance_carried += minf(travelled, 6.0 * delta)
+	rest_time = rest_time + delta if travelled < delta * .12 else 0.0
+	var twisted := absf(angle_difference(frame_yaw,target_yaw)) > .65
+	var needs_rest := carry_key == "culvert" and distance_carried > 5.0
+	if (twisted or needs_rest) and not bearer_warned:
+		layer.game.hud.set_guidance_hint("Rook catches his breath. Stand still to rest the litter." if needs_rest else "The rear rail swings wide. Give the bearer room to turn.",4.0)
+		bearer_warned = true
+	if rest_time > 1.0:
+		distance_carried = 0.0
+		bearer_warned = false
 	# For Oren, the near rail bears on Kael's shoulder while Mira holds
 	# the far end at waist height. Rook travels on a level two-hand litter.
 	var grip := Transform3D(facing, player.global_position + facing * Vector3(0, 0.92, 0.12))
@@ -174,6 +200,8 @@ func _place_carry(progress: float) -> void:
 	if is_instance_valid(ground): stand = ground.get_node_or_null("SetDown") as Marker3D
 	if progress > 0.0 and stand != null and stand.visible:
 		grip = grip.interpolate_with(stand.global_transform, smoothstep(0.0, 1.0, progress))
+	if carry_key == "culvert" and rest_time > 0.0 and progress <= 0.0:
+		grip.origin.y -= .16 * smoothstep(0.1,1.0,rest_time)
 	carry.global_transform = grip
 
 func _bind_front_grip() -> void:
@@ -261,6 +289,11 @@ func _clear_ground() -> void:
 	work_position = -1.0
 
 func _clear_carry() -> void:
+	has_bearing = false
+	bearer_warned = false
+	distance_carried = 0.0
+	rest_time = 0.0
+	last_carry_position = Vector3.INF
 	if is_instance_valid(front_pose):
 		front_pose.active = false
 		front_pose.free()

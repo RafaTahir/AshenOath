@@ -323,7 +323,19 @@
           "object": "load",
           "prompt": "Move the sack off the lane to the grain scales",
           "seconds": 1.7,
-          "result": "Now someone can leave with flour without having to pass a witness chair."
+          "result": "Now someone can leave with flour without having to pass a witness chair.",
+          "mechanic": "field_work",
+          "work_steps": [
+            {
+              "cue": "The sack blocks the approach to the scales. A resident waits with an empty measure.",
+              "left": "Move towards the lane",
+              "right": "Move beside the scales",
+              "use": "Set down the sack",
+              "support": 1,
+              "ready": "There is room to pass with a full measure.",
+              "warning": "The resident steps back to avoid the sack."
+            }
+          ]
         },
         {
           "zone": "assembly",
@@ -337,7 +349,19 @@
           "result": "A mark here records a measure received. It offers no account of the old gate.",
           "set": {
             "novel_assent_separated": true
-          }
+          },
+          "mechanic": "field_work",
+          "work_steps": [
+            {
+              "cue": "Two tables stand apart. The speaking list lies by the witness chair.",
+              "left": "Use the food table",
+              "right": "Use the witness table",
+              "use": "Lay down the ration book",
+              "support": -1,
+              "ready": "A resident can collect flour here and walk straight out.",
+              "warning": "A person coming for flour would have to approach the witness chair."
+            }
+          ]
         },
         {
           "zone": "assembly",

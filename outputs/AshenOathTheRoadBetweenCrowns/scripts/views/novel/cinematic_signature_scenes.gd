@@ -164,7 +164,7 @@ static func _contact(root: Node3D, stage: Node3D, subject: String, path: String,
 static func _mill(root: Node3D, stage: Node3D, subject: String) -> void:
 	match subject:
 		"MillFloor": _mark(root, subject, stage, Vector3(.30,.64,-1.10))
-		"LoadedHand": _contact(root, stage, subject, "Actors/blacksmith_tor/LeftHand", Vector3(-.38,1.13,-1.37))
+		"LoadedHand": _contact(root, stage, subject, "Actors/blacksmith_tor/RightHand", Vector3(-.03,1.01,-1.369))
 		"LooseGrip": _contact(root, stage, subject, "Actors/blacksmith_tor/LeftHand", Vector3(.20,.89,-.98))
 		"Cratewood": _mark(root, subject, stage, Vector3(.65,.51,-1.24))
 		"BindingHands": _contact(root, stage, subject, "Actors/mira/RightHand", Vector3(.18,.91,-.93))

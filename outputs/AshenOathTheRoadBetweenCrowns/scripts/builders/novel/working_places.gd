@@ -22,12 +22,19 @@ const SPRING_WORK := {
 
 static func project(owner: Node, zone: String, state: Node) -> void:
 	var rows: Array = PLACES.get(zone,[]).duplicate()
+	if zone == "cemetery":
+		var doors := int(state.get_flag("novel_step_two_doors",0))
+		if doors >= 1: rows.append(["novel_oren_buried",false,"bram_door",[-4.4,8.7],"laid_door",""])
+		if doors >= 2: rows.append(["novel_oren_buried",false,"second_door",[-1.1,7.8],"laid_door",""])
+	if zone == "assembly":
+		if int(state.get_flag("novel_step_grain_lane",0)) > 0: rows.append(["novel_edition",1,"grain_by_scales",[-1.87,5.4],"cleared_sack",""])
+		if state.get_flag("novel_assent_separated",false): rows.append(["novel_assent_separated",true,"food_register",[1.67,5.7],"food_register",""])
 	for work: Array in SPRING_WORK.get(zone,[]):
 		rows.append(["novel_done_spring_"+str(work[0]),true,"spring_"+str(work[0]),work[1],work[2],""])
 	if rows.is_empty(): return
 	var layer: Node3D = owner.get_node_or_null("WorkAftermath")
 	for row: Array in rows:
-		var present: bool = state.get_flag(row[0],null) == row[1]
+		var present: bool = state.get_flag(row[0],false) == row[1]
 		if row[2]=="burnt_bed": present = present and bool(state.get_flag("final_choice_completed",false))
 		if layer == null:
 			if not present: continue
@@ -53,6 +60,9 @@ static func _build(root: Node3D, kind: String, variant: String) -> void:
 				hook.rotation.z = -0.015
 				instance.position = Vector3(0,0.68,0)
 				root.add_child(instance)
+		"laid_door": Workpiece.dress(root,"door")
+		"cleared_sack": Workpiece.dress(root,"load")
+		"food_register": Workpiece.dress(root,"ledger")
 		"public_copy":
 			Workpiece.dress(root,"ledger")
 			Workpiece.dress(root,"copy").position.x = 0.79

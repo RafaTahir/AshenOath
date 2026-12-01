@@ -103,6 +103,7 @@ func refresh() -> void:
 		area.set_interaction_enabled(enabled)
 		if not enabled: game._remove_interaction_candidate(area)
 	game.interaction_focus_dirty = true
+	preload("res://scripts/views/novel/grain_lane_queue.gd").project(self)
 	preload("res://scripts/views/novel/field_performances.gd").project(self)
 	preload("res://scripts/views/novel/west_bank_encounter.gd").project(self)
 

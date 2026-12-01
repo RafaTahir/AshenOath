@@ -304,8 +304,18 @@ func _station_handoff() -> void:
 				return
 			film.skip()
 			await process_frame
-		_check(not story.pending.is_empty() and game.story_state.get_flag("novel_step_" + id) == index, "The ordinary timed interaction must finish at " + id)
+		_check(not story.pending.is_empty() and game.story_state.get_flag("novel_step_" + id) == index, "The station hands control to the player at " + id)
 		story._physics_process(5.0)
+		var work = story.manual_work
+		_check(work != null and game.story_state.get_flag("novel_step_" + id) == index, "Waiting at a station cannot advance its receipt")
+		if work == null: return
+		for grip: Dictionary in beat.work_steps:
+			var left_support := int(grip.support) < 0
+			work._command("right" if left_support else "left")
+			work._command("use")
+			_check(game.story_state.get_flag("novel_step_" + id) == index, "A slipping grip can be recovered before committing")
+			work._command("left" if left_support else "right")
+			work._command("use")
 		_check(game.story_state.get_flag("novel_step_" + id) == index + 1 and game.story_save_pending, "Only the completed player action queues its receipt for " + id)
 		if id == "two_doors":
 			film = story.get_node_or_null("CinematicDirection") as Direction

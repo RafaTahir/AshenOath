@@ -201,10 +201,7 @@ func _return_from_remap() -> void:
 	_return_to_parent()
 
 func _current_settings() -> Dictionary:
-	var settings_node = _settings_source
-	if settings_node != null:
-		return settings_node.settings
-	return {}
+	return _settings_source.settings if _settings_source != null else {}
 
 func apply_accessibility(current: Dictionary) -> void:
 	reduced_motion = bool(current.get("reduced_motion", false))

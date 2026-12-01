@@ -132,6 +132,12 @@ def partition_novel_pack(project, config, sections, manifest):
     field_presets = {manifest["pack_presets"][pack]: paths
                      for pack, paths in FIELD_PACK_PATHS.items() if has_field}
     root_scripts = {path for path in FIELD_VIEW_DEPENDENCIES if has_field and (project / path).is_file()}
+    # Work controls serve both base stations and the deferred ferry activity.
+    root_scripts.update(path for path in (
+        "scripts/core/novel/field_contact.gd", "scripts/core/novel/ferry_line.gd",
+        "scripts/views/novel/field_work.gd",
+        "scripts/views/novel/field_work_controls.gd", "scripts/views/novel/grain_lane_queue.gd",
+    ) if (project / path).is_file())
     if (project / DEPARTURE_RULES).is_file():
         if not (project / COMMUNITY_BOOT_SCRIPT).is_file():
             raise ValueError("Web departure rules require " + COMMUNITY_BOOT_SCRIPT)

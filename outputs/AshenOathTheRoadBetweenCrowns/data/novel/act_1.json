@@ -249,7 +249,19 @@
           "object": "door",
           "prompt": "Lay out a door for Bram",
           "seconds": 1.8,
-          "result": "An ordinary latch knocks against the earth."
+          "result": "An ordinary latch knocks against the earth.",
+          "mechanic": "field_work",
+          "work_steps": [
+            {
+              "cue": "Bram’s door rocks on its iron latch. One long edge already touches the earth.",
+              "left": "Lower the free edge",
+              "right": "Lift the latch end",
+              "use": "Set it down",
+              "support": -1,
+              "ready": "Both edges touch. The latch knocks once.",
+              "warning": "The door rocks towards you on the latch."
+            }
+          ]
         },
         {
           "zone": "cemetery",
@@ -266,7 +278,19 @@
             "title": "The space beside the doors",
             "text": "Oren has not been found. No one prepared a third body for burial.",
             "kind": "observed"
-          }
+          },
+          "mechanic": "field_work",
+          "work_steps": [
+            {
+              "cue": "The first door lies square. The hinge of this one sticks out towards the empty patch.",
+              "left": "Turn hinges outward",
+              "right": "Turn hinges inward",
+              "use": "Lay it beside Bram",
+              "support": 1,
+              "ready": "The two long edges lie parallel. The bare earth is clear.",
+              "warning": "The hinge juts into the space beyond the doors."
+            }
+          ]
         }
       ]
     },
@@ -520,7 +544,19 @@
           "object": "line",
           "prompt": "Set the safety line above the willow bank",
           "seconds": 2,
-          "result": "The line takes your weight. Beneath the willow is a shoe with its lace still tied."
+          "result": "The line takes your weight. Beneath the willow is a shoe with its lace still tied.",
+          "mechanic": "field_work",
+          "work_steps": [
+            {
+              "cue": "Mira has the line around the willow. The loose bight hangs over the water.",
+              "left": "Test the free end",
+              "right": "Weight the tree side",
+              "use": "Trust the line",
+              "support": 1,
+              "ready": "The loop seats against bark. Mira leans back on the other end.",
+              "warning": "The free end pays out through your hands."
+            }
+          ]
         },
         {
           "zone": "wychwood",
@@ -540,7 +576,19 @@
             "title": "Oren beneath the willow",
             "text": "Kael recovered Oren under the willow. His shoe matches the one at the cart. The memory fragment is a separate object.",
             "kind": "observed"
-          }
+          },
+          "mechanic": "field_work",
+          "work_steps": [
+            {
+              "cue": "One shoe still has a tied lace. Bring the shoe from the cart alongside it.",
+              "left": "Match the two heels",
+              "right": "Match the loose cloth",
+              "use": "Lift with Mira",
+              "support": -1,
+              "ready": "The worn heels meet. Mira gets her hands beneath the frame.",
+              "warning": "The edge of the shawl gives you no purchase."
+            }
+          ]
         },
         {
           "zone": "wychwood",
@@ -551,7 +599,19 @@
           "object": "frame",
           "prompt": "Rest the frame on the southern bank",
           "seconds": 2,
-          "result": "At the next lift you take the heavier end. The crow stays wrapped."
+          "result": "At the next lift you take the heavier end. The crow stays wrapped.",
+          "mechanic": "field_work",
+          "work_steps": [
+            {
+              "cue": "Mira bears the rear. The bank slopes away on one side of the frame.",
+              "left": "Turn to the water",
+              "right": "Square to the bank",
+              "use": "Rest the frame",
+              "support": 1,
+              "ready": "Both rails are over firm ground. Mira lowers her end.",
+              "warning": "The far foot hangs out over the slope."
+            }
+          ]
         },
         {
           "zone": "greyfen",
@@ -562,7 +622,19 @@
           "object": "frame",
           "prompt": "Bring the frame to the shrine porch",
           "seconds": 2,
-          "result": "The door opens far enough for both bearers. Nobody asks for a report before the frame is inside."
+          "result": "The door opens far enough for both bearers. Nobody asks for a report before the frame is inside.",
+          "mechanic": "field_work",
+          "work_steps": [
+            {
+              "cue": "Anwen steadies the rear rail at the porch. The door opens just far enough.",
+              "left": "Turn along the jamb",
+              "right": "Turn across the door",
+              "use": "Carry Oren inside",
+              "support": -1,
+              "ready": "The blanket clears the latch. Anwen steps through with you.",
+              "warning": "The rear rail touches the jamb. Anwen stops."
+            }
+          ]
         },
         {
           "zone": "cemetery",

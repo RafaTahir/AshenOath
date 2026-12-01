@@ -307,7 +307,7 @@ func _gallery() -> void:
 	services.player.write_presentation_tag(alias_area, &"saga_actor_instance", body.get_instance_id())
 	Profiles.register_actor(zone, alias_area, "saga_dain")
 	_stage_beat("tor_wrist", 0)
-	if not await _observe_state("Gallery before shoring", ["blacksmith_tor", "wheelkeeper"]):
+	if not await _observe_state("Gallery before shoring", ["blacksmith_tor", "wheelkeeper", "saga_nera"]):
 		return
 	_check(field.leases.blacksmith_tor.actor == body and Profiles.registered_actor(zone, "blacksmith_tor") == alias_area,
 		"The mill borrows the escort body through its registered dialogue interaction")

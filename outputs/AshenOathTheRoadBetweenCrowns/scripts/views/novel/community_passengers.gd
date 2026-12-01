@@ -4,6 +4,13 @@ const Rules = preload("res://scripts/community_campaign.gd")
 const Ending = preload("res://scripts/community_ending.gd")
 const FERRY_PATH := "CommunityWork/PublicRoute_ferry/Ferry"
 const PASSENGER_SEATS := [Vector3(-0.42,0.25,-0.43), Vector3(0.25,0.25,-0.43), Vector3(-0.42,0.25,0.43), Vector3(0.25,0.25,0.43)]
+const FerryLine = preload("res://scripts/core/novel/ferry_line.gd")
+const WorkControls = preload("res://scripts/views/novel/field_work_controls.gd")
+var ferry_line: FerryLine
+var ferry_controls: WorkControls
+var ferry_yaw := 0.0
+var ferry_words := ""
+var cohort: Node3D
 var director: Node
 var game
 var zone := ""
@@ -114,3 +121,51 @@ func _present_rescue_landing(leg: int) -> void:
 	var ferry := game.zone_root.get_node_or_null(FERRY_PATH) as Node3D
 	if layer != null and ferry != null:
 		preload("res://scripts/views/novel/cinematic_direction.gd").play(layer, "open_road_ferry", leg, "after", ferry)
+
+func _line_caption() -> void:
+	if not is_instance_valid(ferry_controls): return
+	var words := ferry_line.cue()
+	if ferry_line.mistake: words = "The lighter swings. " + words
+	if words != ferry_words:
+		ferry_words = words
+		ferry_controls.show_step(words,"Pay out","Take up","Make fast" if ferry_line.span == FerryLine.SPANS else "Steady")
+
+func _refresh_cohort() -> void:
+	var state=game.story_state
+	var visible := Ending.departing(state) and Rules._true(state,"open_road_relocation_started") and ((zone=="lantern_reach" and not Rules._true(state,"open_road_route_delivered")) or (zone=="hearthward" and Rules._true(state,"open_road_route_delivered")))
+	if not visible:
+		if is_instance_valid(cohort): cohort.queue_free()
+		cohort=null; cohort_drivers.clear()
+		return
+	if not is_instance_valid(cohort):
+		cohort=Node3D.new(); cohort.name="OpenRoadHouseholds"
+		game.zone_root.add_child(cohort)
+		for index in range(2):
+			var role := "villager_human" if index==0 else "villager_female_human"
+			var visual=game._make_role_visual(role,"characters",Vector3.ONE)
+			if visual==null:
+				push_error("Required relocated household visual is unavailable: "+role)
+				continue
+			var body := Node3D.new()
+			body.name=Ending.HOUSEHOLDS[index]; body.position.z=-.36 if index==0 else .36
+			body.rotation.y=-PI/2.0
+			game.player.write_presentation_tag(body, &"locomotion_owner", "community_activity")
+			cohort.add_child(body); body.add_child(visual)
+			game.player.write_presentation_tag(visual, &"locomotion_owner", "community_activity")
+			game._configure_npc_animation(visual,role)
+			var driver=visual.get_node_or_null("CharacterAnimationDriver")
+			if driver!=null: driver.set_update_rate_hz(30); cohort_drivers.append(driver)
+	var progress := clampf(float(state.get_flag("open_road_crossing_progress",0.0)),0.0,1.0)
+	cohort.position=Vector3(-8.4,0,3.4) if zone=="hearthward" else Vector3(lerpf(3.0,10.5,progress),.185,0)
+	if zone=="lantern_reach" and str(state.get_flag("community_route",""))=="ferry": cohort.position=Vector3(10.8,0,-1.5) if progress>=1.0 else Vector3(2,0,0)
+	for index in cohort.get_child_count(): cohort.get_child(index).position=Vector3(0,0,-.36 if index==0 else .36)
+	_cohort_motion(Vector3.ZERO)
+
+func _cohort_ready() -> bool:
+	if not is_instance_valid(cohort) or cohort.get_child_count() != 2 or cohort_drivers.size() != 2:
+		return false
+	for body: Node3D in cohort.get_children():
+		if not body.is_visible_in_tree(): return false
+	for driver: Node in cohort_drivers:
+		if not is_instance_valid(driver) or not driver.is_valid(): return false
+	return true

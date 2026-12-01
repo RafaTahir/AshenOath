@@ -91,7 +91,14 @@ static func dress(parent: Node3D, kind: String, height: float = 0.0) -> Node3D:
 			for i in 4:
 				box(stand,Vector3(-0.10+0.07*i,0.35,0),Vector3(0.22,0.009,0.24),PAPER).rotation.y = -0.08*i
 			box(stand,Vector3(0.17,0.36,0),Vector3(0.023,0.016,0.24),RED)
-		"frame", "door", "sill", "ladder":
+		"door":
+			for i in 5:
+				box(stand,Vector3((i-2)*0.16,0.105,0),Vector3(0.155,0.075,1.65),WOOD)
+			for z in [-0.52,0.52]:
+				box(stand,Vector3(0,0.045,z),Vector3(0.75,0.06,0.11),WOOD)
+			box(stand,Vector3(0.27,0.16,-0.21),Vector3(0.075,0.025,0.22),IRON)
+			box(stand,Vector3(0.22,0.20,-0.21),Vector3(0.17,0.045,0.055),IRON)
+		"frame", "sill", "ladder":
 			for side in [-1,1]:
 				box(stand,Vector3(side*0.35,0.12,0),Vector3(0.10,0.12,1.42),WOOD)
 			for i in 4: box(stand,Vector3(0,0.18,-0.5+i*0.32),Vector3(0.73,0.055,0.19),LINEN if kind=="frame" else WOOD)
