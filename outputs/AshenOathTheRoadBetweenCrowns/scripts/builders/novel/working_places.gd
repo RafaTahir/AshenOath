@@ -38,7 +38,7 @@ static func project(owner: Node, zone: String, state: Node) -> void:
 	if rows.is_empty(): return
 	var layer: Node3D = owner.get_node_or_null("WorkAftermath")
 	for row: Array in rows:
-		var present: bool = state.get_flag(row[0],false) == row[1]
+		var present := _matches(state.get_flag(row[0],false), row[1])
 		if row[2]=="burnt_bed": present = present and bool(state.get_flag("final_choice_completed",false))
 		if layer == null:
 			if not present: continue
@@ -53,6 +53,11 @@ static func project(owner: Node, zone: String, state: Node) -> void:
 			object.position = Vector3(row[3][0],0,row[3][1])
 			_build(object,str(row[4]),str(row[5]))
 		if object != null: object.visible = present
+
+static func _matches(saved: Variant, expected: Variant) -> bool:
+	if typeof(saved) == typeof(expected): return saved == expected
+	# JSON reloads whole-number flags as floats. Other flag types are distinct.
+	return (saved is int or saved is float) and (expected is int or expected is float) and saved == expected
 
 static func _build(root: Node3D, kind: String, variant: String) -> void:
 	match kind:

@@ -23,7 +23,7 @@ func _present_preparation_notice() -> void:
 	var result: Dictionary = _preparation_results.get(_inventory_screen, {})
 	if result.is_empty():
 		return
-	inventory_notice_label.text = ("Done: " if bool(result.get("ok", false)) else "Unavailable: ") + str(result.get("message", ""))
+	view.journal_reader_view.set_operation_notice(("Done: " if bool(result.get("ok", false)) else "Unavailable: ") + str(result.get("message", "")))
 	inventory_notice_label.tooltip_text = inventory_notice_label.text
 	inventory_notice_label.add_theme_color_override("font_color", Color(0.98, 0.96, 0.88) if high_contrast else Color(0.91, 0.84, 0.68))
 
@@ -40,7 +40,7 @@ func _prepare_inventory_surface(preparation: bool) -> void:
 	inventory_text.custom_minimum_size.y = 0.0
 	if preparation and journal_art != null:
 		journal_art.visible = false
-	inventory_notice_label.text = ""
+	view.journal_reader_view.set_operation_notice("")
 	_present_preparation_notice()
 	for child in craft_buttons.get_children():
 		craft_buttons.remove_child(child)

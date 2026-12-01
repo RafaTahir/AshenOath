@@ -2,10 +2,12 @@ extends SceneTree
 ## Optional-controller lookup and real weather signal path; no world or saves.
 const Everyday = preload("res://scripts/everyday_life.gd")
 const Presentation = preload("res://scripts/everyday_world_presentation.gd")
+const WeatherBinding = preload("res://scripts/views/everyday_weather.gd")
 const Clock = preload("res://scripts/day_night_controller.gd")
 
 class HostProbe extends Node:
 	var zone_root: Variant
+	var day_night: Clock
 	var world_vfx: Node
 	var player: Node3D
 
@@ -38,9 +40,12 @@ func _initialize() -> void:
 func _run() -> void:
 	var owner := Node.new()
 	root.add_child(owner)
+	var owned_zone := Node3D.new()
+	owner.add_child(owned_zone)
 	var everyday := Everyday.new()
-	everyday.process_mode = Node.PROCESS_MODE_DISABLED
-	owner.add_child(everyday)
+	owned_zone.add_child(everyday)
+	everyday.set_process(false)
+	everyday.set_physics_process(false)
 	_check(everyday.life() == null, "Unbound everyday service must have no controller")
 	var host := HostProbe.new()
 	owner.add_child(host)
@@ -52,14 +57,19 @@ func _run() -> void:
 	host.world_vfx = weather
 	everyday.host = host
 	var presentation := Presentation.new()
-	presentation.process_mode = Node.PROCESS_MODE_DISABLED
 	presentation.service = everyday
 	presentation.host = host
-	owner.add_child(presentation)
+	everyday.add_child(presentation)
+	presentation.set_process(false)
 	var clock := Clock.new()
 	clock.process_mode = Node.PROCESS_MODE_DISABLED
 	owner.add_child(clock)
-	clock.weather_changed.connect(presentation.weather_changed)
+	host.day_night = clock
+	host.zone_root = owned_zone
+	WeatherBinding.install(presentation, host)
+	_check(weather.notifications == [clock.current_weather], "The active zone receives its initial weather")
+	weather.notifications.clear()
+	host.zone_root = null
 	_check(everyday.life() == null, "Unbound zone root must have no controller")
 	_notify(clock, weather, 990.0, 0)
 	var former := Node3D.new()
@@ -99,8 +109,27 @@ func _run() -> void:
 	_check(weather.last_player == player, "Nullable life lookup changed the existing weather/player notification")
 	var weather_count := weather.notifications.size()
 	_check(weather_count == 7, "The seven ownership-state weather notifications were not exercised")
-	clock.weather_changed.disconnect(presentation.weather_changed)
+	host.zone_root = owned_zone
+	owned_zone.hide()
+	owned_zone.process_mode = Node.PROCESS_MODE_DISABLED
+	clock.load_state({"world_time_minutes": 0, "day_count": 1})
+	_check(weather.notifications.size() == weather_count and not clock.weather_changed.is_connected(presentation.weather_changed),
+		"The cached zone is unsubscribed while Continue restores the clock")
+	owned_zone.show()
+	_check(weather.notifications.size() == weather_count, "The visible but suspended preview stays inactive")
+	owned_zone.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_check(weather.notifications.size() == weather_count + 1 and weather.notifications.back() == "rain",
+		"Reactivating the cached zone applies the weather missed while dormant exactly once")
+	owner.remove_child(owned_zone)
+	clock.load_state({"world_time_minutes": 720, "day_count": 1})
+	_check(weather.notifications.size() == weather_count + 1, "Detaching the zone also releases its weather subscription")
+	owner.add_child(owned_zone)
+	_check(weather.notifications.size() == weather_count + 2 and weather.notifications.back() == "clearing",
+		"Reattaching the zone restores its current weather")
 	host.free()
+	clock.load_state({"world_time_minutes": 990, "day_count": 0})
+	_check(not clock.weather_changed.is_connected(presentation.weather_changed) and weather.notifications.size() == weather_count + 2,
+		"A freed construction host receives no callback while the outgoing presentation is still alive")
 	_check(everyday.life() == null, "Released host must not be dereferenced")
 	owner.free()
 	await process_frame

@@ -191,7 +191,7 @@ func _present_notice() -> void:
 	if notice_back != null:
 		notice_back.modulate.a = notice_alpha
 	if inventory_notice_label != null:
-		inventory_notice_label.text = text if inventory_layer.visible and not reading else ""
+		view.journal_reader_view.set_operation_notice(text if inventory_layer.visible and not reading else "")
 		inventory_notice_label.tooltip_text = text
 		if inventory_layer.visible and not reading and str(_notice_active.get("category", "")) not in ["error", "unavailable"]:
 			_present_preparation_notice()
@@ -258,9 +258,9 @@ func update_equipment(potions: int, bombs: int, oil_name: String, arrow_count: i
 	equipment_label.tooltip_text = "Selected weapon: %s. Active blade oil: %s" % [weapon_name, oil_text]
 	if supply_labels.has("potions"):
 		(supply_labels["potions"] as Label).text = "Bitterleaf" if remedy_id == "bitterleaf_tonic" else "Redroot"
-		(supply_labels["bombs"] as Label).text = "Iron Trap" if tool_id == "iron_trap" else "Ash Bomb"
+		(supply_labels["bombs"] as Label).text = tool_id.capitalize()
 		_set_quick_motif("potions", "tonic" if remedy_id == "bitterleaf_tonic" else "potions")
-		_set_quick_motif("bombs", "trap" if tool_id == "iron_trap" else "bombs")
+		_set_quick_motif("bombs", str({"ash_bomb": "bombs", "iron_trap": "trap", "loose_stone": "stone"}.get(tool_id, tool_id)))
 		(supply_labels["arrows"] as Label).text = arrow_type
 		(supply_labels["arrows"] as Label).tooltip_text = arrow_type + " arrows"
 		(_quick_bindings["potions"] as Label).text = _action_label("use_potion")

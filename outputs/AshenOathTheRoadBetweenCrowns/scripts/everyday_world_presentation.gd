@@ -22,8 +22,7 @@ var active_seconds := 0.0
 func configure(owner_service) -> void:
 	service=owner_service
 	host=service.host
-	host.day_night.weather_changed.connect(weather_changed)
-	weather_changed(str(host.day_night.current_weather))
+	preload("res://scripts/views/everyday_weather.gd").install(self, host)
 	var controller: Node=service.life()
 	if controller!=null:
 		for entry: Dictionary in controller.actors:
@@ -91,6 +90,7 @@ func _build_work_objects() -> void:
 			vessel(area,Vector3(0.3,0.15,0),Color(0.4,0.33,0.2),0.18)
 
 func weather_changed(weather:String) -> void:
+	if not is_instance_valid(host) or host.is_queued_for_deletion(): return
 	if is_instance_valid(host.world_vfx):host.world_vfx.set_weather(weather,host.player)
 	var controller:Node=service.life()
 	if controller!=null:controller.story_dirty=true

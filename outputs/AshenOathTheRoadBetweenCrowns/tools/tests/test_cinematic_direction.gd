@@ -309,6 +309,17 @@ func _station_handoff() -> void:
 		var work = story.manual_work
 		_check(work != null and game.story_state.get_flag("novel_step_" + id) == index, "Waiting at a station cannot advance its receipt")
 		if work == null: return
+		if id == "tor_wrist":
+			await process_frame
+			await process_frame
+			var choose_right: Button = work.controls.buttons.right
+			await _touch(choose_right, true)
+			_check(work.model.contact == 0, "Dragging away and lifting over the rescue button leaves the grip unchanged")
+			var before_cancel: int = work.model.contact
+			await _touch(work.controls.buttons.left, false, true)
+			_check(work.model.contact == before_cancel, "A canceled platform touch cannot choose a grip")
+			await _touch(choose_right, false)
+			_check(work.model.contact == 1 and work.model.step == 0, "A fresh tap after an interrupted touch chooses one grip")
 		for grip: Dictionary in beat.work_steps:
 			var left_support := int(grip.support) < 0
 			work._command("right" if left_support else "left")
@@ -357,12 +368,13 @@ func _mouse_click(button: Button) -> void:
 		event.pressed = down
 		root.push_input(event, true)
 
-func _touch(button: Button, drag: bool) -> void:
+func _touch(button: Button, drag: bool, canceled: bool = false) -> void:
 	var position := root.get_final_transform() * button.get_global_rect().get_center()
 	for down: bool in [true, false]:
 		var event := InputEventScreenTouch.new()
 		event.position = position
 		event.pressed = down
+		event.canceled = canceled and not down
 		Input.parse_input_event(event)
 		Input.flush_buffered_events()
 		await process_frame

@@ -18,17 +18,14 @@ func configure(kind: String, contrast: bool = false) -> void:
 func _p(point: Vector2) -> Vector2:
 	return Vector2(point.x * size.x / 100.0, point.y * size.y / 100.0)
 
+func _points(points: Array[Vector2]) -> PackedVector2Array:
+	return Transform2D.IDENTITY.scaled(size / 100.0) * PackedVector2Array(points)
+
 func _line(points: Array[Vector2], color: Color, width: float = 2.0) -> void:
-	var scaled: PackedVector2Array = PackedVector2Array()
-	for point: Vector2 in points:
-		scaled.append(_p(point))
-	draw_polyline(scaled, color, maxf(1.0, width * minf(size.x, size.y) / 100.0), true)
+	draw_polyline(_points(points), color, maxf(1.0, width * minf(size.x, size.y) / 100.0), true)
 
 func _poly(points: Array[Vector2], color: Color) -> void:
-	var scaled: PackedVector2Array = PackedVector2Array()
-	for point: Vector2 in points:
-		scaled.append(_p(point))
-	draw_colored_polygon(scaled, color)
+	draw_colored_polygon(_points(points), color)
 
 func _draw() -> void:
 	var silver: Color = Color.WHITE if high_contrast else Color("c1c5c1")
@@ -70,6 +67,9 @@ func _draw() -> void:
 		_line([Vector2(48, 35), Vector2(48, 27), Vector2(62, 24), Vector2(66, 18)], gold, 3)
 		_line([Vector2(35, 49), Vector2(41, 43), Vector2(52, 42)], highlight, 2)
 		_line([Vector2(30, 67), Vector2(66, 49)], shade.darkened(0.5), 5)
+	elif motif == "stone":
+		_poly([Vector2(20, 55), Vector2(35, 36), Vector2(59, 29), Vector2(76, 43), Vector2(81, 60), Vector2(66, 71), Vector2(32, 70)], silver)
+		_poly([Vector2(20, 55), Vector2(43, 53), Vector2(61, 42), Vector2(76, 43), Vector2(81, 60), Vector2(66, 71), Vector2(32, 70)], shade.lightened(0.28))
 	elif motif == "trap":
 		draw_texture_rect(TRAP_ICON, Rect2(_p(Vector2(20, 20)), size * 0.6), false)
 	elif motif == "arrows":

@@ -1,4 +1,8 @@
 extends "res://scripts/hud/hud_component.gd"
+func set_operation_notice(message: String) -> void:
+	inventory_notice_label.text = message
+	inventory_notice_label.visible = _inventory_screen != "journal:atlas" or message != ""
+
 func _journal_source_key(source: Variant) -> String:
 	if not is_instance_valid(source):
 		return "none"
@@ -97,7 +101,11 @@ func show_inventory(inventory: Variant, quests: Variant, story_state: Variant = 
 		_journal_column.add_child(_world_atlas)
 		_journal_column.move_child(_world_atlas,inventory_text.get_index()+1)
 		var known: Dictionary = _game_owner.seamless_world.discovered_sectors if is_instance_valid(_game_owner) and _game_owner.seamless_world != null else {}
-		_world_atlas.configure(zone_id,known,preload("res://scripts/campaign_revision.gd").from_state(story_state))
+		var navigation := _navigation_model
+		if is_instance_valid(_game_owner) and _game_owner.get("quest_hud_coordinator") != null:
+			var areas: Array = _game_owner.interaction_area_cache if _game_owner.zone_root != null else []
+			navigation = _game_owner.quest_hud_coordinator.build_navigation_model(_game_owner.player, zone_id, areas)
+		_world_atlas.configure(zone_id, known, preload("res://scripts/campaign_revision.gd").from_state(story_state), navigation)
 	elif not evidence:
 		inventory_text.text = reading
 	_add_preparation_heading("JOURNAL")

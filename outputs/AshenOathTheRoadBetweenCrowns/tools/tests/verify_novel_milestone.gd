@@ -1,5 +1,12 @@
 extends "res://tools/verify_community_world_input.gd"
 
+const WILLOW_GRIPS := {
+	"novel_willow_frame_0": "Weight the tree side",
+	"novel_willow_frame_1": "Match the two heels",
+	"novel_willow_frame_2": "Square to the bank",
+	"novel_willow_frame_3": "Turn along the jamb",
+}
+
 ## A directed beat can bracket either a choice or the physical work itself.
 ## Let real-time shots finish before trying the next normal game input.
 func _watch_direction() -> void:
@@ -73,6 +80,7 @@ func _interact(id: String) -> void:
 			await _tap(KEY_E)
 			await _frames(6)
 			await _watch_direction()
+			await _use_willow_grip(id)
 			# A resident can cross the prompt as Use is pressed. Walk to the
 			# next clear approach if the report choice never took input.
 			if id == "novel_omitted_return_1" and not game.hud.dialogue_layer.visible and not paused and game.player.can_control and int(game.story_state.get_flag("novel_step_omitted_return", 0)) == 1:
@@ -81,6 +89,20 @@ func _interact(id: String) -> void:
 			return
 		selected = str(game.active_interactable)
 	_fail("No clear displayed approach to "+id+"; last focus "+selected)
+
+func _use_willow_grip(id: String) -> void:
+	if not WILLOW_GRIPS.has(id): return
+	var layer: Node = game.zone_root.get_node_or_null("StoryActivities/NovelScenes")
+	if layer == null or not is_instance_valid(layer.manual_work): return
+	var buttons: Dictionary = layer.manual_work.controls.buttons
+	for side: String in ["left", "right"]:
+		var choice: Button = buttons[side]
+		if choice.is_visible_in_tree() and choice.text.ends_with(WILLOW_GRIPS[id]):
+			await _tap(KEY_A if side == "left" else KEY_D)
+			await _tap(KEY_E)
+			await _watch_direction()
+			return
+	_fail("The Willow work did not offer its visible grip: " + WILLOW_GRIPS[id])
 
 func _walk_direct(target: Vector3, stop_zone: String="") -> void:
 	if not failures.is_empty(): return
@@ -193,6 +215,7 @@ func _initialize() -> void:
 					retried = true
 					await _tap(KEY_E)
 					await _watch_direction()
+					await _use_willow_grip("novel_%s_%d" % [scene_key,index])
 			await process_frame
 		_check(int(story.get_flag("novel_step_"+scene_key,0))==index+1,"Earned "+str(sequence[index].prompt))
 		await _frames(2)
@@ -207,7 +230,10 @@ func _initialize() -> void:
 			_check(story.get_flag("novel_oren_buried",false) and game.quests.is_objective_done("main_teeth_in_rain","novel_willow_frame"),"The graves return the original completed burial")
 			await _save_reload("willow_graves_completed")
 			var restored: Node = game.zone_root.get_node_or_null("StoryActivities/NovelScenes")
-			_check(restored != null and restored.has_node("WorkAftermath/family_graves"),"The family flowers remain in the visited cemetery after Continue")
+			var flowers := restored.get_node_or_null("WorkAftermath/family_graves") as Node3D if restored != null else null
+			var grave_at: Array = preload("res://scripts/cemetery_staging.gd").WILLOW_FAMILY_GRAVES
+			var at_grave := is_instance_valid(flowers) and flowers.is_visible_in_tree() and flowers.global_position.is_equal_approx(Vector3(grave_at[0],0,grave_at[1]))
+			_check(game.current_zone_id == "greyfen" and at_grave and flowers.get_child_count() == 3, "The three flowers remain at Greyfen’s reachable family graves after Continue")
 			_check(restored != null and not restored.turns.has("willow_frame") and int(game.story_state.get_flag("novel_step_willow_frame",0)) == 5,"Continue leaves the burial receipt complete and prevents a second action")
 		if scene_key=="omitted_return": _check(story.get_flag("novel_kael_correction","")=="declined","The refusal survived the protected record handover")
 		if scene_key=="old_gate_memory":

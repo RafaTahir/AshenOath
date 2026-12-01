@@ -15,6 +15,8 @@ var old_unhandled := false
 var was_visible := false
 var closed := false
 var finger := -1
+var touch_start := Vector2.ZERO
+var drag_margin := 14.0
 var touched := ""
 var labels: Dictionary = {}
 var device := ""
@@ -69,6 +71,7 @@ func _layout() -> void:
 	var safe: Rect2 = metrics.safe_rect
 	var width := minf(680.0 * float(metrics.unit_scale), safe.size.x)
 	var gap := float(metrics.gap)
+	drag_margin = 14.0 * float(metrics.unit_scale)
 	grid.columns = 2 if width < 640.0 * float(metrics.unit_scale) else 4
 	caption.add_theme_font_size_override("font_size",int(metrics.fonts.button))
 	panel.add_theme_stylebox_override("panel",Style.dialogue_panel(bool(settings.get("high_contrast",false)),0.90))
@@ -95,6 +98,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		if event.pressed and finger == -1:
 			finger = event.index
+			touch_start = event.position
 			touched = ""
 			for key: String in buttons:
 				if buttons[key].get_global_rect().has_point(event.position): touched = key
@@ -102,7 +106,13 @@ func _input(event: InputEvent) -> void:
 			var key := touched
 			finger = -1
 			touched = ""
-			if buttons.has(key) and buttons[key].get_global_rect().has_point(event.position): _send(key)
+			if not event.canceled and buttons.has(key) and event.position.distance_to(touch_start) <= drag_margin and buttons[key].get_global_rect().has_point(event.position):
+				_send(key)
+		return
+	if event is InputEventScreenDrag:
+		get_viewport().set_input_as_handled()
+		if event.index == finger and event.position.distance_to(touch_start) > drag_margin:
+			touched = ""
 		return
 	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
 		get_viewport().set_input_as_handled()

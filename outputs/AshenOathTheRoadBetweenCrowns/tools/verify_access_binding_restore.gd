@@ -40,6 +40,7 @@ func _run() -> void:
 	hud.update_equipment(3, 2, "", 24, "Standard")
 	hud.set_input_device("gamepad")
 	_check(hud.last_arrow_count == 24 and hud.supply_counts["arrows"].text == "24" and hud.supply_labels["arrows"].text == "Standard", "Glyph switching discards ammunition state")
+	_check_field_tool_slot(hud)
 	hud.set_input_device("keyboard_mouse")
 	var remap_text := ""
 	for page in range(6):
@@ -71,6 +72,26 @@ func _run() -> void:
 	for failure in failures:
 		print("- " + failure)
 	quit(0 if failures.is_empty() else 1)
+
+func _check_field_tool_slot(hud: HUD) -> void:
+	var inventory := preload("res://scripts/inventory_manager.gd").new()
+	inventory.load_items("res://data/items.json")
+	inventory.add_item("loose_stone", 1)
+	inventory.add_item("iron_trap", 1)
+	for tool: Array in [["ash_bomb", "Ash Bomb", "bombs"], ["loose_stone", "Loose Stone", "stone"], ["iron_trap", "Iron Trap", "trap"], ["ash_bomb", "Ash Bomb", "bombs"]]:
+		_check(inventory.set_quick_item("throw_bomb", tool[0]), "Could not assign " + str(tool[0]))
+		var item_id := inventory.quick_item("throw_bomb")
+		hud.update_equipment(3, inventory.owned_count(item_id), "", 24, "Standard", "Steel", "redroot_potion", item_id)
+		_check(hud.supply_labels.bombs.text == tool[1] and hud._quick_icons.bombs.motif == tool[2] and hud.supply_counts.bombs.text == "1", "Quick-slot name, icon and count must follow " + item_id)
+		if item_id == "loose_stone":
+			hud.show_touch_actions("Steel", false)
+			var option_label := ""
+			for button: Button in hud.menu_layer.find_children("*", "Button", true, false):
+				if button.get_meta("navigation_key", "") == "touch:throw_bomb":
+					option_label = button.text
+			_check(option_label == hud.supply_labels.bombs.text + "  (1)", "Touch More and the field slot must identify the same stone")
+			hud.hide_menus()
+	inventory.free()
 
 func _has_key(action: String, code: Key) -> bool:
 	for event in InputMap.action_get_events(action):

@@ -239,6 +239,7 @@ func build_navigation_model(player: Node3D, zone_id: String, candidates: Array) 
 	var route_hint: String = str(view.get("route_hint", ""))
 	var destination_name := str(view.get("destination_name", RouteCatalog.zone_name(destination))) if distant else ""
 	var route_short := destination_name
+	var next_zone := ""
 	if distant:
 		# The homecoming has a direct authored handoff from the ending screen.
 		# Do not turn it into a request to retrace the castle's interiors.
@@ -247,6 +248,7 @@ func build_navigation_model(player: Node3D, zone_id: String, candidates: Array) 
 			var exit_info := _next_exit_guidance(zone_id, destination, candidates, position)
 			route_hint = str(exit_info.get("hint", route_hint))
 			route_short = str(exit_info.get("short", route_short))
+			next_zone = str(exit_info.get("next_zone", ""))
 		if scope != "aftermath":
 			scope = "destination"
 	var nearby_work: Array[Dictionary] = []
@@ -256,8 +258,9 @@ func build_navigation_model(player: Node3D, zone_id: String, candidates: Array) 
 			if nearby_work.size() >= 2:
 				break
 	return {
-		"primary":primary, "action":action, "scope":scope,
-		"destination": destination_name,
+		"primary":primary, "action":action, "scope":scope, "quest_title":str(view.get("quest_title", "")),
+		"destination": destination_name, "next_zone": next_zone,
+		"landmark": str(SectorManifest.road_landmark(zone_id, next_zone).get("name", "")) if next_zone != "" else "",
 		"distance_m":-1 if distant else objective_distance(view, player, candidates),
 		"route_hint":route_hint, "route_short":route_short, "purpose":str(view.get("purpose", "")),
 		"nearby_work":nearby_work
@@ -315,7 +318,7 @@ func _eligible(candidate) -> bool:
 func _next_exit_guidance(zone_id: String, destination: String, candidates: Array, position: Vector3) -> Dictionary:
 	var connection := _physical_connection(zone_id, destination, position)
 	if not connection.is_empty():
-		return _road_guidance(str(connection.id), destination)
+		return _road_guidance(connection, destination)
 	var best_gate = null
 	var best_steps := 999
 	var best_distance := INF
@@ -337,14 +340,15 @@ func _next_exit_guidance(zone_id: String, destination: String, candidates: Array
 	var next_zone: String = str(best_gate.get("zone_target"))
 	var edge: Dictionary = SectorManifest.edge_between(zone_id, next_zone)
 	if not edge.is_empty():
-		return _road_guidance(str(edge.id), destination)
+		return _road_guidance(edge, destination)
 	var prompt: String = str(best_gate.get("prompt"))
 	return {"hint": prompt if prompt != "" else "Use the passage toward %s" % RouteCatalog.zone_name(destination),
-		"short": "Passage to %s" % RouteCatalog.zone_name(next_zone)}
+		"short": "Passage to %s" % RouteCatalog.zone_name(next_zone), "next_zone": next_zone}
 
-func _road_guidance(direction: String, destination: String) -> Dictionary:
+func _road_guidance(edge: Dictionary, destination: String) -> Dictionary:
+	var direction := str(edge.id)
 	var place := RouteCatalog.zone_name(destination)
-	return {"hint": "Take the %s road toward %s" % [direction, place], "short": "%s road · %s" % [direction.capitalize(), place]}
+	return {"hint": "Take the %s road toward %s" % [direction, place], "short": "%s road · %s" % [direction.capitalize(), place], "next_zone": str(edge.target)}
 
 func _view() -> Dictionary:
 	if presentation != null and presentation.has_method("get_navigation_view_model"):

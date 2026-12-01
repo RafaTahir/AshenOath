@@ -7,6 +7,7 @@ const Codec = preload("res://scripts/models/save_payload_codec.gd")
 const Fields = preload("res://scripts/models/save_payload_fields.gd")
 const Novel = preload("res://scripts/core/novel/novel_campaign.gd")
 const Scenes = preload("res://scripts/views/novel/novel_scenes.gd")
+const Places = preload("res://scripts/builders/novel/working_places.gd")
 const Accounts = preload("res://scripts/core/novel/road_account.gd")
 const Revision = preload("res://scripts/campaign_revision.gd")
 const Journal = preload("res://scripts/story_journal.gd")
@@ -61,7 +62,7 @@ func _run() -> void:
 	var grave: Dictionary = ids.willow_frame.beats.back()
 	var district := Scenes.resolve_beat(grave, state, quests, "willow_frame", "greyfen")
 	expect(district.zone == "greyfen" and district.at == [13.25,8.65] and district.set == grave.set, "Greyfen’s local court receives the original burial receipt")
-	expect(Scenes.resolve_beat(grave, state, quests, "willow_frame", "cemetery") == grave, "a standalone cemetery save keeps the original grave")
+	expect(Scenes.resolve_beat(grave, state, quests, "willow_frame", "cemetery") == grave, "The standalone composition retains its original grave coordinates")
 	expect(Scenes.route(state,"novel_willow_frame",quests,"wychwood").destination_zone == "greyfen", "the road points new journeys to the reachable cemetery district")
 	var packs := preload("res://scripts/core/novel/field_pack_requirements.gd")
 	for sector: String in ["greyfen", "cemetery"]:
@@ -112,6 +113,7 @@ func _run() -> void:
 	var late := Accounts.detail(echo,"vargan_wire",{})
 	expect(first.sections[1].body != late.sections[1].body,"wire interpretation changes only with later proof")
 	check_cart_accounts()
+	check_working_places()
 	check_witness_props()
 	check_hart_invitation(ids.hart_invitation)
 	for ending: String in ["witness","mercy","duty","ash","concord","open_road"]:
@@ -170,6 +172,40 @@ func check_hart_invitation(scene: Dictionary) -> void:
 	layer.free()
 	dialogue.free()
 	quests.free()
+	state.free()
+
+func check_working_places() -> void:
+	var state := Story.new()
+	var district := Node3D.new()
+	root.add_child(district)
+	state.flags = {"novel_step_two_doors": 2}
+	Places.project(district, "greyfen", state)
+	var first := district.get_node_or_null("WorkAftermath/bram_door") as Node3D
+	var second := district.get_node_or_null("WorkAftermath/second_door") as Node3D
+	expect(is_instance_valid(first) and first.visible and is_instance_valid(second) and second.visible, "both laid doors show before the burial flag exists")
+	expect(not district.has_node("WorkAftermath/family_graves") and not district.has_node("WorkAftermath/bell_home"), "an unfinished burial and unreturned bell leave no props")
+	for custody: Variant in [null, false, 1, [], {}, "declined"]:
+		state.flags = {"novel_bell_custody": custody, "novel_step_two_doors": 2, "novel_oren_buried": true}
+		Places.project(district, "greyfen", state)
+		var flowers := district.get_node_or_null("WorkAftermath/family_graves") as Node3D
+		expect(is_instance_valid(flowers) and flowers.visible and flowers.position.is_equal_approx(Vector3(13.25,0,8.65)) and flowers.get_child_count() == 3,
+			"restored burial places three flowers in Greyfen despite unrelated bell data")
+		expect(not district.has_node("WorkAftermath/bell_home"), "an unmatched bell receipt never places a bell")
+	expect(is_instance_valid(first) and not first.visible and is_instance_valid(second) and not second.visible, "the burial retires both earlier doors")
+	state.flags = {"novel_bell_custody": "returned"}
+	Places.project(district, "greyfen", state)
+	expect(district.has_node("WorkAftermath/bell_home"), "returned custody restores Elna's bell")
+	var assembly := Node3D.new()
+	root.add_child(assembly)
+	for edition: Variant in [false, "1", 2, 1.5, null]:
+		state.flags = {"novel_step_grain_lane": 1, "novel_edition": edition}
+		Places.project(assembly, "assembly", state)
+		expect(not assembly.has_node("WorkAftermath/grain_by_scales"), "a different or malformed edition does not place the grain")
+	state.flags = JSON.parse_string('{"novel_step_grain_lane":1,"novel_edition":1}')
+	Places.project(assembly, "assembly", state)
+	expect(state.flags.novel_edition is float and assembly.has_node("WorkAftermath/grain_by_scales"), "JSON numeric edition one restores the grain")
+	assembly.free()
+	district.free()
 	state.free()
 
 func check_cart_accounts() -> void:
