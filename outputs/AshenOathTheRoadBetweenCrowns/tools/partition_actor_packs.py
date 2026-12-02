@@ -97,6 +97,13 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     # The knight equips the scythe and its sword-free body after its actor pack mounts.
     for name in ("grave_tithe_scythe.scn", "gravebound_reaped_armour.res"):
         resources.setdefault("res://assets/characters/" + name, set()).add("actor_m04")
+    # These garments are fitted to their named actors after the prepared body loads.
+    for owner, path in (
+        ("actor_c01", "res://assets_external/characters_prepared/opening/anwen_shawl_mend.res"),
+        ("actor_c02", "res://assets/characters/rook_cart_coat.res"),
+        ("actor_c03", "res://assets/characters/mira_stillroom_apron.res"),
+    ):
+        resources.setdefault(path, set()).add(owner)
     for owner, wardrobe, motion in (
         ("actor_m01", "wychwood_hunters/m01_shroud", "wychwood_hunters/m01_motion"),
         ("actor_m02", "wychwood_hunters/m02_vanes", "wychwood_hunters/m02_motion"),

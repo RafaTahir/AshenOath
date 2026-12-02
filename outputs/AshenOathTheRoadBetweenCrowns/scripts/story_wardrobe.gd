@@ -4,6 +4,13 @@ const CastProfile = preload("res://scripts/story_cast_profile.gd")
 
 static func attach(owner: Node3D, role: String, seed: String = "") -> void:
 	var profile := CastProfile.get_profile(role, seed)
+	match role:
+		"anwen", "anwen_campaign", "sister_anwen", "sister_anwen_human":
+			preload("res://scripts/views/anwen_shawl_mend.gd").attach(owner)
+		"rook", "rook_campaign", "rook_human", "rook_smuggler":
+			preload("res://scripts/rook_cart_coat.gd").attach(owner)
+		"mira", "mira_fen", "mira_campaign", "mira_human", "mira_herbalist":
+			preload("res://scripts/mira_stillroom_apron.gd").attach(owner)
 	if bool(owner.get_meta("character_authored_silhouette", false)):
 		if not profile.is_empty():
 			owner.set_meta("story_cast_identity", str(profile.id))
