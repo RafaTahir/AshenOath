@@ -4,26 +4,31 @@ const WOOD := Color(0.27,0.18,0.11)
 const LINEN := Color(0.61,0.58,0.46)
 const IRON := Color(0.20,0.23,0.22)
 
-static func rescue_passenger_visual(game: Object, role: String, ferryman: bool = false) -> PackedScene:
-	# Seven passengers share two idle poses. The ferryman's hands hold the
-	# pole in a third pose. None of the eight needs a live animation clock.
+static func rescue_passenger_visual(game: Object, role: String, ferryman: bool = false, child: String = "", sleeve_height: float = 0.0) -> PackedScene:
+	# Sample the cast once. The ferryman holds his pole and the two children
+	# have distinct grips. Other passengers can share the native idle mesh.
 	var source: Node3D = game._make_role_visual(role,"characters",Vector3.ONE)
 	if source == null:
 		push_error("Required Open Road character visual is unavailable: "+role)
 		return null
 	game.zone_root.add_child(source)
+	if not child.is_empty():
+		preload("res://scripts/views/novel/bera_children_road_clothes.gd").dress_source(source, child)
 	game._configure_npc_animation(source,"open_road_pose:"+role)
 	var driver := source.get_node_or_null("CharacterAnimationDriver")
 	if driver != null: driver.sample_pose()
 	var world_to_zone: Transform3D = game.zone_root.global_transform.affine_inverse()
 	var pole: Dictionary = preload("res://scripts/builders/novel/ferryman_pole.gd").grip(driver, world_to_zone) if ferryman and driver != null else {}
+	var family_grip := preload("res://scripts/views/novel/bera_grandchildren.gd").pose(driver, world_to_zone, child, sleeve_height)
 	for skeleton: Skeleton3D in source.find_children("*","Skeleton3D",true,false):
 		skeleton.force_update_all_bone_transforms()
-		if not pole.is_empty():
+		if not pole.is_empty() or not family_grip.is_empty():
 			# The one-off bake reads the skin matrices from the renderer on
 			# this same frame, before the temporary source skeleton is freed.
 			skeleton.notification(Skeleton3D.NOTIFICATION_UPDATE_SKELETON)
 	var posed := Node3D.new()
+	if role == "villager_female_human" and child.is_empty():
+		preload("res://scripts/views/novel/bera_pale_headcloth.gd").remember_head(source, posed, world_to_zone)
 	for original: MeshInstance3D in source.find_children("*","MeshInstance3D",true,false):
 		if original.mesh == null or not original.is_visible_in_tree(): continue
 		var part := MeshInstance3D.new()
@@ -38,6 +43,8 @@ static func rescue_passenger_visual(game: Object, role: String, ferryman: bool =
 		part.owner = posed
 	if not pole.is_empty():
 		preload("res://scripts/builders/novel/ferryman_pole.gd").dress(posed, pole)
+	if not family_grip.is_empty():
+		preload("res://scripts/views/novel/bera_grandchildren.gd").dress(posed, family_grip)
 	source.free()
 	var packed := PackedScene.new()
 	var valid := posed.get_child_count() > 0 and packed.pack(posed) == OK

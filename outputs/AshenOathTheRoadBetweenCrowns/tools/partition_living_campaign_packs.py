@@ -11,6 +11,10 @@ import json
 from pathlib import PurePosixPath
 
 COMMUNITY_FILES = {
+    "assets/characters/bera_tin_cup.res",
+    "assets/characters/bera_pale_headcloth.res",
+    "assets/characters/bera_older_smock.res",
+    "assets/characters/bera_younger_smock.res",
     "scripts/community_campaign.gd", "scripts/community_activity.gd",
     "scripts/community_ending.gd",
     "scripts/community_presentation.gd", "scripts/zones/community_section.gd",

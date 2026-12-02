@@ -9,8 +9,8 @@ const SIDES := 12
 static func grip(driver: Node, to_zone: Transform3D) -> Dictionary:
 	var rig := driver.get_skeleton() as Skeleton3D
 	if rig == null: return {}
-	var left := _arm(rig, "l", -1.0)
-	var right := _arm(rig, "r", 1.0)
+	var left := Arm.bind_gripping_hand(rig, "l", -1.0)
+	var right := Arm.bind_gripping_hand(rig, "r", 1.0)
 	if left.is_empty() or right.is_empty(): return {}
 	var l := Arm.world(rig, left.upper)
 	var r := Arm.world(rig, right.upper)
@@ -25,8 +25,8 @@ static func grip(driver: Node, to_zone: Transform3D) -> Dictionary:
 	var middle := l.lerp(r, 0.50) + (front * 0.59 - Vector3.UP * 0.46) * reach
 	var idle: Array[Quaternion] = []
 	for i: int in rig.get_bone_count(): idle.append(rig.get_bone_pose_rotation(i))
-	var upper := _seat(rig, left, middle + upshaft * reach * 0.32, upshaft, across, front)
-	var lower := _seat(rig, right, middle - upshaft * reach * 0.32, upshaft, across, front)
+	var upper := Arm.wrap_hand(rig, left, middle + upshaft * reach * 0.32, upshaft, across, front, RADIUS)
+	var lower := Arm.wrap_hand(rig, right, middle - upshaft * reach * 0.32, upshaft, across, front, RADIUS)
 	if not upper.is_finite() or not lower.is_finite(): return _restore(rig, idle)
 	var center := to_zone * lower.lerp(upper, 0.5)
 	var axis := (to_zone.basis * (upper - lower)).normalized()
@@ -39,70 +39,6 @@ static func grip(driver: Node, to_zone: Transform3D) -> Dictionary:
 static func _restore(rig: Skeleton3D, idle: Array[Quaternion]) -> Dictionary:
 	for i: int in idle.size(): rig.set_bone_pose_rotation(i, idle[i])
 	return {}
-
-
-static func _arm(rig: Skeleton3D, suffix: String, side: float) -> Dictionary:
-	var arm := {"side":side, "suffix":suffix}
-	for name: String in ["upperarm", "lowerarm", "hand", "middle_01", "index_01", "pinky_01"]:
-		var index := rig.find_bone(name + "_" + suffix)
-		if index < 0: return {}
-		arm[name] = index
-	arm.upper = arm.upperarm
-	arm.lower = arm.lowerarm
-	var wrist := rig.get_bone_global_rest(arm.hand)
-	var local := wrist.affine_inverse()
-	var knuckle := local * rig.get_bone_global_rest(arm.middle_01).origin
-	var radial := local.basis * (rig.get_bone_global_rest(arm.index_01).origin - rig.get_bone_global_rest(arm.pinky_01).origin)
-	var fingers := knuckle.normalized()
-	radial = radial.slide(fingers).normalized()
-	if radial.is_zero_approx() or fingers.is_zero_approx(): return {}
-	arm.frame = Basis(radial, fingers, radial.cross(fingers))
-	arm.palm = knuckle * 0.83
-	return arm
-
-
-static func _seat(rig: Skeleton3D, arm: Dictionary, center: Vector3, shaft: Vector3, across: Vector3, front: Vector3) -> Vector3:
-	var side := float(arm.side)
-	var inward := (-across * side + front * 0.14).slide(shaft).normalized()
-	var z := inward * side
-	var frame: Basis = arm.frame
-	var wrist := Basis(shaft, z.cross(shaft), z) * frame.inverse()
-	var scale_at_wrist := (rig.global_basis * rig.get_bone_global_pose(int(arm.hand)).basis).get_scale().abs()
-	var goal := center - inward * RADIUS - wrist * (scale_at_wrist * Vector3(arm.palm))
-	var pole := across * side * 0.60 - Vector3.UP * 0.80
-	var solved := Arm.solve(rig, arm, goal, across, wrist, pole, 1.0)
-	if not solved.is_finite(): return solved
-	# Curl each joint around the ash shaft from its own native rest frame.
-	var curl_axis := frame.y.cross(frame.z * side)
-	var wrist_rest := rig.get_bone_global_rest(int(arm.hand))
-	for digit: String in ["index", "middle", "ring", "pinky"]:
-		for joint: int in [1, 2, 3]:
-			var bone := rig.find_bone("%s_0%d_%s" % [digit, joint, arm.suffix])
-			if bone < 0: continue
-			var local := (rig.get_bone_global_rest(bone).basis.inverse() * wrist_rest.basis * curl_axis).normalized()
-			var angle := 0.91 if joint == 1 else (1.10 if joint == 2 else 0.47)
-			rig.set_bone_pose_rotation(bone, rig.get_bone_rest(bone).basis.orthonormalized().get_rotation_quaternion() * Quaternion(local, angle))
-	var held := solved + wrist * (scale_at_wrist * Vector3(arm.palm)) + inward * RADIUS
-	_close_thumb(rig, str(arm.suffix), held + shaft * 0.022 - z.cross(shaft) * 0.012 - inward * 0.010)
-	return held
-
-
-static func _close_thumb(rig: Skeleton3D, suffix: String, contact: Vector3) -> void:
-	var tip := rig.find_bone("thumb_03_" + suffix)
-	if tip < 0: return
-	for joint_name: String in ["thumb_01_", "thumb_02_"]:
-		var joint := rig.find_bone(joint_name + suffix)
-		if joint < 0: return
-		var pivot := Arm.world(rig, joint)
-		var from := pivot.direction_to(Arm.world(rig, tip))
-		var to := pivot.direction_to(contact)
-		if from.is_zero_approx() or to.is_zero_approx(): return
-		var turn := Quaternion(from, to)
-		var angle := turn.get_angle()
-		if angle > 0.50: turn = Quaternion.IDENTITY.slerp(turn, 0.50 / angle)
-		var parent := (rig.global_basis * rig.get_bone_global_pose(rig.get_bone_parent(joint)).basis).orthonormalized()
-		var local := (parent.inverse() * Basis(turn) * parent).get_rotation_quaternion()
-		rig.set_bone_pose_rotation(joint, local * rig.get_bone_pose_rotation(joint))
 
 
 static func dress(posed: Node3D, grip_pose: Dictionary) -> void:

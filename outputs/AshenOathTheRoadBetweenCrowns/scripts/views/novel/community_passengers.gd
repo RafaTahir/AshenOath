@@ -5,6 +5,7 @@ const Ending = preload("res://scripts/community_ending.gd")
 const FERRY_PATH := "CommunityWork/PublicRoute_ferry/Ferry"
 const PASSENGER_SEATS := [Vector3(-0.42,0.25,-0.43), Vector3(0.25,0.25,-0.43), Vector3(-0.42,0.25,0.43), Vector3(0.25,0.25,0.43)]
 const FerryLine = preload("res://scripts/core/novel/ferry_line.gd")
+const Grandchildren = preload("res://scripts/views/novel/bera_grandchildren.gd")
 const WorkControls = preload("res://scripts/views/novel/field_work_controls.gd")
 var ferry_line: FerryLine
 var ferry_controls: WorkControls
@@ -64,6 +65,7 @@ func _refresh_rescue_cast() -> void:
 			household.position = Vector3(1.9,0,1.1 if bera else -1.5)
 		for index: int in household.get_child_count():
 			household.get_child(index).position = Vector3((index % 2)*0.72,0,0.65 if index >= 2 else 0.0)
+		if bera: Grandchildren.stand_together(household)
 	var ferryman := rescue_cast.get_node_or_null("ferryman") as Node3D
 	if ferryman != null:
 		var dock := Ending.departure_dock(state)
@@ -73,9 +75,11 @@ func _refresh_rescue_cast() -> void:
 
 func _add_rescue_actor(parent: Node3D, id: String, label_text: String, role: String, height: float = 1.0) -> void:
 	var ferryman := id == "ferryman"
-	var pose_key := id if ferryman else role
+	var child := id if id in [Grandchildren.OLDER,Grandchildren.YOUNGER] else ""
+	var pose_key := id if ferryman or not child.is_empty() else role
 	if not rescue_visuals.has(pose_key):
-		rescue_visuals[pose_key] = load("res://scripts/community_presentation.gd").rescue_passenger_visual(game, role, ferryman)
+		var sleeve := Grandchildren.sleeve_height(parent,height) if id == Grandchildren.YOUNGER else 0.0
+		rescue_visuals[pose_key] = load("res://scripts/community_presentation.gd").rescue_passenger_visual(game, role, ferryman, child, sleeve)
 	var visual: PackedScene = rescue_visuals[pose_key]
 	if visual == null: return
 	var body := Node3D.new()
@@ -85,6 +89,10 @@ func _add_rescue_actor(parent: Node3D, id: String, label_text: String, role: Str
 	parent.add_child(body)
 	var pose := visual.instantiate() as Node3D
 	body.add_child(pose)
+	if id == "bera":
+		preload("res://scripts/views/novel/bera_pale_headcloth.gd").attach(body, pose)
+	for key: String in ["sleeve","pinch","forward"]:
+		if pose.has_meta(key): body.set_meta(key,pose.get_meta(key))
 	if ferryman and pose.has_meta("outboard_yaw"):
 		body.rotation.y = float(pose.get_meta("outboard_yaw"))
 		body.set_meta("outboard_yaw", body.rotation.y)
@@ -114,6 +122,7 @@ func _place_rescue_aboard(boat: Node3D, leg: Dictionary) -> void:
 	household.global_position = boat.global_position
 	for index: int in household.get_child_count():
 		household.get_child(index).position = PASSENGER_SEATS[index]
+	if leg.group == "bera": Grandchildren.stand_together(household)
 
 func _passage_safe() -> bool:
 	return is_instance_valid(game.player) and game.player.can_control and not game.player.transition_locked and float(game.player.health_component.health)>0 and float(game.player.hurt_react_time)<=0 and not game._journey_load_pending() and not game.zone_transition_pending and not game.zone_load_request_pending and game.pending_player_restore.is_empty() and not director._danger_near(game)

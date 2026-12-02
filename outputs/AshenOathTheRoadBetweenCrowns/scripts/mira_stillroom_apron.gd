@@ -2,6 +2,7 @@ extends RefCounted
 
 const APRON_PATH := "res://assets/characters/mira_stillroom_apron.res"
 const BRAID_PATH := "res://assets/characters/mira_work_braid.res"
+const POT_MARK_PATH := "res://assets/characters/mira_pot_mark.res"
 
 static func attach(owner: Node3D) -> void:
 	var body := owner.find_child("C03_MotionFittedAssembly", true, false) as MeshInstance3D
@@ -12,8 +13,9 @@ static func attach(owner: Node3D) -> void:
 		return
 	_fit(body, rig, APRON_PATH, &"MiraSortingPockets")
 	_fit(body, rig, BRAID_PATH, &"MiraPinnedBraid")
+	_fit(body, rig, POT_MARK_PATH, &"MirasOldPotMark", false)
 
-static func _fit(body: MeshInstance3D, rig: Skeleton3D, path: String, part: StringName) -> void:
+static func _fit(body: MeshInstance3D, rig: Skeleton3D, path: String, part: StringName, casts_shadow: bool = true) -> void:
 	if body.has_node(NodePath(part)) or not ResourceLoader.exists(path, "ArrayMesh"):
 		return
 	var mesh := load(path) as ArrayMesh
@@ -24,7 +26,7 @@ static func _fit(body: MeshInstance3D, rig: Skeleton3D, path: String, part: Stri
 	piece.mesh = mesh
 	piece.skin = body.skin
 	piece.layers = body.layers
-	piece.cast_shadow = body.cast_shadow
+	piece.cast_shadow = body.cast_shadow if casts_shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	piece.visibility_range_begin = body.visibility_range_begin
 	piece.visibility_range_end = body.visibility_range_end
 	piece.visibility_range_begin_margin = body.visibility_range_begin_margin
