@@ -44,7 +44,7 @@ static func describe(state, objective: String) -> Dictionary:
 	var custody := str(state.get_flag("community_records", ""))
 	if ARRANGEMENTS.has(custody): notes.append(ARRANGEMENTS[custody])
 	var done := welcomed(state)
-	var ready := state.get_flag("community_refuge_ready", false) == true
+	var ready: bool = state.get_flag("community_refuge_ready", false) == true
 	if not done and not ready and notes.is_empty() and objective not in ["prepare_refuge", "settle_records"]: return {}
 	var action := ""
 	if done:

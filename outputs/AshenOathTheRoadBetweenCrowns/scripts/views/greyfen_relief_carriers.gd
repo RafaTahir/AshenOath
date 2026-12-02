@@ -77,7 +77,7 @@ func _watch(state: Node, other_load: bool) -> void:
 
 func _changed(changes: Dictionary) -> void:
 	var flags: Dictionary = changes.get("flags", {})
-	if changes.has("*") or flags.has_any(RECEIPTS):
+	if changes.has("*") or RECEIPTS.any(flags.has):
 		_arrange()
 
 func _arrange() -> void:

@@ -712,9 +712,9 @@ static func _known_creatures(quests, state) -> Dictionary:
 static func _bog_memory_note(quests, state) -> Dictionary:
 	var note := {"trace": "", "advice": "", "fallen": false}
 	if state == null: return note
-	var exposed := state.get_flag("bog_core_exposed", false) == true
-	var forced := state.get_flag("bog_core_forced_open", false) == true
-	var fallen := state.get_flag("bog_memory_core_revealed", false) == true or (quests != null and quests.is_objective_done("main_teeth_in_rain", "fight_bog_wretch"))
+	var exposed: bool = state.get_flag("bog_core_exposed", false) == true
+	var forced: bool = state.get_flag("bog_core_forced_open", false) == true
+	var fallen: bool = state.get_flag("bog_memory_core_revealed", false) == true or (quests != null and quests.is_objective_done("main_teeth_in_rain", "fight_bog_wretch"))
 	note.fallen = fallen
 	if exposed and not forced:
 		var methods := {"Moon Oil": "The roots parted on a hit with Moon Oil.", "Ash Bomb": "The roots parted in an Ash Bomb burst.",

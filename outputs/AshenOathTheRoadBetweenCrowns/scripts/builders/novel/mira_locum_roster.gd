@@ -16,7 +16,7 @@ static func project(layer: Node) -> void:
 		return
 	if desk == null:
 		desk = Node3D.new()
-		desk.name = SITE
+		desk.name = &"MiraLocumRoster"
 		layer.add_child(desk)
 		desk.global_position = layer.game.zone_root.to_global(POSITION + Vector3(-0.30, 0, 0.24))
 		_build(desk)

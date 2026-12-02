@@ -52,7 +52,7 @@ func _sync() -> void:
 ## Called only when the player explicitly reads the nearby drying-jar labels.
 static func visible_at_counter(game: Node) -> bool:
 	if game.current_zone_id != "greyfen" or not is_instance_valid(game.zone_root) or not is_instance_valid(game.player): return false
-	var counter := game.zone_root.find_child("mira_apothecary", true, false)
+	var counter: Node = game.zone_root.find_child("mira_apothecary", true, false)
 	if counter == null: return false
 	var cloth := counter.get_node_or_null("GreyfenSocialFurniture/PreservedFragment/ClosedWrapping/FoldedGreyCloth") as MeshInstance3D
 	if cloth == null or not cloth.is_visible_in_tree(): return false

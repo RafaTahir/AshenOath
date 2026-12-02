@@ -36,7 +36,7 @@ static func known_lines(inventory, state, harvested: Dictionary, item_id: String
 	var lines := PackedStringArray()
 	for id: String in _ingredients(inventory, item_id):
 		if needed is Dictionary and not needed.has(id): continue
-		var gathered := harvested.get("wychwood:" + id, false) == true
+		var gathered: bool = harvested.get("wychwood:" + id, false) == true
 		if not gathered and (state == null or state.get_flag(FLAG + id, false) != true): continue
 		var place := str(PATCHES[id])
 		if gathered:
