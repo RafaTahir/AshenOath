@@ -4,7 +4,12 @@ const CastProfile = preload("res://scripts/story_cast_profile.gd")
 
 static func attach(owner: Node3D, role: String, seed: String = "") -> void:
 	var profile := CastProfile.get_profile(role, seed)
-	match role:
+	# The optional visits retain older quest IDs. Their dialogue introduces the
+	# same named people Kael met in Greyfen, including Mira at the Wychwood shelter.
+	var wardrobe_role := role
+	if role.begins_with("saga_") or role in ["vargan_patrol", "vargan_gate_guard", "vargan_servant", "witness_-7", "witness_-3", "witness_3"]:
+		wardrobe_role = CastProfile.canonical_identity(role)
+	match wardrobe_role:
 		"player_kael":
 			preload("res://scripts/views/kael_hunter_cuff.gd").attach(owner)
 		"anwen", "anwen_campaign", "sister_anwen", "sister_anwen_human":
@@ -15,9 +20,17 @@ static func attach(owner: Node3D, role: String, seed: String = "") -> void:
 			preload("res://scripts/views/toma_field_complexion.gd").attach(owner)
 		"senn", "captain_senn":
 			preload("res://scripts/views/senn_cut_oath_ribbon.gd").attach(owner)
+		"edric", "lord_edric", "lord_edric_vargan", "edric_vargan", "edric_castle", "edric_campaign":
+			preload("res://scripts/edric_court_coat.gd").attach(owner)
+		"merrow", "steward_merrow", "vargan_steward":
+			preload("res://scripts/views/merrow_counting_cuffs.gd").attach(owner)
+		"vale", "record_keeper_vale", "vargan_record_keeper":
+			preload("res://scripts/views/vale_close_coils.gd").attach(owner)
 		"elna", "widow_elna":
 			preload("res://scripts/views/elna_linen_band.gd").attach(owner)
-		"nessa", "saga_nessa":
+		"nera":
+			preload("res://scripts/nera_crossing_scarf.gd").attach(owner)
+		"nessa":
 			preload("res://scripts/nessa_flour_canvas.gd").attach(owner)
 		"rook", "rook_campaign", "rook_human", "rook_smuggler":
 			preload("res://scripts/rook_cart_coat.gd").attach(owner)

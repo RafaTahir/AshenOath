@@ -111,7 +111,11 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c05", "res://assets_external/characters_prepared/opening/elna_linen_band.res"),
         ("actor_c06", "res://assets/characters/toma_field_complexion.res"),
         ("actor_c07", "res://assets_external/characters_prepared/characters/senn_cut_oath_ribbon.res"),
+        ("actor_c08", "res://assets/characters/edric_court_coat.res"),
+        ("actor_c09", "res://assets/characters/vale_silver_coils.res"),
+        ("actor_c10", "res://assets/characters/merrow_counting_cuffs.res"),
         ("actor_c11", "res://assets/characters/nessa_flour_canvas.res"),
+        ("actor_c12", "res://assets/characters/nera_crossing_scarf.res"),
     ):
         resources.setdefault(path, set()).add(owner)
     for owner, wardrobe, motion in (

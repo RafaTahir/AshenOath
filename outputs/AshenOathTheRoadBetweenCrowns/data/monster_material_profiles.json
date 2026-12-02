@@ -329,6 +329,8 @@
       "method": "atlas_regions",
       "materials": {
         "M08_RecoveryAtlas": {
+          "authored_albedo": "res://assets_external/design_pack_v1/creatures/textures/M08_white_hart_coat_albedo.png",
+          "retain_palette": true,
           "method": "atlas_regions",
           "neutral_color": "#c7c1a3",
           "warm_color": "#c8a779",

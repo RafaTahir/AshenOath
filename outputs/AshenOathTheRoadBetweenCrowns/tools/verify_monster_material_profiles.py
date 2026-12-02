@@ -27,6 +27,7 @@ PARAMETERS = {
 PIGMENT_KEYS = {"method", "neutral_color", "warm_color", "cool_color", *PARAMETERS}
 BODY_BAKES = {
     ("M01", "M01_PeatSkin"): "M01_ghoulkin_peat_albedo.png",
+    ("M08", "M08_RecoveryAtlas"): "M08_white_hart_coat_albedo.png",
     ("M19", "M19_OliveGreyHide"): "M19_raider_woad_albedo.png",
     ("M20", "M20_CharcoalOliveHide"): "M20_brute_scar_albedo.png",
 }
@@ -262,6 +263,9 @@ def validate_profiles(project, profiles, contracts, baseline):
         for name, material in row["materials"].items():
             filename = BODY_BAKES.get((aid, name))
             required = PIGMENT_KEYS | {"authored_albedo"} if filename else PIGMENT_KEYS
+            if (aid, name) == ("M08", "M08_RecoveryAtlas"):
+                required = required | {"retain_palette"}
+                require(material.get("retain_palette") is True, "M08: retain the original atlas palette")
             require(set(material) == required and material.get("method") == row["method"],
                     aid + "/" + name + ": unsupported/missing pigment controls")
             if filename:
@@ -286,7 +290,7 @@ def validate_profiles(project, profiles, contracts, baseline):
             elif alpha_mode == "OPAQUE" and material["strength"] > 0.0:
                 graded_opaque += 1
         require(graded_opaque > 0, aid + ": at least one opaque surface must receive positive pigment strength")
-    require(len(body_hashes) == len(BODY_BAKES), "Incomplete Wychwood body atlas coverage")
+    require(len(body_hashes) == len(BODY_BAKES), "Incomplete authored body atlas coverage")
 
 
 def live_coverage(project, contracts, profiles):
