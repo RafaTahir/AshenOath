@@ -17,6 +17,7 @@ import tempfile
 
 import numpy as np
 from PIL import Image
+from anwen_binding_hand import bind_hand
 
 
 def sculpt(workdir: Path):
@@ -308,11 +309,12 @@ def sculpt(workdir: Path):
         ],
         25,
     )
+    pinch = [-0.052, 0.014, 0.007]
     thread += bez(
-        [thread[-1], [-0.076, 0.0003, 0.044], [-0.053, 0.0013, 0.015], [-0.052, 0.0011, 0.007]], 20
+        [thread[-1], [-0.076, 0.0003, 0.044], [-0.054, 0.009, 0.015], pinch], 20
     )[1:]
     thread += bez(
-        [thread[-1], [-0.053, 0.002, -0.010], [-0.032, 0.002, -0.011], [-0.024, 0.003, -0.004]], 16
+        [thread[-1], [-0.052, 0.010, -0.001], [-0.032, 0.002, -0.011], [-0.024, 0.003, -0.004]], 16
     )[1:]
     add_tube(surfaces["thread"], thread, 0.00085, rgb("878782"), 7)
 
@@ -599,6 +601,7 @@ def sculpt(workdir: Path):
         ]
         add_tube(surfaces["thread"], pts, 0.00052, rgb("9f927a"), 4)
     mesh = {k: v.pack() for k, v in surfaces.items()}
+    mesh["anwen_hand"] = bind_hand(workdir, pinch)
     (workdir / "mesh.json").write_text(json.dumps(mesh, separators=(",", ":")))
     print("Triangles", sum(len(v.poly) for v in surfaces.values()))
 

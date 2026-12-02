@@ -3,6 +3,7 @@ extends RefCounted
 
 const StoryPerformance = preload("res://scripts/story_performance.gd")
 const DialoguePage = preload("res://scripts/views/dialogue_page_performance.gd")
+const MiraHands = preload("res://scripts/views/mira_salve_hands.gd")
 const PLAYER_SPEAKERS = DialoguePage.PLAYER_SPEAKERS
 
 var _focus_actor: WeakRef
@@ -13,6 +14,7 @@ var _turns: Array[Tween] = []
 var _camera: WeakRef
 var _page_actor: WeakRef
 var _supporting_actors: Array[WeakRef] = []
+var _salve: MiraHands
 
 func get_focus_actor() -> Node3D:
 	return _focus_actor.get_ref() as Node3D if _focus_actor != null else null
@@ -69,7 +71,9 @@ func _invalidate_topic_context() -> void:
 func _supported_step(player: Node3D, candidate: Vector3) -> Variant:
 	return DialoguePage.supported_step(player, candidate)
 
-func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}) -> void:
+func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, settings: Node = null) -> void:
+	var leaving_salve := is_instance_valid(_salve)
+	_release_salve()
 	var previous_actor := get_page_actor()
 	var speaker_id := str(page.get("speaker_id", "")).to_lower()
 	var actor := previous_actor if speaker_id in DialoguePage.PLAYER_SPEAKERS or speaker_id in ["narrator", ""] else get_focus_actor()
@@ -85,15 +89,32 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}) -> vo
 		return
 	if actor != previous_actor:
 		_face_pair(actor, player)
+	var framing := str(page.get("performance", {}).get("framing", "speaker"))
+	if leaving_salve and framing not in ["authored_close", "authored_two_shot"]:
+		framing = "authored_two_shot"
+	if actor == get_focus_actor() and _topic_context.get("zone_id") == "greyfen" and _topic_context.get("actor_id") == "mira" and MiraHands.matches(page):
+		var hands := MiraHands.new()
+		if hands.begin(actor, settings):
+			_salve = hands
+			framing = "authored_close"
+		else:
+			hands.free()
 	var insert: Callable = page.get("dialogue_insert", Callable())
 	if insert.is_valid() and is_instance_valid(camera_rig) and camera_rig.has_method("frame_dialogue_insert") and camera_rig.frame_dialogue_insert(actor, insert): return
 	if camera_rig != null and camera_rig.has_method("frame_dialogue_beat"):
-		camera_rig.call("frame_dialogue_beat", actor, str(page.get("speaker_id", "")), str(page.get("performance", {}).get("framing", "speaker")))
+		camera_rig.call("frame_dialogue_beat", actor, str(page.get("speaker_id", "")), framing)
 	else:
 		_frame_camera(camera_rig, actor)
 
 func present_page(player: Node3D, page: Dictionary, audio: Node) -> void:
+	if is_instance_valid(_salve):
+		page = page.duplicate(true)
+		page.performance.gesture = ""
 	DialoguePage.present(player, get_focus_actor(), get_page_actor(), _supporting_actors, page, audio)
+
+func _release_salve() -> void:
+	if is_instance_valid(_salve): _salve.retire()
+	_salve = null
 
 func face_actor(actor: Node3D, player: Node3D) -> void:
 	if not is_instance_valid(actor) or not is_instance_valid(player):
@@ -104,6 +125,7 @@ func face_actor(actor: Node3D, player: Node3D) -> void:
 		actor.global_rotation.y = atan2(-to_player.x, -to_player.z) + (PI if bool(actor.get_meta("source_forward_positive_z", false)) else 0.0)
 
 func release(player: Node3D) -> void:
+	_release_salve()
 	for ref: WeakRef in _supporting_actors:
 		var supporting: Node3D = ref.get_ref() as Node3D
 		if is_instance_valid(supporting):

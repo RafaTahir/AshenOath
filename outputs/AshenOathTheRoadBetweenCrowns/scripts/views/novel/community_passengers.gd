@@ -68,18 +68,26 @@ func _refresh_rescue_cast() -> void:
 	if ferryman != null:
 		var dock := Ending.departure_dock(state)
 		ferryman.position = Vector3(10.4 if dock=="east" else 2.6,0,-0.45)
+		if ferryman.has_meta("outboard_yaw"):
+			ferryman.rotation.y = float(ferryman.get_meta("outboard_yaw"))
 
 func _add_rescue_actor(parent: Node3D, id: String, label_text: String, role: String, height: float = 1.0) -> void:
-	if not rescue_visuals.has(role):
-		rescue_visuals[role] = load("res://scripts/community_presentation.gd").rescue_passenger_visual(game,role)
-	var visual: PackedScene = rescue_visuals[role]
+	var ferryman := id == "ferryman"
+	var pose_key := id if ferryman else role
+	if not rescue_visuals.has(pose_key):
+		rescue_visuals[pose_key] = load("res://scripts/community_presentation.gd").rescue_passenger_visual(game, role, ferryman)
+	var visual: PackedScene = rescue_visuals[pose_key]
 	if visual == null: return
 	var body := Node3D.new()
 	body.name = id
 	body.rotation.y = -PI/2.0
 	body.scale = Vector3.ONE * height
 	parent.add_child(body)
-	body.add_child(visual.instantiate())
+	var pose := visual.instantiate() as Node3D
+	body.add_child(pose)
+	if ferryman and pose.has_meta("outboard_yaw"):
+		body.rotation.y = float(pose.get_meta("outboard_yaw"))
+		body.set_meta("outboard_yaw", body.rotation.y)
 	var label := Label3D.new()
 	label.text = label_text
 	label.position.y = 1.92
@@ -99,6 +107,8 @@ func _rescue_cast_ready() -> bool:
 func _place_rescue_aboard(boat: Node3D, leg: Dictionary) -> void:
 	var ferryman := rescue_cast.get_node("ferryman") as Node3D
 	ferryman.global_position = boat.to_global(Vector3(-0.72,0.25,0))
+	if ferryman.has_meta("outboard_yaw"):
+		ferryman.global_rotation.y = boat.global_rotation.y + float(ferryman.get_meta("outboard_yaw"))
 	if int(leg.passengers) == 0: return
 	var household := rescue_cast.get_node(str(leg.group)) as Node3D
 	household.global_position = boat.global_position

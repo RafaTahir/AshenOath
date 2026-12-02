@@ -27,6 +27,8 @@ PARAMETERS = {
 PIGMENT_KEYS = {"method", "neutral_color", "warm_color", "cool_color", *PARAMETERS}
 BODY_BAKES = {
     ("M01", "M01_PeatSkin"): "M01_ghoulkin_peat_albedo.png",
+    ("M05", "M05_Bronze"): "M05_bell_struck_bronze_albedo.png",
+    ("M05", "M05_Harness"): "M05_bell_load_straps_albedo.png",
     ("M08", "M08_RecoveryAtlas"): "M08_white_hart_coat_albedo.png",
     ("M19", "M19_OliveGreyHide"): "M19_raider_woad_albedo.png",
     ("M20", "M20_CharcoalOliveHide"): "M20_brute_scar_albedo.png",

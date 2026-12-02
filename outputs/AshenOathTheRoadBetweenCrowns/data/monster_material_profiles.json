@@ -232,6 +232,7 @@
           "value_gain": 1.0
         },
         "M05_Bronze": {
+          "authored_albedo": "res://assets_external/design_pack_v1/creatures/textures/M05_bell_struck_bronze_albedo.png",
           "method": "semantic",
           "neutral_color": "#ad8344",
           "warm_color": "#c4944c",
@@ -252,6 +253,7 @@
           "value_gain": 1.15
         },
         "M05_Harness": {
+          "authored_albedo": "res://assets_external/design_pack_v1/creatures/textures/M05_bell_load_straps_albedo.png",
           "method": "semantic",
           "neutral_color": "#62452f",
           "warm_color": "#805235",

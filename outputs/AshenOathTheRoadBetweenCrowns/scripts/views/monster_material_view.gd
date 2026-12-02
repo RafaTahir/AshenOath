@@ -3,6 +3,7 @@ extends RefCounted
 const PROFILE_PATH := "res://data/monster_material_profiles.json"
 const OPAQUE := preload("res://shaders/monster_pigment.gdshader")
 const COATED := preload("res://shaders/monster_pigment_clearcoat.gdshader")
+const BOG_AMBER := preload("res://shaders/bog_memory_amber.gdshader")
 const PigmentMaterial := preload("res://scripts/views/monster_pigment_material.gd")
 static var _profiles: Dictionary = {}
 static var _revision := ""
@@ -83,6 +84,8 @@ static func _variant(native: BaseMaterial3D, recipe: Dictionary, source: String)
 	var material := PigmentMaterial.new()
 	material.resource_name = native.resource_name
 	material.shader = COATED if native.clearcoat_enabled else OPAQUE
+	if native.resource_name == "M03_OpaqueAmberCore":
+		material.shader = BOG_AMBER
 	material.render_priority = native.render_priority
 	material.native_material = native
 	material.source_path = source

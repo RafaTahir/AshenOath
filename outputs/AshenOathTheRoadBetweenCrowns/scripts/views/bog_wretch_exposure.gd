@@ -5,6 +5,7 @@ extends RefCounted
 const OPEN_BINDINGS := "OpenedPeatBindings"
 const AMBER := "m03_opaqueambercore"
 const ROOTS := "m03_peatrootligature"
+const AMBER_SHADER := preload("res://shaders/bog_memory_amber.gdshader")
 static var _invisible: StandardMaterial3D
 
 static func show_core(enemy: Node3D, dropped: bool = false) -> void:
@@ -30,13 +31,22 @@ static func show_core(enemy: Node3D, dropped: bool = false) -> void:
 					_part_roots(body, mesh, surface, enemy.animation_driver)
 
 static func _reveal_amber(body: MeshInstance3D, surface: int) -> void:
-	var old := body.get_active_material(surface) as BaseMaterial3D
+	var old := body.get_active_material(surface)
 	if old == null or old.resource_name == "ExposedBogAmber": return
-	var exposed := old.duplicate() as BaseMaterial3D
+	var exposed: Material
+	if old is ShaderMaterial and old.shader == AMBER_SHADER:
+		var amber := old.duplicate() as ShaderMaterial
+		amber.set_shader_parameter("exposure_light", 0.70)
+		exposed = amber
+	elif old is BaseMaterial3D:
+		var native := old.duplicate() as BaseMaterial3D
+		native.emission_enabled = true
+		native.emission = Color("#e3a146")
+		native.emission_energy_multiplier = 0.70
+		exposed = native
+	else:
+		return
 	exposed.resource_name = "ExposedBogAmber"
-	exposed.emission_enabled = true
-	exposed.emission = Color("#e3a146")
-	exposed.emission_energy_multiplier = 0.70
 	body.set_surface_override_material(surface, exposed)
 
 static func _hidden_material() -> StandardMaterial3D:

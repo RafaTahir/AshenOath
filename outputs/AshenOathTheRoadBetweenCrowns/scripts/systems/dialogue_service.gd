@@ -414,7 +414,7 @@ func _on_dialogue_page_changed(_speaker: String, _speaker_id: String, _page_inde
 			# participants remain undiscovered until their own page is reached.
 			story_state.record_evidence(encounter_id, encounter.get("entry", {}))
 			story_save_pending = true
-	dialogue_runtime_coordinator.refresh_page(player, camera_rig, page)
+	dialogue_runtime_coordinator.refresh_page(player, camera_rig, page, settings)
 	if audio != null:
 		audio.play_dialogue_page(page)
 	dialogue_runtime_coordinator.present_page(player, page, audio)

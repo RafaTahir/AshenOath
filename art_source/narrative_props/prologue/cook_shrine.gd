@@ -40,7 +40,7 @@ func vertex_colours(components: Array) -> PackedColorArray:
 
 func make_material(name: String) -> StandardMaterial3D:
 	var image := Image.load_from_file("res://%s.png" % name)
-	image.convert(Image.FORMAT_L8)
+	image.convert(Image.FORMAT_RGB8 if name == "anwen_hand" else Image.FORMAT_L8)
 	image.generate_mipmaps()
 	var material := StandardMaterial3D.new()
 	material.resource_name = name.capitalize()
@@ -49,4 +49,5 @@ func make_material(name: String) -> StandardMaterial3D:
 	material.vertex_color_is_srgb = true
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.roughness = 0.70 if name == "onion" else 0.96
+	if name == "anwen_hand": material.roughness = 0.72
 	return material

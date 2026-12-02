@@ -84,13 +84,10 @@ func _build(exposed: bool) -> void:
 	amber.height = 0.23
 	amber.radial_segments = 9
 	amber.rings = 3
-	var amber_mat := StandardMaterial3D.new()
-	amber_mat.albedo_color = Color("#ae762f")
-	amber_mat.roughness = 0.56
-	if exposed:
-		amber_mat.emission_enabled = true
-		amber_mat.emission = Color("#d89745")
-		amber_mat.emission_energy_multiplier = 0.46
+	var amber_mat := ShaderMaterial.new()
+	amber_mat.shader = Body.AMBER_SHADER
+	amber_mat.set_shader_parameter("loose_stone", true)
+	amber_mat.set_shader_parameter("exposure_light", 0.46 if exposed else 0.0)
 	var stone := _mesh(knot, amber, Vector3(0, 0.014, 0), amber_mat)
 	stone.scale = Vector3(1.02, 0.91, 0.77)
 	var painted := _base("PaintedCrow", Vector3(0, 0.19, 0.094))

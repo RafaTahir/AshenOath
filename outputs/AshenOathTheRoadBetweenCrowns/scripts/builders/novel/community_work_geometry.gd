@@ -4,9 +4,9 @@ const WOOD := Color(0.27,0.18,0.11)
 const LINEN := Color(0.61,0.58,0.46)
 const IRON := Color(0.20,0.23,0.22)
 
-static func rescue_passenger_visual(game: Object, role: String) -> PackedScene:
-	# Share two idle mesh poses across the seven dependents and ferryman. The
-	# ferry moves them as a group and the regular cast keeps its animation budget.
+static func rescue_passenger_visual(game: Object, role: String, ferryman: bool = false) -> PackedScene:
+	# Seven passengers share two idle poses. The ferryman's hands hold the
+	# pole in a third pose. None of the eight needs a live animation clock.
 	var source: Node3D = game._make_role_visual(role,"characters",Vector3.ONE)
 	if source == null:
 		push_error("Required Open Road character visual is unavailable: "+role)
@@ -15,10 +15,15 @@ static func rescue_passenger_visual(game: Object, role: String) -> PackedScene:
 	game._configure_npc_animation(source,"open_road_pose:"+role)
 	var driver := source.get_node_or_null("CharacterAnimationDriver")
 	if driver != null: driver.sample_pose()
+	var world_to_zone: Transform3D = game.zone_root.global_transform.affine_inverse()
+	var pole: Dictionary = preload("res://scripts/builders/novel/ferryman_pole.gd").grip(driver, world_to_zone) if ferryman and driver != null else {}
 	for skeleton: Skeleton3D in source.find_children("*","Skeleton3D",true,false):
 		skeleton.force_update_all_bone_transforms()
+		if not pole.is_empty():
+			# The one-off bake reads the skin matrices from the renderer on
+			# this same frame, before the temporary source skeleton is freed.
+			skeleton.notification(Skeleton3D.NOTIFICATION_UPDATE_SKELETON)
 	var posed := Node3D.new()
-	var world_to_zone: Transform3D = game.zone_root.global_transform.affine_inverse()
 	for original: MeshInstance3D in source.find_children("*","MeshInstance3D",true,false):
 		if original.mesh == null or not original.is_visible_in_tree(): continue
 		var part := MeshInstance3D.new()
@@ -31,6 +36,8 @@ static func rescue_passenger_visual(game: Object, role: String) -> PackedScene:
 			part.set_surface_override_material(index,original.get_active_material(index))
 		posed.add_child(part)
 		part.owner = posed
+	if not pole.is_empty():
+		preload("res://scripts/builders/novel/ferryman_pole.gd").dress(posed, pole)
 	source.free()
 	var packed := PackedScene.new()
 	var valid := posed.get_child_count() > 0 and packed.pack(posed) == OK
