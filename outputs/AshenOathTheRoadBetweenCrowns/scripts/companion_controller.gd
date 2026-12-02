@@ -671,7 +671,7 @@ func _indicate_scent(area: Node3D) -> void:
 	velocity.x = 0.0
 	velocity.z = 0.0
 	if care_pose != null:
-		care_pose.pose("sniff", scent_remaining)
+		care_pose.follow_scent(self, area, scent_remaining)
 	game.hud.toast("Bracken stops beside the marks and looks back. They are close enough to inspect." if bool(area.get_meta("saga_scent", false)) else str(SCENT_TRAILS[zone_id][str(area.interaction_id)]), 4.0)
 
 func _cancel_scent() -> void:

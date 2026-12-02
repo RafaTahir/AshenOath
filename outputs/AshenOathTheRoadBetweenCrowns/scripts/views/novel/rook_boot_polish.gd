@@ -18,6 +18,9 @@ var clock := 0.0
 var reduced := false
 var reach := INF
 var head := -1
+var smile_track := -1
+var listener_track := -1
+var smile_offsets: Dictionary[int, Vector3] = {}
 
 
 static func present(host: Node, source: Node3D) -> void:
@@ -56,6 +59,15 @@ static func present(host: Node, source: Node3D) -> void:
 
 func _fit() -> bool:
 	head = rig.find_bone("Head")
+	smile_track = motion.find_track(^".:crooked_smile", Animation.TYPE_VALUE)
+	listener_track = motion.find_track(^".:meet_listener", Animation.TYPE_VALUE)
+	# Lift the left corner ahead of the right, using his native facial controls.
+	var offsets := {"Mouth_L": Vector3(0.0021, 0.0044, 0), "Mouth_R": Vector3(-0.0008, 0.0016, 0),
+		"Brow_L": Vector3(0, 0.0021, 0), "LidLower_L": Vector3(0, 0.0006, 0)}
+	for control: String in offsets:
+		var bone := rig.find_bone("Face_" + control)
+		if bone >= 0:
+			smile_offsets[bone] = rig.get_bone_rest(bone).basis * Vector3(offsets[control])
 	for socket: Node in rig.get_children():
 		var attachment := socket as BoneAttachment3D
 		if attachment == null or str(attachment.bone_name) not in ["hand_l", "hand_r"]: continue
@@ -115,11 +127,12 @@ func _process(delta: float) -> void:
 func _process_modification() -> void:
 	if not active or not is_instance_valid(driver) or not is_instance_valid(rig): return
 	var weight := clampf(float(motion.value_track_interpolate(0, clock)), 0.0, 1.0)
-	if weight < 0.001: return
 	var between := IK.world(rig, hands[1].upper) - IK.world(rig, hands[0].upper)
 	var across := between.slide(Vector3.UP).normalized()
 	var forward: Vector3 = driver.get_visible_forward().slide(Vector3.UP).slide(across).normalized()
 	if across.is_zero_approx() or forward.is_zero_approx(): return
+	var meet := _finish_the_joke(forward)
+	if weight < 0.001: return
 	var shoulders := IK.world(rig, hands[0].upper).lerp(IK.world(rig, hands[1].upper), 0.5)
 	var turnover := 0.76 if reduced else clampf(float(motion.value_track_interpolate(1, clock)), 0.0, 1.0)
 	var stroke := 0.0 if reduced else float(motion.value_track_interpolate(2, clock))
@@ -141,8 +154,29 @@ func _process_modification() -> void:
 		if parent >= 0:
 			var basis := (rig.global_basis * rig.get_bone_global_pose(parent).basis).orthonormalized()
 			var axis := (basis.inverse() * Vector3.UP.cross(forward)).normalized()
-			var dip := Quaternion(axis, deg_to_rad(5.5) * turnover * weight)
+			var dip := Quaternion(axis, deg_to_rad(5.5) * turnover * weight * (1.0 - meet))
 			rig.set_bone_pose_rotation(head, (dip * rig.get_bone_pose_rotation(head)).normalized())
+
+
+func _finish_the_joke(forward: Vector3) -> float:
+	if smile_track >= 0:
+		var smile := clampf(float(motion.value_track_interpolate(smile_track, clock)), 0.0, 1.0)
+		for bone: int in smile_offsets:
+			rig.set_bone_pose_position(bone, rig.get_bone_pose_position(bone) + smile_offsets[bone] * smile)
+	if listener_track < 0 or head < 0 or not is_instance_valid(game.player): return 0.0
+	var meet := clampf(float(motion.value_track_interpolate(listener_track, clock)), 0.0, 1.0)
+	if meet <= 0.0: return 0.0
+	var parent := rig.get_bone_parent(head)
+	if parent < 0: return meet
+	var player := game.player as Node3D
+	var to_kael := (player.global_position - IK.world(rig, head)).slide(Vector3.UP).normalized()
+	if to_kael.is_zero_approx(): return meet
+	var limit := deg_to_rad(6.0 if reduced else 16.0)
+	var yaw := clampf(forward.signed_angle_to(to_kael, Vector3.UP), -limit, limit)
+	var frame := (rig.global_basis * rig.get_bone_global_pose(parent).basis).orthonormalized()
+	var turn := Quaternion((frame.inverse() * Vector3.UP).normalized(), yaw * meet)
+	rig.set_bone_pose_rotation(head, (turn * rig.get_bone_pose_rotation(head)).normalized())
+	return meet
 
 
 func _hand(arm: Dictionary, goal: Vector3, along: Vector3, outward: Vector3, across: Vector3, weight: float, fan: float, curl: float) -> void:

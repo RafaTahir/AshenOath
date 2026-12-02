@@ -1,19 +1,27 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/characters/forge_hammer_head.res" id="1_head"]
+[ext_resource type="Shader" path="res://shaders/forge_hammer_finish.gdshader" id="2_finish"]
+[ext_resource type="Texture2D" path="res://assets/characters/tor_hammer_finishes.png" id="3_paint"]
 
-[sub_resource type="StandardMaterial3D" id="Wood"]
-albedo_color = Color(0.22, 0.12, 0.065, 1)
-roughness = 0.88
+[sub_resource type="ShaderMaterial" id="Wood"]
+shader = ExtResource("2_finish")
+shader_parameter/finish_atlas = ExtResource("3_paint")
 
-[sub_resource type="StandardMaterial3D" id="Iron"]
-albedo_color = Color(0.25, 0.26, 0.27, 1)
-metallic = 0.65
-roughness = 0.7
+[sub_resource type="ShaderMaterial" id="Iron"]
+shader = ExtResource("2_finish")
+shader_parameter/finish_atlas = ExtResource("3_paint")
+shader_parameter/part = 2
 
-[sub_resource type="StandardMaterial3D" id="Leather"]
-albedo_color = Color(0.13, 0.075, 0.04, 1)
-roughness = 0.94
+[sub_resource type="ShaderMaterial" id="Leather"]
+shader = ExtResource("2_finish")
+shader_parameter/finish_atlas = ExtResource("3_paint")
+shader_parameter/part = 1
+
+[sub_resource type="ShaderMaterial" id="CollarIron"]
+shader = ExtResource("2_finish")
+shader_parameter/finish_atlas = ExtResource("3_paint")
+shader_parameter/part = 3
 
 [sub_resource type="CylinderMesh" id="Handle"]
 material = SubResource("Wood")
@@ -30,7 +38,7 @@ height = 0.13
 radial_segments = 10
 
 [sub_resource type="CylinderMesh" id="Collar"]
-material = SubResource("Iron")
+material = SubResource("CollarIron")
 top_radius = 0.022
 bottom_radius = 0.024
 height = 0.025

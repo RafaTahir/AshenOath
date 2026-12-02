@@ -86,6 +86,8 @@ func _try_build_mapped_body() -> bool:
 	_actor.visual_root.add_child(mapped)
 	if _actor.enemy_id == "captain_senn":
 		preload("res://scripts/views/senn_cut_oath_ribbon.gd").attach(mapped)
+	elif _actor.enemy_id == "bandit" and native_design:
+		preload("res://scripts/views/roadbound_retainer.gd").dress(mapped)
 	if _actor._is_wychwood_pack():
 		# Variant identity is carried by the imported skeleton, role material,
 		# scale, locomotion profile, and attack spacing. Do not add detached

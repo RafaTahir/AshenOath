@@ -8,9 +8,12 @@ var kind := ""
 var elapsed := 0.0
 var duration := 1.0
 
-var release_body: Node3D
+var look_body: Node3D
 var strap_look := Vector2.INF
 var kael_look := Vector2.ZERO
+var return_glance := false
+var glance_side := 1.0
+var quiet_scent := false
 
 func configure(rig: Skeleton3D) -> void:
 	for index in rig.get_bone_count():
@@ -42,25 +45,39 @@ func _attend_after_release(body: Node3D, player: Node3D) -> void:
 	if spare_motion:
 		kael_look *= 0.44
 	pose("released", 1.15 if glance_only else 2.0)
-	release_body = body
+	look_body = body
 
-func _look_angles(body: Node3D, offset: Vector3) -> Vector2:
+func follow_scent(body: Node3D, mark: Node3D, seconds: float) -> void:
+	pose("scent", seconds)
+	look_body = body
+	return_glance = bool(mark.get_meta("saga_scent", false)) or str(mark.interaction_id) == "tracks"
+	var settings: Node = body.game.input_router.settings_manager
+	quiet_scent = settings != null and bool(settings.settings.get("reduced_motion", false))
+	var to_clue := (mark.global_position - body.global_position).slide(Vector3.UP)
+	var player: Node3D = body.game.player
+	var to_kael := (player.global_position - body.global_position).slide(Vector3.UP)
+	var side := to_clue.cross(to_kael).y
+	glance_side = -1.0 if side < -0.001 else 1.0
+
+func _look_angles(body: Node3D, offset: Vector3, yaw_limit := 0.58, rear_side := 0.0) -> Vector2:
 	var forward := -body.global_basis.z
 	var flat := Vector3(offset.x, 0.0, offset.z)
 	var yaw := 0.0
 	if flat.length_squared() > 0.0001:
 		yaw = forward.slide(Vector3.UP).signed_angle_to(flat, Vector3.UP)
-	return Vector2(clampf(yaw, -0.58, 0.58), clampf(atan2(offset.y, flat.length()), -0.39, 0.35))
+	if rear_side != 0.0 and absf(yaw) > 2.6:
+		yaw = rear_side * absf(yaw)
+	return Vector2(clampf(yaw, -yaw_limit, yaw_limit), clampf(atan2(offset.y, flat.length()), -0.39, 0.35))
 
 func pose(action: String, seconds: float) -> void:
-	release_body = null
+	look_body = null
 	kind = action
 	elapsed = 0.0
 	duration = maxf(seconds, 0.1)
 
 func clear() -> void:
 	kind = ""
-	release_body = null
+	look_body = null
 
 func _process_modification() -> void:
 	var rig := get_skeleton()
@@ -73,6 +90,9 @@ func _process_modification() -> void:
 		return
 	if kind == "released":
 		_release_glance(rig)
+		return
+	if kind == "scent":
+		_track_scent(rig, blend)
 		return
 	var pitch := 0.10
 	var tilt := 0.0
@@ -95,7 +115,7 @@ func _process_modification() -> void:
 
 
 func _release_glance(rig: Skeleton3D) -> void:
-	var body := release_body
+	var body := look_body
 	if not is_instance_valid(body) or body.placement_pending or body.sheltering or body.care_kind != "" or body.command != "wait" or body.scent_remaining > 0.0 or body.trial_direction.is_finite():
 		clear()
 		return
@@ -108,11 +128,37 @@ func _release_glance(rig: Skeleton3D) -> void:
 		var dip := strap_look * smoothstep(0.0, 0.38, elapsed)
 		look = dip.lerp(kael_look, smoothstep(0.48, 1.12, elapsed))
 	look *= 1.0 - smoothstep(duration - 0.48, duration, elapsed)
+	_turn_toward(rig, head, body, look)
 
-	# Head's hinge axes on the Hearthscale are oblique. Convert the desired
-	# world turn into the animated head frame, retaining its current idle.
-	var world_head := (rig.global_basis * rig.get_bone_global_pose(head).basis).orthonormalized().get_rotation_quaternion()
+func _track_scent(rig: Skeleton3D, blend: float) -> void:
+	var body := look_body
+	if not is_instance_valid(body) or head < 0 or body.scent_target == null or body.scent_remaining <= 0.0:
+		clear()
+		return
+	var mark := body.scent_target.get_ref() as Node3D
+	if not is_instance_valid(mark):
+		clear()
+		return
+	var eye := rig.to_global(rig.get_bone_global_pose(head).origin)
+	var look := _look_angles(body, mark.global_position - eye)
+	if not quiet_scent:
+		# A single sweep follows the scrape before the chin comes back up.
+		look.x += 0.14 * sin(TAU * smoothstep(0.20, 1.14, elapsed))
+		look.y = minf(look.y, -0.24)
+	if return_glance:
+		var player: Node3D = body.game.player
+		var toward_player := _look_angles(body, player.global_position + Vector3.UP * 0.90 - eye, 0.94, glance_side)
+		look = look.lerp(toward_player, smoothstep(1.05, 1.88, elapsed))
+	look *= blend * (0.58 if quiet_scent else 1.0)
+	if neck >= 0:
+		_turn_toward(rig, neck, body, look * 0.36)
+		look *= 0.64
+	_turn_toward(rig, head, body, look)
+
+func _turn_toward(rig: Skeleton3D, bone: int, body: Node3D, look: Vector2) -> void:
+	# The neck and head have oblique hinge axes on the Hearthscale skeleton.
+	var frame := (rig.global_basis * rig.get_bone_global_pose(bone).basis).orthonormalized().get_rotation_quaternion()
 	var pitch_axis := body.global_basis.x.normalized().rotated(Vector3.UP, look.x)
 	var turn := Quaternion(pitch_axis, look.y) * Quaternion(Vector3.UP, look.x)
-	var local_turn := world_head.inverse() * turn * world_head
-	rig.set_bone_pose_rotation(head, (rig.get_bone_pose_rotation(head) * local_turn).normalized())
+	var local_turn := frame.inverse() * turn * frame
+	rig.set_bone_pose_rotation(bone, (rig.get_bone_pose_rotation(bone) * local_turn).normalized())

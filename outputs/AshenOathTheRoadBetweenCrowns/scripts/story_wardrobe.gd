@@ -12,6 +12,7 @@ static func attach(owner: Node3D, role: String, seed: String = "") -> void:
 	match wardrobe_role:
 		"player_kael":
 			preload("res://scripts/views/kael_hunter_cuff.gd").attach(owner)
+			preload("res://scripts/views/kael_hunter_hair.gd").attach(owner)
 		"anwen", "anwen_campaign", "sister_anwen", "sister_anwen_human":
 			preload("res://scripts/views/anwen_shawl_mend.gd").attach(owner)
 		"tor", "blacksmith_tor", "blacksmith_tor_human", "tor_campaign":
@@ -28,6 +29,7 @@ static func attach(owner: Node3D, role: String, seed: String = "") -> void:
 			preload("res://scripts/views/vale_close_coils.gd").attach(owner)
 		"elna", "widow_elna":
 			preload("res://scripts/views/elna_linen_band.gd").attach(owner)
+			preload("res://scripts/views/elna_worked_hands.gd").attach(owner)
 		"nera":
 			preload("res://scripts/nera_crossing_scarf.gd").attach(owner)
 		"nessa":

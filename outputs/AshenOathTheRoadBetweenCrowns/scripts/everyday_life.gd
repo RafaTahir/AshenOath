@@ -84,7 +84,10 @@ func register_ecology(area: Area3D) -> void:
 	var driver = area.find_child("CharacterAnimationDriver", true, false)
 	if driver == null or not is_instance_valid(driver.character_root): return
 	var sighting: Dictionary = area.get_meta("design_ecology")
-	ecology.append({"actor":weakref(area), "driver":weakref(driver), "motion":EcologyResponse.new(sighting, driver.character_root.transform),
+	var motion := EcologyResponse.new(sighting, driver.character_root.transform)
+	if sighting.get("role", "") == "reed_choir" and sighting.get("zone", "") == "greyfen":
+		preload("res://scripts/views/reed_choir_bank_attention.gd").install(area, driver, motion, host)
+	ecology.append({"actor":weakref(area), "driver":weakref(driver), "motion":motion,
 		"phase":-1, "visible_time":0.0, "event_clip":"", "event_phase":-1.0})
 	var ambient: Node = area.find_child("NpcAmbient", true, false)
 	if ambient != null: ambient.process_mode = Node.PROCESS_MODE_DISABLED

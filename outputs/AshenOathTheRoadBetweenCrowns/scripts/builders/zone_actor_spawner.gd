@@ -6,6 +6,7 @@ const Scope = preload("res://scripts/core/zone_instance_scope.gd")
 const FieldHerbs = preload("res://scripts/builders/field_herb_patch.gd")
 const NovelInjury = preload("res://scripts/views/novel_cast_injury_view.gd")
 const ElnaBand = preload("res://scripts/views/elna_wedding_band.gd")
+const LenWatch = preload("res://scripts/views/len_empty_watch.gd")
 var _host: Api
 var _scope: Scope
 func _init(host: Api, scope: Scope) -> void:
@@ -241,6 +242,7 @@ func _configure_npc_animation(mapped: Node3D, id: String) -> bool:
 	if existing != null:
 		if NovelInjury.FLAGS.has(id): NovelInjury.bind_named_actor(existing, id, _host.story_state)
 		if id == "widow_elna": ElnaBand.bind_named_actor(existing, _host.story_state)
+		if id == "returned_soldier": LenWatch.bind_named_actor(existing, _host.story_state, _host.hud)
 		return _host.CharacterAnimationDriver.record_configuration(_scope.zone_root, id, existing)
 	var clips: Variant = {
 		"idle": "Idle", "walk": "Walk", "walk_back": "Walk",
@@ -293,6 +295,7 @@ func _configure_npc_animation(mapped: Node3D, id: String) -> bool:
 	driver.set_update_rate_hz(npc_animation_rate)
 	if NovelInjury.FLAGS.has(id): NovelInjury.bind_named_actor(driver, id, _host.story_state)
 	if id == "widow_elna": ElnaBand.bind_named_actor(driver, _host.story_state)
+	if id == "returned_soldier": LenWatch.bind_named_actor(driver, _host.story_state, _host.hud)
 	return true
 func should_defer_character_role(_role: String, _actor_id: String) -> bool:
 	return false

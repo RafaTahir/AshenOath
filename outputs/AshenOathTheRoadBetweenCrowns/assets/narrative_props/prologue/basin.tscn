@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/basin_scenery.res" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/oren_washbasin_hand.res" id="2"]
 
 [node name="WashBasin" type="Node3D"]
 
@@ -16,6 +17,9 @@ rotation = Vector3(-1.07568043, -0.16638630, 0)
 near = 0.006
 far = 3.0
 fov = 32
+
+[node name="OrensPaintStainedHand" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2")
 
 [node name="WickLight" type="OmniLight3D" parent="."]
 position = Vector3(-0.111, 0.014, -0.069)
