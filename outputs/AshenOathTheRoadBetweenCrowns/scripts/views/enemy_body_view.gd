@@ -88,6 +88,8 @@ func _try_build_mapped_body() -> bool:
 		preload("res://scripts/views/senn_cut_oath_ribbon.gd").attach(mapped)
 	elif _actor.enemy_id == "bandit" and native_design:
 		preload("res://scripts/views/roadbound_retainer.gd").dress(mapped)
+	elif _actor.enemy_id == "ashwing" and native_design:
+		_fit_ashwing_membranes(mapped)
 	if _actor._is_wychwood_pack():
 		# Variant identity is carried by the imported skeleton, role material,
 		# scale, locomotion profile, and attack spacing. Do not add detached
@@ -372,3 +374,14 @@ func setup(id: String, definition: Dictionary, target: Node3D) -> void:
 	_actor._build_body(_actor.base_color)
 	_actor.write_presentation_tag(_actor, "memory_rule", _actor.memory_rule)
 	_actor.write_presentation_tag(_actor, "motivation", _actor.motivation)
+
+
+func _fit_ashwing_membranes(visual: Node3D) -> void:
+	var body := visual.find_child("M07_CompiledPrivateBody", true, false) as MeshInstance3D
+	if body == null or body.skin == null: return
+	var fitted := load("res://assets/characters/ashwing_membranes.res") as ArrayMesh
+	if fitted == null: return
+	var native := body.get_active_material(0)
+	body.mesh = fitted
+	body.set_surface_override_material(0, native)
+

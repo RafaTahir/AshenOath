@@ -1,7 +1,7 @@
-"""Sculpt and pose Oren's right hand for the washbasin still.
+"""Sculpt Oren's right hand and fit it to the washbasin or his yard brush.
 
 Run with the art Python from the repository root:
-  python art_source/narrative_props/prologue/author_oren_wash_hand.py
+  python art_source/narrative_props/prologue/author_oren_wash_hand.py [--setting yard]
 The neutral retained hand topology supplies continuous finger webs and joints.
 Oren has his own proportions, skin, nails, shirt, grip and basin-space fit.
 """
@@ -40,21 +40,16 @@ def mix(a,b,t):
     return (1-t)*V(a)+t*V(b)
 
 
-# +X runs up the sleeve, +Y across the back of the hand, +Z to the thumb.
-# Roll the palm towards the rim, leaving the curled three fingers above the
-# board. The hand reaches in from the lower right of the existing basin shot.
-arm = unit(V([.815, .245, .526]))
-across = turn(arm, .81) @ unit(np.cross(arm,[0,1,0]))
-ORIENT = np.column_stack((arm,np.cross(across,arm),across))
-SEAT = turn([0.,1.,0.],.08)
-THUMB = SEAT @ V([.02525,.00383,.01665])
-INDEX = SEAT @ V([.03005,.00292,.00410])
-WRIST = THUMB - ORIENT @ V([-.077,-.029,.013])
-LENS = V([-.034,.242,.121])
+def hand_frame(direction, roll):
+    # +X runs up the sleeve, +Y across the back, +Z towards the thumb.
+    arm = unit(V(direction))
+    across = turn(arm, roll) @ unit(np.cross(arm, [0, 1, 0]))
+    return np.column_stack((arm, np.cross(across, arm), across))
 
 
 class Hand:
-    def __init__(self):
+    def __init__(self, setting):
+        self.setting = setting
         donor = GAME / "assets_external/design_pack_v1/humans/C12_Nera.glb"
         _,doc,raw = gltf._read(donor)
         self.nodes = doc["nodes"]
@@ -129,7 +124,7 @@ class Hand:
             pending.extend(self.nodes[node].get("children",[]))
 
     def pose_pad(self,finger,target):
-        target=ORIENT.T@(target-WRIST)
+        target=self.frame.T@(target-self.rest)
         chain=finger["chain"]
         for attempt in range(28):
             for node in reversed(chain):
@@ -141,28 +136,48 @@ class Hand:
                     self.bend(node,axis,min(.18,math.atan2(np.linalg.norm(axis),np.dot(a,b))))
 
     def fit(self):
-        # The index steadies the outer wall; the remaining three fingers curl
-        # by different amounts away from the inscription and the loose cord.
+        # Retain a soft curl in each finger before fitting the contact pads.
         for name,angles in (("index",(.46,.66,.19)),("middle",(.61,1.02,.60)),
                             ("ring",(.73,1.14,.65)),("pinky",(.82,1.19,.62))):
             for node,a in zip(self.fingers[name]["chain"],angles):
                 self.bend(node,[0.,0.,1.],a)
         thumb=self.fingers["thumb"]
-        self.pose_pad(self.fingers["index"],INDEX)
-        self.pose_pad(thumb,THUMB)
+        if self.setting == "yard":
+            # The brush is already part of the board. Pinch its wound neck as
+            # Oren sets it down. Keep his wrist and sleeve off the painted bird.
+            self.frame = hand_frame([.92, .23, .31], .44)
+            neck = V([.037, .0037, .002])
+            shaft = V([.086, .0023, .050])
+            def handle(t):
+                return neck + shaft*t + V([0., .0014*math.sin(math.pi*t), 0.])
+            thumb_tip = handle(.142) + V([-.0010, .0034, .0036])
+            self.rest = thumb_tip - self.frame @ V([-.076, -.030, .015])
+            self.pose_pad(self.fingers["index"], handle(.207) + V([.0002, .0054, -.0026]))
+            self.pose_pad(self.fingers["middle"], handle(.290) + V([.0021, .0032, -.0052]))
+            self.pose_pad(self.fingers["ring"], V([.082, .0063, .003]))
+            self.pose_pad(self.fingers["pinky"], V([.095, .0060, -.005]))
+            lens = V([.030, .146, -.042])
+        else:
+            seat = turn([0.,1.,0.],.08)
+            self.frame = hand_frame([.815, .245, .526], .81)
+            thumb_tip = seat @ V([.02525,.00383,.01665])
+            self.rest = thumb_tip - self.frame @ V([-.077,-.029,.013])
+            self.pose_pad(self.fingers["index"], seat @ V([.03005,.00292,.00410]))
+            lens = V([-.034,.242,.121])
+        self.pose_pad(thumb,thumb_tip)
         end=thumb["chain"][-1]
         axis=unit(self.pose[end][:3,:3]@thumb["axis"])
         old=self.pose[end][:3,:3]@thumb["back"]
-        view=ORIENT.T@unit(LENS-THUMB)
+        view=self.frame.T@unit(lens-thumb_tip)
         old=unit(old-axis*np.dot(axis,old))
         view=unit(view-axis*np.dot(axis,view))
         twist=math.atan2(np.dot(np.cross(old,view),axis),np.dot(old,view))
         self.bend(end,axis,float(np.clip(twist,-1.02,1.02)))
-        self.pose_pad(thumb,THUMB)
+        self.pose_pad(thumb,thumb_tip)
         matrices=np.asarray([self.pose[node] for node in self.skin])
         self.skinning=np.sum(matrices[self.bones]*self.weights[:,:,None,None],axis=1)
-        self.final_pos=(np.einsum("nij,nj->ni",self.skinning[:,:3,:3],self.pos)+self.skinning[:,:3,3])@ORIENT.T+WRIST
-        self.final_nor=np.einsum("nij,nj->ni",np.linalg.inv(self.skinning[:,:3,:3]).transpose(0,2,1),self.nor)@ORIENT.T
+        self.final_pos=(np.einsum("nij,nj->ni",self.skinning[:,:3,:3],self.pos)+self.skinning[:,:3,3])@self.frame.T+self.rest
+        self.final_nor=np.einsum("nij,nj->ni",np.linalg.inv(self.skinning[:,:3,:3]).transpose(0,2,1),self.nor)@self.frame.T
         self.final_nor/=np.linalg.norm(self.final_nor,axis=1)[:,None]
 
     def nail_surface(self,finger,s,d,lift):
@@ -268,7 +283,7 @@ def nails(hand,nail,paint):
             paint.grid(20,3,crescent)
 
 
-def shirt(sleeve,thread):
+def shirt(hand,sleeve,thread):
     # Cloth enters from beyond the frame. The rolled cuff is open at the
     # wrist, with doubled linen, a pressed turn and a few retained whip stitches.
     def radial(axis,r1,r2):
@@ -276,8 +291,8 @@ def shirt(sleeve,thread):
     def cloth(x,theta,ry,rz):
         fold=.0016*math.cos(5.*theta+6*x)+.0010*math.sin(9*theta-8*x)
         offset=radial(theta,ry+fold,rz+fold)
-        p=WRIST+ORIENT@V([x,.15*x+.0012*math.sin(2*theta),-.10*x])+ORIENT@offset
-        n=unit(ORIENT@unit(radial(theta,1./ry,1./rz)))
+        p=hand.rest+hand.frame@V([x,.15*x+.0012*math.sin(2*theta),-.10*x])+hand.frame@offset
+        n=unit(hand.frame@unit(radial(theta,1./ry,1./rz)))
         return p,n
     def shell(u,v):
         a=math.tau*u; x=.020+.325*v+.0011*math.sin(a*3)
@@ -310,13 +325,13 @@ def shirt(sleeve,thread):
         thread.grid(3,1,stitch)
 
 
-def bake(godot):
-    hand=Hand();hand.fit()
+def bake(godot,setting):
+    hand=Hand(setting);hand.fit()
     surfaces={"skin":skin_surface(hand),"nail":Surface(),"wet_paint":Surface(),
               "turned_flax":Surface(),"cuff_stitches":Surface()}
     nails(hand,surfaces["nail"],surfaces["wet_paint"])
-    shirt(surfaces["turned_flax"],surfaces["cuff_stitches"])
-    with tempfile.TemporaryDirectory(prefix="ao-oren-basin-") as folder:
+    shirt(hand,surfaces["turned_flax"],surfaces["cuff_stitches"])
+    with tempfile.TemporaryDirectory(prefix="ao-oren-hand-") as folder:
         tmp=Path(folder)
         (tmp/"project.godot").write_text("config_version=5\n",encoding="utf-8")
         (tmp/"hand.json").write_text(json.dumps({k:s.packed() for k,s in surfaces.items()},separators=(",",":")))
@@ -329,11 +344,14 @@ def bake(godot):
         linen=235+np.where(check,7*warp+3*weft,7*weft+3*warp)+2.8*noise
         for name,pixels in (("skin",skin),("linen",linen)):
             Image.fromarray(np.clip(pixels,0,255).astype(np.uint8)).save(tmp/(name+".png"))
-        out=GAME/"assets/narrative_props/prologue/oren_washbasin_hand.res"
+        resource = "oren_brush_hand.res" if setting == "yard" else "oren_washbasin_hand.res"
+        out=GAME/"assets/narrative_props/prologue"/resource
         subprocess.run([godot,"--headless","--path",str(tmp),"--script",str(HERE/"cook_oren_wash_hand.gd"),"--",str(out)],check=True)
 
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--godot",default="godot")
-    bake(parser.parse_args().godot)
+    parser.add_argument("--setting", choices=("basin", "yard"), default="basin")
+    args = parser.parse_args()
+    bake(args.godot, args.setting)

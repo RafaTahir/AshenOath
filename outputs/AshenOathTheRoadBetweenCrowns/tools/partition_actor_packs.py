@@ -98,6 +98,9 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     for name in ("grave_tithe_scythe.scn", "gravebound_reaped_armour.res"):
         resources.setdefault("res://assets/characters/" + name, set()).add("actor_m04")
     resources.setdefault("res://assets/characters/roadbound_retainer.res", set()).add("actor_m04")
+    resources.setdefault("res://assets/characters/ashwing_membranes.res", set()).add("actor_m07")
+    resources.setdefault("res://assets/characters/millback_wheel_wear.res", set()).add("actor_m10")
+    resources.setdefault("res://assets/characters/glassmoth_wing_windows.res", set()).add("actor_m11")
     # The companion and enemy share a pack, while only the companion binds this material.
     resources.setdefault("res://assets/companions/bracken_warmstone_scales.res", set()).add("actor_m13")
     resources.setdefault("res://assets/characters/kael_field_quiver.res", set()).add("actor_p01")
@@ -109,6 +112,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c01", "res://assets_external/characters_prepared/opening/anwen_shawl_mend.res"),
         ("actor_c02", "res://assets/characters/rook_cart_coat.res"),
         ("actor_c03", "res://assets/characters/mira_stillroom_apron.res"),
+        ("actor_c03", "res://assets/characters/mira_work_braid.res"),
         ("actor_c04", "res://assets_external/characters_prepared/opening/tor_forge_apron.res"),
         ("actor_c05", "res://assets_external/characters_prepared/opening/elna_linen_band.res"),
         ("actor_c05", "res://assets/characters/elna_worked_hands.res"),
@@ -117,6 +121,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c08", "res://assets/characters/edric_court_coat.res"),
         ("actor_c09", "res://assets/characters/vale_silver_coils.res"),
         ("actor_c10", "res://assets/characters/merrow_counting_cuffs.res"),
+        ("actor_c10", "res://assets/characters/merrow_flour_boots.res"),
         ("actor_c11", "res://assets/characters/nessa_flour_canvas.res"),
         ("actor_c12", "res://assets/characters/nera_crossing_scarf.res"),
     ):

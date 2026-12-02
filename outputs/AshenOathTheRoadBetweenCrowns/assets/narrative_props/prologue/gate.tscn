@@ -1,11 +1,16 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/gate_furnishings.res" id="1"]
+
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/sella_gate_figure.res" id="2"]
 
 [node name="LastGate" type="Node3D"]
 
 [node name="ShrineThreshold" type="MeshInstance3D" parent="."]
 mesh = ExtResource("1")
+
+[node name="SellaCheckingTheParcel" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2")
 
 [node name="TokenSeat" type="Marker3D" parent="."]
 position = Vector3(0.23147, 0.825, 0.54232)

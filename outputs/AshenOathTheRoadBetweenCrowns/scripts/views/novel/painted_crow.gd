@@ -64,6 +64,11 @@ func begin() -> void:
 	game.get_tree().paused = true
 	game.audio.set_game_paused(true)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	cursor = clampi(int(game.story_state.get_flag("novel_prologue_cursor",0)),0,CAPTIONS.size()-1)
+	_build_cards()
+	_record_current_card()
+
+func _build_cards() -> void:
 	var shade := ColorRect.new()
 	shade.color = Color("#181a19")
 	add_child(shade)
@@ -128,9 +133,7 @@ func begin() -> void:
 			card_header.add_child(button)
 		else:
 			shade.add_child(button)
-	cursor = clampi(int(game.story_state.get_flag("novel_prologue_cursor",0)),0,CAPTIONS.size()-1)
 	_show_frame()
-	_record_current_card()
 	next.grab_focus()
 	image.resized.connect(_redraw)
 	get_viewport().size_changed.connect(_reflow)
@@ -221,7 +224,7 @@ func _place_buttons(safe: Rect2, metrics: Dictionary) -> float:
 	var font := next.get_theme_font("font")
 	var padding := next.get_theme_stylebox("normal").get_minimum_size()
 	var widest := 0.0
-	for verb: String in VERBS:
+	for verb: String in _forward_labels():
 		widest = maxf(widest, font.get_string_size(verb, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x)
 	var next_width := ceilf(widest + padding.x + gap)
 	var skip_width := ceilf(font.get_string_size(skip.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x + padding.x + gap)
@@ -236,6 +239,9 @@ func _place_buttons(safe: Rect2, metrics: Dictionary) -> float:
 		button.position = Vector2(left, safe.end.y - height)
 		left += width + gap
 	return safe.end.y - height
+
+func _forward_labels() -> Array:
+	return VERBS
 
 func _button_height(button: Button, width: float, metrics: Dictionary) -> float:
 	var label: Label = button.get_node("Verb")
@@ -304,12 +310,10 @@ func _show_frame() -> void:
 	title.text = "%d/%d · %s" % [card + 1, CAPTIONS.size(), CAPTIONS[card][0]]
 	title.accessibility_name = "Card %d of %d. %s" % [card + 1, CAPTIONS.size(), CAPTIONS[card][0]]
 	subtitle.text = CAPTIONS[card][1]
-	next.text = "Return to card %d" % (cursor + 1) if reread_card >= 0 else VERBS[cursor]
-	var previously_focused := earlier.has_focus()
-	earlier.visible = cursor > 0
-	earlier.disabled = card == 0
-	var actions: Array[Button] = [next, skip]
-	if earlier.visible and not earlier.disabled: actions.push_front(earlier)
+	var previous_held_focus := earlier.has_focus()
+	var next_held_focus := next.has_focus()
+	_set_card_actions(card)
+	var actions := _available_actions()
 	for i in actions.size():
 		var button := actions[i]
 		var left := button.get_path_to(actions[posmod(i - 1, actions.size())])
@@ -318,10 +322,22 @@ func _show_frame() -> void:
 		button.focus_previous = left
 		button.focus_neighbor_right = right
 		button.focus_next = right
-	if previously_focused and earlier.disabled: next.grab_focus()
+	if previous_held_focus and earlier.disabled: next.grab_focus()
+	if next_held_focus and next.disabled: skip.grab_focus()
 	reader.scroll_vertical = 0
 	_reflow()
 	_redraw()
+
+func _set_card_actions(card: int) -> void:
+	next.text = "Return to card %d" % (cursor + 1) if reread_card >= 0 else VERBS[cursor]
+	earlier.visible = cursor > 0
+	earlier.disabled = card == 0
+
+func _available_actions() -> Array[Button]:
+	var available: Array[Button] = []
+	for button: Button in [earlier, next, skip]:
+		if button.visible and not button.disabled: available.append(button)
+	return available
 
 func _record_current_card() -> void:
 	if not is_instance_valid(game.hud) or not game.hud.has_method("record_scene_caption"): return

@@ -1,25 +1,37 @@
 extends RefCounted
 
 const APRON_PATH := "res://assets/characters/mira_stillroom_apron.res"
+const BRAID_PATH := "res://assets/characters/mira_work_braid.res"
 
 static func attach(owner: Node3D) -> void:
 	var body := owner.find_child("C03_MotionFittedAssembly", true, false) as MeshInstance3D
-	if body == null or body.skin == null or body.has_node("MiraSortingPockets"):
+	if body == null or body.skin == null:
 		return
 	var rig := body.get_node_or_null(body.skeleton) as Skeleton3D
-	if rig == null or not ResourceLoader.exists(APRON_PATH):
+	if rig == null:
 		return
-	var mesh := load(APRON_PATH) as ArrayMesh
+	_fit(body, rig, APRON_PATH, &"MiraSortingPockets")
+	_fit(body, rig, BRAID_PATH, &"MiraPinnedBraid")
+
+static func _fit(body: MeshInstance3D, rig: Skeleton3D, path: String, part: StringName) -> void:
+	if body.has_node(NodePath(part)) or not ResourceLoader.exists(path, "ArrayMesh"):
+		return
+	var mesh := load(path) as ArrayMesh
 	if mesh == null:
 		return
-	var apron := MeshInstance3D.new()
-	apron.name = "MiraSortingPockets"
-	apron.mesh = mesh
-	apron.skin = body.skin
-	apron.layers = body.layers
-	apron.cast_shadow = body.cast_shadow
-	apron.visibility_range_end = body.visibility_range_end
-	apron.lod_bias = body.lod_bias
-	apron.custom_aabb = body.custom_aabb if body.custom_aabb.has_volume() else body.get_aabb()
-	body.add_child(apron)
-	apron.skeleton = apron.get_path_to(rig)
+	var piece := MeshInstance3D.new()
+	piece.name = part
+	piece.mesh = mesh
+	piece.skin = body.skin
+	piece.layers = body.layers
+	piece.cast_shadow = body.cast_shadow
+	piece.visibility_range_begin = body.visibility_range_begin
+	piece.visibility_range_end = body.visibility_range_end
+	piece.visibility_range_begin_margin = body.visibility_range_begin_margin
+	piece.visibility_range_end_margin = body.visibility_range_end_margin
+	piece.visibility_range_fade_mode = body.visibility_range_fade_mode
+	piece.lod_bias = body.lod_bias
+	var bounds := body.custom_aabb if body.custom_aabb.has_volume() else body.get_aabb()
+	piece.custom_aabb = bounds.merge(mesh.get_aabb())
+	body.add_child(piece)
+	piece.skeleton = piece.get_path_to(rig)

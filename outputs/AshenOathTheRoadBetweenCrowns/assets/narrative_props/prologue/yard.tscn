@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/yard_scenery.res" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/oren_brush_hand.res" id="2"]
 
 [node name="WagonPaintBoard" type="Node3D"]
 
@@ -16,3 +17,6 @@ rotation = Vector3(-0.72411296, 0.19781450, 0)
 near = 0.006
 far = 3.0
 fov = 30.5
+
+[node name="OrenAtThePaintbrush" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2")

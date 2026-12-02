@@ -782,10 +782,12 @@ def make_scene(name, eye, target, fov, seat_rot=0):
     yaw = math.atan2(sight[0], sight[2])
     position = ", ".join(f"{v:.7f}" for v in eye)
     root_name = "WagonPaintBoard" if name == "yard" else "WashBasin"
-    hand_dependency = '\n[ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/oren_washbasin_hand.res" id="2"]' if name == "basin" else ""
-    text = f"""[gd_scene load_steps={3 if name == "basin" else 2} format=3]
+    hand = "oren_brush_hand" if name == "yard" else "oren_washbasin_hand"
+    hand_node = "OrenAtThePaintbrush" if name == "yard" else "OrensPaintStainedHand"
+    text = f"""[gd_scene load_steps=3 format=3]
 
-[ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/{name}_scenery.res" id="1"]{hand_dependency}
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/{name}_scenery.res" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/{hand}.res" id="2"]
 
 [node name="{root_name}" type="Node3D"]
 
@@ -801,11 +803,12 @@ rotation = Vector3({pitch:.8f}, {yaw:.8f}, 0)
 near = 0.006
 far = 3.0
 fov = {fov}
+
+[node name="{hand_node}" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2")
 """
     if name == "basin":
         text += """
-[node name="OrensPaintStainedHand" type="MeshInstance3D" parent="."]
-mesh = ExtResource("2")
 
 [node name="WickLight" type="OmniLight3D" parent="."]
 position = Vector3(-0.111, 0.014, -0.069)

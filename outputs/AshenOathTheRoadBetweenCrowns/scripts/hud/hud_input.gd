@@ -335,6 +335,10 @@ func handle_unhandled_input(event: InputEvent) -> void:
 		view.get_viewport().set_input_as_handled()
 
 func request_back() -> bool:
+	var revisit := _game_owner.get_node_or_null("PaintedCrowRevisit") as Node if is_instance_valid(_game_owner) else null
+	if is_instance_valid(revisit) and not revisit.is_queued_for_deletion():
+		revisit.return_to_journal()
+		return true
 	if active_menu == "startup":
 		return true
 	if _journey_load_active:

@@ -117,7 +117,10 @@ func activate(id: String) -> void:
 		var dialogue: Dictionary = performance.get("dialogue_" + str(_activities.host.story_state.get_flag(quest_id + "_outcome", "")), performance.get("dialogue", {}))
 		var lines: Array = dialogue.get(str(step[0]), [])
 		var pages: Array = _activities.host.dialogue._build_pages({"name":quest.title, "lines":lines}) if mode in ["talk", "homecoming"] and not lines.is_empty() else []
-		_activities._open(area, str(quest.title), account, [action], _activities._nearby_speaker(quest_id) if mode in ["talk", "homecoming"] else "narrator", "", pages)
+		var speaker: String = _activities._nearby_speaker(quest_id) if mode in ["talk", "homecoming"] else "narrator"
+		if quest_id == "saga_gre_q01" and step[0] == "hear_shortfall" and speaker == "saga_nessa" and pages.is_empty():
+			pages.append({"speaker":str(_activities.Catalog.PEOPLE[speaker].name), "speaker_id":speaker, "text":account, "nessa_short_measure":true})
+		_activities._open(area, str(quest.title), account, [action], speaker, "", pages)
 
 func _open_person(area: Node3D, id: String) -> void:
 	if not _activities._flag(id + "_met"):

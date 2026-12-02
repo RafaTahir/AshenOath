@@ -146,6 +146,11 @@ func show_inventory(inventory: Variant, quests: Variant, story_state: Variant = 
 	elif not evidence:
 		inventory_text.text = reading
 	_add_preparation_heading("JOURNAL")
+	if _journal_section_id == "return" and is_instance_valid(_game_owner) and preload("res://scripts/views/novel/painted_crow_revisit.gd").available(story_state):
+		var crow := _preparation_button("Revisit The Painted Crow", "revisit_painted_crow", craft_buttons)
+		crow.tooltip_text = "See Sella and Oren’s four prologue scenes again."
+		crow.accessibility_description = crow.tooltip_text
+		crow.pressed.connect(preload("res://scripts/views/novel/painted_crow_revisit.gd").from_journal.bind(_game_owner, crow))
 	if _journal_section_id == "return" and not text_history.entries.is_empty():
 		var last_scene := SeenScenes.latest_cinematic(text_history.entries)
 		if not last_scene.is_empty():

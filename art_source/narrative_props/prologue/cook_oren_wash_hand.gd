@@ -23,7 +23,7 @@ func _initialize() -> void:
 
 	var destination := OS.get_cmdline_user_args()[0]
 	var error := ResourceSaver.save(mesh, destination, ResourceSaver.FLAG_COMPRESS | ResourceSaver.FLAG_BUNDLE_RESOURCES)
-	print("Oren washbasin hand baked ", mesh.get_surface_count(), " surfaces to ", destination)
+	print("Baked Oren's hand with ", mesh.get_surface_count(), " surfaces to ", destination)
 	quit(int(error))
 
 func vectors(components: Array) -> PackedVector3Array:
