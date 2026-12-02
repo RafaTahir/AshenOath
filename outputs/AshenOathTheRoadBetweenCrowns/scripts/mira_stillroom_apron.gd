@@ -18,6 +18,8 @@ static func attach(owner: Node3D) -> void:
 	apron.skin = body.skin
 	apron.layers = body.layers
 	apron.cast_shadow = body.cast_shadow
-	apron.custom_aabb = body.get_aabb()
+	apron.visibility_range_end = body.visibility_range_end
+	apron.lod_bias = body.lod_bias
+	apron.custom_aabb = body.custom_aabb if body.custom_aabb.has_volume() else body.get_aabb()
 	body.add_child(apron)
 	apron.skeleton = apron.get_path_to(rig)

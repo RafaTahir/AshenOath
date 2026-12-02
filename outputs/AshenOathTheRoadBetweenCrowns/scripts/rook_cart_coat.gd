@@ -18,6 +18,8 @@ static func attach(owner: Node3D) -> void:
 	cloth.skin = body.skin
 	cloth.layers = body.layers
 	cloth.cast_shadow = body.cast_shadow
-	cloth.custom_aabb = body.get_aabb()
+	cloth.visibility_range_end = body.visibility_range_end
+	cloth.lod_bias = body.lod_bias
+	cloth.custom_aabb = body.custom_aabb if body.custom_aabb.has_volume() else body.get_aabb()
 	body.add_child(cloth)
 	cloth.skeleton = cloth.get_path_to(rig)
