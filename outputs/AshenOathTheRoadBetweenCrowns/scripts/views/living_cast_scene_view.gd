@@ -188,12 +188,19 @@ func _tick_world_scene(delta: float) -> void:
 			_life.host.story_state.set_flag("world_scenes_heard", heard)
 			_life.host.story_save_pending = true
 			_life.host.call_deferred("_persist_story_action")
+		var after_exchange: Callable = _life.social_scene.get("after_exchange", Callable())
 		_life._end_social_exchange()
 		_life.social_cooldown = 12.0
+		if after_exchange.is_valid(): after_exchange.call_deferred()
 		return
 	var turn: Array = _life.social_scene.turns[int(_life.social_scene.index)]
 	var direction: Variant = preload("res://scripts/story_scene_direction.gd").for_world(str(scene.id), int(_life.social_scene.index), turn)
-	var duration: Variant = clampf(str(turn[2]).split(" ", false).size() * 0.32 + 1.5, 3.0, 11.0)
+	var speaker_id := str(turn[0])
+	var words := str(turn[2])
+	var caption := preload("res://scripts/source_text.gd").localize(words)
+	var player_reply: bool = _life.CastProfile.same_person(speaker_id, "player")
+	var voice_actor: Node3D = _life.player if player_reply else null
+	var duration: Variant = clampf(caption.split(" ", false).size() * 0.32 + 1.5, 3.0, 11.0)
 	if scene.has("music") and int(_life.social_scene.index)==1:duration=14.0
 	for record: Dictionary in _life.social_scene.actors:
 		var entry: Dictionary = record.entry
@@ -229,10 +236,17 @@ func _tick_world_scene(delta: float) -> void:
 		_life._begin_scene_attention(entry, direction.get("attention" if speaking else "listener_attention", {}))
 		if body_gesture == "settle_ledger" and is_instance_valid(entry.get("face")):
 			entry.face.set_attention("point", null, record.workstation.point)
-		if speaking:
-			duration = maxf(duration, float(_life.host.audio.play_nearby_speech(str(entry.id), str(turn[2]), entry.node)) + 0.3)
+		if speaking and voice_actor == null:
+			voice_actor = entry.node
+	if is_instance_valid(voice_actor):
+		var scene_key := "world_scene:" + str(scene.id)
+		var owner_id: int = _life.get_instance_id() if player_reply else 0
+		var voiced: float = _life.host.audio.play_nearby_speech(speaker_id, words, voice_actor, scene_key, owner_id)
+		duration = maxf(duration, voiced + 0.3)
 	_life.host.audio.set_ambient_conversation(true)
-	_life.host.hud.show_ambient_subtitle(_life.get_instance_id(), str(turn[1]), str(turn[2]), duration)
+	if _life.host.hud.show_ambient_subtitle(_life.get_instance_id(), str(turn[1]), caption, duration):
+		var source_id := "world:%s:turn:%d" % [scene.id, int(_life.social_scene.index)]
+		_life.host.hud.text_history.record(str(turn[1]), caption, "speech", source_id)
 	_life.social_scene.remaining = duration
 	_life.social_scene.speaking = true
 

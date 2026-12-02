@@ -10,6 +10,30 @@ const ROUTE_WORK := {
 static func apply_progress(result: Dictionary, quest: String, objective: String, state: Variant) -> void:
 	if state == null or quest not in Revision.NEW_CHAPTERS:
 		return
+	if quest == "main_empty_tables" and objective in ["prepare_kitchen", "settle_tables"]:
+		var meal := preload("res://scripts/models/lantern_first_meal.gd").describe(state, objective)
+		if not meal.is_empty():
+			result.merge({"target_ids": meal.target_ids, "pinpoint": not meal.target_ids.is_empty(),
+				"route_hint": meal.route_hint, "next_action": meal.action}, true)
+		return
+	if quest == "main_what_we_promise" and objective in ["test_arrangements", "choose_responsibilities", "carry_promise"]:
+		var watch := preload("res://scripts/models/hearthward_first_watch.gd").describe(state, objective)
+		if not watch.is_empty():
+			result.merge({"target_ids": watch.target_ids, "pinpoint": not watch.target_ids.is_empty(),
+				"next_action": watch.action, "route_hint": watch.route_hint}, true)
+		return
+	if quest == "main_house_many_names" and objective in ["prepare_refuge", "settle_records"]:
+		var refuge := preload("res://scripts/models/hearthward_refuge.gd").describe(state, objective)
+		if not refuge.is_empty():
+			result.merge({"target_ids": refuge.target_ids, "pinpoint": not refuge.target_ids.is_empty(),
+				"route_hint": refuge.route_hint, "next_action": refuge.action}, true)
+		return
+	if quest == "main_road_kept_open" and objective == "open_route":
+		var freight := preload("res://scripts/models/lantern_first_load.gd").describe(state, true)
+		if not freight.is_empty():
+			result.merge({"target_ids": freight.target_ids, "pinpoint": not freight.target_ids.is_empty(),
+				"route_hint": freight.route_hint, "next_action": freight.action}, true)
+		return
 	var route := str(state.get_flag("community_route", ""))
 	var targets: Array[String] = []
 	if objective == "secure_route":
@@ -29,36 +53,6 @@ static func apply_progress(result: Dictionary, quest: String, objective: String,
 			if remaining.size() == 1:
 				result.next_action = "Inspect the %s landing" % remaining[0].get_slice(":", 2)
 				result.route_hint = "The other bank is already marked. The old service footway runs north of the water."
-		"settle_tables":
-			var food := str(state.get_flag("community_distribution", ""))
-			if food in ["central", "households"]:
-				remaining.assign(["community:aftermath:" + quest])
-				result.next_action = "Serve the first meal"
-				result.route_hint = "The common kitchen is ready for its first queue." if food == "central" else "The carriers are packing the household shares at the landing."
-		"settle_records":
-			var custody := str(state.get_flag("community_records", ""))
-			if custody in ["distributed", "protected"]:
-				remaining.assign(["community:aftermath:" + quest])
-				result.next_action = "Welcome the first arrivals at the refuge"
-				result.route_hint = "The public copies have their own shelves. Private testimony stays sealed." if custody == "distributed" else "The public summary is on display. Willing custodians hold the full account."
-		"open_route":
-			if route not in ROUTE_WORK:
-				remaining.clear()
-				result.next_action = "Consult the passage record at Lantern Reach"
-				result.route_hint = "This journey has no recorded passage arrangement."
-			elif state.get_flag("community_route_load_carried", false) == true:
-				if state.get_flag("community_route_load_crossed", false) == true:
-					remaining.assign(["community:delivery"])
-					result.next_action = "Set down the first load at the far landing"
-					result.route_hint = "You have already crossed with the load."
-				else:
-					remaining.assign(["community:ferry"] if route == "ferry" else [])
-					result.next_action = "Board the ferry with the load" if route == "ferry" else "Carry the load across the repaired bridge"
-					result.route_hint = "The ferry boards at the near landing." if route == "ferry" else "Walk between the two railings to the far bank."
-		"carry_promise":
-			if state.get_flag("community_rota_posted", false) == true:
-				result.next_action = "Keep the first watch at Hearthward"
-				result.route_hint = "The rota is already posted beside the public table. Unclaimed shifts stay vacant."
 	result.target_ids = remaining
 	result.pinpoint = not remaining.is_empty()
 

@@ -138,12 +138,19 @@ func _menu_box(title: String, subtitle: String = "", omen_text: String = "", _he
 	return _menu_content
 
 func _build_menu_background() -> void:
-	var backdrop: Variant = TextureRect.new()
-	backdrop.name = "GreyfenMenuBackdrop"
+	var backdrop: TextureRect
+	if active_menu == "death":
+		var recovery := preload("res://scripts/views/recovery_backdrop.gd").new()
+		recovery.name = "RecoveryBackdrop"
+		recovery.set_destination(_journey_models.get("recovery", {}))
+		backdrop = recovery
+	else:
+		backdrop = TextureRect.new()
+		backdrop.name = "GreyfenMenuBackdrop"
+		backdrop.texture = preload("res://assets_external/ui/greyfen_menu_stylized.png")
 	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	backdrop.texture = preload("res://assets_external/ui/greyfen_menu_stylized.png")
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu_layer.add_child(backdrop)
 	var shade: Variant = ColorRect.new()
@@ -207,9 +214,13 @@ func _add_menu_button(box: VBoxContainer, text: String, callback: Callable, disa
 	button.pressed.connect(func() -> void:
 		if screen_generation != _screen_generation or not button.is_visible_in_tree() or button.disabled:
 			return
+		var selected_action := callback
+		if active_menu == "death":
+			selected_action = view.menu_panel.death_controls.action_for(button, callback)
+			if not selected_action.is_valid(): return
 		_capture_menu_state()
 		menu_clicked.emit()
-		view.call_deferred("_activate_menu_action", callback, screen_generation)
+		view.call_deferred("_activate_menu_action", selected_action, screen_generation)
 	)
 	box.add_child(button)
 	return button
@@ -248,7 +259,7 @@ func _screen_parent() -> String:
 		"remap": return remap_back_target
 		"save_library": return library_back_target
 		"save_slot", "save_import", "chapter_replay": return "save_library:%d" % library_page
-		"text_history", "problem_report": return library_back_target
+		"text_history", "compare_replies", "earlier_lines", "problem_report": return library_back_target
 		"credits", "quit": return "main"
 		"pause", "companion": return "gameplay"
 		_: return "main"
@@ -282,7 +293,12 @@ func _register_field(control: Control, field_key: String, fallback: String) -> v
 
 func _return_to_parent() -> void:
 	_capture_menu_state()
-	_open_screen(navigation.parent_of(_rendered_screen, _screen_parent()))
+	var parent: String = navigation.parent_of(_rendered_screen, _screen_parent())
+	if _rendered_screen == "companion" and parent in ["pause", "touch_actions"]:
+		var origin_state: Dictionary = navigation.screens.get(parent, {})
+		origin_state["focus"] = "companion" if parent == "pause" else "touch:companion"
+		navigation.screens[parent] = origin_state
+	_open_screen(parent)
 
 func _open_screen(key: String) -> void:
 	var parts: Variant = key.split(":", true, 1)
@@ -291,6 +307,7 @@ func _open_screen(key: String) -> void:
 		"gameplay": resume_requested.emit()
 		"main": show_main_menu()
 		"pause": show_pause_menu()
+		"touch_actions": touch_quick_action_requested.emit("return_to_more")
 		"death": show_death_screen("")
 		"controls": show_controls_menu(controls_back_target)
 		"settings": show_settings_menu(controls_back_target, page)

@@ -93,7 +93,10 @@ func get_prompt_model() -> Dictionary:
 	if interaction_type == "road_status":
 		return {"target_id":interaction_id,"verb":state_label if not state_label.is_empty() else "Prepare road",
 			"subject":display_name,"state":"","available":is_interaction_enabled(),"legacy_text":get_context_prompt(),"action":"interact"}
-	return {"target_id":interaction_id, "verb":verb, "subject":subject, "state":state_label, "available":is_interaction_enabled(), "legacy_text":get_context_prompt(), "action":"interact"}
+	var model := {"target_id":interaction_id, "verb":verb, "subject":subject, "state":state_label, "available":is_interaction_enabled(), "legacy_text":get_context_prompt(), "action":"interact"}
+	if is_in_group("novel_scene") and not state_label.is_empty():
+		model["action_text"] = state_label
+	return model
 
 func _extract_display_name(prompt_text: String, fallback_id: String) -> String:
 	var cleaned := prompt_text.strip_edges()

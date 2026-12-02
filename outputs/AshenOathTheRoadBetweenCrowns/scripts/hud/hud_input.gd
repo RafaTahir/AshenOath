@@ -1,5 +1,7 @@
 extends "res://scripts/hud/hud_component.gd"
 ## Hud input: explicit view operations; requests leave through typed signals.
+var _last_dialogue_reader_stick_ms := -240
+
 func set_input_source(source: Node) -> void:
 	input_source = source
 	if is_instance_valid(source):
@@ -119,6 +121,46 @@ func _focus_first_enabled(container: Node) -> void:
 			child.grab_focus()
 			return
 
+func _step_dialogue_reader(reader: RichTextLabel, direction: int, by_page: bool) -> void:
+	var bar := reader.get_v_scroll_bar()
+	var bottom := maxf(bar.min_value, bar.max_value - bar.page)
+	var at_edge := bar.value >= bottom - 1.0 if direction > 0 else bar.value <= bar.min_value + 1.0
+	if at_edge:
+		var controls := _dialogue_focus_controls()
+		var index := controls.find(reader)
+		if index >= 0 and index + direction >= 0 and index + direction < controls.size():
+			controls[index + direction].grab_focus()
+		return
+	var font := reader.get_theme_font("normal_font")
+	var line := float(font.get_height(reader.get_theme_font_size("normal_font_size")))
+	var step := maxf(line, bar.page - line) if by_page else line
+	bar.value = clampf(bar.value + direction * step, bar.min_value, bottom)
+
+func _read_dialogue_direction(event: InputEvent, reader: RichTextLabel) -> bool:
+	var direction := 0
+	var by_page := false
+	if event is InputEventKey and event.pressed:
+		var key: Key = event.keycode if event.keycode != KEY_NONE else event.physical_keycode
+		match key:
+			KEY_UP, KEY_PAGEUP: direction = -1
+			KEY_DOWN, KEY_PAGEDOWN: direction = 1
+			_: return false
+		by_page = key in [KEY_PAGEUP, KEY_PAGEDOWN]
+	elif event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		if event.is_action_pressed("ui_up"): direction = -1
+		elif event.is_action_pressed("ui_down"): direction = 1
+		else: return false
+		by_page = true
+		if event is InputEventJoypadMotion:
+			var now := Time.get_ticks_msec()
+			if now - _last_dialogue_reader_stick_ms < 230: return true
+			_last_dialogue_reader_stick_ms = now
+	else:
+		return false
+	_cancel_dialogue_press()
+	_step_dialogue_reader(reader, direction, by_page)
+	return true
+
 func handle_input(event: InputEvent) -> void:
 	if _journey_load_active:
 		if event.is_action_pressed("ui_cancel"):
@@ -126,6 +168,9 @@ func handle_input(event: InputEvent) -> void:
 			view.get_viewport().set_input_as_handled()
 		return
 	if _capture_remap_input(event):
+		return
+	if active_menu == "death" and menu_layer.visible and view.menu_panel.death_controls.blocks_accept(event, input_source):
+		view.get_viewport().set_input_as_handled()
 		return
 	if _handle_compact_journal_direction(event):
 		return
@@ -141,6 +186,9 @@ func handle_input(event: InputEvent) -> void:
 		return
 	var focused_control: Control = view.get_viewport().gui_get_focus_owner()
 	var reader_focused: bool = focused_control == dialogue_text or focused_control == _decision_details
+	if reader_focused and _read_dialogue_direction(event, focused_control as RichTextLabel):
+		view.get_viewport().set_input_as_handled()
+		return
 	var navigation_direction: int = 0
 	var leave_reader: bool = false
 	if event is InputEventKey:
@@ -228,6 +276,11 @@ func handle_input(event: InputEvent) -> void:
 		if not pointer and input_source != null and supports(input_source, "accept_event") and not input_source.accept_event(accept_event, "ui_accept", input_source.get_context()):
 			view.get_viewport().set_input_as_handled()
 			return
+		if reader_focused and not pointer:
+			_cancel_dialogue_press()
+			_dialogue_pending_source = "reader:%s:%d" % [source, focused_control.get_instance_id()]
+			view.get_viewport().set_input_as_handled()
+			return
 		var candidate: Button
 		if pointer:
 			for control: Control in _dialogue_focus_controls():
@@ -245,6 +298,12 @@ func handle_input(event: InputEvent) -> void:
 			view.get_viewport().set_input_as_handled()
 		elif not pointer:
 			view.get_viewport().set_input_as_handled()
+		return
+	if _dialogue_pending_source.begins_with("reader:" + source + ":"):
+		var same_reader := reader_focused and _dialogue_pending_source == "reader:%s:%d" % [source, focused_control.get_instance_id()]
+		_cancel_dialogue_press()
+		view.get_viewport().set_input_as_handled()
+		if same_reader: _step_dialogue_reader(focused_control as RichTextLabel, 1, true)
 		return
 	if source != _dialogue_pending_source:
 		return
@@ -287,7 +346,7 @@ func request_back() -> bool:
 		return true
 	if active_menu in ["death", "ending", "launch"]:
 		return true
-	if active_menu == "text_history":
+	if active_menu in ["text_history", "compare_replies", "earlier_lines"]:
 		_return_from_history()
 		return true
 	if dialogue_layer != null and dialogue_layer.visible and str(_topic_navigation.mode) == "topic":
@@ -302,6 +361,9 @@ func request_back() -> bool:
 		dialogue_closed.emit()
 		return true
 	elif inventory_layer != null and inventory_layer.visible:
+		if active_menu == "recipe_detail":
+			_close_inventory()
+			return true
 		if _back_from_evidence_reading():
 			return true
 		if bool(_layout_policy.get("compact", false)) and str(_inventory_panes.get(_inventory_screen, "reader")) == "reader":

@@ -32,6 +32,31 @@ static func desk(root: Node3D) -> Node3D:
 		Work.box(board, Vector3(x,-0.38,0), Vector3(0.07,0.62,0.27), Work.WOOD.darkened(0.20))
 	return board
 
+static func cemetery_rubbing(board: Node3D) -> void:
+	var rubbing := leaf(board, Vector3(0, 0.002, 0), -0.13)
+	rubbing.name = "CemeteryRubbing"
+	var graphite := SurfaceTool.new()
+	graphite.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# A charcoal impression has two broken edges where the groove met the paper.
+	for segment in 22:
+		var a := lerpf(-1.18, 1.18, segment / 22.0)
+		var b := lerpf(-1.18, 1.18, (segment + 1) / 22.0)
+		for edge in 2:
+			if edge == 1 and segment % 6 == 3: continue
+			var radius := 0.13 - edge * 0.012
+			var width := 0.002 + 0.001 * (segment % 3)
+			for point: Vector2 in [Vector2(a,radius), Vector2(b,radius), Vector2(b,radius+width),
+					Vector2(a,radius), Vector2(b,radius+width), Vector2(a,radius+width)]:
+				graphite.add_vertex(Vector3(sin(point.x)*point.y, 0.006, cos(point.x)*point.y - 0.09))
+	var ink := MeshInstance3D.new()
+	ink.mesh = graphite.commit()
+	var charcoal := StandardMaterial3D.new()
+	charcoal.cull_mode = BaseMaterial3D.CULL_DISABLED
+	charcoal.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	charcoal.albedo_color = Color("#50473a")
+	ink.material_override = charcoal
+	rubbing.add_child(ink)
+
 static func receipt(root: Node3D) -> void:
 	var board := desk(root)
 	var original := leaf(board, Vector3(-0.23,0,-0.02),0.04)

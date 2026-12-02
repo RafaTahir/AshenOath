@@ -2,6 +2,17 @@ extends "res://scripts/views/novel/community_passengers.gd"
 
 ## An activity adapter, not another scene/process owner. StoryActivityDirector
 ## calls tick/cancel and owns its lifetime with the published sector.
+const BridgeWalk = preload("res://scripts/views/lantern_bridge_walk.gd")
+const LoadFacts = preload("res://scripts/models/lantern_first_load.gd")
+const CargoScene = preload("res://scripts/views/lantern_first_cargo_scene.gd")
+const WarningBell = preload("res://scripts/builders/hearthward_warning_bell.gd")
+const Watch = preload("res://scripts/models/hearthward_first_watch.gd")
+const WatchScene = preload("res://scripts/views/hearthward_first_watch.gd")
+const Refuge = preload("res://scripts/models/hearthward_refuge.gd")
+const WelcomeScene = preload("res://scripts/views/hearthward_first_welcome.gd")
+const FirstMeal = preload("res://scripts/views/lantern_first_meal_scene.gd")
+const Meal = preload("res://scripts/models/lantern_first_meal.gd")
+const Text = preload("res://scripts/source_text.gd")
 const Conversation = preload("res://scripts/views/novel/community_conversation.gd")
 const Covenant = preload("res://scripts/covenant_resolution.gd")
 const Decisions = preload("res://scripts/story_decision_coordinator.gd")
@@ -44,6 +55,13 @@ func configure(owner: Node, build_stations: bool = true) -> void:
 	if zone == "lantern_reach":
 		_station("survey:near","Inspect the near landing and read the current",Vector3(1,0,-1),{"operation":"survey","id":"near","seconds":3.0,"kind":"inspect"})
 		_station("survey:far","Inspect the far landing and its approach",Vector3(11,0,-1),{"operation":"survey","id":"far","seconds":3.0,"kind":"inspect"})
+		for marker: String in [BridgeWalk.WEST, BridgeWalk.EAST]:
+			var point: Vector3 = BridgeWalk.EAST_END if marker == BridgeWalk.EAST else BridgeWalk.WEST_END
+			var words := _passage_words("eastern_mark" if marker == BridgeWalk.EAST else "western_mark", "label")
+			_station(marker, words, point, {"operation":"bridge_waymark", "east":marker == BridgeWalk.EAST})
+			# This marker is on the raised span, clear of the ordinary riverbank relocation.
+			var rail := stations[marker].get_ref() as Area3D
+			if is_instance_valid(rail): rail.position = point
 		_station("delivery","Set down the first load at the far landing",Vector3(11,0,1.5),{"operation":"delivery","quest":"main_road_kept_open","seconds":3.0,"kind":"haul"})
 		_station("ferry","Board the ferry with the first load",Vector3(1.7,0,0.65) if Ending.novel_departure(game.story_state) else Vector3(3.0,0,0.8),{"operation":"ferry","dock":"west","seconds":7.5,"kind":"haul"})
 		_station("departure_return_ferry","Return with the ferryman for Siv’s household",Vector3(10.5,0,0.8),{"operation":"ferry","dock":"east","seconds":7.5,"kind":"haul"})
@@ -84,7 +102,34 @@ func refresh() -> void:
 	for id: String in stations:
 		var area: Node3D = stations[id].get_ref()
 		if not is_instance_valid(area): continue
-		var enabled := _available(area.get_meta("community_action"))
+		var action: Dictionary = area.get_meta("community_action")
+		var enabled := _available(action)
+		if WatchScene.is_watch(action):
+			var revisiting := not enabled and Watch.can_revisit(game.story_state)
+			enabled = enabled or revisiting
+			var label := Conversation.watch_words("revisit" if revisiting else "keep", "label")
+			area.set("prompt", label)
+			area.set("display_name", label)
+		if Refuge.is_welcome(action):
+			var revisiting := not enabled and Refuge.can_revisit(game.story_state)
+			enabled = enabled or revisiting
+			var words := "Look over the open sleeping place" if revisiting else "Welcome the first arrivals at the refuge"
+			area.set("prompt", words)
+			area.set("display_name", words)
+		if action.get("operation") == "delivery":
+			var landed := _can_revisit_first_load()
+			enabled = enabled or landed
+			var prompt := _passage_words("readback", "label") if landed else "Set down the first load at the far landing"
+			area.set("prompt", prompt)
+			area.set("display_name", prompt)
+		if FirstMeal.is_serving(action):
+			var words := FirstMeal.words(game.story_state)
+			if not words.is_empty():
+				var revisit := not enabled and Meal.served(game.story_state)
+				enabled = enabled or revisit
+				var label := Text.localize(str(words.inspect.label if revisit else words.serve.label))
+				area.set("prompt", label)
+				area.set("display_name", label)
 		if Ending.novel_departure(game.story_state) and RESCUE_STATIONS.has(id):
 			area.set("prompt",str(RESCUE_STATIONS[id]))
 			area.set("display_name",str(RESCUE_STATIONS[id]))
@@ -95,6 +140,9 @@ func refresh() -> void:
 		area.visible = enabled
 		area.set_interaction_enabled(enabled)
 		if not enabled: game._remove_interaction_candidate(area)
+
+func _can_revisit_first_load() -> bool:
+	return LoadFacts.delivered(game.story_state) and not LoadFacts.route(game.story_state).is_empty() and not Ending.journey_open(game.story_state)
 
 func _minutes() -> float:
 	var clock = game.get("day_night")
@@ -121,9 +169,29 @@ func activate(area: Node3D) -> void:
 		_open_actor(area)
 		return
 	var action: Dictionary = area.get_meta("community_action",{})
-	if not _available(action): return
+	if not _available(action):
+		if WatchScene.is_watch(action) and Watch.can_revisit(game.story_state):
+			if not WatchScene.present(director, area, true):
+				_show(area, Conversation.watch_words("record", "title"), [{"speaker":"Hearthward", "speaker_id":"system", "read_only":true, "record_in_history":false, "text":Conversation.watch_words("kept", "text")}], [])
+			return
+		if Refuge.is_welcome(action) and Refuge.can_revisit(game.story_state):
+			if not WelcomeScene.present(director, area, true):
+				var refuge := Refuge.journal_entry(game.story_state, game.quests)
+				_show(area, "The welcome place", [{"speaker":"The refuge record", "speaker_id":"system", "read_only":true, "text":refuge.route_hint}], [])
+			return
+		if action.get("operation") == "delivery" and _can_revisit_first_load():
+			if not CargoScene.present_delivery(director, area):
+				_show(area, "The first load at Lantern Reach", [{"speaker":"The landing record", "speaker_id":"narrator", "read_only":true, "text":Rules.aftermath_text("main_road_kept_open", game.story_state)}], [])
+			return
+		if FirstMeal.is_serving(action) and Meal.served(game.story_state):
+			var words := FirstMeal.words(game.story_state)
+			if not words.is_empty() and not FirstMeal.present(director, area):
+				_show(area, Text.localize(str(words.title)), [{"speaker":"The kitchen record", "speaker_id":"narrator", "read_only":true, "text":Rules.aftermath_text(FirstMeal.QUEST, game.story_state)}], [])
+		return
 	if str(action.operation) == "board":
 		_open_board(area)
+	elif str(action.operation) == "bridge_waymark":
+		game.hud.set_guidance_hint(_passage_words("bridge", "text"), 5.5)
 	else:
 		_begin_work(area,action)
 
@@ -143,6 +211,8 @@ func _available(action: Dictionary) -> bool:
 		if not Ending.action_available(operation,zone,game.story_state): return false
 		return _rescue_cast_ready() if Ending.novel_departure(game.story_state) else _cohort_ready()
 	match operation:
+		"bridge_waymark":
+			return zone == "lantern_reach" and not Ending.crossing_needed(game.story_state) and LoadFacts.route(game.story_state) == "crossing" and LoadFacts.carrying(game.story_state) and not LoadFacts.crossed(game.story_state) and bool(action.east) == Rules._true(game.story_state, BridgeWalk.FLAG)
 		"board": return Rules.enabled(game.story_state)
 		"work": return Rules.work_available(str(action.get("id","")),zone,game.story_state,game.quests)
 		"survey": return zone == "lantern_reach" and Rules.current_objective("main_road_kept_open",game.quests) == "survey_crossing" and not Rules._true(game.story_state,"community_survey:"+str(action.id))
@@ -161,18 +231,32 @@ func _open_board(area: Node3D) -> void:
 	var quest := Rules.active_chapter(zone,game.quests,game.story_state)
 	var row := Rules.chapter(quest)
 	var pages: Array = []
-	for key: String in ["summary","stakes"]:
-		if row.has(key): pages.append({"speaker":"Public account","speaker_id":"narrator","text":str(row[key]),"read_only":true})
-	var status := ""
+	var actions := Rules.board_actions(zone,game.story_state,game.quests)
 	var objective := Rules.current_objective(quest,game.quests)
+	var notice: Dictionary = {}
+	var notes: Dictionary = row.get("decision_board", row.get("serving_board", {}))
+	if not notes.is_empty() and not Rules._true(game.story_state, "community_aftermath:" + quest):
+		if actions.any(func(action: Dictionary) -> bool: return action.get("operation") == "choice"):
+			notice = notes.get("compare", {})
+		elif Rules.aftermath_available(quest, zone, game.story_state, game.quests):
+			notice = notes.get(str(game.story_state.get_flag(str(row.choice), "")), {})
+	if notice.has("text"):
+		pages.append({"speaker":"Public work record", "speaker_id":"system", "text":str(notice.text), "read_only":true,
+			"text_id":Text.source_id(str(notice.text))})
+	else:
+		for key: String in ["summary","stakes"]:
+			if row.has(key): pages.append({"speaker":"Public account","speaker_id":"narrator","text":str(row[key]),"read_only":true})
+	var status := ""
 	if objective in ["hear_households","gather_cast"]:
 		pages.append({"speaker":"Public account","speaker_id":"narrator","text":str(Rules.data().get("public_accounts", {}).get(quest, "")),"read_only":true})
 	if objective in ["choose_responsibilities","carry_promise"] or (zone == "hearthward" and game.quests.is_completed("main_what_we_promise")):
 		status = Conversation.rota_text(game)
+		if not Conversation.rota_terms(game.story_state).is_empty():
+			actions.append({"operation":"rota_terms", "label":Conversation.watch_words("terms", "label"), "record_in_history":false})
 	if objective in ["prepare_kitchen","secure_route","prepare_refuge","test_arrangements"]:
 		status = "Work still needed:"
 		for id: String in Rules.work_ids(quest,game.story_state):
-			if not Rules._true(game.story_state,"community_work:"+id): status += "\nÃ¢â‚¬Â¢ "+str(Rules.data().work[id].prompt)
+			if not Rules._true(game.story_state,"community_work:"+id): status += "\n• "+str(Rules.data().work[id].prompt)
 	pages.append_array(preload("res://scripts/core/community_route_details.gd").public_records(zone, Rules.data(), game.story_state))
 	if pages.is_empty() and status=="": status="The completed work remains open to anyone who needs it."
 	# Live checklists are a reading surface. Authored narration stays in separate
@@ -182,7 +266,7 @@ func _open_board(area: Node3D) -> void:
 		pages.append({"speaker":"Departure record","speaker_id":"system","text":Ending.roster_text(game.story_state),"read_only":true})
 	if zone == "hearthward":
 		pages.append({"speaker":"Visits and shifts","speaker_id":"system","text":Conversation.shift_text(game,zone),"read_only":true})
-	_show(area,str(Rules.BOARDS[zone].title),pages,Rules.board_actions(zone,game.story_state,game.quests))
+	_show(area,str(Rules.BOARDS[zone].title),pages,actions)
 
 func _open_actor(actor: Node3D, reply: String = "") -> void:
 	var conversation := Conversation.participant(game,zone,str(actor.get_meta("community_actor_id","")),reply)
@@ -225,12 +309,39 @@ func choose(action: Dictionary) -> void:
 	menu_actions.clear()
 	game._resume_game()
 	var operation := str(chosen.operation)
-	if operation in ["ask_consent","ask_refusal"]:
+	if operation in ["rota_terms", "rota_board"]:
+		if zone != "hearthward" or source.get_meta("community_action", {}).get("operation") != "board": return
+		var pages := Conversation.rota_terms(game.story_state) if operation == "rota_terms" else []
+		if pages.is_empty():
+			_open_board(source)
+		else:
+			_show(source, Conversation.watch_words("terms", "title"), pages, [{"operation":"rota_board", "label":Conversation.watch_words("back", "label"), "record_in_history":false}])
+		return
+	if operation == "elna_visitor":
+		if not _source_valid(source) or str(source.get("interaction_id")) != str(Rules.ACTORS.elna): return
+		var pages := Conversation.elna_visitor_pages(game, zone, str(source.get_meta("community_actor_id", "")))
+		if not pages.is_empty(): _show(source, "Elna", pages, [])
+		return
+	if operation in ["ask_consent", "ask_refusal", "read_offer", "ask_withdraw"]:
 		var id := str(chosen.id)
-		if not _participant_source(source,id): return
-		var accepted := operation == "ask_consent"
-		var text := str(Rules.data().consent_offers[id]["yes" if accepted else "no"])
-		_show(source,id.capitalize(),[{"speaker":id.capitalize(),"speaker_id":Rules.ACTORS[id],"text":text,"performance":{"gesture":"acknowledge" if accepted else "disagree"}}],[{"operation":"record_consent","id":id,"accepted":accepted,"label":"Record that answer, with the right to withdraw."}])
+		if not _participant_source(source, id): return
+		var held := Watch.answer(game.story_state, id) == "offered"
+		if held != (operation in ["read_offer", "ask_withdraw"]):
+			_open_actor(source)
+			return
+		var reply := "yes"
+		var actions: Array[Dictionary] = []
+		match operation:
+			"ask_consent", "ask_refusal":
+				var accepted := operation == "ask_consent"
+				reply = "yes" if accepted else "no"
+				actions.append({"operation":"record_consent", "id":id, "accepted":accepted, "label":Conversation.watch_words("record_offer" if accepted else "record_refusal", "label")})
+			"ask_withdraw":
+				reply = "withdraw"
+				actions.append({"operation":"withdraw", "id":id, "label":Conversation.watch_words("withdraw", "description")})
+		var keeper := str(Rules.data().participant_lines[id].name)
+		var text := str(Rules.data().consent_offers[id][reply])
+		_show(source, keeper, [{"speaker":keeper, "speaker_id":Rules.ACTORS[id], "text":text, "performance":{"gesture":"acknowledge" if reply == "yes" else "disagree"}}], actions)
 		return
 	if operation in ["ask_departure_yes","ask_departure_no"]:
 		var id := str(chosen.id)
@@ -251,21 +362,33 @@ func choose(action: Dictionary) -> void:
 		if _participant_source(source,id,true): applied=Ending.record_answer(id,bool(chosen.get("accepted",false)) if operation=="record_departure" else false,game.story_state,game.quests)
 	elif operation in ["record_consent","withdraw"]:
 		var id := str(chosen.id)
-		if _participant_source(source,id): applied = Rules.record_consent(id,bool(chosen.get("accepted",false)) if operation == "record_consent" else false,game.story_state,game.quests)
+		if _participant_source(source, id) and (Watch.answer(game.story_state, id) == "offered") == (operation == "withdraw"):
+			applied = Rules.record_consent(id, operation == "record_consent" and bool(chosen.get("accepted", false)), game.story_state, game.quests)
 	else:
 		if source.get_meta("community_action",{}).get("operation","") == "board": applied = Rules.apply_board_action(chosen,zone,game.story_state,game.quests)
 	transaction.finish(game,receipt,applied)
 	if applied:
 		refresh()
 		if operation=="withdraw_departure": _open_actor(source,str(Rules.data().departure_offers[str(chosen.id)].withdraw))
-		elif operation == "withdraw": _open_actor(source,str(Rules.data().consent_offers[str(chosen.id)].withdraw))
+		elif operation in ["record_consent", "withdraw", "vacancies"]:
+			var key := "post"
+			if operation == "withdraw": key = "withdraw"
+			if operation == "record_consent": key = "record_offer" if bool(chosen.get("accepted", false)) else "record_refusal"
+			var words := Conversation.watch_words(key, "result")
+			game.hud.toast(words, Text.reading_seconds(words) + 0.5)
+		elif operation == "choice":
+			var chapter := Rules.chapter(str(chosen.quest))
+			var record: Dictionary = chapter.get("decision_board", chapter.get("serving_board", {}))
+			var notice: Dictionary = record.get(str(chosen.value), {})
+			var words := Text.localize(str(notice.get("text", "The public account now records that answer.")))
+			game.hud.toast(words, Text.reading_seconds(words) + 0.5)
 		else: game.hud.toast("The public account now records that answer.")
 
 func _participant_source(source: Node3D, id: String, departure: bool = false) -> bool:
 	return _source_valid(source) and id in Rules.REGIONAL_ACTORS.get(zone,[]) and str(source.get_meta("community_actor_id","")) == id and str(source.get("interaction_id")) == str(Rules.ACTORS.get(id,"!")) and (Ending.offers_available(id,game.story_state,game.quests) if departure else Rules.consent_available(id,game.story_state,game.quests))
 
 func _begin_work(area: Node3D, action: Dictionary) -> void:
-	if work.has("rescue_leg"): return
+	if work.has("rescue_leg") or (work.has("source") and work.source.get_ref() == area): return
 	if director._rest_unavailable(area) != "" or not _available(action): return
 	director._cancel_rest()
 	director._cancel_friend_work()
@@ -282,24 +405,49 @@ func _begin_work(area: Node3D, action: Dictionary) -> void:
 			ferry_yaw = boat.rotation.y
 		if work.has("rescue_leg"):
 			ferry_line = FerryLine.new(int(work.rescue_leg.leg))
-			if game.hud is CanvasLayer:
-				ferry_controls = WorkControls.new()
-				director.add_child(ferry_controls)
-				ferry_controls.command.connect(_line_command)
-				ferry_controls.open(game)
+		elif LoadFacts.carrying(game.story_state) and not Ending.crossing_needed(game.story_state):
+			work["public_ferry"] = true
+		if game.hud is CanvasLayer:
+			ferry_controls = WorkControls.new()
+			director.add_child(ferry_controls)
+			ferry_controls.command.connect(_line_command)
+			ferry_controls.open(game)
+			if ferry_line != null:
 				_line_caption()
+			elif work.get("public_ferry", false):
+				_public_ferry_caption(0.0)
+			else:
+				ferry_controls.show_passage("Stay aboard until the ferry reaches the far landing.", _passage_words("back", "label"))
 		ferry_control = game.player.can_control
 		game.player.can_control = false
 		game.player._request_equipment(game.player.weapon_mode,game.player.get_selected_blade_id(),false)
-		var guidance := ". Tend the hauling line." if work.has("rescue_leg") else ". Stay beside the work; move to stop."
-		game.hud.set_guidance_hint(str(area.get("prompt"))+guidance,float(action.seconds)+3.0)
+		if not is_instance_valid(ferry_controls):
+			game.hud.set_guidance_hint("Stay aboard until the ferry reaches the far landing.", float(action.seconds) + 1.0)
 	else:
-		game.hud.set_guidance_hint(str(area.get("prompt"))+". Stay beside the work; move to stop.",float(action.seconds)+3.0)
+		var hint := str(area.get("prompt")) + ". Stay beside the work. Move to stop."
+		if action.get("operation") == "work" and action.get("id") == "promise_alarm":
+			hint = Conversation.watch_words("bell", "description")
+			var motion := WarningBell.start(game)
+			if not motion.is_empty(): work["bell_motion"] = motion
+		if WatchScene.is_watch(action):
+			hint = Conversation.watch_words("keep", "description")
+			work["keeping_watch"] = true
+		if FirstMeal.is_serving(action):
+			var words := FirstMeal.words(game.story_state)
+			if not words.is_empty(): hint = Text.localize(str(words.serve.description))
+			var motion := FirstMeal.begin_work(game)
+			if not motion.is_empty(): work["table_motion"] = motion
+		# A deliberate work interaction frees Kael's hands. Drawing again
+		# remains an ordinary way to interrupt the work.
+		if game.player.equipment_loadout.is_drawn() or game.player.equipment_loadout.is_transitioning():
+			game.player._request_equipment(game.player.weapon_mode, game.player.get_selected_blade_id(), false)
+		game.hud.set_guidance_hint(hint, float(action.seconds) + 3.0)
 
 func tick(delta: float) -> void:
 	if director.get_parent()!=game.zone_root or str(game.current_zone_id)!=zone:
 		cancel()
 		return
+	if is_instance_valid(ferry_controls) and ferry_controls.is_work_paused(): return
 	if published_shift != Rules.presence_shift(_minutes()): refresh()
 	if not _novel_rescue_active():
 		_tick_crossing()
@@ -309,8 +457,12 @@ func tick(delta: float) -> void:
 		_tick_ferry(delta)
 		return
 	var area: Node3D = work.source.get_ref()
-	if not _source_valid(area) or not _available(work) or director._rest_unavailable(area) != "" or not game.player.can_control or game.player.transition_locked or game.player.global_position.distance_to(work_start) > 0.3:
+	if not _source_valid(area) or not _available(work) or director._rest_unavailable(area) != "" or not game.player.can_control or game.player.transition_locked:
 		cancel()
+		return
+	if game.player.global_position.distance_to(work_start) > 0.3:
+		cancel()
+		game.hud.set_guidance_hint("You stepped away. Return to the same spot to start again.", 3.5)
 		return
 	if game.player.equipment_loadout.is_transitioning():
 		if gesture != "": cancel()
@@ -320,13 +472,23 @@ func tick(delta: float) -> void:
 		return
 	if gesture == "":
 		gesture = "story_explain" if str(work.kind) == "inspect" else "story_offer"
+		if work.has("keeping_watch"): gesture = "story_listen"
 		var offset: Vector3 = area.global_position-game.player.global_position
 		if Vector2(offset.x,offset.z).length_squared() > 0.01: game.player.rotation.y = atan2(-offset.x,-offset.z)
 		if game.player.animation_driver != null: game.player.animation_driver.trigger_action(gesture,1.0,0.15,false,float(work.seconds))
 	elapsed += maxf(0.0,delta)
-	if str(work.operation)=="work": load("res://scripts/community_presentation.gd").animate_work(game.zone_root,str(work.id),elapsed/float(work.seconds))
+	if work.has("bell_motion") and WarningBell.advance(game, work.bell_motion, elapsed / float(work.seconds)):
+		game.hud.set_guidance_hint(Conversation.watch_words("bell", "text"), 3.0)
+	if work.has("table_motion"): FirstMeal.work_pose(work.table_motion, clampf(elapsed / float(work.seconds), 0.0, 1.0))
+	if str(work.operation) == "work":
+		var settings = game.input_router.settings_manager
+		var reduced := settings != null and bool(settings.settings.get("reduced_motion", false))
+		load("res://scripts/community_presentation.gd").animate_work(game.zone_root, str(work.id), elapsed / float(work.seconds), reduced)
 	if elapsed < float(work.seconds): return
 	var completed := work.duplicate()
+	var first_serving := FirstMeal.is_serving(completed) and not Meal.served(game.story_state)
+	var first_welcome := Refuge.is_welcome(completed) and not Refuge.welcomed(game.story_state)
+	var first_watch := completed.has("keeping_watch") and not Watch.kept(game.story_state)
 	cancel()
 	var transaction := Decisions.new()
 	transaction.begin(game)
@@ -347,6 +509,7 @@ func tick(delta: float) -> void:
 		"aftermath","delivery":
 			applied = Rules.finish_aftermath(str(completed.quest),zone,game.story_state,game.quests,str(completed.operation)=="delivery")
 			result = Rules.aftermath_text(str(completed.quest),game.story_state)
+			if first_watch: result = Conversation.watch_words("kept", "text")
 			if str(completed.quest)=="main_road_kept_open" and str(completed.operation)=="aftermath": result = "The load is secure. Carry it to the far landing and set it down there."
 	transaction.finish(game,{"type":"community_work","label":result},applied)
 	if applied:
@@ -354,6 +517,10 @@ func tick(delta: float) -> void:
 		game.hud.toast(result)
 		game.hud.set_guidance_hint(result,8.0)
 		refresh()
+		if first_serving: FirstMeal.present(director, area)
+		if first_welcome: WelcomeScene.present(director, area)
+		if first_watch: WatchScene.present(director, area)
+		if CargoScene.is_delivery(completed): CargoScene.present_delivery(director, area)
 		match str(completed.operation):
 			"departure_arrival": Covenant.finish_if_ready(game)
 			"departure_handover":
@@ -361,7 +528,16 @@ func tick(delta: float) -> void:
 				# usual dialogue resume path. The finished work is already durable.
 				_show(area,"Hearthward handover",[{"speaker":"The road","speaker_id":"narrator","text":result,"read_only":true}],[])
 
+## The active ferry owns both its movement and the last boardable bank.
+## Passengers, boat and cargo are rebuilt from the already committed leg.
+func ferry_landing_for_save() -> Vector3:
+	if work.get("operation") == "ferry" and zone == "lantern_reach" and director.get_parent() == game.zone_root and game.current_zone_id == zone:
+		return ferry_safe
+	return Vector3.INF
+
 func cancel(invalidate_menu: bool = true) -> void:
+	if work.has("bell_motion"): WarningBell.release(work.bell_motion)
+	if work.has("table_motion"): FirstMeal.release_work(work.table_motion)
 	if is_instance_valid(ferry_controls): ferry_controls.close()
 	ferry_controls = null
 	ferry_line = null
@@ -397,6 +573,21 @@ func _tick_crossing() -> void:
 		crossing_entered=false
 		return
 	var position: Vector3 = game.zone_root.to_local(game.player.global_position)
+	if not Ending.crossing_needed(game.story_state):
+		var saved: Variant = game.story_state.get_flag(BridgeWalk.FLAG, null)
+		var bridge := BridgeWalk.progress(position, saved)
+		if bridge == BridgeWalk.Progress.ARRIVED:
+			game.story_state.begin_change()
+			var arrived := _record_crossing("crossing")
+			if arrived: game.story_state.set_flag(BridgeWalk.FLAG, false)
+			game.story_state.end_change()
+			if arrived: _crossing_finished()
+		elif (bridge == BridgeWalk.Progress.ON_BRIDGE) != (saved is bool and saved):
+			var on_bridge := bridge == BridgeWalk.Progress.ON_BRIDGE
+			game.story_state.set_flag(BridgeWalk.FLAG, on_bridge)
+			BridgeWalk.set_stations(stations, on_bridge)
+			game.interaction_focus_dirty = true
+		return
 	# PlayerController's root is at its feet, not the capsule centre. The deck
 	# top is 0.12 + 0.13/2 = 0.185 m; the unfinished channel bed is below zero.
 	if absf(position.z)<=0.9 and position.x>=4.0 and position.x<=7.5 and position.y>=0.10 and position.y<=0.65: crossing_entered=true
@@ -406,7 +597,10 @@ func _tick_crossing() -> void:
 
 func _line_command(action: String) -> void:
 	if action == "cancel":
+		var public_trip := work.get("public_ferry", false) == true
 		cancel()
+		if public_trip and director.get_parent() == game.zone_root and not game.get_tree().paused:
+			game.hud.set_guidance_hint(_passage_words("back_ashore", "text"), 5.0)
 		return
 	if ferry_line == null: return
 	var assisted := false
@@ -414,6 +608,17 @@ func _line_command(action: String) -> void:
 		assisted = bool(game.input_router.settings_manager.settings.get("assisted_work",false))
 	ferry_line.command(action,assisted)
 	_line_caption()
+
+func _passage_words(key: String, field: String) -> String:
+	var entry: Dictionary = Rules.data().get("first_load_passage", {}).get(key, {})
+	return Text.localize(str(entry.get(field, "")))
+
+func _public_ferry_caption(progress: float) -> void:
+	if not is_instance_valid(ferry_controls): return
+	var beat := "approaching" if progress >= 0.72 else ("midstream" if progress >= 0.30 else "boarded")
+	if ferry_words == beat: return
+	ferry_words = beat
+	ferry_controls.show_passage(_passage_words(beat, "text"), _passage_words("back", "label"))
 
 func _tick_ferry(delta: float) -> void:
 	var boat := game.zone_root.get_node_or_null(FERRY_PATH) as Node3D
@@ -434,7 +639,11 @@ func _tick_ferry(delta: float) -> void:
 		progress = ferry_line.position
 		boat.rotation.y = ferry_yaw + ferry_line.yaw
 		_line_caption()
-	boat.position.x = lerpf(3.5 if eastbound else 9.5,9.5 if eastbound else 3.5,progress)
+	var travel := progress
+	if work.get("public_ferry", false):
+		_public_ferry_caption(progress)
+		travel = smoothstep(0.0, 1.0, progress)
+	boat.position.x = lerpf(3.5 if eastbound else 9.5,9.5 if eastbound else 3.5,travel)
 	game.player.velocity=Vector3.ZERO
 	# FerryDeck is centred at .15 with .18 height: feet rest just above .24.
 	game.player.global_position=boat.to_global(Vector3(0 if leg.is_empty() else .68,0.25,0))
@@ -445,8 +654,11 @@ func _tick_ferry(delta: float) -> void:
 		for index in cohort.get_child_count(): cohort.get_child(index).position=Vector3(-.72 if index==0 else .72,0,0)
 		_cohort_motion(Vector3.ZERO)
 	if progress < 1.0 or (ferry_line != null and not ferry_line.secured): return
+	# A listener taking a snapshot on this receipt must see its landing too.
+	game.story_state.begin_change()
 	var applied := _record_crossing("ferry") if leg.is_empty() else Ending.complete_departure_leg(int(leg.leg),game.story_state)
 	if applied: ferry_safe = _ferry_landing(destination)
+	game.story_state.end_change()
 	cancel()
 	if applied: _crossing_finished(int(leg.get("leg",0)))
 

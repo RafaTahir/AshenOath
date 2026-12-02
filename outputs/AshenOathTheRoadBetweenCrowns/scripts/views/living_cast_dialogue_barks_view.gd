@@ -12,6 +12,13 @@ func _line_for_actor(entry: Dictionary) -> String:
 		if acknowledgement != "":
 			return acknowledgement
 	var consequence_line: Variant = str(entry.get("consequence_line", ""))
+	if entry.get("regional", false) and entry.id == "widow_elna" and _life.host.current_zone_id == "lantern_reach":
+		# This actor exists in Greyfen too. Her expansion text belongs to the
+		# already mounted local chapter; leave other zones and reactions alone.
+		var conversation: Variant = load("res://scripts/views/novel/community_conversation.gd")
+		if conversation != null:
+			var kitchen: Dictionary = conversation.elna_kitchen(_life.host.story_state, consequence_line)
+			if not kitchen.is_empty(): return str(kitchen.greeting)
 	if consequence_line != "": return consequence_line
 	var reaction: Variant = str(entry.get("story_reaction", "baseline"))
 	for report in ["public"]:
@@ -182,6 +189,7 @@ func _end_social_exchange() -> void:
 		_life.host.hud.clear_ambient_subtitle(_life.get_instance_id())
 	if is_instance_valid(_life.host.audio):
 		_life.host.audio.set_ambient_conversation(false)
+		_life.host.audio.stop_world_reply(_life.get_instance_id(), not is_instance_valid(_life.player) or not _life.Presence.has_protected_owner(_life.player))
 		_life.host.audio.stop_table_performance(_life.get_instance_id())
 	for record: Dictionary in _life.social_scene.actors:
 		var entry: Dictionary = record.entry

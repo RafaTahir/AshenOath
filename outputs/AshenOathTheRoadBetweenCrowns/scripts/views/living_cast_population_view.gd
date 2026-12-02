@@ -16,8 +16,14 @@ func enroll_region() -> void:
 	for id: String in definitions:
 		var definition: Dictionary = definitions[id]
 		var node: Variant = _life.CastProfile.registered_actor(_life.host.zone_root, id)
-		if node == null:
-			node = _life.host.zone_root.find_child(str(definition.get("actor", id)), true, false) as Node3D
+		var actor_name := str(definition.get("actor", id))
+		if zone_id == "old_mill" and actor_name in ["MillWorkerBody0", "MillWorkerBody1"]:
+			# The saga registry can point at a separate Use area. The routine
+			# must walk the original worker whose escort ownership was released.
+			node = _life.host.zone_root.get_node_or_null(NodePath("MillWorkersOnTheEscapeRoute/" + actor_name))
+			if is_instance_valid(node) and _life.Presence.has_protected_owner(node): continue
+		elif node == null:
+			node = _life.host.zone_root.find_child(actor_name, true, false) as Node3D
 		if not can_enroll(node): continue
 		var existing: Dictionary = {}
 		for candidate: Dictionary in _life.actors:

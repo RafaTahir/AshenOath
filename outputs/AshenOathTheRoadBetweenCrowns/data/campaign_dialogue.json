@@ -217,7 +217,7 @@
         "greeting": "My men have the custody terms. No levy can take their children for what I ordered.",
         "lines": [
           "Senn: I will speak. I am not asking the account to wipe the road clean.",
-          "Kael: Then sign the part you know. Leave the rest for the people who lived it."
+          "Kael: Your name is under your own words. The others can give me theirs themselves."
         ]
       },
       {
@@ -229,6 +229,20 @@
         "lines": [
           "Senn: My men leave their blades for the grain they took.",
           "Kael: Leaving does not make the missing travelers someone else's problem."
+        ]
+      },
+      {
+        "priority": 80,
+        "conditions": {
+          "senn_fate": "testimony",
+          "quest_completed": "saga_roa_q05"
+        },
+        "greeting": "I used to know who was coming by the sound that beam made.",
+        "lines": [
+          "Kael: Rook opened the book after the traveler went by.",
+          "Senn: What did he put down?",
+          "Kael: One broken plank.",
+          "Senn: I used to make them give me a name."
         ]
       }
     ]
@@ -908,7 +922,7 @@
         "gives_items": {
           "moon_oil": 1
         },
-        "result": "The vessel collapses; its memory disperses into the wet ground. Mira keeps ordinary medicine available and prepares the refined oil.",
+        "result": "The roots give way. The memory disperses into the wet ground. Mira keeps ordinary medicine available. She gives Kael one bottle of Moon Oil and teaches him her formula.",
         "preview": "The vessel collapses; its memory disperses into the wet ground. Mira keeps ordinary medicine available and prepares the refined oil.",
         "cost": "This records an explicit promise or practical action. A record cannot supply someone else's consent."
       },
@@ -929,7 +943,7 @@
         "gives_items": {
           "moon_oil": 1
         },
-        "result": "Mira wraps the fragment and limits her study to what is already exposed. The future treatment must respect family consent.",
+        "result": "Mira wraps the fragment in cloth. She will study only what it has already shown. Further treatment needs the family’s consent. Kael leaves with one bottle of Moon Oil and her formula.",
         "preview": "Mira wraps the fragment and limits her study to what is already exposed. The future treatment must respect family consent.",
         "cost": "This records an explicit promise or practical action. A record cannot supply someone else's consent."
       },
@@ -951,7 +965,7 @@
         "gives_items": {
           "moon_oil": 1
         },
-        "result": "The fragment is settled beneath Oren's named marker. Its dangerous shape ends without opening its intimate memory to the village.",
+        "result": "The fragment rests beneath Oren’s named marker. His memory stays private. Mira gives Kael one bottle of Moon Oil and teaches him her formula.",
         "preview": "The fragment is settled beneath Oren's named marker. Its dangerous shape ends without opening its intimate memory to the village.",
         "cost": "This records an explicit promise or practical action. A record cannot supply someone else's consent."
       }

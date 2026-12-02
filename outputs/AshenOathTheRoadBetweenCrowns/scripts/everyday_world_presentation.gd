@@ -1,4 +1,5 @@
 extends Node
+const Shelf = preload("res://scripts/models/keepsake_shelf.gd")
 const Cast = preload("res://scripts/story_cast_profile.gd")
 const Held = preload("res://scripts/held_prop_geometry.gd")
 const WEAR_SHADER = preload("res://shaders/everyday_wear.gdshader")
@@ -39,6 +40,8 @@ func configure(owner_service) -> void:
 		bench.position=host.river_safe_position(point+Vector3(0,0,0.32),0.4)
 		service.box(bench,Vector3(1.3,0.12,0.42),Vector3(0,0.43,0),Color(0.31,0.27,0.21),true)
 		for x in [-0.5,0.5]: service.box(bench,Vector3(0.12,0.4,0.3),Vector3(x,0.2,0))
+		if zone == "old_mill" and host.story_state.get_flag("novel_edition", 0) == 1:
+			preload("res://scripts/builders/novel/mill_south_yard_bench.gd").attach(service, bench, point)
 	if TRAILS.has(zone):
 		var trail:Dictionary=TRAILS[zone]
 		for index in trail.points.size():
@@ -63,6 +66,7 @@ func configure(owner_service) -> void:
 			for x in [-0.35,0.35]:service.box(area,Vector3(0.06,0.7,0.06),Vector3(x,0.35,0.08))
 			stock.append({"area":area,"vendor":str(definition[0]),"objects":[]})
 		host.vendor_service.changed.connect(refresh_stock)
+		host.quests.quest_completed.connect(_shop_chapter_completed)
 		refresh_stock()
 	refresh_keepsakes()
 
@@ -181,25 +185,23 @@ func browse_stock(area:Node3D) -> void:
 	host.audio.set_game_paused(true)
 	host.hud.show_vendor(vendor,host.vendor_service,host.inventory,host.quests,host.story_state)
 
+func _shop_chapter_completed(id: String) -> void:
+	if id.begins_with("main_"): refresh_stock.call_deferred()
+
 func refresh_stock() -> void:
-	for display:Dictionary in stock:
-		for object:Node in display.objects:
-			if is_instance_valid(object):object.queue_free()
-		display.objects=[]
-		var entries:Array=host.vendor_service.list_stock(str(display.vendor),host.inventory,host.story_state,host.quests)
-		for index in mini(3,entries.size()):
-			var id:=str(entries[index].item_id)
-			var point:=Vector3((index-1)*0.26,0.84,0)
-			var item:MeshInstance3D
-			if id.ends_with("arrow"):
-				item=service.box(display.area,Vector3(0.012,0.012,0.35),point,Color(0.45,0.31,0.14))
-			elif id=="travel_bread":
-				item=service.box(display.area,Vector3(0.18,0.08,0.25),point,Color(0.62,0.41,0.21))
-			else:item=vessel(display.area,point,Color(0.27,0.4,0.30),0.065)
-			var bought:=int(host.vendor_service.stock_purchases.get(str(display.vendor),{}).get(id,0))
-			item.rotation.y=0.15*mini(bought,3)
-			item.position.z=0.09 if bought>0 else 0.0
-			display.objects.append(item)
+	for display: Dictionary in stock:
+		var entries: Array = host.vendor_service.list_stock(str(display.vendor), host.inventory, host.story_state, host.quests)
+		var slots: Array = display.objects
+		var shown := mini(3, entries.size())
+		for index in shown:
+			if index == slots.size():
+				var holder := preload("res://scripts/builders/vendor_counter_goods.gd").new()
+				display.area.add_child(holder)
+				holder.position = Vector3((index - 1) * 0.26, 0.77, 0)
+				slots.append(holder)
+			slots[index].show_supply(entries[index])
+		for index in range(shown, slots.size()):
+			slots[index].hide()
 
 func refresh_keepsakes() -> void:
 	if not is_instance_valid(service.keepsake_shelf):return
@@ -207,18 +209,18 @@ func refresh_keepsakes() -> void:
 	for object:Node in keepsakes:
 		if is_instance_valid(object):object.queue_free()
 	keepsakes.clear()
-	var placed:Dictionary=host.story_state.get_flag("everyday_display",{})
-	for slot:String in placed:
-		if int(slot)<0 or int(slot)>=6:continue
-		for favour:Dictionary in service.content.get("favours",[]):
-			if str(favour.id)!=str(placed[slot]) or not bool(host.story_state.get_flag("everyday_favour:"+str(favour.id),false)):continue
-			var scene:=load("res://assets/everyday/"+str(favour.asset)+".glb") as PackedScene
-			if scene==null:continue
-			var object:=scene.instantiate() as Node3D
-			service.keepsake_shelf.add_child(object)
-			object.position=Vector3((int(slot)%3-1)*0.48,0.82,-0.12+0.24*(int(slot)/3))
-			object.scale=Vector3.ONE*0.55
-			keepsakes.append(object)
+	var placed := Shelf.placements(host.story_state)
+	var earned := Shelf.earned_gifts(service.content, host.story_state)
+	for slot: int in Shelf.ORDER:
+		var id := Shelf.visible_gift(placed, earned, slot)
+		if id.is_empty(): continue
+		var scene := load("res://assets/everyday/" + str(earned[id].asset) + ".glb") as PackedScene
+		if scene == null: continue
+		var object := scene.instantiate() as Node3D
+		service.keepsake_shelf.add_child(object)
+		object.position = Shelf.offset(slot, 0.82)
+		object.scale = Vector3.ONE * 0.55
+		keepsakes.append(object)
 
 func _exit_tree() -> void:
 	for entry:Dictionary in wear:

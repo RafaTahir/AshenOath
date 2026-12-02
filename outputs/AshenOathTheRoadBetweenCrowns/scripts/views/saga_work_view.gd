@@ -1,4 +1,5 @@
 extends RefCounted
+const RoadWalk = preload("res://scripts/views/rook_road_walk.gd")
 var _activities: Node3D
 func _init(activities: Node3D) -> void:
 	_activities = activities
@@ -63,7 +64,10 @@ func _sync_carried_work() -> void:
 		_activities._carried = _activities.WorkPresentation.carried_item(_activities.host, label)
 
 func _restore_escort(id: String, step: Array, area: Node3D) -> void:
+	var road := RoadWalk.is_handover(id, step)
 	if _activities._escort != null:
+		if road and _activities._flag(id + ":escort_started"):
+			RoadWalk.place_prompt(_activities, area)
 		return
 	if id == "side_escort_04":
 		_activities._escort = _activities.CastProfile.registered_actor(_activities.host.zone_root, "saga_maren")
@@ -104,12 +108,19 @@ func _restore_escort(id: String, step: Array, area: Node3D) -> void:
 				_activities._escort_trail.append(_activities._relief_travelers[index].global_position)
 			_activities._escort_trail.append(_activities._escort.global_position)
 		return
-	_activities._escort = _activities._escort_person("farmer_toma", area.position + Vector3(0.5, 0, 0))
+	var origin: Vector3 = _activities.host.zone_root.to_local(area.global_position) if road else area.position
+	_activities._escort = _activities._escort_person("farmer_toma", origin + Vector3(0.5, 0, 0))
 	if _activities._escort == null:
 		return
 	var saved: Variant = _activities.host.story_state.get_flag(id + ":escort_position", null)
 	if saved is Array and saved.size() == 3:
-		_activities._escort.position = _activities.host.spatial_service.validate_position(Vector3(float(saved[0]), float(saved[1]), float(saved[2])), 0.65)
+		var local := Vector3(float(saved[0]), float(saved[1]), float(saved[2]))
+		var spatial = _activities.host.spatial_service
+		if spatial != null: local = spatial.validate_position(local, 0.65)
+		if road:
+			_activities._escort.global_position = _activities.host.zone_root.to_global(local)
+		else:
+			_activities._escort.position = local
 	var leader: Variant = _activities._escort.find_child("CharacterAnimationDriver", true, false)
 	if leader != null: _activities._escort_drivers.append(leader)
 	if id == "saga_gre_q05":
@@ -121,6 +132,9 @@ func _restore_escort(id: String, step: Array, area: Node3D) -> void:
 	for index in range(_activities._relief_travelers.size() - 1, -1, -1):
 		_activities._escort_trail.append(_activities._relief_travelers[index].global_position)
 	_activities._escort_trail.append(_activities._escort.global_position)
+	if road and _activities._flag(id + ":escort_started"):
+		RoadWalk.place_prompt(_activities, area)
+		RoadWalk.begin(_activities, step, area, true)
 
 func _escort_person(actor_id: String, position: Vector3) -> Node3D:
 	var actor: Variant = _activities.CastProfile.registered_actor(_activities.host.zone_root, actor_id)
@@ -140,6 +154,9 @@ func _release_escort_ownership() -> void:
 func _start_escort(id: String, step: Array, area: Node3D) -> void:
 	_activities._restore_escort(id, step, area)
 	if not is_instance_valid(_activities._escort):
+		return
+	if RoadWalk.is_handover(id, step):
+		RoadWalk.begin(_activities, step, area)
 		return
 	if id == "side_escort_04" and _activities._relief_travelers.size() != 2:
 		_activities.host.hud.toast("The crossing cannot start until the complete relief group is available.")
@@ -213,12 +230,14 @@ func _tick_return_steps() -> void:
 			_activities._complete_step(id, step)
 
 func _tick_escort(delta: float) -> void:
-	if not is_instance_valid(_activities._escort) or _activities.host._story_has_active_combat() or not _activities.host.player.can_control or _activities.host.player.transition_locked or _activities.host.zone_transition_pending or _activities._escort.global_position.distance_to(_activities.host.player.global_position) > 6.0:
+	var road := bool(_activities._work.get("road_handover", false))
+	if (road and _activities.host._journey_load_pending()) or not is_instance_valid(_activities._escort) or _activities.host._story_has_active_combat() or not _activities.host.player.can_control or _activities.host.player.transition_locked or _activities.host.zone_transition_pending or _activities._escort.global_position.distance_to(_activities.host.player.global_position) > 6.0:
 		for driver: Node in _activities._escort_drivers:
 			if is_instance_valid(driver):
 				driver.set_locomotion_motion(Vector3.ZERO, true)
 		return
 	if _activities._escort_index >= _activities._escort_path.size():
+		if road and not RoadWalk.reached_station(_activities, delta): return
 		var id: Variant = str(_activities._work.id)
 		var step: Array = _activities._work.step
 		_activities._work.clear()
@@ -229,7 +248,8 @@ func _tick_escort(delta: float) -> void:
 		_activities._release_escort_ownership()
 		return
 	var target: Variant = _activities._escort_path[_activities._escort_index]
-	var offset: Variant = target - _activities._escort.position
+	var foot: Vector3 = _activities.host.zone_root.to_local(_activities._escort.global_position) if road else _activities._escort.position
+	var offset: Variant = target - foot
 	offset.y = 0
 	if offset.length() < 0.15:
 		if str(_activities._work.id) == "side_escort_04" and _activities._escort_legs.has(_activities._escort_index):
@@ -251,10 +271,15 @@ func _tick_escort(delta: float) -> void:
 				_activities.host.hud.toast(hint)
 			return
 		_activities._escort_hint = ""
-	var destination: Variant = _activities._escort.position + offset.normalized() * minf(delta * 1.35, offset.length())
-	if _activities.host.spatial_service != null and not _activities.host.spatial_service.validate_runtime_segment(_activities._escort.position, destination, 0.5, _activities.host.player):
+	var destination: Vector3 = foot + offset.normalized() * minf(delta * 1.35, offset.length())
+	if _activities.host.spatial_service != null and not _activities.host.spatial_service.validate_runtime_segment(foot, destination, 0.5, _activities.host.player):
+		if road: RoadWalk.wait_for_clear_path(_activities)
 		return
-	_activities._escort.position = destination
+	if road:
+		_activities._escort.global_position = _activities.host.zone_root.to_global(destination)
+		RoadWalk.move_prompt(_activities)
+	else:
+		_activities._escort.position = destination
 	_activities._escort.rotation.y = atan2(-offset.x, -offset.z)
 	if not _activities._relief_travelers.is_empty():
 		_activities._follow_relief_trail()
@@ -262,7 +287,7 @@ func _tick_escort(delta: float) -> void:
 		if is_instance_valid(driver):
 			driver.set_locomotion_motion(offset.normalized() * 1.35, true)
 	var id: Variant = str(_activities._work.id)
-	_activities.host.story_state.flags[id + ":escort_position"] = [_activities._escort.position.x, _activities._escort.position.y, _activities._escort.position.z]
+	_activities.host.story_state.flags[id + ":escort_position"] = [destination.x, destination.y, destination.z]
 
 func _follow_relief_trail() -> void:
 	var trail_changed: bool = _activities._escort_trail.is_empty() or _activities._escort_trail.back().distance_to(_activities._escort.global_position) >= 0.10

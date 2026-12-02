@@ -616,7 +616,8 @@ func _build_gameplay_place(context: ZoneBuildContext, place_index: int) -> void:
 		2:
 			context.make_village_place("tor_forge", "vendor", "Buy arrows and gear from Tor", Vector3(10.2,0,-0.3), Vector3(1.8,0.78,1.35), Color(0.34,0.20,0.10))
 		3:
-			context.make_village_place("mira_apothecary", "vendor", "Buy remedies from Mira", Vector3(-5.4,0,-1.2), Vector3(1.75,0.78,1.25), Color(0.20,0.34,0.24))
+			var apothecary := context.make_village_place("mira_apothecary", "vendor", "Buy remedies from Mira", Vector3(-5.4,0,-1.2), Vector3(1.75,0.78,1.25), Color(0.20,0.34,0.24)) as Area3D
+			preload("res://scripts/views/mira_preserved_fragment.gd").install(apothecary, context.story_state)
 		4:
 			context.make_village_place("shrine_prayer", "village_place", "Sit at the shrine bench", Vector3(8.0,0,-6.2), Vector3(2.4,0.55,0.7), Color(0.22,0.15,0.09))
 

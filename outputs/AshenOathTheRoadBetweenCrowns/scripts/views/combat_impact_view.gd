@@ -2,13 +2,13 @@ extends RefCounted
 ## combat impact view: scene effects and consequence presentation.
 
 var _actor: Node3D
+var _quiver_hint := preload("res://scripts/views/empty_quiver_hint.gd").new()
 
 func _init(actor: Node3D) -> void:
 	_actor = actor
 
 func _on_player_arrow_unavailable() -> void:
-	_actor.hud.toast("No arrows. Tor keeps a reserve at his forge in Greyfen.")
-	_actor.hud.show_status_cue("No arrows", "hurt")
+	_quiver_hint.present(_actor)
 
 func _on_arrow_impact(result: Dictionary, arrow_id: String, damage: float, zone_instance: int) -> void:
 	if not is_instance_valid(_actor.zone_root) or zone_instance != _actor.zone_root.get_instance_id(): return

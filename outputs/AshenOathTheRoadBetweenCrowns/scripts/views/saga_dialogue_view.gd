@@ -63,7 +63,13 @@ func activate(id: String) -> void:
 		return
 	if id.ends_with(":after"):
 		_activities._collect_delivery(quest_id)
-		_activities._open(area, str(quest.title), _activities._aftermath_text(quest_id), [])
+		var account: String = _activities._aftermath_text(quest_id)
+		if quest_id == "saga_roa_q05":
+			var repair := preload("res://scripts/models/road_repair_record.gd").read(_activities.host.quests, _activities.host.story_state)
+			if not repair.is_empty():
+				_activities._open(area, str(repair.title), str(repair.recorded_text) + "\n\n" + account, [])
+				return
+		_activities._open(area, str(quest.title), account, [])
 		return
 	var step: Variant = _activities._step(quest_id)
 	if step.is_empty() or str(step[0]) != id.get_slice(":", 1):

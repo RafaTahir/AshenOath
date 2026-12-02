@@ -27,10 +27,10 @@
         {
           "zone": "greyfen",
           "at": [
-            1.9,
-            8.4
+            -2.48,
+            10.34
           ],
-          "object": "pin",
+          "object": "gate_hub",
           "prompt": "Push the loose pin home",
           "seconds": 2.2,
           "result": "The wheel takes the weight. The carter rolls it forward by hand."
@@ -178,11 +178,12 @@
         {
           "zone": "greyfen",
           "at": [
-            -6.2,
-            -1.4
+            -5.82,
+            0.16
           ],
-          "object": "water",
+          "object": "window_basin",
           "prompt": "Bring clean water away from Pell’s bed",
+          "working": "Taking the clean bowl to the window.",
           "seconds": 2,
           "result": "You take the clean bowl to the window. Mira can reach the cut without disturbing the child."
         },
@@ -719,12 +720,15 @@
         {
           "zone": "greyfen",
           "at": [
-            -3.6,
-            8.4
+            -10.0,
+            8.28
           ],
-          "object": "bedding",
+          "object": "loft_shutter",
+          "place": "Flour-store loft",
+          "working": "Draw the cord until a finger’s width of light remains",
           "prompt": "Leave the shutters open a finger’s width",
           "seconds": 1.4,
+          "quiet_result": "From the bed Kael can hear the shutter tap its stop. The cemetery bell stays quiet.",
           "result": "From the bed you can hear the bell. Nobody is holding the rope."
         }
       ]

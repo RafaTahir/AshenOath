@@ -1,6 +1,8 @@
 extends RefCounted
 ## player bow view: scene-only responsibilities.
 
+const Ammo = preload("res://scripts/models/ammo_loadout_model.gd")
+
 var _actor: CharacterBody3D
 
 func _init(actor: CharacterBody3D) -> void:
@@ -24,16 +26,9 @@ func get_selected_arrow_count() -> int:
 	return int(_actor.inventory_ref.items.get(_actor.selected_arrow_id, 0)) if _actor.inventory_ref != null else 0
 
 func _cycle_arrow_type() -> void:
-	var arrow_ids: Variant = ["standard_arrow", "bodkin_arrow", "ashfire_arrow"]
-	var start: Variant = arrow_ids.find(_actor.selected_arrow_id)
-	for offset in range(1, arrow_ids.size() + 1):
-		var candidate: String = arrow_ids[(start + offset) % arrow_ids.size()]
-		if _actor.inventory_ref != null and int(_actor.inventory_ref.items.get(candidate, 0)) > 0:
-			_actor.selected_arrow_id = candidate
-			if _actor.equipment_loadout != null:
-				_actor.equipment_loadout.set_selected_arrow(candidate)
-			return
-	_actor.selected_arrow_id = "standard_arrow"
+	var items: Dictionary = _actor.inventory_ref.items if _actor.inventory_ref != null else {}
+	var next: String = Ammo.next_carried_family(_actor.selected_arrow_id, items)
+	_actor.selected_arrow_id = next if not next.is_empty() else Ammo.FAMILY_IDS[0]
 	if _actor.equipment_loadout != null:
 		_actor.equipment_loadout.set_selected_arrow(_actor.selected_arrow_id)
 
@@ -44,8 +39,6 @@ func _handle_bow_input() -> void:
 		return
 	if _actor._action_just_pressed("cycle_arrow"):
 		_actor._cancel_bow()
-		_actor._cycle_arrow_type()
-	if _actor._action_just_pressed("fire_bow") and not _actor.bow_has_arrow():
 		_actor._cycle_arrow_type()
 	var model: RefCounted = _actor.bow_model
 	var ammo: RefCounted = _ammo_snapshot()
@@ -92,7 +85,7 @@ func _handle_bow_input() -> void:
 			_actor.stamina_exhausted.emit("bow")
 
 func _ammo_snapshot() -> RefCounted:
-	var ammo: RefCounted = preload("res://scripts/models/ammo_loadout_model.gd").new()
+	var ammo: RefCounted = Ammo.new()
 	ammo.load_inventory(_actor.inventory_ref.save_state() if _actor.inventory_ref != null else {"items": {}})
 	ammo.selected_family = _actor.selected_arrow_id
 	return ammo

@@ -79,12 +79,18 @@ static func trap_closed(enemy: EnemyState) -> void:
 
 static func strike_player(enemy: EnemyState, amount: float) -> bool:
 	if enemy.enemy_id != "ghoulkin" or not _uses_woodland_rig(enemy) or not enemy.player.has_signal("hurt") or enemy.health_component.health >= enemy.health_component.max_health:
-		return enemy.player.take_damage(amount)
+		return _apply_strike(enemy, amount)
 	# The player emits hurt only for a penetrating blow. Guard, parry and
 	# invulnerability are resolved once by the normal player damage owner.
 	var feed := func(wound: float) -> void:
 		if not enemy.dead: enemy.health_component.heal(minf(wound * 0.75, 3.0))
 	enemy.player.hurt.connect(feed, CONNECT_ONE_SHOT)
-	var parried: bool = enemy.player.take_damage(amount)
+	var parried: bool = _apply_strike(enemy, amount)
 	if enemy.player.hurt.is_connected(feed): enemy.player.hurt.disconnect(feed)
 	return parried
+
+static func _apply_strike(enemy: EnemyState, amount: float) -> bool:
+	var label := enemy.display_name.strip_edges()
+	if label not in ["", "Enemy", enemy.enemy_id] and enemy.player.has_method("take_damage_from"):
+		return enemy.player.take_damage_from(amount, label)
+	return enemy.player.take_damage(amount)

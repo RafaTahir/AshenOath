@@ -75,10 +75,12 @@
         {
           "zone": "hearthward",
           "at": [
-            -4.4,
-            5.4
+            8.46,
+            -4.18
           ],
-          "object": "spoon",
+          "object": "applewood_blank",
+          "place": "East end of the washhouse workbench",
+          "working": "Paring the split applewood across the grain",
           "prompt": "Pare the bowl of a spoon across the grain",
           "seconds": 1.8,
           "result": "A curl of wood comes away. Soup would still run out one side."
@@ -86,7 +88,7 @@
         {
           "zone": "hearthward",
           "actor": "mira",
-          "prompt": "Ask where she wants to go when she can leave the practice",
+          "prompt": "Ask Mira where she wants to go when she can leave the practice",
           "line": "The coast. I want to see what grows where salt gets into the soil. And before you ask, I have already arranged who will come when Pell needs someone.",
           "result": "Mira turns the spoon and shows where to start again.",
           "speaker": "Mira",
@@ -158,7 +160,7 @@
             2.6,
             5.7
           ],
-          "object": "meal",
+          "object": "wall_pan",
           "prompt": "Test the alarm from the covered step",
           "seconds": 1.4,
           "result": "Nine quick blows bring people to the wrong door. The next test starts in the back sleeping room."
@@ -180,8 +182,9 @@
             2.5,
             5.7
           ],
-          "object": "signal",
+          "object": "wall_pan",
           "prompt": "Sound three blows, pause, then three more",
+          "working": "Six blows. Listen as the last note fades.",
           "seconds": 1.2,
           "result": "This time the watch finds the right door.",
           "mechanic": "alarm",
@@ -264,10 +267,12 @@
         {
           "zone": "record_hall",
           "at": [
-            -4.7,
-            1.7
+            -5.28,
+            1.3
           ],
           "object": "strongbox",
+          "place": "Old chopping bench in the west aisle",
+          "working": "Fitting the flat key into the smaller barrel",
           "prompt": "Fit Merrow’s flat key in the outer lock",
           "seconds": 1.5,
           "result": "One lock opens. Edric still has the other key. The chopping block is older than the iron."
@@ -275,10 +280,12 @@
         {
           "zone": "record_hall",
           "at": [
-            -4.7,
-            1.7
+            -5.28,
+            1.3
           ],
           "object": "strongbox",
+          "place": "Old chopping bench in the west aisle",
+          "working": "Working the rear corner clear",
           "prompt": "Work the worn hinge clear of the bolted bench",
           "seconds": 2.8,
           "result": "The inner lock holds. The old hinge gives. Inside is a thin volume in faded cloth.",
@@ -290,10 +297,12 @@
         {
           "zone": "record_hall",
           "at": [
-            -2.2,
-            5.2
+            -3.32,
+            5.85
           ],
           "object": "copy",
+          "place": "West reading table, beside the aisle",
+          "working": "Setting down the clothbound volume to compare the entries",
           "prompt": "Compare the duplicate refusal entries",
           "seconds": 1.7,
           "result": "A second reason in Merrow’s hand: “Would not assent.” This is a ration duplicate. It supplies neither the old closure order nor a missing witness.",
@@ -611,6 +620,7 @@
           ],
           "object": "sill",
           "prompt": "Visit again in the spring",
+          "line_kind": "instruction",
           "line": "The immediate work is recorded. Spend the winter here before coming back to this place?",
           "result": "The season turns after the immediate work is complete.",
           "choices": [
@@ -667,6 +677,7 @@
           ],
           "object": "sill",
           "prompt": "Visit again in the spring",
+          "line_kind": "instruction",
           "line": "The immediate work is recorded. Spend the winter here before coming back to this place?",
           "result": "The season turns after the immediate work is complete.",
           "choices": [
@@ -723,6 +734,7 @@
           ],
           "object": "sill",
           "prompt": "Visit again in the spring",
+          "line_kind": "instruction",
           "line": "The immediate work is recorded. Spend the winter here before coming back to this place?",
           "result": "The season turns after the immediate work is complete.",
           "choices": [
@@ -779,6 +791,7 @@
           ],
           "object": "sill",
           "prompt": "Visit again in the spring",
+          "line_kind": "instruction",
           "line": "The immediate work is recorded. Spend the winter here before coming back to this place?",
           "result": "The season turns after the immediate work is complete.",
           "choices": [
@@ -835,6 +848,7 @@
           ],
           "object": "sill",
           "prompt": "Visit again in the spring",
+          "line_kind": "instruction",
           "line": "The immediate work is recorded. Spend the winter here before coming back to this place?",
           "result": "The season turns after the immediate work is complete.",
           "choices": [
@@ -891,6 +905,7 @@
           ],
           "object": "sill",
           "prompt": "Visit again in the spring",
+          "line_kind": "instruction",
           "line": "The immediate work is recorded. Spend the winter here before coming back to this place?",
           "result": "The season turns after the immediate work is complete.",
           "choices": [
@@ -966,6 +981,7 @@
           "zone": "hearthward",
           "actor": "vargan_record_keeper",
           "prompt": "Offer Vale the next place at the slate",
+          "quote_speakers": ["Vale", "Pell", "Vale"],
           "line": "“You couldn’t have gone through the other piece.” Pell shakes her head. “Under it.” Vale’s appeal reaches the girl with the bread and goes no further. She turns to you. “One round with the rules we started with?”",
           "result": "Merrow has begun to count the pieces. He will regret taking sides.",
           "speaker": "Vale",
@@ -1128,6 +1144,7 @@
           ],
           "object": "ledger",
           "prompt": "Leave the statement column to its owner",
+          "quote_speakers": ["Household carrier"],
           "line": "The woman watches the pen. “My father was there. He has asked me to say nothing here.” The next sack is already on the bench.",
           "result": "She carries the grain away.",
           "speaker": "Household carrier",
@@ -1169,6 +1186,7 @@
           "actor": "white_hart",
           "speaker": "White Hart",
           "prompt": "Show me the road as it was",
+          "quote_speakers": ["White Hart"],
           "line": "The Hart lowers its muzzle. In the grass beneath it, a wheel turns half a spoke. “Walk beside them. I can give you the road I stood on.”",
           "reply": "Step onto the old road",
           "result": "A strand of wool catches on a spoke at the edge of the circle. The covenant can wait.",
@@ -1239,6 +1257,7 @@
           ],
           "object": "copy",
           "prompt": "Choose what to take from the witness",
+          "line_kind": "narration",
           "line": "Vale has left space between the words spoken at the gate and what she thinks she saw. The Hart waits.",
           "result": "Vale closes the packet.",
           "speaker": "Vale",
@@ -1320,6 +1339,7 @@
           "zone": "greyfen",
           "actor": "rook",
           "prompt": "Ask about Bram’s left gloves",
+          "quote_speakers": ["Rook", "Rook"],
           "line": "“Thirty-seven. He said thirty-seven. I never counted.” Rook catches you smiling. “I counted what he owed.”",
           "result": "Rook marks the dry shelves on the wagon sheet. The storage charge is zero.",
           "speaker": "Rook",
@@ -1384,6 +1404,8 @@
             6.1
           ],
           "object": "order",
+          "place": "Medicine chest at Hearthward",
+          "working": "Setting the locum’s roster beside the chest",
           "prompt": "Leave the locum’s roster beside the medicine chest",
           "seconds": 1.4,
           "result": "Three names cover the herb beds and sick calls. Mira paid her coast deposit out of her own work. Nothing here gives anyone the key to her upstairs room."
@@ -1453,6 +1475,8 @@
             3.9
           ],
           "object": "water",
+          "place": "Water stand by the west aisle",
+          "working": "Setting the covered jar within reach",
           "prompt": "Set water within reach of the kitchen guard",
           "seconds": 1.2,
           "result": "His brother has a claim on the grain store. He wants to know whether that claim disappears with the book."
@@ -1464,6 +1488,8 @@
             4.4
           ],
           "object": "order",
+          "place": "Water stand by the west aisle",
+          "working": "Laying out the grain store’s delivery hours",
           "prompt": "Leave the delivery hours beside the covered jar",
           "seconds": 1.2,
           "result": "The public hours are enough. His brother’s name goes on neither the packet nor a list of witnesses."

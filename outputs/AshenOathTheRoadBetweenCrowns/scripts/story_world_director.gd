@@ -60,6 +60,20 @@ static func decorate(game, root: Node3D, zone_id: String, phase: int = -1) -> vo
 		interactions.name = "Interactions"
 		layer.add_child(interactions)
 		_install_interactions(game, interactions, zone_id)
+	if zone_id == "deep_wood":
+		preload("res://scripts/views/deep_wood_name_board.gd").project(root, game.story_state)
+	if zone_id == "bandit_road":
+		preload("res://scripts/views/senn_signed_account.gd").project(root, game.story_state, game.quests)
+	if zone_id == "greyfen":
+		var ledger = layer.get_node_or_null("Interactions/greyfen_relief_board")
+		preload("res://scripts/views/greyfen_household_baskets.gd").project(root, game.story_state, ledger)
+		if is_instance_valid(ledger):
+			var prompt := str(preload("res://scripts/models/greyfen_relief.gd").describe(game.story_state).ledger_prompt)
+			if ledger.prompt != prompt:
+				ledger.setup("greyfen_relief_board", "story_activity", prompt)
+				var label := ledger.get_node_or_null("InteractionWorldLabel") as Label3D
+				if label != null: label.text = prompt
+				game.interaction_focus_dirty = true
 	var keys: Array = layer.get_meta("presentation_dependencies", [])
 	if str(layer.get_meta("state_signature", "")) == _signature(game, zone_id, keys): return
 	var old := layer.get_node_or_null("Presentation")
@@ -316,9 +330,6 @@ static func _greyfen_daily_consequences(game, parent: Node3D) -> void:
 		for index in range(4):
 			_box(game, parent, "CleanMillRepairTimber", Vector3(8.0, 0.12 + float(index) * 0.10, 2.9), Vector3(1.65, 0.08, 0.22), TIMBER)
 		_notice(game, parent, Vector3(-3.3, 0, 0.9), "MILL REPAIR ACCOUNTS\nClean channels / restitution owed")
-	if bool(_flag(game, "assembly_relief_ready", false)):
-		for x in [-9.0, 7.3]:
-			_box(game, parent, "ReturnedHouseholdBowl", Vector3(x, 0.18, 3.5), Vector3(0.35, 0.12, 0.32), STONE)
 	if bool(_flag(game, "final_choice_completed", false)):
 		var covenant := str(_flag(game, "final_covenant"))
 		var headings := {"witness":"COPIES FOR EVERY HOUSEHOLD", "mercy":"NO HOUSEHOLD OWES A CHILD", "duty":"KAEL BEARS THE OATH", "ash":"THE BINDING IS ENDED", "concord":"THE WILLING KEEPERS SHARE THE WORK", "open_road":"A PLACE TO STAY, A WAY TO LEAVE"}
@@ -389,7 +400,6 @@ static func _deep_wood(game, parent: Node3D) -> void:
 				_recovery_growth(game, parent, Vector3(-2.0 + float(index), 0.0, -8.0), 0.25 + index * 0.02)
 			else:
 				_box(game, parent, "ScarredRootStump", Vector3(-2.0 + float(index), 0.08, -8.0), Vector3(0.16, 0.07, 0.18), TIMBER)
-		_label(parent, "NameBoardAftermath", "THE NAME-BOARD IS KEPT WHOLE" if bool(_flag(game, "root_testimony_protected", false)) else "FRAGMENTS REMAIN / THE COPIED REGISTER SURVIVES", Vector3(-2.6, 1.2, -6.7))
 
 static func _mill(game, parent: Node3D) -> void:
 	var operation := str(_flag(game, "mill_operation"))

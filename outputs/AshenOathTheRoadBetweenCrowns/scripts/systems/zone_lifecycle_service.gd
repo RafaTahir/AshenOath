@@ -1,7 +1,8 @@
 extends "res://scripts/systems/game_bindings.gd"
 signal zone_changed(zone_id: String)
 
-const RuntimePacks = preload("res://scripts/runtime_pack_manager.gd")
+const EnemyState = preload("res://scripts/views/enemy_scene_state.gd")
+const PackWait = preload("res://scripts/core/pack_preparation_wait.gd")
 
 var _zone_audio_generation := 0
 
@@ -167,10 +168,10 @@ func _finish_travel_download() -> void:
 	audio.set_game_paused(neighbor_crossing_was_paused)
 
 func _pack_wait_now_msec() -> int:
-	return Time.get_ticks_msec()
+	return PackWait.clock_msec()
 
 func _wait_for_campaign_pack(zone_id: String, spawn_pos: Vector3, request_serial: int, encounter_packs: Array[String] = []) -> void:
-	var deadline := _pack_wait_now_msec() + RuntimePacks.PREPARATION_TIMEOUT_MSEC
+	var wait := PackWait.new(_pack_wait_now_msec(), runtime_packs, runtime_packs.required_zone_packs(zone_id, encounter_packs) if runtime_packs != null else [])
 	while true:
 		await _host.get_tree().process_frame
 		if not world_transition.accepts(request_serial, zone_id) or not campaign_pack_waiting:
@@ -186,14 +187,14 @@ func _wait_for_campaign_pack(zone_id: String, spawn_pos: Vector3, request_serial
 			return
 		if runtime_packs == null or not runtime_packs.zone_pack_failures(zone_id,encounter_packs).is_empty():
 			break
-		if _pack_wait_now_msec() >= deadline:
+		if wait.stalled(_pack_wait_now_msec()):
 			break
 		if neighbor_crossing_pending: hud.update_journey_load_progress(zone_id,runtime_packs.zone_pack_progress(zone_id,encounter_packs),"Downloading verified destination content...")
 	campaign_pack_waiting = false
 	_recover_failed_pack_load("The road pack could not be prepared. Your current location remains open; use the crossing to retry.")
 
 func _wait_for_opening_pack(zone_id: String, spawn_pos: Vector3, request_serial: int, encounter_packs: Array[String] = []) -> void:
-	var deadline := _pack_wait_now_msec() + RuntimePacks.PREPARATION_TIMEOUT_MSEC
+	var wait := PackWait.new(_pack_wait_now_msec(), runtime_packs, runtime_packs.required_zone_packs(zone_id, encounter_packs) if runtime_packs != null else [])
 	while true:
 		await _host.get_tree().process_frame
 		if not world_transition.accepts(request_serial, zone_id) or not opening_pack_waiting:
@@ -208,7 +209,7 @@ func _wait_for_opening_pack(zone_id: String, spawn_pos: Vector3, request_serial:
 			return
 		if runtime_packs == null or not runtime_packs.zone_pack_failures(zone_id, encounter_packs).is_empty():
 			break
-		if _pack_wait_now_msec() >= deadline:
+		if wait.stalled(_pack_wait_now_msec()):
 			break
 		if neighbor_crossing_pending: hud.update_journey_load_progress(zone_id,runtime_packs.zone_pack_progress(zone_id,encounter_packs),"Downloading verified destination content...")
 	opening_pack_waiting = false
@@ -445,6 +446,11 @@ func _bind_spatial_player_body() -> void:
 	var body := player as CollisionObject3D
 	if body == null:
 		return
+	# A cold Continue can build the encounter before Kael exists. Cached zones
+	# can likewise return with the previous body. Bind only this active roster.
+	for enemy: Node in active_enemies:
+		if is_instance_valid(enemy) and enemy is EnemyState:
+			enemy.player = body
 	for service in [spatial_service, greyfen_prewarm_spatial_service]:
 		if service != null and is_instance_valid(service) and service.has_method("set_player_body"):
 			service.set_player_body(body)

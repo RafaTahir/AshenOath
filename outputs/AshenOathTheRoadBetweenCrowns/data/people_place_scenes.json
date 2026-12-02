@@ -498,11 +498,12 @@
       ],
       "purpose": "Safety is a learned service, not ownership of passage.",
       "action": "check_rope",
+      "stage": {"saga_nera": [-4.4, 0, 9]},
       "walk": [
         [
-          -4.4,
+          -4.55,
           0,
-          9
+          7.6
         ],
         [
           -5,
@@ -1386,42 +1387,77 @@
     {
       "id": "greyfen",
       "scene": "gre_arrival",
+      "sentences": [
+        "Someone was already heating the oven when I arrived. I want to remember that.",
+        "I keep thinking of the place at the bench where a traveler should have been.",
+        "Next time I pass the kitchen, I could stay long enough to help."
+      ],
       "title": "Greyfen: useful hands",
       "text": "A hot loaf, a care bench, work someone was doing before Kael arrived. The missing travelers leave a place in this ordinary life."
     },
     {
       "id": "wychwood",
       "scene": "wyc_water_walk",
+      "sentences": [
+        "Before I take another stem, I want to look at the water it grows beside.",
+        "When Mira said winter, I thought of a shelf with too little on it.",
+        "I still have two worries on this page. I can let them sit together."
+      ],
       "title": "Wychwood: two worries",
       "text": "Mira spoke of water and winter in the same breath. The forest supplies a livelihood; a livelihood can still damage it."
     },
     {
       "id": "deep_woods",
       "scene": "dep_freight",
+      "sentences": [
+        "I can hear what the mill does today and still listen for what happened there.",
+        "I want to remember the way the freight moved before I write another account of it.",
+        "Where the accounts part, I want to leave room in the margin."
+      ],
       "title": "Deep Woods: separate accounts",
       "text": "Tor set current work beside the old account. The mill's usefulness does not settle its history. The recorded freight method remains part of this journey."
     },
     {
       "id": "long_road",
       "scene": "roa_crossing",
+      "sentences": [
+        "Next time I cross, I will look for the pale stone.",
+        "I want to remember who took the time to point out firm ground.",
+        "Nera gave me a way across. I can leave the rest of her story in her hands."
+      ],
       "title": "The Long Road: firm ground",
-      "text": "Nera gave a practical reason for the pale stone. Useful guidance need not be a claim upon the person who follows it."
+      "text": "The west side of the marsh boardwalk. A pale stone lies between Nera’s post and the mooring. “Stand on the pale stone,” she said. “Not because it is lucky. Because it is firm.”"
     },
     {
       "id": "castle",
       "scene": "var_work",
+      "sentences": [
+        "If I copy a page, I want to keep the worn one beside it.",
+        "I would like to know whose hand made the first mark.",
+        "I can take my time with a tidy account. Vale did."
+      ],
       "title": "Castle Vargan: the source beside it",
       "text": "Vale kept the source beside the cleaner copy. A useful institution must leave people able to question its account."
     },
     {
       "id": "hartlands",
       "scene": "har_after",
+      "sentences": [
+        "I want to remember how the grove looked the day I stood there.",
+        "I have a word for what I chose. I still need words for what I felt.",
+        "I would like to come back and see what grows."
+      ],
       "title": "Hartlands: what remains",
       "text": "Kael stood beside the changed grove. The chosen outcome does not finish the living work."
     },
     {
       "id": "homecoming",
       "scene": "gre_home",
+      "sentences": [
+        "I want to remember coming back to a bench where there was work to do.",
+        "I could make time tomorrow to sit here again.",
+        "For this page, coming back is enough."
+      ],
       "flag": "aftermath_walk_completed",
       "title": "Homecoming: an offered place",
       "text": "The return conversation, bench work and road reflection are complete. Kael returned to practical care. No new oath or unchosen affection has been supplied on anyone's behalf."

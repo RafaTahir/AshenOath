@@ -1,7 +1,6 @@
 extends RefCounted
 
-const RuntimePacks = preload("res://scripts/runtime_pack_manager.gd")
-const PREPARATION_TIMEOUT_MSEC := RuntimePacks.PREPARATION_TIMEOUT_MSEC
+const PackWait = preload("res://scripts/core/pack_preparation_wait.gd")
 const Journal = preload("res://scripts/story_journal.gd")
 const Continuity = preload("res://scripts/journey_continuity_coordinator.gd")
 var _transition_epoch: int = -1
@@ -68,8 +67,8 @@ func request(game, prepared: Dictionary) -> void:
 			if not queued:
 				cancel(game, "The destination could not be downloaded. Your current session remains in place; select the journey to retry.")
 				return
-			var deadline: int = Time.get_ticks_msec() + PREPARATION_TIMEOUT_MSEC
-			while Time.get_ticks_msec() < deadline:
+			var wait := PackWait.new(PackWait.clock_msec(), game.runtime_packs, game.runtime_packs.required_zone_packs(target, encounter_packs))
+			while true:
 				await game.get_tree().process_frame
 				if not _is_current(game, generation):
 					return
@@ -79,6 +78,7 @@ func request(game, prepared: Dictionary) -> void:
 				if not game.runtime_packs.zone_pack_failures(target, encounter_packs).is_empty():
 					cancel(game, "The destination download stopped. Your current session remains in place; select the journey to retry.")
 					return
+				if wait.stalled(PackWait.clock_msec()): break
 			if not game.runtime_packs.zone_packs_ready(target, encounter_packs):
 				cancel(game, "The destination took too long to prepare. Your current session remains in place; select the journey to retry.")
 				return

@@ -269,17 +269,24 @@ func is_encounter_active() -> bool:
 	return encounter_active and not resolved_nonlethal
 
 func accept_ordinary_surrender() -> bool:
-	if not surrender_offer or dead or is_boss or not bool(get_meta("ordinary_surrender_eligible",false)):return false
-	surrender_offer=false
-	resolved_nonlethal=true
-	encounter_active=false
+	if not surrender_offer or dead or is_boss or not bool(get_meta("ordinary_surrender_eligible", false)): return false
+	stand_down()
+	return true
+
+## A surviving soldier can be seen at rest without counting as a nearby threat.
+## The caller owns the decision that brought the encounter to its end.
+func stand_down() -> void:
+	if dead or resolved_nonlethal: return
+	surrender_offer = false
+	resolved_nonlethal = true
+	encounter_active = false
+	velocity = Vector3.ZERO
 	_cancel_pending_strike()
-	set_meta("story_surrender_protected",true)
-	if animation_driver!=null:
-		animation_driver.stop_action("idle",0.12)
+	set_meta("story_surrender_protected", true)
+	if animation_driver != null:
+		animation_driver.stop_action("idle", 0.12)
 		animation_driver.set_external_tick(false)
 		animation_driver.set_life_activity("sit")
-	return true
 
 func stagger(seconds: float = 0.7) -> void:
 	enemy_strike_view.stagger(seconds)

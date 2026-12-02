@@ -6,8 +6,7 @@ const Workpiece = preload("res://scripts/builders/novel/tabletop.gd")
 const PLACES := {
 	"greyfen":[["novel_bell_custody","returned","bell_home",[-4.6,7.5],"elna_bell","returned"],
 		["novel_oren_buried",true,"family_graves",preload("res://scripts/cemetery_staging.gd").WILLOW_FAMILY_GRAVES,"grave_flowers",""]],
-	"record_hall":[["novel_hinge_open",true,"opened_refusal_chest",[-4.7,1.7],"pried_case",""]],
-	"cemetery":[["novel_oren_buried",true,"family_graves",[-2.2,7.4],"grave_flowers",""]],
+	"cemetery":[["novel_oren_buried",true,"family_graves",preload("res://scripts/cemetery_staging.gd").STANDALONE_FAMILY_GRAVES,"grave_flowers",""]],
 	"old_mill":[["novel_tor_braced",true,"measuring_bench",[-2.4,8.6],"work_bench",""]],
 	"lantern_reach":[["novel_done_hearth_cover",true,"relief_place",[-4.0,5.1],"rest_chair",""],["novel_load_limits_known",true,"load_board",[2.3,1.8],"load_board",""]],
 	"hearthward":[["novel_first_beds",true,"guest_bed",[-5.5,4.2],"guest_bed",""],["novel_alarm_heard",true,"wall_pan",[2.7,5.7],"wall_pan",""]],
@@ -23,7 +22,7 @@ const SPRING_WORK := {
 	"hearthward":[["concord",[-2.6,6.1],"shift_board"],["open_road",[2.8,6.8],"rest_chair"]]
 }
 
-static func project(owner: Node, zone: String, state: Node) -> void:
+static func project(owner: Node, zone: String, state: Node, testing_household_pan: bool = false) -> void:
 	var rows: Array = PLACES.get(zone,[]).duplicate()
 	if zone in ["greyfen", "cemetery"]:
 		var layout: Array = COURT_DOORS if zone == "greyfen" else OLD_DOORS
@@ -39,6 +38,7 @@ static func project(owner: Node, zone: String, state: Node) -> void:
 	var layer: Node3D = owner.get_node_or_null("WorkAftermath")
 	for row: Array in rows:
 		var present := _matches(state.get_flag(row[0],false), row[1])
+		if row[2] == "wall_pan": present = present or testing_household_pan
 		if row[2]=="burnt_bed": present = present and bool(state.get_flag("final_choice_completed",false))
 		if layer == null:
 			if not present: continue
@@ -53,6 +53,41 @@ static func project(owner: Node, zone: String, state: Node) -> void:
 			object.position = Vector3(row[3][0],0,row[3][1])
 			_build(object,str(row[4]),str(row[5]))
 		if object != null: object.visible = present
+		if present and row[2] == "family_graves":
+			_project_covered_turf(object, _matches(state.get_flag("bog_core_fate", ""), "returned"))
+		if present and row[2] == "guest_bed":
+			preload("res://scripts/builders/novel/hearthward_bedside.gd").project(object, str(state.get_flag("novel_sailcloth", "")))
+
+static func _project_covered_turf(graves: Node3D, returned: bool) -> void:
+	var turf := graves.get_node_or_null("CoveredTurf") as Node3D
+	if turf != null:
+		turf.visible = returned
+		return
+	if not returned: return
+	var flower := graves.get_node_or_null("OrenFlower") as MeshInstance3D
+	if flower == null: return
+	# The stalk leans; follow its planted end in either cemetery layout.
+	var foot := flower.transform * Vector3(0, flower.get_aabb().position.y, 0)
+	turf = Node3D.new()
+	turf.name = "CoveredTurf"
+	graves.add_child(turf)
+	turf.position = Vector3(foot.x, 0, foot.z)
+	turf.rotation.y = -0.16
+	# Two low edges of sod meet over a continuous bed of earth. Only a
+	# narrow line of darker soil shows between them.
+	var sod := SphereMesh.new()
+	sod.radius = 0.5
+	sod.height = 1.0
+	sod.radial_segments = 10
+	sod.rings = 3
+	var earth := Workpiece.part(turf, sod, Vector3(0, 0.016, 0), Color("#514737"))
+	earth.scale = Vector3(0.32, 0.105, 0.19)
+	var back := Workpiece.part(turf, sod, Vector3(-0.008, 0.031, -0.037), Color("#5e6047"))
+	back.scale = Vector3(0.31, 0.088, 0.13)
+	back.rotation.y = -0.045
+	var front := Workpiece.part(turf, sod, Vector3(0.008, 0.029, 0.041), Color("#585b43"))
+	front.scale = Vector3(0.30, 0.088, 0.13)
+	front.rotation.y = 0.065
 
 static func _matches(saved: Variant, expected: Variant) -> bool:
 	if typeof(saved) == typeof(expected): return saved == expected
@@ -61,7 +96,22 @@ static func _matches(saved: Variant, expected: Variant) -> bool:
 
 static func _build(root: Node3D, kind: String, variant: String) -> void:
 	match kind:
-		"elna_bell","oren_crow":
+		"elna_bell":
+			var bell := Workpiece.keepsake(kind, variant)
+			if bell != null:
+				Workpiece.box(root, Vector3(0, 0.45, 0), Vector3(0.12, 0.9, 0.11), Workpiece.WOOD)
+				Workpiece.box(root, Vector3(0, 0.815, 0.112), Vector3(0.012, 0.013, 0.16), Workpiece.IRON)
+				Workpiece.box(root, Vector3(0, 0.819, 0.19), Vector3(0.024, 0.029, 0.012), Workpiece.IRON)
+				var hanger := Node3D.new()
+				hanger.name = "ReturnedBellHanger"
+				root.add_child(hanger)
+				hanger.position = Vector3(0, 0.815, 0.145)
+				var body := bell.instantiate() as Node3D
+				hanger.add_child(body)
+				# The model's Grip marker places the handle on the peg.
+				var grip := body.get_node_or_null("Grip") as Marker3D
+				if grip != null: body.position = -grip.position
+		"oren_crow":
 			var prop := Workpiece.keepsake(kind,variant)
 			if prop != null:
 				var instance := prop.instantiate() as Node3D
@@ -75,11 +125,6 @@ static func _build(root: Node3D, kind: String, variant: String) -> void:
 		"public_copy":
 			Workpiece.dress(root,"ledger")
 			Workpiece.dress(root,"copy").position.x = 0.79
-		"pried_case":
-			var box_prop := Workpiece.dress(root,"strongbox")
-			Workpiece.loosen_chest(box_prop,1.0)
-			var book := box_prop.find_child("WrappedVolume",true,false) as Node3D
-			if book != null: book.visible = false
 		"closed_case":
 			Workpiece.dress(root,"strongbox")
 		"watch_meal":
@@ -95,6 +140,7 @@ static func _build(root: Node3D, kind: String, variant: String) -> void:
 		"grave_flowers":
 			for i in 3:
 				var stem := Workpiece.box(root,Vector3(i*0.39,0.12,0.04*(i%2)),Vector3(0.012,0.23,0.012),Color("#586141"))
+				if i == 2: stem.name = "OrenFlower"
 				stem.rotation.z = 0.2*i
 				Workpiece.box(stem,Vector3(0,0.12,0),Vector3(0.051,0.034,0.044),Color("#dcce9e"))
 		"guest_bed":
@@ -109,18 +155,13 @@ static func _build(root: Node3D, kind: String, variant: String) -> void:
 			if kind=="rest_chair":
 				Workpiece.box(root,Vector3(0,0.69,0.22),Vector3(width,0.40,0.07),Workpiece.WOOD)
 			else: Workpiece.dress(root,"order",0.52)
-		"wall_pan","load_board":
+		"wall_pan":
+			preload("res://scripts/builders/novel/household_alarm_pan.gd").mount(root)
+		"load_board":
 			Workpiece.dress(root,"post")
-			if kind=="wall_pan":
-				var pan := CylinderMesh.new()
-				pan.height = 0.045
-				pan.top_radius = 0.16
-				pan.bottom_radius = 0.13
-				Workpiece.part(root,pan,Vector3(0,0.53,0.11),Workpiece.IRON).rotation.x = PI/2
-			else:
-				Workpiece.box(root,Vector3(0,0.60,0.04),Vector3(0.54,0.30,0.06),Workpiece.WOOD)
-				for i in 6:
-					Workpiece.box(root,Vector3(-0.20+0.08*i,0.62,0.086),Vector3(0.023,0.12 if i<4 else 0.065,0.008),Workpiece.PAPER)
+			Workpiece.box(root,Vector3(0,0.60,0.04),Vector3(0.54,0.30,0.06),Workpiece.WOOD)
+			for i in 6:
+				Workpiece.box(root,Vector3(-0.20+0.08*i,0.62,0.086),Vector3(0.023,0.12 if i<4 else 0.065,0.008),Workpiece.PAPER)
 		"burnt_bed":
 			Workpiece.box(root,Vector3(0,0.015,0),Vector3(1.6,0.03,0.85),Color("#39342e"))
 			for i in 3:

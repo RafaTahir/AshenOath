@@ -20,7 +20,9 @@ Packaging tools, generated manifests and current release checks consume it.
 
 Updated by the user's 2026-10-27 instruction: Git-triggered automatic production.
 
-Use the existing `ashenoath` project, `web` output and Git integration. Work on
+Use the existing `ashenoath` project, `web` output and Git integration. On Mint,
+follow the [direct-to-main workflow](DEPLOYMENT_WORKFLOW.md#linux-mint) with the
+same package and fast-forward safeguards. The Windows publisher uses
 `codex/masterpiece-rebuild` in `D:\Projects\AshenOath`.
 
 1. Package the production preset locally; validate the exact committed files.

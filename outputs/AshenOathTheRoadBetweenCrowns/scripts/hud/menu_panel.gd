@@ -1,5 +1,6 @@
 extends "res://scripts/hud/hud_component.gd"
 ## Menu panel: explicit view operations; requests leave through typed signals.
+var death_controls := preload("res://scripts/views/defeat_menu_focus.gd").new()
 
 func show_main_menu() -> void:
 	if not new_game_ready and str(_opening_preparation.state) != "idle" and (not is_instance_valid(_game_owner) or not bool(_game_owner.get("game_started"))):
@@ -155,12 +156,20 @@ func show_pause_menu() -> void:
 	_add_menu_button(box, "Journal & Preparation", func(): journal_requested.emit())
 	if input_source != null and input_source.companion_available:
 		_add_menu_button(box, "Bracken", func(): action_selected.emit({"type":"companion_menu"}), false, "companion")
-	_add_menu_button(box, "Conversation History", func(): show_text_history("pause"))
+	var last_scene := preload("res://scripts/models/seen_scene_history.gd").latest_cinematic(text_history.entries)
+	if not last_scene.is_empty():
+		_add_menu_button(box, "Read last scene · " + str(last_scene.title), show_text_history.bind("pause", str(last_scene.id), true), false, "last_scene")
+	_add_menu_button(box, "Story History", func(): show_text_history("pause"), false, "conversation_history")
 	_add_menu_button(box, "Settings", func(): show_settings_menu())
 	_add_menu_button(box, "Controls", func(): show_controls_menu("pause"))
 	_add_menu_button(box, "Main Menu", func(): show_main_menu())
 
 func show_companion_commands(travel: Dictionary) -> void:
+	var origin := "gameplay"
+	if menu_layer.visible and active_menu in ["pause", "touch_actions"]:
+		origin = active_menu
+	elif menu_layer.visible and active_menu == "companion":
+		origin = navigation.parent_of("companion", "gameplay")
 	active_menu = "companion"
 	_set_internal_canvas(Vector2i(MENU_SIZE))
 	_set_ui_pointer("pause")
@@ -168,12 +177,14 @@ func show_companion_commands(travel: Dictionary) -> void:
 	menu_layer.visible = true
 	var model := preload("res://scripts/views/companion_rescue_props.gd").command_menu(travel)
 	var box := _menu_box("Bracken", str(model.status))
+	navigation.set_parent("companion", origin)
 	for entry: Array in model.commands:
 		var command: String = str(entry[0])
 		_add_menu_button(box, str(entry[1]), func(selected: String = command): action_selected.emit({"type":"companion_command", "command":selected}), false, "companion:" + command)
-	_add_menu_button(box, "Return", func(): resume_requested.emit(), false, "resume")
+	var back_label := str({"pause": "Back to Pause", "touch_actions": "Back to More"}.get(origin, "Return to Game"))
+	_add_menu_button(box, back_label, request_back, false, "companion_back")
 
-func show_touch_actions(weapon_name: String, drawn: bool) -> void:
+func show_touch_actions(weapon_name: String, drawn: bool, remedy: Dictionary = {}) -> void:
 	active_menu = "touch_actions"
 	_set_internal_canvas(Vector2i(MENU_SIZE))
 	_set_ui_pointer("pause")
@@ -183,7 +194,7 @@ func show_touch_actions(weapon_name: String, drawn: bool) -> void:
 	var options := [
 		["weapon_sword", "Steel"], ["weapon_oathblade", "Oathblade"], ["weapon_bow", "Bow"],
 		["weapon_sheath", "Sheathe" if drawn else "Draw"],
-		["use_potion", "%s  (%d)" % [_item_short_name(last_remedy_id), last_potions]],
+		["use_potion", _touch_remedy_label(remedy)],
 		["throw_bomb", "%s  (%d)" % [_item_short_name(last_tool_id), last_bombs]],
 		["target_lock", "Lock / Release Target"], ["target_previous", "Previous Target"], ["target_next", "Next Target"],
 		["cycle_arrow", "Arrows: " + last_arrow_type],
@@ -191,11 +202,39 @@ func show_touch_actions(weapon_name: String, drawn: bool) -> void:
 	]
 	for option: Array in options:
 		var action: String = str(option[0])
-		var disabled := (action == "use_potion" and last_potions <= 0) or (action == "throw_bomb" and last_bombs <= 0)
+		var disabled := (action == "use_potion" and not bool(remedy.get("available", false))) or (action == "throw_bomb" and last_bombs <= 0)
 		_add_menu_button(box, str(option[1]), func(selected: String = action): touch_quick_action_requested.emit(selected), disabled, "touch:" + action)
+		if action == "use_potion" and not str(remedy.get("recipe_id", "")).is_empty():
+			var item := str(remedy.recipe_id)
+			_add_menu_button(box, "View %s recipe" % _item_short_name(item), func(): touch_quick_action_requested.emit("view_recipe:" + item), false, "touch:recipe:" + item)
+		if action == "use_potion" and remedy.has("spare"):
+			var spare: Dictionary = remedy.spare
+			var label := "Equip %s for %s (%d)" % [_item_short_name(spare.item_id), spare.resource, spare.count]
+			_add_menu_button(box, label, func(selected: String = str(spare.item_id)): touch_quick_action_requested.emit("equip_remedy:" + selected), false, "touch:equip_remedy")
 	if input_source != null and input_source.companion_available:
 		_add_menu_button(box, "Bracken", func(): touch_quick_action_requested.emit("companion_command"), false, "touch:companion")
 	_add_menu_button(box, "Resume", func(): resume_requested.emit(), false, "resume")
+	var return_focus := str(remedy.get("focus_key", ""))
+	if not return_focus.is_empty():
+		var memory: Dictionary = navigation.screens.get("touch_actions", {})
+		memory["focus"] = return_focus
+		navigation.screens["touch_actions"] = memory
+	if bool(remedy.get("focus_heading", false)):
+		_menu_title_label.focus_mode = Control.FOCUS_ALL
+		_menu_title_label.set_meta("navigation_key", "touch:more_heading")
+		_menu_title_label.accessibility_description = _touch_remedy_label(remedy)
+		_menu_title_label.grab_focus()
+		_capture_menu_state()
+		_reveal_menu_focus()
+
+func _touch_remedy_label(remedy: Dictionary) -> String:
+	var label := "%s (%d)" % [_item_short_name(str(remedy.get("item_id", last_remedy_id))), int(remedy.get("count", last_potions))]
+	if not bool(remedy.get("available", false)):
+		var why := str(remedy.get("reason", "Recovery unavailable."))
+		if bool(remedy.get("vitals_known", false)):
+			why += " %s/%s %s" % [PreparationViewModel.remedy_units(remedy.current), PreparationViewModel.remedy_units(remedy.maximum), remedy.resource]
+		return label + " · " + why
+	return "%s · Restore %s %s\n%s → %s/%s" % [label, PreparationViewModel.remedy_units(remedy.gain), remedy.resource, PreparationViewModel.remedy_units(remedy.current), PreparationViewModel.remedy_units(remedy.after), PreparationViewModel.remedy_units(remedy.maximum)]
 
 func _item_short_name(id: String) -> String:
 	return str({"redroot_potion":"Redroot", "bitterleaf_tonic":"Bitterleaf", "ash_bomb":"Ash Bomb", "iron_trap":"Iron Trap"}.get(id, id.replace("_", " ").capitalize()))
@@ -344,7 +383,8 @@ func show_ending(title: String, body: String) -> void:
 	menu_layer.visible = true
 	var box = _menu_box(title)
 	_add_menu_button(box, "Walk the road home", func(): resume_requested.emit())
-	if FileAccess.file_exists("user://ashen_oath_before_covenant.json"):
+	var saves = _save_service()
+	if saves != null and bool(saves.checkpoint_model(true).get("available", false)):
 		_add_menu_button(box, "Return to before the covenant", func(): revisit_covenant_requested.emit())
 	var aftermath_scroll := ScrollContainer.new()
 	aftermath_scroll.custom_minimum_size = Vector2(0, 260)
@@ -365,21 +405,39 @@ func show_ending(title: String, body: String) -> void:
 	_add_menu_button(box, "Return to Launch Screen", show_launch_screen)
 
 func show_death_screen(body: String) -> void:
+	var from_library := active_menu == "save_library" and library_back_target == "death"
+	var from_settings := active_menu == "settings" and controls_back_target == "death"
 	active_menu = "death"
 	_set_internal_canvas(Vector2i(MENU_SIZE))
 	_set_ui_pointer("death")
 	_clear_menu()
 	menu_layer.visible = true
-	var box: VBoxContainer = _menu_box("Kael Falls", "A recorded road remains", "return to the journey")
+	var box: VBoxContainer = _menu_box("Kael Falls")
 	_show_journey_card("recovery")
 	var model: Dictionary = _journey_models.get("recovery", {})
-	view.journey_load_view.add_recovery_preview(box, body)
+	view.journey_load_view.add_recovery_preview(box, body, from_library or from_settings)
 	_journey_primary_button = _add_journey_load_button(box, JourneyMenuPanel.load_label(model, true), model, "recover_journey")
 	_journey_primary_button.set_meta("journey_model_kind", "recovery")
 	_add_journey_recovery_options(box, model)
 	_add_menu_button(box, "Saved Journeys", func(): show_save_library("death"), false, "saved_journeys")
+	var play_page := -1
+	if is_instance_valid(_settings_source):
+		var groups: Dictionary = _settings_source.option_groups()
+		play_page = groups.keys().find("Play")
+	var play_settings := _add_menu_button(box, "Difficulty & Assists", show_settings_menu.bind("death", play_page), play_page < 0, "defeat_play_settings")
 	_add_menu_button(box, "Begin a New Journey", func(): new_game_requested.emit(), false, "new_journey")
 	_add_menu_button(box, "Return to Main Menu", func(): show_main_menu())
+	death_controls.open(box)
+	focus_death_recovery(from_library, play_settings if from_settings else null)
+
+func focus_death_recovery(prefer_library: bool = false, return_button: Button = null) -> void:
+	if active_menu == "death" and menu_layer.visible and not _journey_load_active:
+		if is_instance_valid(return_button) and not return_button.disabled and return_button.is_visible_in_tree():
+			return_button.grab_focus()
+		else:
+			death_controls.focus_action(_menu_content, prefer_library)
+		_capture_menu_state()
+		_reveal_menu_focus()
 
 func _build_menu_layer() -> void:
 	menu_layer = Control.new()

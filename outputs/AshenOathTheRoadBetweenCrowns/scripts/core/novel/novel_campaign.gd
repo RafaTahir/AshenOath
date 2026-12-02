@@ -15,6 +15,9 @@ const REQUIRED := {
 	"main_what_we_promise":{"alarm_test":"Try the refuge alarm from both sides of the house."}
 }
 
+const SEPARATE_ROUTES := ["gate_hub", "old_gate_memory"]
+const LAST_OPEN_VISIT := "novel_last_open_visit"
+
 static func saved_edition(payload: Dictionary) -> bool:
 	return payload.get("story_state",{}).get("flags",{}).get("novel_edition",0) == 1
 
@@ -42,13 +45,16 @@ static func record_step(state: Node, quests: Node, scene: Dictionary, beat: Dict
 	state.begin_change()
 	if beat.has("actor"): state.set_flag("novel_heard_"+str(beat.actor)+"_"+id,true)
 	state.set_flag("novel_step_"+id,index+1)
+	if quest.is_empty() and id not in SEPARATE_ROUTES and index + 1 < scene.beats.size():
+		state.set_flag(LAST_OPEN_VISIT, "visit:" + id)
 	for outcome: Dictionary in [beat,option]:
 		for key: String in outcome.get("set",{}): state.set_flag(key,outcome.set[key])
 		if outcome.has("evidence"):
 			var item: Dictionary = outcome.evidence
-			state.record_evidence("novel:"+str(item.id),{"zone":beat.zone,"title":item.title,"text":item.text,"kind":item.get("kind","observed")})
+			state.record_evidence("novel:"+str(item.id),{"zone":beat.zone,"title":item.title,"text":item.text,"kind":item.get("kind","observed"),"source_visit":id})
 	if index+1 == scene.beats.size():
 		state.set_flag("novel_done_"+id,true)
+		preload("res://scripts/models/novel_visit_pin.gd").release(state, "visit:" + id)
 		finish_scene(quests,id)
 		if id == "old_gate_memory": quests.complete_objective("main_hart_remembers","hear_testimony")
 	state.end_change()

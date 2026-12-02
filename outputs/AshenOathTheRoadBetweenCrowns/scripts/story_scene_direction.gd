@@ -39,7 +39,7 @@ static func checked_performance(raw: Variant) -> Dictionary:
 				if not offset is Array or offset.size() != 3: return {}
 				for value: Variant in offset:
 					if not (value is float or value is int) or not is_finite(float(value)) or absf(float(value)) > 20.0: return {}
-			elif str(attention.get("anchor", "")) != "doorway": return {}
+			elif str(attention.get("anchor", "")) not in ["doorway", "mooring_stone"]: return {}
 	if result.has("reaction_delay"):
 		var delay := float(result.reaction_delay)
 		if not is_finite(delay) or delay < 0.0 or delay > 1.0: return {}

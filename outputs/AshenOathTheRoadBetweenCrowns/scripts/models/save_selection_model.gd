@@ -7,26 +7,52 @@ static func _slot_label(slot_id: String) -> String:
 		return "Manual save " + slot_id.trim_prefix("manual_")
 	return str({"quick": "Quick save", "auto": "Autosave", "checkpoint": "Checkpoint", "decision": "Before the last decision", "covenant": "Before the final covenant", "completed": "Completed campaign", "replay": "Replay autosave", "replay_quick": "Replay quick save", "replay_checkpoint": "Replay checkpoint", "replay_decision": "Before the replay decision", "replay_covenant": "Before the replay covenant"}.get(slot_id, "Saved journey"))
 
-static func recovery_preview(model: Dictionary, resume: Dictionary) -> String:
+static func manual_return(checkpoint: Dictionary, resume: Dictionary) -> Dictionary:
+	if not bool(checkpoint.get("available", false)) or not bool(resume.get("available", false)):
+		return {}
+	var selection: Dictionary = resume.get("selection", {})
+	if not str(selection.get("slot_id", "")).begins_with("manual_") or str(selection.get("token", "")).is_empty():
+		return {}
+	var summary: Dictionary = checkpoint.get("summary", {})
+	if not _matches_journey(resume.get("summary", {}), str(summary.get("journey_id", "")), bool(summary.get("replay", false))):
+		return {}
+	var resume_state := str(resume.get("state_token", ""))
+	var checkpoint_state := str(checkpoint.get("state_token", ""))
+	if resume_state.is_empty() or checkpoint_state.is_empty() or resume_state == checkpoint_state:
+		return {}
+	return resume
+
+static func recovery_preview(model: Dictionary, resume: Dictionary, fell_at: String = "", include_details: bool = true) -> String:
+	var lines := PackedStringArray()
+	if not fell_at.is_empty():
+		lines.append("Kael fell in %s." % fell_at)
 	if not bool(model.get("available", false)):
-		return str(model.get("reason", "Open Saved Journeys to choose an available copy."))
+		lines.append(str(model.get("reason", "Open Saved Journeys to choose an available copy.")))
+		return "\n".join(lines)
 	var summary: Dictionary = model.get("summary", {})
-	var place := str(summary.get("place", "Place not recorded"))
-	var source := str(model.get("source_label", ""))
-	var lines := PackedStringArray([
-		place if source.is_empty() else "%s · %s" % [source, place],
-		str(summary.get("time_label", "Save time not recorded")),
-		"Your story and supplies return to this point."
-	])
-	var resume_slot := str(resume.get("selection", {}).get("slot_id", ""))
-	var manual_available := bool(resume.get("available", false)) and resume_slot.begins_with("manual_")
-	if manual_available and _matches_journey(resume.get("summary", {}), str(summary.get("journey_id", "")), bool(summary.get("replay", false))):
-		var resume_state := str(resume.get("state_token", ""))
-		var recovery_state := str(model.get("state_token", ""))
-		var source_name := str(resume.get("source_label", ""))
-		if "" not in [resume_state, recovery_state, source_name] and resume_state != recovery_state:
-			lines.append("Continue on the main menu opens %s." % source_name)
+	var place := str(summary.get("place", "")).strip_edges()
+	var source := str(model.get("source_label", summary.get("title", "Saved journey")))
+	if place.is_empty() or place == "Place not recorded":
+		lines.append("%s · Return location unrecorded" % source)
+	else:
+		lines.append("Return to %s · %s" % [place, source])
+	if include_details:
+		lines.append(str(summary.get("time_label", "Save time not recorded")))
+		var next_action := str(summary.get("next_action", "")).strip_edges()
+		if not next_action.is_empty():
+			lines.append("When you return · " + next_action)
+		else:
+			lines.append("Your story and supplies return to this point.")
+	if not manual_return(model, resume).is_empty():
+		lines.append("You can also return to %s below." % str(resume.get("source_label", "the manual save")))
 	return "\n".join(lines)
+
+static func return_option_label(model: Dictionary) -> String:
+	var summary: Dictionary = model.get("summary", {})
+	var source := str(model.get("source_label", summary.get("title", "Saved journey")))
+	var place := str(summary.get("place", "Place not recorded"))
+	var saved := str(summary.get("time_label", "Save time not recorded"))
+	return "%s · %s\n%s" % [source, place, saved]
 
 static func _empty_model(status: String, reason: String, summary: Dictionary = {}) -> Dictionary:
 	return {"available": false, "selection": {}, "summary": summary, "source_label": "", "status": status, "reason": reason, "backup_available": false, "recovery": []}

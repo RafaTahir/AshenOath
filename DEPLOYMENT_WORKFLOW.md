@@ -1,6 +1,6 @@
 # Ashen Oath Deployment Workflow
 
-`D: source -> local production export -> committed web/ -> Git push -> Vercel automatic build/publication`
+`source -> local production export -> committed web/ -> Git push -> Vercel automatic build/publication`
 
 ## Current configuration
 
@@ -10,7 +10,53 @@
 - Production: `https://ashenoath.vercel.app/`; automatic domain assignment on.
 - Budget and boundaries: [DEPLOYMENT_POLICY.md](DEPLOYMENT_POLICY.md).
 
-## Build and publish
+## Linux Mint
+
+Cinnamon mounts the project filesystem at login. Open **AshenOath Terminal**
+for a shell in the primary checkout with the project's tool and state paths
+set. The AshenOath entries in the application menu also open Codex, Godot and
+Blender with the workspace ready to use.
+
+The primary checkout is `/media/linux/AshenOath-Mint/AshenOath` on `main`,
+tracking `origin/main`.
+The x86_64 Mint setup uses Git 2.43.0 at `/usr/bin/git` and Python 3.12.3 with
+Pillow at `/usr/bin/python3`. Godot 4.6.3-stable, PowerShell 7.6.6 and Blender
+5.2.3 LTS are on the project terminal's PATH. The Blender launcher uses
+software OpenGL on the Intel HD 4000. Art utilities that need Pillow and
+NumPy can use `$ASHENOATH_ROOT/tools/venvs/art/bin/python`.
+
+Run the following from the root of a checkout of current `origin/main`. For a
+rehearsal, use a fresh isolated checkout on the external volume because the
+exporter also writes runtime manifests, presets and derivatives to its source
+tree.
+
+```bash
+project=outputs/AshenOathTheRoadBetweenCrowns
+candidate=".release-gate/mint-$(date -u +%Y%m%dT%H%M%SZ)"
+pwsh -NoProfile -File "$project/tools/build_story_release.ps1" \
+    -GodotPath "$(command -v godot)" -PythonPath /usr/bin/python3 \
+    -OutputDirectory "$candidate" -SkipWebCopy -ReuseCommittedAssets
+python3 "$project/tools/verify_web_export.py" "$candidate/export" \
+    --json-report "$candidate/package-integrity.json"
+```
+
+The Windows handoff is the historical reference at 59 files, 181,519,640 bytes
+and 43.976 seconds to cold first control on the reference PC.
+
+For a player-visible release, run the owning asset pipeline for changed art or
+audio, omit `-ReuseCommittedAssets` when its inputs have changed, and omit
+`-SkipWebCopy` to produce the matching `web/` package. Fetch `origin` again
+before publishing. If `main` advanced, integrate it and rebuild any affected
+packs. Commit the intended source, required derivatives and matching `web/`
+and push directly to `origin/main`. Documentation-only changes can go straight
+to `main`.
+
+The Mint path in `tools/publish_living_road.ps1` retains package checks and the
+publication receipt for ticketed releases. It uses the existing Git integration
+from local `main`. Authenticate this laptop's GitHub account with repository
+write access before pushing. A completed push awaits Vercel publication.
+
+## Build and publish on Windows
 
 Use `outputs/AshenOathTheRoadBetweenCrowns/tools/build_story_release.ps1` for
 necessary production compilation. It does not launch gameplay.
@@ -27,15 +73,15 @@ acceptance and never permits reusing old code-bearing packs.
 
 Publish with `tools/publish_living_road.ps1 -Ticket ... -Message ... -CommitPaths ...`
 from the canonical project. Supply explicit source/generated paths; unrelated
-staged and untracked work is preserved. The publisher reads the Vercel CLI login
-or `VERCEL_TOKEN`, without saving credentials in the repository.
+staged and untracked work is preserved. The Windows publisher checks the local
+Vercel project link against the production project.
 
 When the canonical checkout contains unrelated work, `-AllowRegisteredWorktree`
 permits an isolated D: worktree of that same repository. The publisher checks its
 shared Git directory and registered worktree identity; all branch, project,
 package and fast-forward guards still apply. Other directories remain rejected.
 
-The publisher enables automatic domain assignment, binds commit/package identity,
+The publisher uses existing automatic domain assignment, binds commit/package identity,
 pushes development, rechecks main's ancestry, then pushes main. Vercel owns the
 builds and automatic production publication. There is no CLI upload, polling,
 preview/staged HTTP gate or manual promotion. A completed push is recorded as
@@ -49,7 +95,7 @@ unless it is actually observed; historical HTTP evidence is preserved unchanged.
 ## Failure and resumption
 
 Do not rebuild/recommit an unchanged candidate after a transport failure.
-The normal path uses `tools/vercel_git_release.py setup-auto` and `bind` with
+The normal path uses `tools/vercel_git_release.py bind` with
 `--receipt <absolute receipt path>`. Do not recommit/rebuild a candidate to retry
 a failed push. The older `setup`, `preview`, `production` and `promote` actions
 remain for explicitly requested historical staged recovery, not normal publication.

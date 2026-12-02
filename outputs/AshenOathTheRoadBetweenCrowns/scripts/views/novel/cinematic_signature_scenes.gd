@@ -36,9 +36,14 @@ static func resolve(scene_id: String, beat_index: int, phase: String, state: Nod
 				[3, "after"]:
 					shots = [_cut("ShrineDoor", "pair", 4.7, "The door opens the width of the frame.", "wood_contact")]
 				[4, "after"]:
-					if bool(state.get_flag("novel_oren_buried", false)):
-						shots = [_cut("ThreeGraves", "pair", 4.7, "Bram. Sella. Oren."),
-							_cut("CoatButton", "insert", 4.1, "The lowest button catches the light.", "cloth_wind")]
+					if state.get_flag("novel_oren_buried", false) == true:
+						var coat := _cut("CoatButton", "insert", 4.1, "The lowest button catches the light.", "cloth_wind")
+						if state.get_flag("opening_coat_sheltered", false) == true:
+							coat.subject = "node:RememberedCuff"
+							coat.caption = "Three crooked red stitches. Kael knows this cuff from Anwen’s bench."
+							coat.axis = Vector3(-0.17, 0, 0.53)
+							coat.distance = 0.54
+						shots = [_cut("ThreeGraves", "pair", 4.7, "Bram. Sella. Oren."), coat]
 		"omitted_return":
 			match [beat_index, phase]:
 				[0, "after"]:
@@ -73,8 +78,9 @@ static func resolve(scene_id: String, beat_index: int, phase: String, state: Nod
 						_cut("CalledName", "pair", 5.4, "Someone calls “Avel.” Three people turn.", "cloth_wind")]
 				[2, "after"]:
 					if bool(state.get_flag("novel_saw_old_gate", false)):
-						shots = [_cut("Crossbar", "pair", 5.2, "The bar travels across the road.", "wood_contact"),
-							_cut("KeeperSocket", "insert", 3.4, "Iron settles into the far socket.")]
+						shots = [_cut("Crossbar", "insert", 3.6, "The keepers asked for concealment without bloodshed.", "wood_contact"),
+							_cut("HalvernRefuses", "reaction", 3.4, "Halvern refuses the command."),
+							_cut("RanksClose", "reaction", 4.1, "His own men take hold of him.", "cloth_wind")]
 				[3, "before"]:
 					shots = [_cut("LivingHart", "reaction", 5.1, "The Hart stands in the grass again.", "forest_breath"),
 						_cut("Workpiece", "insert", 3.9, "The packet lies open. The next question is yours.")]
@@ -103,19 +109,29 @@ static func _cut(subject: String, framing: String, seconds: float, caption: Stri
 		"LivingHart":
 			shot.axis = Vector3(.60,0,1)
 			shot.target_height = .42
+		"HalvernRefuses", "RanksClose": shot.axis = Vector3(.04,0,1)
 		"LoadedHand": shot.axis = Vector3(1,0,.22)
 		"LooseGrip", "MeasureHand": shot.axis = Vector3(-.72,0,.90)
 		"ReceivingHands": shot.axis = Vector3(.78,0,-.40)
+	# The Avel call and Halvern's refusal move in opposite directions:
+	# show who turns, then bring the attention to the person refusing.
+	match subject:
+		"CalledName": shot.opening_fov_offset = -5.0
+		"HalvernRefuses": shot.opening_fov_offset = 4.0
+		"NeraTurns": shot.opening_fov_offset = 3.0
 	match subject:
 		"CoatButton": shot.distance = .35
-		"BranchShoe", "FarShoe", "Cratewood", "Square", "Wool", "PanRim", "KeeperSocket": shot.distance = .57
+		"BranchShoe", "FarShoe", "Cratewood", "Square", "Wool", "PanRim": shot.distance = .57
 		"Knot": shot.distance = .86
 		"LivingHart": shot.distance = 7.35
+		"HalvernRefuses": shot.distance = 1.67
+		"RanksClose": shot.distance = 1.58
 		"LoadedHand", "LooseGrip": shot.distance = .82
 		"BlankBoard", "PenWaits", "OwnAccount", "NamedPage", "CrewFold", "BlankSheet": shot.distance = .64
 		"BindingHands", "MeasureHand", "ReceivingHands": shot.distance = 1.78
 		"TwoSheets", "ClearPlace": shot.distance = 1.63
-		"CalledName", "Crossbar", "ShrineDoor", "ThreeGraves": shot.distance = 2.70
+		"Crossbar": shot.distance = .97
+		"CalledName", "ShrineDoor", "ThreeGraves": shot.distance = 2.70
 	return shot
 
 static func apply(layer: Node, scene_id: String, beat_index: int, phase: String, shot_index: int, root: Node3D) -> void:
@@ -139,7 +155,8 @@ static func apply(layer: Node, scene_id: String, beat_index: int, phase: String,
 				root.add_child(props)
 				props.mill_action(subject, hand, cast)
 		"willow_frame":
-			_willow(root, field, stage, subject)
+			var recognized := str(shots.back().subject) == "node:RememberedCuff"
+			_willow(root, field, stage, subject, recognized)
 		"omitted_return", "old_gate_memory":
 			var props := Props.new()
 			props.name = "MemoryProps"
@@ -172,7 +189,7 @@ static func _mill(root: Node3D, stage: Node3D, subject: String) -> void:
 		"Square": _mark(root, subject, stage, Vector3(.29,.90,-1.06))
 		"ReceivingHands": _contact(root, stage, subject, "Actors/saga_nera/LeftHand", Vector3(-.40,.91,-1.08))
 
-static func _willow(root: Node3D, field: Field, stage: Node3D, subject: String) -> void:
+static func _willow(root: Node3D, field: Field, stage: Node3D, subject: String, recognized: bool = false) -> void:
 	match subject:
 		"Coil": _mark(root, subject, stage, Vector3(-.29,.04,.35))
 		"Knot": _mark(root, subject, stage, Vector3(-1.04,.34,1.79))
@@ -199,7 +216,7 @@ static func _willow(root: Node3D, field: Field, stage: Node3D, subject: String) 
 			props.name = "MemoryProps"
 			root.add_child(props)
 			props.shrine_door()
-		"ThreeGraves", "CoatButton":
+		"ThreeGraves", "CoatButton", "RememberedCuff":
 			# The source stage usually retires with the last receipt. Reuse the
 			# actual graves and coat mesh for this cut without replaying burial.
 			if stage == null and ResourceLoader.exists(WILLOW_ART):
@@ -208,5 +225,9 @@ static func _willow(root: Node3D, field: Field, stage: Node3D, subject: String) 
 				root.add_child(graves)
 				graves.set_beat(4)
 				stage = graves
+			var cloth := stage.get_node_or_null("Graves") as MeshInstance3D if is_instance_valid(stage) else null
 			var at := Vector3(-.16,.23,-.70) if subject == "ThreeGraves" else Vector3(.68,.19,.09)
-			_mark(root, subject, stage, at)
+			if recognized and is_instance_valid(cloth) and cloth.is_visible_in_tree():
+				var mend := preload("res://scripts/builders/novel/oren_grave_coat.gd").dress(root, cloth)
+				if subject == "RememberedCuff" and mend.is_finite(): at = mend.lerp(Vector3(.68,.188,.09), 0.40)
+			_mark(root, subject, cloth if is_instance_valid(cloth) else stage, at)

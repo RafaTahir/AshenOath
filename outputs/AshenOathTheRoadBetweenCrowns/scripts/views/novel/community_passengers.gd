@@ -120,7 +120,7 @@ func _present_rescue_landing(leg: int) -> void:
 	var layer := game.zone_root.get_node_or_null("StoryActivities/NovelScenes") as Node
 	var ferry := game.zone_root.get_node_or_null(FERRY_PATH) as Node3D
 	if layer != null and ferry != null:
-		preload("res://scripts/views/novel/cinematic_direction.gd").play(layer, "open_road_ferry", leg, "after", ferry)
+		preload("res://scripts/views/novel/cinematic_direction.gd").play(layer, "open_road_ferry", leg, "after", ferry, Callable(), "The ferry crossing")
 
 func _line_caption() -> void:
 	if not is_instance_valid(ferry_controls): return

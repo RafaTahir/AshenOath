@@ -270,16 +270,19 @@
           ],
           "object": "water",
           "prompt": "Pass drinking water down the south-yard bench",
+          "working": "Filling the cup and passing it down the bench.",
           "seconds": 2,
           "result": "Six hands take the cup. A seventh is holding a strip of cloth against someone’s head."
         },
         {
           "zone": "old_mill",
           "at": [
-            1.1,
-            8.6
+            2.6,
+            7.55
           ],
           "object": "copy",
+          "place": "South-yard wage table",
+          "working": "Follow the wage marks across the sheet",
           "prompt": "Check the workers against the wage marks",
           "seconds": 1.8,
           "result": "Seven made it out. A wage mark is still owed to each of them.",
@@ -871,6 +874,7 @@
           "zone": "greyfen",
           "actor": "mira",
           "prompt": "Wait with Mira at the foot of the stairs",
+          "quote_speakers": ["Mira"],
           "line": "Mira puts her medicine bag down. “This is my evening. It might be a short evening. Sit with me if you like.”",
           "result": "You let her choose how long she stays.",
           "speaker": "Mira",
@@ -920,6 +924,7 @@
           "zone": "lantern_reach",
           "actor": "rook",
           "prompt": "Take the small bag while he steadies the first sack",
+          "quote_speakers": ["Rook"],
           "line": "“If they stop you, the letter is mine. The other papers have other owners.” Rook puts the key down where everyone can see it.",
           "result": "The route crew knows which papers belong in the bag.",
           "speaker": "Rook",

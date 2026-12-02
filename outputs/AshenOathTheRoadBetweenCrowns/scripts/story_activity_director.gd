@@ -2,7 +2,15 @@ extends Node
 
 ## Short, saved work in the places the story changes. Progress is in StoryState;
 ## a cached sector can be discarded without losing a carried sack or a promise.
+const NameBoard = preload("res://scripts/models/woodland_name_board.gd")
+const BoardScene = preload("res://scripts/views/deep_wood_name_board.gd")
+const MillYard = preload("res://scripts/views/mill_yard_arrival.gd")
+const MillRoute = preload("res://scripts/models/mill_escape_route.gd")
+const KitchenReturn = preload("res://scripts/views/greyfen_kitchen_return.gd")
+const GreyfenRelief = preload("res://scripts/models/greyfen_relief.gd")
+const HouseholdBaskets = preload("res://scripts/views/greyfen_household_baskets.gd")
 const Interactable = preload("res://scripts/interactable.gd")
+const SennCheckpoint = preload("res://scripts/models/senn_checkpoint.gd")
 const LAYER := "StoryActivities"
 const WAYPOINTS := {
 	"greyfen": ["Greyfen common kitchen", Vector3(-1, 1, 7.6)],
@@ -23,6 +31,9 @@ const REST_PLACES := {
 }
 const REST_SECONDS := 4.0
 const REST_MINUTES := 30.0
+const RestTime = preload("res://scripts/models/rest_time_choice.gd")
+const FlourLodging = preload("res://scripts/models/flour_store_lodging.gd")
+const FlourRoom = preload("res://scripts/views/novel/flour_store_room.gd")
 const APPROACH_SIGNS := {
 	"bell_eater":{"zone":"cemetery", "position":Vector3(-5,0,7), "prompt":"Inspect the clapper scar beside the disturbed graves", "title":"A bell dragged across the graves", "observation":"The clapper has struck the stone three times along one arc. Burial thread runs from the disturbed earth toward the chapel. This is a physical trace, not Harl speaking from his grave.", "advice":"Watch the clapper lift. The existing mourning stones interrupt the wave; the return swing leaves time to act."},
 	"bog_wretch":{"zone":"wychwood", "position":Vector3(7.7,0,-2.2), "prompt":"Inspect the tracks at the water's edge", "title":"A territory along the water", "observation":"Deep prints turn along the wet edge rather than following the dry work trail. Displaced silt has caught on the screen. These marks describe a creature's movement, not proof that the whole forest is hostile.", "advice":"Keep firm ground at your back and watch the first committed approach. Moon Oil is optional preparation; the existing memory-core resolutions are unchanged."},
@@ -40,7 +51,8 @@ const FRIEND_TASKS := {
 var host
 var zone := ""
 var worker_group: Node3D
-var escort_target := Vector3(-1.5, 0, 8.0)
+var escort_target := MillRoute.YARD
+var worker_station: Area3D
 var escort_tick := 0.0
 var worker_drivers: Array[Node] = []
 var worker_bodies: Array[Node3D] = []
@@ -51,6 +63,7 @@ var rest_elapsed := 0.0
 var rest_start := Vector3.ZERO
 var rest_started := false
 var rest_minutes := REST_MINUTES
+var _rest_clock: Node
 var friend_work := ""
 var friend_work_elapsed := 0.0
 var friend_work_start := Vector3.ZERO
@@ -87,6 +100,8 @@ static func personal_scenes(game, actor_id: String) -> Array[Dictionary]:
 		if bool(state.get_flag("renewal_stopped", false)) and str(state.get_flag("lr_vale_personal", "")) in ["interest", "friendship", "ended"] and state.get_flag("lr_vale_future", null) == null:
 			scenes.append({"id":"lr_vale_future", "label":"Have you thought about that open window?"})
 	if actor_id == "mira" and str(game.current_zone_id) == "greyfen":
+		if state.get_flag("relief_deliveries_completed", false) == true:
+			scenes.append(KitchenReturn.offer())
 		if str(state.get_flag("evidence_report", "")) != "" and state.get_flag("lr_mira_supplies", null) == null:
 			scenes.append({"id":"lr_mira_supplies", "label":"How are your patients managing?"})
 		if bool(state.get_flag("mira_truth_known", false)) and state.get_flag("lr_mira_supplies", null) != null and state.get_flag("lr_mira_personal", null) == null:
@@ -136,6 +151,9 @@ static func personal_scene(game, action: Dictionary) -> void:
 			game.story_save_pending = true
 			game.call_deferred("_persist_story_action")
 		var content: Dictionary = preload("res://scripts/greyfen_gathering.gd").conversation(game, str(entry.id).trim_prefix("lr_gather_")) if str(entry.id).begins_with("lr_gather_") else game.dialogue.get_dialogue(str(entry.id))
+		if str(entry.id) == KitchenReturn.FINISH:
+			KitchenReturn.speak_later(game, actor, content)
+			return
 		if str(entry.id) in ["lr_rook_confidence", "lr_anwen_confidence"]:
 			var person := "rook" if str(entry.id) == "lr_rook_confidence" else "anwen"
 			var partner: String = game.story_state.commitment_partner()
@@ -275,36 +293,55 @@ static func travel(game, action: Dictionary) -> void:
 	game._load_zone_after_runtime_pack(destination, WAYPOINTS[destination][1])
 	game.story_save_pending = true
 
-static func get_started_work(state, zone_id: String) -> Array[Dictionary]:
+static func get_started_work(state, zone_id: String, quests = null) -> Array[Dictionary]:
+	var work := _regional_work(state, zone_id, quests)
+	for visit: Dictionary in preload("res://scripts/views/novel/novel_scenes.gd").optional_visits(state, quests, zone_id):
+		if visit.zone == zone_id: work.append(visit)
+	return work
+
+static func _regional_work(state, zone_id: String, quests) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if state == null:
 		return result
 	if zone_id == "greyfen":
+		var hub := preload("res://scripts/models/greyfen_cart_repair.gd").journal_entry(state, quests)
+		if hub.get("status") == "underway": result.append(hub)
 		for id: String in FRIEND_TASKS:
 			if str(state.get_flag("lr_friend_" + id, "")) == "accepted":
 				result.append({"id":"lr_" + id, "title":str(FRIEND_TASKS[id].prompt), "action":str(FRIEND_TASKS[id].prompt), "target_ids":["lr_work_" + id], "destination_zone":"greyfen"})
-		if bool(state.get_flag("opening_cup_carried", false)) and not bool(state.get_flag("opening_cup_delivered", false)):
-			result.append({"id":"opening_water", "title":"Water for the injured traveler", "action":"Leave the cup on the linen-covered tray beside Anwen's privacy screen", "target_ids":["opening_cup_deliver"], "destination_zone":"greyfen"})
+		if bool(state.get_flag("opening_cup_carried", false)) and not bool(state.get_flag("opening_cup_delivered", false)) and not bool(state.get_flag("opening_cup_returned", false)):
+			var care := preload("res://scripts/models/opening_care_guidance.gd").describe(state, quests)
+			result.append({"id":"opening_water", "title":"The cup from Anwen’s step", "action":str(care.get("next_step", "Set the cup on the linen-covered tray at Greyfen’s shrine.")), "target_ids":["opening_cup_deliver"], "destination_zone":"greyfen"})
 		if bool(state.get_flag("cart_sack_carried", false)) and not bool(state.get_flag("cart_helped", false)):
 			result.append({"id":"cart_flour", "title":"Carry the flour to the common kitchen", "action":"Set Rook's flour on the kitchen table beside the well", "target_ids":["cart_kitchen_delivery"], "destination_zone":"greyfen"})
-		if bool(state.get_flag("relief_shares_carried", false)) and not bool(state.get_flag("relief_deliveries_completed", false)):
-			var households: Array[String] = []
-			var targets: Array[String] = []
-			if not bool(state.get_flag("relief_west_delivered", false)):
-				households.append("western")
-				targets.append("relief_house_west")
-			if not bool(state.get_flag("relief_east_delivered", false)):
-				households.append("eastern")
-				targets.append("relief_house_east")
-			if not targets.is_empty():
-				result.append({"id":"household_shares", "title":"Deliver the waiting household shares", "action":"Leave shares at the %s linen baskets" % " and ".join(households), "target_ids":targets, "destination_zone":"greyfen"})
+		var relief := GreyfenRelief.describe(state)
+		if relief.carried > 0:
+			result.push_front({"id":"household_shares", "title":relief.title, "action":relief.next_action, "target_ids":relief.target_ids, "destination_zone":"greyfen"})
+		elif relief.report_pending:
+			result.append({"id":"household_shares", "title":"Optional · return the empty baskets", "action":relief.next_action, "target_ids":[GreyfenRelief.LEDGER], "destination_zone":"greyfen"})
 		if bool(state.get_flag("road_tools_taken", false)) and not bool(state.get_flag("road_repaired", false)):
 			result.append({"id":"road_drain", "title":"Clear the drain with Tor's spade", "action":"Clear the blocked drain beside the loose road boards", "target_ids":["road_drain_work"], "destination_zone":"greyfen"})
 	elif zone_id == "old_mill" and not bool(state.get_flag("mill_workers_rescued", false)):
 		if bool(state.get_flag("mill_escort_started", false)):
-			result.append({"id":"mill_workers", "title":"Stay with the workers to the south yard", "action":"Keep within a few paces so the workers can follow the escape channel", "target_ids":[], "destination_zone":"old_mill"})
+			result.append(MillRoute.work(state))
 		elif bool(state.get_flag("mill_escape_route_open", false)):
 			result.append({"id":"mill_workers", "title":"Call the workers to the open channel", "action":"Return to the waiting workers and lead them to clean air", "target_ids":["mill_workers"], "destination_zone":"old_mill"})
+	elif zone_id == "lantern_reach":
+		var meal := preload("res://scripts/models/lantern_first_meal.gd").journal_entry(state, quests)
+		if not meal.is_empty() and meal.status != "completed" and not meal.target_ids.is_empty():
+			result.append(meal)
+		var freight := preload("res://scripts/models/lantern_first_load.gd").journal_entry(state, quests)
+		if not freight.is_empty() and freight.status != "completed" and not freight.target_ids.is_empty():
+			result.append(freight)
+	elif zone_id == "hearthward":
+		var welcome := preload("res://scripts/models/hearthward_refuge.gd").journal_entry(state, quests)
+		if not welcome.is_empty() and welcome.status != "completed" and not welcome.target_ids.is_empty():
+			result.append(welcome)
+		var watch := preload("res://scripts/models/hearthward_first_watch.gd").journal_entry(state, quests)
+		if not watch.is_empty() and watch.status != "completed" and not watch.target_ids.is_empty():
+			result.append(watch)
+	elif zone_id == "deep_wood" and NameBoard.condition(state) == "broken":
+		result.append(NameBoard.waiting_work())
 	return result
 
 static func get_waypost_model(game) -> Dictionary:
@@ -314,16 +351,19 @@ static func get_waypost_model(game) -> Dictionary:
 	var current_zone: String = str(game.current_zone_id)
 	var reason: String = _travel_unavailable_reason(game)
 	var has_return := false
+	var visits := preload("res://scripts/views/novel/novel_scenes.gd").optional_visits(game.story_state, game.quests, current_zone)
 	for raw_destination in WAYPOINTS:
 		var destination: String = str(raw_destination)
 		if not bool(game.story_state.get_flag("waypost_" + destination, false)):
 			continue
 		var here: bool = destination == current_zone
-		var work: Array[Dictionary] = get_started_work(game.story_state, destination)
+		var work := _regional_work(game.story_state, destination, game.quests)
+		for visit: Dictionary in visits:
+			if visit.zone == destination: work.append(visit)
 		var available: bool = not here and reason == ""
 		if not here:
 			has_return = true
-		routes.append({"destination":destination, "name":str(WAYPOINTS[destination][0]), "current":here, "available":available, "reason":"You are here" if here else reason, "work_count":work.size(), "status":"Here" if here else "Available" if available else "Remembered"})
+		routes.append({"destination":destination, "name":str(WAYPOINTS[destination][0]), "current":here, "available":available, "reason":"You are here" if here else reason, "work_count":work.size(), "started_work":work, "status":"Here" if here else "Available" if available else "Remembered"})
 	if reason == "" and not has_return:
 		reason = "No other waypost is marked yet. Read the signs on the roads you visit."
 	return {"current_zone":current_zone, "routes":routes, "available":reason == "" and has_return, "reason":reason}
@@ -403,6 +443,7 @@ func _build(root: Node3D) -> void:
 func refresh() -> void:
 	if host == null or host.zone_root == null or zone != str(host.current_zone_id):
 		return
+	var relief := GreyfenRelief.describe(host.story_state) if zone == "greyfen" else {}
 	for area in get_tree().get_nodes_in_group("story_activity"):
 		if not host.zone_root.is_ancestor_of(area):
 			continue
@@ -414,32 +455,44 @@ func refresh() -> void:
 		match id:
 			"cart_kitchen_delivery": enabled = _flag("cart_sack_carried") and not _flag("cart_helped")
 			"road_drain_work": enabled = _flag("road_tools_taken") and not _flag("road_repaired")
-			"relief_house_west": enabled = _flag("relief_shares_carried") and not _flag("relief_west_delivered")
-			"relief_house_east": enabled = _flag("relief_shares_carried") and not _flag("relief_east_delivered")
+			"relief_house_west", "relief_house_east":
+				var west := id == GreyfenRelief.WEST
+				var delivered := bool(relief.get("west_delivered" if west else "east_delivered", false))
+				enabled = delivered or id in relief.get("target_ids", [])
+				if enabled:
+					var doorstep := "western doorstep" if west else "eastern doorstep"
+					area.prompt = ("Inspect the bowl at the " if delivered else "Leave a share at the ") + doorstep
+					area.display_name = area.prompt
+					var sign := area.get_node_or_null("InteractionWorldLabel") as Label3D
+					if sign != null: sign.text = doorstep.to_upper()
 			"aftermath_names": enabled = _flag("final_choice_completed") and not _flag("aftermath_names_returned")
 			"aftermath_work": enabled = _flag("aftermath_names_returned") and not _flag("aftermath_work_promised")
 			"aftermath_road": enabled = _flag("aftermath_work_promised")
-			"mill_workers": enabled = not _flag("mill_workers_rescued") and not _flag("mill_escort_started")
+			"mill_workers":
+				enabled = not _flag("mill_workers_rescued")
+				area.prompt = "Walk with the workers to the south yard" if _flag("mill_escort_started") else "Call the trapped mill workers to the channel"
+				area.display_name = "The two mill workers"
+				var sign := area.get_node_or_null("InteractionWorldLabel") as Label3D
+				if sign != null: sign.text = "MILL WORKERS"
 			"mill_sluice": enabled = not _flag("mill_ventilation_open")
 			"mill_record_chest": enabled = not _flag("mill_records_saved")
 			"mill_ground_perch": enabled = not _flag("ashwing_perch_grounded") and not _flag("ashwing_defeated")
-			"root_testimony": enabled = not _flag("root_testimony_protected") and not _flag("root_testimony_recovered")
-			"senn_guard_stand_down": enabled = not _flag("senn_guards_stood_down") and host.quests.is_active("main_soldier_without_banner") and not host.quests.is_objective_done("main_soldier_without_banner", "senn_confrontation")
+			"root_testimony":
+				var form := NameBoard.condition(host.story_state)
+				enabled = form in ["bound", "broken"] or _flag("rootbound_colossus_defeated")
+				area.prompt = NameBoard.prompt(form)
+				area.display_name = area.prompt
+			"senn_guard_stand_down":
+				enabled = SennCheckpoint.pending(host.story_state, host.quests)
+				if enabled:
+					area.prompt = SennCheckpoint.prompt(SennCheckpoint.proof(host.story_state, host.quests))
+					area.display_name = area.prompt
 		area.visible = enabled
 		area.set_interaction_enabled(enabled)
 		if not enabled:
 			host._remove_interaction_candidate(area)
-	if worker_group != null:
-		var returned_to_work := _flag("mill_workers_rescued") and _flag("ashwing_defeated")
-		worker_group.visible = not _flag("mill_workers_rescued") or returned_to_work
-		if returned_to_work:
-			for body: Node3D in worker_bodies:
-				if str(body.get_meta("locomotion_owner", "")) == "mill_escort":
-					body.remove_meta("locomotion_owner")
-					for child: Node in body.get_children():
-						child.remove_meta("locomotion_owner")
-			for label: Node in worker_group.find_children("*", "Label3D", true, false):
-				label.visible = false
+	if is_instance_valid(worker_group) and _flag("mill_workers_rescued"):
+		MillYard.settle(worker_group, worker_bodies, worker_drivers, _flag("ashwing_defeated"))
 	host.interaction_focus_dirty = true
 	var saga := get_node_or_null("SixWorldStories")
 	if saga != null:
@@ -511,25 +564,40 @@ func activate(id: String) -> void:
 				_commit({"road_repaired": true, "road_tools_taken": false}, "Mud drains away. Kael seats the boards while Tor drives the last peg. The kitchen cart has a road.")
 				_scene("work_road_finish")
 		"greyfen_relief_board":
-			if _flag("relief_deliveries_completed"):
+			var relief := GreyfenRelief.describe(host.story_state)
+			if relief.report_pending:
+				_commit({"relief_kitchen_report_pending": false, "relief_kitchen_reported": true}, "Both empty baskets are back at the common kitchen.")
+				_scene("work_relief_finish")
+			elif relief.completed:
 				_scene("work_relief_return")
-			elif _flag("cart_helped") or str(host.story_state.get_flag("mill_operation", "")) != "":
-				_commit({"relief_shares_carried": true}, "Two household shares are ready. Deliver them to the west and east doorsteps marked by linen baskets.")
+			elif relief.can_collect:
+				host.story_state.set_flag("relief_shares_carried", true)
+				_announce_change(str(GreyfenRelief.describe(host.story_state).summary))
 			else:
-				host.hud.toast("The kitchen needs flour. Help Rook with the cart or settle the mill's food supply.")
+				host.hud.toast(str(relief.summary))
+				host.hud.set_guidance_hint(str(relief.summary), 8.0)
 		"relief_house_west", "relief_house_east":
-			if _flag("relief_shares_carried"):
-				var key := "relief_west_delivered" if id.ends_with("west") else "relief_east_delivered"
-				if not _flag(key):
-					_commit({key: true}, "A door opens. A share is weighed without asking for an oath.")
-				if _flag("relief_west_delivered") and _flag("relief_east_delivered"):
-					_commit({"assembly_relief_ready": true, "relief_deliveries_completed": true, "relief_shares_carried": false}, "Both household shares are delivered. The assembly can meet without using supper as a threat.")
-					_scene("work_relief_finish")
+			var relief := GreyfenRelief.describe(host.story_state)
+			if id in relief.target_ids:
+				var side := "relief_west_delivered" if id == GreyfenRelief.WEST else "relief_east_delivered"
+				if relief.carried == 1:
+					_commit({side: true, "relief_shares_carried": false, "relief_deliveries_completed": true,
+						"assembly_relief_ready": true, "relief_kitchen_report_pending": true},
+						"Both shares delivered. The assembly has food. Bring the empty baskets back to the kitchen when you wish.")
+				else:
+					host.story_state.set_flag(side, true)
+					_announce_change(str(GreyfenRelief.describe(host.story_state).summary))
+					HouseholdBaskets.present_doorstep(self, id, true)
+			elif bool(relief.west_delivered if id == GreyfenRelief.WEST else relief.east_delivered):
+				if not HouseholdBaskets.present_doorstep(self, id):
+					host.hud.toast("The western household has its share." if id == GreyfenRelief.WEST else "The eastern household has its share.")
 		"mill_sluice":
 			_commit({"mill_ventilation_open": true, "mill_escape_route_open": true}, "The sluice opens. Water strips the dust from the channel. Call the workers out and stay near them until they reach the south yard.")
 		"mill_workers":
 			if not _flag("mill_escape_route_open"):
 				host.hud.toast("The exit is choked with dust. Open the marked sluice first.")
+			elif MillRoute.underway(host.story_state):
+				host.hud.set_guidance_hint(MillRoute.directions(host.story_state), 5.0)
 			elif not _flag("mill_workers_rescued"):
 				_commit({"mill_escort_started": true}, "The workers follow the channel. Stay within a few paces; they stop if you leave them behind.")
 		"mill_record_chest":
@@ -542,12 +610,22 @@ func activate(id: String) -> void:
 					enemy.stagger(4.0)
 					enemy.attack_cooldown = maxf(enemy.attack_cooldown, 4.5)
 		"root_testimony":
-			if _flag("root_testimony_damaged"):
-				_commit({"root_testimony_recovered": true}, "The broken board yields several names. These fragments can be kept, though its complete account was lost in the fight.")
+			var form := NameBoard.condition(host.story_state)
+			if form in ["whole", "fragments"]:
+				if not BoardScene.present(self):
+					host.hud.toast("The whole name-board lies in dry cloth." if form == "whole" else "The cloth holds the surviving pieces of the name-board.")
+				return
+			var broken := form == "broken"
+			host.story_state.begin_change()
+			if broken:
+				host.story_state.set_flag("root_testimony_recovered", true)
 				host.story_state.record_evidence("fragmented_name_board", {"kind": "fact", "zone": zone, "title": "Fragments of the damaged name-board"})
 			else:
-				_commit({"root_testimony_protected": true}, "The name-board is lifted into dry cloth. Redirect the marked roots to expose the heart without sacrificing this testimony.")
+				host.story_state.set_flag("root_testimony_protected", true)
 				host.story_state.record_evidence("protected_name_board", {"kind": "fact", "zone": zone, "title": "A name-board lifted out of the binding"})
+			host.story_state.end_change()
+			_announce_change("The broken board yields several names. Its surviving pieces are wrapped in dry cloth." if broken else "The name-board is lifted into dry cloth. Redirect the marked roots to expose the heart without sacrificing this testimony.")
+			BoardScene.present(self)
 		"vargan_service_shortcut":
 			if not host.story_state.has_evidence("vargan_ledger") and not _flag("command_proof_recovered") and not host.quests.is_objective_done("main_blood_under_stone", "recover_ledger"):
 				host.hud.toast("The passage lock bears the record keeper's seal. Find the command ledger inside Vargan first.")
@@ -555,18 +633,26 @@ func activate(id: String) -> void:
 				_commit({"vargan_service_passage_known": true}, "The documented service passage leads directly to the record hall.")
 				host._load_zone_after_runtime_pack("record_hall", Vector3(0, 1, 11))
 		"senn_guard_stand_down":
-			var knows_deserters: bool = host.story_state.has_evidence("deserters_muster") or bool(host.quests.evidence_history.get("side_soldiers_debt:find_deserters", false))
-			if not knows_deserters and not _flag("relief_deliveries_completed"):
-				host.hud.toast("They do not trust another promise. Read their hidden muster roll nearby, or bring proof that Greyfen is feeding households without demanding obedience.")
-			elif not host.quests.is_objective_done("main_soldier_without_banner", "senn_confrontation"):
-				_commit({"senn_guards_stood_down": true, "senn_ready_to_testify": true}, "The soldiers lower their weapons. They surrender the road; what they did here still has to be answered.")
-				for enemy in host.active_enemies:
-					if is_instance_valid(enemy) and bool(enemy.get_meta("senn_guard", false)) and not enemy.dead:
-						enemy.set_meta("story_surrender_protected", true)
-						enemy.stagger(0.5)
-						enemy.velocity = Vector3.ZERO
-						enemy._hide_windup_marker()
+			if zone != "bandit_road" or not SennCheckpoint.pending(host.story_state, host.quests): return
+			var basis := SennCheckpoint.proof(host.story_state, host.quests)
+			if basis.is_empty():
+				var terms := SennCheckpoint.terms(host.story_state, host.quests)
+				if _flag(SennCheckpoint.TERMS):
+					host.hud.toast(terms)
+					host.hud.set_guidance_hint(terms, 8.0)
+				else:
+					_commit({SennCheckpoint.TERMS:true}, terms)
+			else:
+				host.story_state.begin_change()
+				host.quests.begin_change()
+				host.story_state.set_flag("senn_guards_stood_down", true)
+				host.story_state.set_flag("senn_stand_down_basis", basis)
+				host.story_state.set_flag("senn_ready_to_testify", true)
+				preload("res://scripts/saga_encounters.gd").stand_down_guards(host)
 				host.quests.complete_objective("main_soldier_without_banner", "senn_confrontation")
+				host.quests.end_change()
+				host.story_state.end_change()
+				_announce_change("The checkpoint is open. Senn waits at the command table.")
 				_scene("soldiers_stand_down")
 		"aftermath_names":
 			if _flag("final_choice_completed"):
@@ -585,26 +671,43 @@ func activate(id: String) -> void:
 func _open_waypost() -> void:
 	var model: Dictionary = get_waypost_model(host)
 	var actions: Array = []
-	var lines: Array[String] = ["The roads already marked:"]
-	for route in model.get("routes", []):
-		var destination: String = str(route.get("destination", ""))
-		var label: String = str(route.get("name", ""))
-		var work_count: int = int(route.get("work_count", 0))
-		var work_note: String = " | %d unfinished task%s" % [work_count, "" if work_count == 1 else "s"] if work_count > 0 else ""
-		lines.append("%s: %s%s" % [str(route.get("status", "Remembered")), label, work_note])
-		if bool(route.get("available", false)):
-			var preview := "Follow a road you have already walked. Your choices and unfinished work are kept."
-			if work_count > 0:
-				preview += " %d task%s you began wait here." % [work_count, "" if work_count == 1 else "s"]
-			actions.append({"type":"story_travel", "label":"Return to " + label, "destination":destination, "preview":preview})
-	var reason: String = str(model.get("reason", ""))
-	lines.append(reason if reason != "" else "Choose a remembered road. There is no need to retrace every empty mile.")
+	var sections: Array[String] = []
+	var marked: Array[String] = []
+	var reason := str(model.get("reason", ""))
+	if not reason.is_empty():
+		sections.append(reason)
+	for route: Dictionary in model.get("routes", []):
+		var label := str(route.name)
+		var next_steps: Array[String] = []
+		for task: Dictionary in route.started_work:
+			var step := str(task.get("action", "")).strip_edges()
+			if step.is_empty(): step = str(task.get("title", "")).strip_edges()
+			if not step.is_empty():
+				if route.current and is_instance_valid(host.quest_hud_coordinator):
+					var hours: String = host.quest_hud_coordinator.off_shift_bearing(host, task)
+					if not hours.is_empty(): step += "\n  " + hours
+				next_steps.append("• " + step)
+		var heading := label + " (here)" if route.current else label
+		if not next_steps.is_empty():
+			sections.append(heading + "\n" + "\n".join(next_steps))
+		elif route.current:
+			sections.append(heading)
+		elif not route.available:
+			marked.append(label)
+		# Routes with no waiting work already appear on their travel buttons.
+		if route.available:
+			actions.append({"type":"story_travel", "label":"Return to " + label, "destination":str(route.destination)})
+	if not marked.is_empty():
+		sections.append("Marked roads · " + ", ".join(marked))
 	host.get_tree().paused = true
 	host.audio.set_game_paused(true)
-	host.hud.show_dialogue({"name":"The roads already walked", "pages":[{"speaker":"The waypost", "speaker_id":"narrator", "text":"\n\n".join(lines)}], "actions":actions})
+	host.hud.show_dialogue({"name":"The roads already walked", "pages":[{"speaker":"The waypost", "speaker_id":"narrator", "text":"\n\n".join(sections)}], "actions":actions})
 
 func _scene(id: String) -> void:
 	var content: Dictionary = host.dialogue.get_dialogue(id)
+	if id in [KitchenReturn.FINISH, KitchenReturn.REREAD]:
+		KitchenReturn.at_ledger(self, host, content, id)
+		return
 	var community_scene := str(content.get("source_tag","")) == "campaign_revision_2"
 	var present: Dictionary = {}
 	if community_scene:
@@ -632,12 +735,20 @@ func _scene(id: String) -> void:
 		if host.quests.is_completed("side_escort_04"):
 			pages.append({"speaker":"The relief crossing", "speaker_id":"narrator", "text":"Nera led the relief travelers across. Kael stayed through the last load. That present act and the abandoned escort remain different roads; nobody has recorded forgiveness on Nera's behalf."})
 		content["pages"] = pages
-	var actor_id := "sister_anwen" if id.begins_with("aftermath_names_") else "blacksmith_tor" if id.begins_with("aftermath_work_") or id.begins_with("work_road_") else "mira" if id.begins_with("work_relief_") else "captain_senn" if id == "soldiers_stand_down" else "rook"
-	var scene_actor = host.zone_root.find_child(actor_id, true, false)
-	if community_scene: scene_actor = present.get(str(content.get("primary_actor","")))
-	if scene_actor != null:
+	var scene_actor: Node3D
+	if id == "soldiers_stand_down":
+		var guards := preload("res://scripts/views/senn_guard_speaker.gd")
+		scene_actor = guards.local_speaker(host)
+		content = guards.project(content, scene_actor, str(host.story_state.get_flag("senn_stand_down_basis", "")))
+	elif community_scene:
+		scene_actor = present.get(str(content.get("primary_actor", "")))
+	else:
+		var actor_id := "sister_anwen" if id.begins_with("aftermath_names_") else "blacksmith_tor" if id.begins_with("aftermath_work_") or id.begins_with("work_road_") else "rook"
+		scene_actor = host.zone_root.find_child(actor_id, true, false) as Node3D
+	if is_instance_valid(scene_actor):
 		host._stage_dialogue_moment(scene_actor)
-		if community_scene: preload("res://scripts/story_performance.gd").begin(scene_actor,host.player,content,host.story_state)
+		if community_scene or id == "soldiers_stand_down":
+			preload("res://scripts/story_performance.gd").begin(scene_actor, host.player, content, host.story_state)
 	host.get_tree().paused = true
 	host.audio.set_game_paused(true)
 	host.hud.show_dialogue(host._prepare_dialogue_presence(content))
@@ -662,6 +773,9 @@ func _commit(flags: Dictionary, cue: String) -> void:
 	for key in flags:
 		host.story_state.set_flag(str(key), flags[key])
 	host.story_state.end_change()
+	_announce_change(cue)
+
+func _announce_change(cue: String) -> void:
 	host.hud.toast(cue)
 	host.hud.set_guidance_hint(cue, 8.0)
 	host.story_save_pending = true
@@ -752,8 +866,18 @@ func _cancel_friend_work() -> void:
 	friend_work_elapsed = 0.0
 	friend_gesture_started = false
 
+func is_rest_place(area: Node3D) -> bool:
+	if not is_instance_valid(area) or area.is_queued_for_deletion() or get_parent() != host.zone_root or not host.zone_root.is_ancestor_of(area):
+		return false
+	var id := str(area.get("interaction_id"))
+	if id == FlourLodging.STATION:
+		return zone == "greyfen" and area.is_in_group("novel_scene") and area.is_interaction_enabled() and FlourLodging.offered(host.story_state)
+	return REST_PLACES.has(zone) and id == str(REST_PLACES[zone].id)
+
 func _rest_unavailable(area: Node3D) -> String:
 	if not is_instance_valid(area) or not is_instance_valid(host.player) or get_parent() != host.zone_root or zone != str(host.current_zone_id):
+		return "This resting place is no longer within reach."
+	if area.get("interaction_id") == FlourLodging.STATION and not is_rest_place(area):
 		return "This resting place is no longer within reach."
 	if not host.zone_root.is_ancestor_of(area) or not area.is_visible_in_tree() or host.player.global_position.distance_to(area.global_position) > 2.8:
 		return "Stay beside the resting place."
@@ -767,16 +891,30 @@ func _rest_unavailable(area: Node3D) -> String:
 		return "Find firm ground beside the resting place."
 	return ""
 
-func _open_rest(id: String) -> void:
+func _open_rest(id: String, shutter_action: Dictionary = {}) -> void:
 	var area := host.zone_root.find_child(id, true, false) as Node3D
+	if not is_rest_place(area): return
+	var lodging := id == FlourLodging.STATION
+	var can_look := lodging and FlourRoom.available(self, area)
 	var reason := _rest_unavailable(area)
 	if reason != "":
-		host.hud.toast(reason)
+		# The shutters are field work. A locked clock or lack of a resting seat
+		# must not prevent a valid original action from reaching its own timer.
+		if lodging and (not shutter_action.is_empty() or can_look):
+			var visits: Array = []
+			if not shutter_action.is_empty(): visits.append(shutter_action)
+			if can_look: visits.append(FlourRoom.action(area))
+			visits.append({"type":"close", "label":"Keep moving", "record_in_history":false})
+			_show_rest_choices(FlourLodging.ROOM, "The bed by the window is yours. " + reason, visits)
+		else:
+			host.hud.toast(reason)
 		return
 	_cancel_rest()
-	var place: Dictionary = REST_PLACES[zone]
+	var title := FlourLodging.ROOM if lodging else str(REST_PLACES[zone].name)
 	var words := "The wood holds a little warmth. There is room here to set the road down for half an hour."
-	if zone == "wychwood":
+	if lodging:
+		words = "Nessa offered you the bed by the window. Choose how long to stay."
+	elif zone == "wychwood":
 		words = "Beyond the fallen trunk, leaves turn in a wind too slight to feel. The path is quiet for now."
 	elif zone == "bandit_road":
 		words = "Someone has swept the broken grain from the cart. A dry wheel-rut offers shelter from the wind."
@@ -785,21 +923,50 @@ func _open_rest(id: String) -> void:
 		actions.append({"type": "rest_place", "label": entry[1], "operation": entry[0], "rest_actor_instance": area.get_instance_id(), "rest_id": id})
 	for option in [["morning", "Wait until morning"], ["evening", "Wait until evening"]]:
 		actions.insert(actions.size() - 1, {"type":"rest_place", "label":option[1], "operation":option[0], "rest_actor_instance":area.get_instance_id(), "rest_id":id})
+	if zone == "hearthward" and not preload("res://scripts/community_campaign.gd").presence_schedule(zone, host.story_state).is_empty():
+		actions.insert(actions.size() - 1, {"type":"rest_place", "label":"Read the visiting hours", "operation":"visit_hours",
+			"record_in_history":false, "rest_actor_instance":area.get_instance_id(), "rest_id":id})
+	RestTime.label_choices(actions, host.day_night, REST_MINUTES)
+	if zone in ["hearthward", "lantern_reach"]:
+		load("res://scripts/views/novel/community_conversation.gd").label_pinned_wait(host, actions)
 	var everyday: Node = preload("res://scripts/everyday_life.gd").current(host)
-	if everyday != null: everyday.append_rest_actions(area, actions)
+	if everyday != null: words += "\n\n" + everyday.append_rest_actions(area, actions)
+	if can_look: actions.insert(1, FlourRoom.action(area))
+	if not shutter_action.is_empty(): actions.push_front(shutter_action)
+	_show_rest_choices(title, words, actions)
+
+func _show_rest_choices(title: String, words: String, actions: Array, narrated_source: String = "") -> void:
 	host.get_tree().paused = true
 	host.audio.set_game_paused(true)
-	host.hud.show_dialogue({"name": str(place.name), "pages": [{"speaker": str(place.name), "speaker_id": "narrator", "text": words}], "actions": actions})
+	var page := {"speaker":title, "speaker_id":"narrator", "text":words, "record_in_history":title != FlourLodging.ROOM}
+	if not narrated_source.is_empty():
+		page.merge({"speaker":"Narrator", "text_id":narrated_source, "record_in_history":true}, true)
+	host.hud.show_dialogue({"name":title, "pages":[page], "actions":actions})
 
 func _choose_rest(action: Dictionary) -> void:
-	if not REST_PLACES.has(zone) or str(action.get("rest_id", "")) != str(REST_PLACES[zone].id):
-		return
 	var area := instance_from_id(int(action.get("rest_actor_instance", 0))) as Node3D
+	if not is_rest_place(area) or str(action.get("rest_id", "")) != str(area.get("interaction_id")): return
 	if str(action.get("operation", "")) == "leave":
+		return
+	if action.get("operation") == "look_in_loft":
+		FlourRoom.look(self, area)
 		return
 	var reason := _rest_unavailable(area)
 	if reason != "":
 		host.hud.toast(reason)
+		return
+	if str(action.get("operation", "")) in ["visit_hours", "back_to_bench"]:
+		var id := str(REST_PLACES[zone].id)
+		if zone != "hearthward" or area != host.zone_root.find_child(id, true, false): return
+		if action.operation == "back_to_bench":
+			_open_rest(id)
+			return
+		var hours := preload("res://scripts/views/novel/community_conversation.gd").shift_text(host, zone, true)
+		host.get_tree().paused = true
+		host.audio.set_game_paused(true)
+		host.hud.show_dialogue({"name":"Visiting hours", "pages":[{"speaker":"Hearthward", "speaker_id":"system", "text":hours, "read_only":true, "record_in_history":false}],
+			"actions":[{"type":"rest_place", "label":"Back to the bench", "operation":"back_to_bench", "record_in_history":false, "rest_actor_instance":area.get_instance_id(), "rest_id":id},
+				{"type":"close", "label":"Keep moving", "record_in_history":false}]})
 		return
 	if str(action.get("operation", "")) == "prepare":
 		host.get_tree().paused = true
@@ -809,11 +976,14 @@ func _choose_rest(action: Dictionary) -> void:
 		return
 	if str(action.get("operation", "")) not in ["rest", "morning", "evening"]:
 		return
-	rest_minutes = REST_MINUTES
-	if str(action.operation) in ["morning", "evening"]:
-		var target := 420.0 if str(action.operation) == "morning" else 1080.0
-		rest_minutes = fposmod(target - host.day_night.get_time(), 1440.0)
-		if rest_minutes < 1.0: rest_minutes = 1440.0
+	var target: Dictionary = action.get("rest_time", {})
+	if target.is_empty():
+		target = RestTime.project(host.day_night, str(action.operation), REST_MINUTES)
+	if not host.day_night.begin_rest_wait(self, target):
+		host.hud.toast("The time has changed. Choose a new rest time.")
+		return
+	_rest_clock = host.day_night
+	rest_minutes = float(target.duration)
 	_cancel_friend_work()
 	rest_area = weakref(area)
 	rest_elapsed = 0.0
@@ -824,6 +994,9 @@ func _choose_rest(action: Dictionary) -> void:
 
 func _tick_rest(delta: float) -> void:
 	if rest_area == null:
+		return
+	if not is_instance_valid(_rest_clock) or _rest_clock != host.day_night or not _rest_clock.owns_rest_wait(self):
+		_cancel_rest()
 		return
 	var area := rest_area.get_ref() as Node3D
 	if _rest_unavailable(area) != "" or host.player.global_position.distance_to(rest_start) > 0.3 or not host.player.can_control or host.player.transition_locked:
@@ -840,23 +1013,20 @@ func _tick_rest(delta: float) -> void:
 	rest_elapsed += delta
 	if rest_elapsed < REST_SECONDS:
 		return
-	var id: String = str(REST_PLACES[zone].id)
+	var id := str(area.get("interaction_id"))
+	var clock := _rest_clock
+	var completed: bool = clock.finish_rest_wait(self)
 	_cancel_rest()
-	# Only a completed interval commits time. No supplies or story
-	# objectives are granted; existing clock signals own schedule/sky changes.
-	var clock = host.day_night
-	var minutes: float = clock.get_time() + rest_minutes
-	var days: int = int(clock.day_count) + int(floor(minutes / 1440.0))
-	clock.set_time(minutes, days)
+	if not completed: return
 	var event := "quiet"
 	if host.story_state.has_heard_testimony():
 		event = "after_testimony"
 	elif str(host.story_state.get_flag("evidence_report", "")) != "":
 		event = "after_report"
-	var record := {"id": id, "zone": zone, "day": days, "minutes": clock.get_time(), "event": event}
+	var record := {"id": id, "zone": zone, "day": clock.day_count, "minutes": clock.get_time(), "event": event}
 	host.story_state.begin_change()
 	host.story_state.set_flag("last_rest", record)
-	var reaction := _rest_reaction(event)
+	var reaction := "Half an hour passes. Kael folds the spare blanket by the window." if id == FlourLodging.STATION else _rest_reaction(event)
 	if not is_equal_approx(rest_minutes,REST_MINUTES): reaction=reaction.replace("Half an hour passes.","Time passes.")
 	host.story_state.end_change()
 	host.hud.toast(reaction)
@@ -892,6 +1062,8 @@ func _rest_reaction(event: String) -> String:
 	return "Half an hour passes. Kael catches his breath. The road is still there."
 
 func _cancel_rest() -> void:
+	if is_instance_valid(_rest_clock): _rest_clock.cancel_rest_wait(self)
+	_rest_clock = null
 	rest_area = null
 	rest_elapsed = 0.0
 	rest_started = false
@@ -900,7 +1072,9 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_EXIT_TREE or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_cancel_rest()
 		_cancel_friend_work()
-		if community != null: community.cancel(what != NOTIFICATION_PAUSED)
+		if community != null:
+			if is_instance_valid(community.ferry_controls) and community.ferry_controls.keeps_work_on(what): return
+			community.cancel(what != NOTIFICATION_PAUSED)
 
 func _physics_process(delta: float) -> void:
 	delta = preload("res://scripts/systems/character_motion_step.gd").simulation_delta(delta)
@@ -920,11 +1094,16 @@ func _physics_process(delta: float) -> void:
 		escort_speed = 0.0
 		_worker_motion(Vector3.ZERO, delta)
 		return
+	var live: Node = host.coordinator if host is ZoneConstructionApi else host
+	if not is_instance_valid(live) or get_parent() != live.zone_root: return
+	var was_waiting := escort_waiting_for_player
 	var player_distance: float = worker_group.global_position.distance_to(host.player.global_position)
 	if player_distance > 6.5:
 		escort_waiting_for_player = true
 	elif player_distance < 5.5:
 		escort_waiting_for_player = false
+	if escort_waiting_for_player != was_waiting:
+		host.hud.set_guidance_hint(MillRoute.WAIT if escort_waiting_for_player else "Both workers are moving again. Stay alongside them.", 4.0)
 	var offset: Vector3 = escort_target - worker_group.position
 	offset.y = 0.0
 	var distance: float = offset.length()
@@ -932,24 +1111,34 @@ func _physics_process(delta: float) -> void:
 	escort_speed = move_toward(escort_speed, desired_speed, (3.6 if desired_speed < escort_speed else 2.8) * delta)
 	var before: Vector3 = worker_group.global_position
 	worker_group.position += offset.normalized() * minf(escort_speed * delta, distance)
+	if is_instance_valid(worker_station): worker_station.position = worker_group.position + Vector3(0.35, 0, 0)
 	_worker_motion((worker_group.global_position - before) / maxf(delta, 0.001), delta)
 	if worker_group.position.distance_to(escort_target) <= 0.2:
-		_commit({"mill_workers_rescued": true, "mill_escort_started": false, "mill_escort_progress": 1.0}, "Both workers reach clean air. They will bring their own wage accounts to Greyfen.")
+		host.story_state.begin_change()
+		host.story_state.set_flag("mill_workers_rescued", true)
+		host.story_state.set_flag("mill_escort_started", false)
+		host.story_state.set_flag("mill_escort_progress", 1.0)
 		host.story_state.record_evidence("mill_worker_account", {"kind":"testimony", "zone":zone, "title":"The mill workers reached the south yard alive"})
+		host.story_state.end_change()
+		_announce_change("Both workers reach clean air. They will bring their own wage accounts to Greyfen.")
 		refresh()
 		escort_speed = 0.0
 		_worker_motion(Vector3.ZERO, delta)
+		MillYard.present(self, worker_group, worker_bodies, escort_target)
 	else:
 		# Lightweight progress for ordinary autosaves; no disk write every frame.
-		var progress := clampf(1.0 - worker_group.position.distance_to(escort_target) / 10.5, 0.0, 0.98)
+		var progress := clampf(1.0 - worker_group.position.distance_to(escort_target) / MillRoute.START.distance_to(escort_target), 0.0, 0.98)
 		host.story_state.flags["mill_escort_progress"] = progress
 
 func _build_workers(root: Node3D) -> void:
 	worker_group = Node3D.new()
 	worker_group.name = "MillWorkersOnTheEscapeRoute"
 	root.add_child(worker_group)
-	var start := Vector3(-4.4, 0, -2.1)
+	worker_station = root.get_node_or_null(NodePath(MillRoute.STATION)) as Area3D
+	var start := MillRoute.START
 	worker_group.position = start.lerp(escort_target, 1.0 if _flag("mill_workers_rescued") else clampf(float(host.story_state.get_flag("mill_escort_progress", 0.0)), 0.0, 1.0))
+	if is_instance_valid(worker_station) and MillRoute.underway(host.story_state):
+		worker_station.position = worker_group.position + Vector3(0.35, 0, 0)
 	for index in range(2):
 		var worker = host._make_role_visual("blacksmith_tor" if index == 0 else "saga_nessa", "characters", Vector3.ONE)
 		if worker != null:
@@ -975,20 +1164,23 @@ func _build_workers(root: Node3D) -> void:
 	_label(worker_group, "MILL WORKERS\nStay nearby to lead them to clean air", Vector3(0.35, 2.05, 0))
 
 func _worker_motion(world_velocity: Vector3, delta: float = 0.016667) -> void:
-	if _flag("mill_workers_rescued") and _flag("ashwing_defeated"):
+	if _flag("mill_workers_rescued"):
 		return
 	if world_velocity.length_squared() > 0.001:
 		var wanted_yaw: float = atan2(-world_velocity.x, -world_velocity.z)
 		for body: Node3D in worker_bodies:
-			if is_instance_valid(body):
+			if MillYard.owns_motion(body):
 				body.global_rotation.y = lerp_angle(body.global_rotation.y, wanted_yaw, 1.0 - exp(-7.0 * delta))
 	for driver in worker_drivers:
-		if is_instance_valid(driver):
-			driver.set_distance_suspended(_flag("mill_workers_rescued"))
+		if is_instance_valid(driver) and MillYard.owns_motion(driver.character_root):
+			if driver.distance_suspended: driver.set_distance_suspended(false)
 			driver.set_locomotion_motion(world_velocity, true)
 
 func _refresh_carried_bundle() -> void:
-	var carried := _flag("cart_sack_carried") or _flag("relief_shares_carried") or _flag("community_route_load_carried") or _flag("open_road_load_carried")
+	var game: Node = host.coordinator if host is ZoneConstructionApi else host
+	if not is_instance_valid(game) or game.zone_root != get_parent() or not is_instance_valid(game.player): return
+	var carried := _flag("cart_sack_carried") or _flag("community_route_load_carried") or _flag("open_road_load_carried")
+	preload("res://scripts/views/greyfen_relief_carriers.gd").sync(game.player, game.story_state, carried)
 	var bundle = host.player.get_node_or_null("StoryWorkBundle")
 	if not carried:
 		if bundle != null:

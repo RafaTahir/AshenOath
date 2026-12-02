@@ -238,8 +238,9 @@ func _update_target_motion() -> void:
 func fire(request: Dictionary) -> void:
 	if not training_ready() or int(request.get("training_owner", 0)) != get_instance_id():
 		return
+	# Training arrows spend no inventory. Until this one lands the durable
+	# round remains at the last scored shot (including a resolved miss).
 	shots += 1
-	_store_meet()
 	pending_shots += 1
 	var projectile := TrainingArrow.new()
 	projectile.activity = self
@@ -255,9 +256,9 @@ func fire(request: Dictionary) -> void:
 	_update_readout()
 
 func shot_finished(collider: Object, point: Vector3) -> void:
-	if not running:
+	if not running or pending_shots == 0:
 		return
-	pending_shots = maxi(0, pending_shots - 1)
+	pending_shots -= 1
 	if is_instance_valid(collider) and int(collider.get_meta("range_owner", 0)) == get_instance_id():
 		var center: Vector3 = (collider as Node3D).global_position
 		var radius := Vector2(point.y - center.y, point.z - center.z).length()
@@ -267,7 +268,10 @@ func shot_finished(collider: Object, point: Vector3) -> void:
 		game.audio.play_event("light_hit", 0.02)
 		game.hud.toast("Ring hit: +%d" % points, 1.0)
 	_update_readout()
-	_store_meet()
+	if not meet_id.is_empty() and shots >= _shot_limit():
+		_finish()
+	else:
+		_store_meet()
 
 func _physics_process(delta: float) -> void:
 	if not running:
@@ -299,8 +303,10 @@ func _finish() -> void:
 		var id:=meet_id
 		var round_index:=meet_round
 		cancel()
+		game.story_state.begin_change()
 		game.story_state.set_flag("regional_range:"+id,{})
 		preload("res://scripts/regional_meet.gd").record_result(game,id,round_index,"win" if result>=[12,18,24][round_index] else "loss")
+		game.story_state.end_change()
 		return
 	var key := "lr_range_best_" + mode
 	game.story_state.begin_change()
@@ -328,7 +334,6 @@ func _finish() -> void:
 func cancel() -> void:
 	if not running:
 		return
-	_store_meet()
 	running = false
 	meet_id=""
 	if is_instance_valid(game) and is_instance_valid(game.player):
@@ -370,7 +375,7 @@ class TrainingArrow extends Node3D:
 		look_at(global_position + direction, Vector3.RIGHT if absf(direction.dot(Vector3.UP)) > 0.99 else Vector3.UP)
 
 	func _physics_process(delta: float) -> void:
-		if not is_instance_valid(activity) or not activity.running:
+		if is_queued_for_deletion() or not is_instance_valid(activity) or not activity.running:
 			queue_free()
 			return
 		age += delta

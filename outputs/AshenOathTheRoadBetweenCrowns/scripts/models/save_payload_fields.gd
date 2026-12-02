@@ -138,7 +138,7 @@ static func _sanitize_settings(state: Dictionary) -> Dictionary:
 		"touch_controls", "touch_look_sensitivity",
 		"invert_y", "master_volume", "subtitle_scale", "camera_shake", "reduced_motion",
 		"high_contrast", "control_preset", "difficulty", "pause_on_focus_loss", "music_volume", "sfx_volume", "voice_volume",
-		"subtitle_background_opacity", "subtitle_speaker_names", "flash_reduction", "targeting_assist", "block_mode", "sprint_mode", "text_locale",
+		"subtitle_background_opacity", "subtitle_speaker_names", "advance_cinematic_captions_manually", "tap_to_reel_when_fishing", "flash_reduction", "targeting_assist", "block_mode", "sprint_mode", "text_locale",
 	]
 	var result: Dictionary = {}
 	for key in allowed:
@@ -148,7 +148,7 @@ static func _sanitize_settings(state: Dictionary) -> Dictionary:
 		if key in ["gamepad_profiles", "custom_bindings"]:
 			if typeof(value) == TYPE_DICTIONARY:
 				result[key] = value.duplicate(true)
-		elif key in ["vsync", "fullscreen", "potato_mode", "invert_y", "gamepad_invert_x", "gamepad_invert_y", "gamepad_vibration", "reduced_motion", "high_contrast", "pause_on_focus_loss", "subtitle_speaker_names", "flash_reduction", "targeting_assist"]:
+		elif key in ["vsync", "fullscreen", "potato_mode", "invert_y", "gamepad_invert_x", "gamepad_invert_y", "gamepad_vibration", "reduced_motion", "high_contrast", "pause_on_focus_loss", "subtitle_speaker_names", "advance_cinematic_captions_manually", "tap_to_reel_when_fishing", "flash_reduction", "targeting_assist"]:
 			if typeof(value) == TYPE_BOOL:
 				result[key] = value
 		elif key in ["shadow_quality", "foliage_density", "visual_density", "target_fps"]:

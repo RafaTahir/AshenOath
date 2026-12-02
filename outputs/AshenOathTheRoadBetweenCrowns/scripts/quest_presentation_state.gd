@@ -152,7 +152,7 @@ func _build_objective_view_model() -> Dictionary:
 func get_navigation_view_model() -> Dictionary:
 	if _navigation_cache.is_empty():
 		_navigation_cache = get_objective_view_model()
-		_navigation_cache["nearby_work"] = StoryActivities.get_started_work(story_state, zone_id)
+		_navigation_cache["nearby_work"] = StoryActivities.get_started_work(story_state, zone_id, quest_manager)
 	return _navigation_cache.duplicate(true)
 
 func _presentation_quest_id() -> String:

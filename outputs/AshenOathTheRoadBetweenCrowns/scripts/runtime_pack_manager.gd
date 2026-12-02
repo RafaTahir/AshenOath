@@ -18,7 +18,7 @@ const DEPLOYMENT_POLICY_PATH := "res://data/deployment_policy.json"
 const MAX_RETRIES := 2
 const CHUNK_SIZE := 1024 * 1024
 const MAX_CONCURRENT_DOWNLOADS := 3
-const PREPARATION_TIMEOUT_MSEC := 120000
+const PackWait = preload("res://scripts/core/pack_preparation_wait.gd")
 # Greyfen's geometry and materials must mount before its covered preparation.
 # Campaign content remains independent of the first playable settlement.
 const STARTUP_PACK_IDS: Array[String] = ["base", "opening"]
@@ -384,6 +384,7 @@ func _queue_pack(id: String, priority: int = 100, cache_only: bool = false) -> b
 		requests[id]["cache_only"] = false
 		requests[id]["priority"] = priority
 		requests[id]["state"] = "queued" if OS.has_feature("web") else "verified"
+		requests[id]["progress"] = 0.0 if OS.has_feature("web") else 0.97
 		return true
 	var url := str(source_overrides.get(id, pack.get("url", ""))).strip_edges()
 	if url == "" and not has_embedded_content(id):
@@ -585,7 +586,6 @@ func _start_download(id: String) -> void:
 	_bootstrap_downloads.erase(id)
 	var request: Dictionary = requests.get(id, {})
 	# Embedded content belongs to the running root, never to an old disk pack.
-	# Ignore any stale base cache rather than mounting extra obsolete resources.
 	if has_embedded_content(id) and str(request.get("url", "")) == "":
 		_mark_embedded_ready(id)
 		return
@@ -600,7 +600,7 @@ func _start_download(id: String) -> void:
 			], true))
 		if joined:
 			request["state"] = "shell_loading"
-			request["started_msec"] = Time.get_ticks_msec()
+			request["transfer_wait"] = PackWait.new(PackWait.clock_msec())
 			requests[id] = request
 			active_downloads[id] = true
 			return
@@ -924,6 +924,11 @@ func _remove_file(path: String) -> void:
 		return
 	DirAccess.remove_absolute(path)
 
+func _observe_browser_transfer(id: String, metadata: Dictionary, now_msec: int) -> void:
+	var request: Dictionary = requests[id]
+	if request.transfer_wait.browser_stalled(request, metadata, _expected_bytes(id), now_msec):
+		_fail(id, "Pack download stopped making progress; retry this journey")
+
 func _process(delta: float) -> void:
 	shell_poll_elapsed += delta
 	# A verified background pack may be waiting for dialogue/combat to finish
@@ -943,7 +948,7 @@ func _process(delta: float) -> void:
 			elif state == "cached":
 				active_downloads.erase(id)
 				requests[id]["state"] = "cached" if bool(requests[id].get("cache_only",false)) else "queued"
-				requests[id]["progress"] = 1.0
+				requests[id]["progress"] = 1.0 if requests[id].state == "cached" else 0.0
 				pack_cached.emit(id, "http_cache")
 			elif state == "preloaded":
 				active_downloads.erase(id)
@@ -953,10 +958,7 @@ func _process(delta: float) -> void:
 				active_downloads.erase(id)
 				_fail(id, str(metadata.get("error", "Browser pack download failed; retry this journey")))
 			else:
-				requests[id]["progress"] = clampf(float(metadata.get("progress", 0.0)), 0.0, 0.99)
-			if get_state(id) == "shell_loading" and Time.get_ticks_msec() - int(requests[id].get("started_msec", 0)) > 120000:
-				cancel_request(id)
-				_fail(id, "Pack download timed out; retry this journey")
+				_observe_browser_transfer(id, metadata, PackWait.clock_msec())
 		_start_pending_downloads()
 	if active_downloads.is_empty():
 		return
@@ -968,9 +970,8 @@ func _process(delta: float) -> void:
 			continue
 		var total := downloader.get_body_size()
 		var downloaded := downloader.get_downloaded_bytes()
-		var progress := 0.0
-		if total > 0:
-			progress = clampf(float(downloaded) / float(total), 0.0, 0.9)
+		if total <= 0: total = _expected_bytes(id)
+		var progress := 0.9 * clampf(float(downloaded) / maxi(total, 1), 0.0, 1.0)
 		request["progress"] = progress
 		requests[id] = request
 		pack_progress.emit(id, progress)

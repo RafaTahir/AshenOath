@@ -12,6 +12,21 @@ var _positions: Dictionary = {}
 var _position_order: Array[String] = []
 var _returns: Array[Dictionary] = []
 
+static func read_bookmark(raw: Variant) -> Dictionary:
+	if not raw is Dictionary:
+		return {}
+	var id: Variant = raw.get("id")
+	var paragraph: Variant = raw.get("paragraph")
+	var fraction: Variant = raw.get("fraction")
+	if not id is String or not id.begins_with("evidence:") or id.length() <= 9 or id.length() > 256:
+		return {}
+	if typeof(paragraph) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(paragraph)) or paragraph != floorf(paragraph) or paragraph < 0 or paragraph > 65535:
+		return {}
+	if typeof(fraction) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(fraction)) or fraction < 0.0 or fraction > 1.0:
+		return {}
+	var anchor: Variant = raw.get("anchor", "")
+	return {"id": id, "paragraph": int(paragraph), "fraction": float(fraction), "anchor": anchor if anchor is String and anchor.length() == 32 else ""}
+
 func remember(position_key: String, state: Dictionary) -> void:
 	if position_key.is_empty():
 		return

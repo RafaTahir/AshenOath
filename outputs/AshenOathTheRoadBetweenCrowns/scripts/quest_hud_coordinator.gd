@@ -1,6 +1,7 @@
 class_name QuestHudCoordinator
 extends RefCounted
 
+const FirstLoad = preload("res://scripts/models/lantern_first_load.gd")
 const SectorManifest = preload("res://scripts/world_sector_manifest.gd")
 const RouteDistance = preload("res://scripts/core/route_distance.gd")
 const RouteCatalog = preload("res://scripts/story_route_catalog.gd")
@@ -16,6 +17,11 @@ var last_zone := ""
 var last_signature := ""
 var _dial_geometry_key := ""
 var _dial_geometry: Dictionary = {}
+var _route_steps: Dictionary = {}
+var _shift_target := ""
+var _shift_root_id := 0
+var _shift_refresh_at := 0
+var _shift_hours := ""
 
 func reset_navigation_dial(hud: Node) -> void:
 	_dial_geometry_key = ""
@@ -23,7 +29,7 @@ func reset_navigation_dial(hud: Node) -> void:
 	if is_instance_valid(hud) and hud.has_method("set_world_navigation"):
 		hud.call("set_world_navigation", {})
 
-func update_navigation_dial(hud: Node, player: Node3D, zone_id: String, candidates: Array, spatial_source: Node, zone_root: Node3D = null) -> void:
+func update_navigation_dial(hud: Node, player: Node3D, zone_id: String, candidates: Array, spatial_source: Node, zone_root: Node3D = null, game: Node = null) -> void:
 	if not is_instance_valid(hud) or not hud.has_method("set_world_navigation"):
 		return
 	if not is_instance_valid(player) or not player.is_inside_tree() or zone_id == "":
@@ -33,13 +39,16 @@ func update_navigation_dial(hud: Node, player: Node3D, zone_id: String, candidat
 	var forward: Vector3 = -player.global_basis.z
 	if is_instance_valid(zone_root):
 		forward = zone_root.global_basis.inverse() * forward
-	var snapshot: Dictionary = _navigation_dial_geometry(zone_id, spatial_source, zone_root).duplicate(true)
+	var snapshot: Dictionary = _navigation_dial_geometry(zone_id, spatial_source, zone_root).duplicate()
 	snapshot["zone_id"] = zone_id
 	snapshot["zone_label"] = RouteCatalog.zone_name(zone_id)
 	snapshot["player_xz"] = Vector2(local_position.x, local_position.z)
 	snapshot["player_forward"] = Vector2(forward.x, forward.z).normalized()
 	snapshot["radius_m"] = 22.0
-	snapshot["markers"] = _navigation_dial_markers(_view(), player, zone_id, candidates, zone_root)
+	var markers := _navigation_dial_markers(_view(), player, zone_id, candidates, zone_root)
+	if is_instance_valid(game) and is_instance_valid(zone_root) and not game.zone_transition_pending and not game.zone_load_request_pending:
+		_append_pinned_visit(markers, game, zone_root)
+	snapshot["markers"] = markers
 	hud.call("set_world_navigation", snapshot)
 
 func _navigation_dial_geometry(zone_id: String, spatial_source: Node, zone_root: Node3D) -> Dictionary:
@@ -47,13 +56,13 @@ func _navigation_dial_geometry(zone_id: String, spatial_source: Node, zone_root:
 		return {"bounds": Rect2(), "terrain": []}
 	var half_extents: Vector2 = spatial_source.get("half_extents")
 	var river_center: float = float(spatial_source.get("river_center"))
-	var bridges: Dictionary = spatial_source.get("bridges")
-	var exclusions: Array = spatial_source.get("exclusions")
-	var corridors: Array = spatial_source.get("reserved_corridors")
 	var root_id: int = zone_root.get_instance_id() if is_instance_valid(zone_root) else 0
 	var key: String = "%s:%d:%d:%s:%s:%d" % [zone_id, spatial_source.get_instance_id(), root_id, str(half_extents), str(river_center), int(spatial_source.get("data_revision"))]
 	if key == _dial_geometry_key:
 		return _dial_geometry
+	var bridges: Dictionary = spatial_source.get("bridges")
+	var exclusions: Array = spatial_source.get("exclusions")
+	var corridors: Array = spatial_source.get("reserved_corridors")
 	var bounds: Rect2 = Rect2(-half_extents, half_extents * 2.0)
 	var terrain: Array[Dictionary] = []
 	if half_extents.x > 0.0 and half_extents.y > 0.0:
@@ -87,6 +96,16 @@ func _navigation_dial_geometry(zone_id: String, spatial_source: Node, zone_root:
 		terrain.append({"kind": "obstacle", "points": _dial_rect_points(Rect2(Vector2(center.x, center.z) - half_size, half_size * 2.0))})
 	for edge: Dictionary in SectorManifest.connections(zone_id,story_state):
 		terrain.append({"kind": "road", "points": SectorManifest.connector_polygon(edge)})
+	# The dial moves over one published sector drawing. Roads and terrain
+	# stay fixed until the spatial service supplies a different revision.
+	for shape: Dictionary in terrain:
+		var points: PackedVector2Array = shape.points
+		if not points.is_empty():
+			var envelope := Rect2(points[0], Vector2.ZERO)
+			for point: Vector2 in points: envelope = envelope.expand(point)
+			shape["bounds_xz"] = envelope
+		shape.make_read_only()
+	terrain.make_read_only()
 	_dial_geometry_key = key
 	_dial_geometry = {"bounds": bounds, "terrain": terrain, "spatial_revision": key}
 	return _dial_geometry
@@ -100,6 +119,7 @@ func _navigation_dial_markers(view: Dictionary, player: Node3D, zone_id: String,
 		return markers
 	var destination: String = str(view.get("destination_zone", ""))
 	var selected: Node3D = null
+	var narrative_target := ""
 	var nearest: float = INF
 	var kind: String = "objective"
 	if destination == "" or destination == zone_id:
@@ -107,12 +127,15 @@ func _navigation_dial_markers(view: Dictionary, player: Node3D, zone_id: String,
 			return markers
 		var target_ids: Array = view.get("target_ids", [])
 		for candidate: Variant in candidates:
-			if not _dial_candidate_eligible(candidate, zone_root) or str(candidate.get("interaction_id")) not in target_ids:
-				continue
+			if not _dial_candidate_eligible(candidate, zone_root): continue
+			var id := str(candidate.get("interaction_id"))
+			var target := "saga_nera" if id == "saga_maren" and "saga_nera" in target_ids and candidate.get("interaction_type") == "dialogue" else id
+			if target not in target_ids: continue
 			var distance: float = candidate.global_position.distance_squared_to(player.global_position)
 			if distance < nearest:
 				nearest = distance
 				selected = candidate
+				narrative_target = target
 	else:
 		kind = "passage"
 		var local_position: Vector3 = zone_root.to_local(player.global_position) if is_instance_valid(zone_root) else player.global_position
@@ -130,7 +153,7 @@ func _navigation_dial_markers(view: Dictionary, player: Node3D, zone_id: String,
 			var target_zone: String = str(candidate.get("zone_target"))
 			if target_zone == "" or target_zone not in available:
 				continue
-			var steps: int = RouteDistance.steps_to(target_zone, destination, zone_id, quests, story_state)
+			var steps: int = _steps_from_exit(target_zone, destination, zone_id)
 			var distance: float = candidate.global_position.distance_squared_to(player.global_position)
 			if steps >= 0 and (steps < best_steps or (steps == best_steps and distance < nearest)):
 				best_steps = steps
@@ -139,8 +162,44 @@ func _navigation_dial_markers(view: Dictionary, player: Node3D, zone_id: String,
 	if not is_instance_valid(selected):
 		return markers
 	var position: Vector3 = zone_root.to_local(selected.global_position) if is_instance_valid(zone_root) else selected.global_position
-	markers.append({"id": str(selected.get("interaction_id")), "kind": kind, "position": Vector2(position.x, position.z), "label": str(selected.call("get_context_prompt"))})
+	markers.append({"id": str(selected.get("interaction_id")), "target_id": narrative_target, "kind": kind, "position": Vector2(position.x, position.z), "label": str(selected.call("get_context_prompt"))})
 	return markers
+
+func _append_pinned_visit(markers: Array[Dictionary], game: Node, root: Node3D) -> void:
+	var layer := root.get_node_or_null("StoryActivities/NovelScenes")
+	if layer == null or layer.refresh_queued: return
+	var entry: Dictionary = layer.pinned_entry
+	if entry.is_empty(): return
+	var zone := str(game.current_zone_id)
+	var view := {"destination_zone":entry.destination_zone, "pinpoint":true, "target_ids":entry.target_ids}
+	var visits := _navigation_dial_markers(view, game.player, zone, game.interaction_area_cache, root)
+	var subject := ""
+	if visits.is_empty():
+		if zone != entry.destination_zone or zone not in ["hearthward", "lantern_reach"] or entry.target_ids.size() != 1: return
+		if game.day_night == null or game.day_night.time_locked: return
+		var target := str(entry.target_ids[0])
+		var now := Time.get_ticks_msec()
+		if _shift_target != target or _shift_root_id != root.get_instance_id() or now >= _shift_refresh_at:
+			_shift_target = target
+			_shift_root_id = root.get_instance_id()
+			_shift_refresh_at = now + 1000
+			_shift_hours = _visit_shift_hours(game, target)
+		if _shift_hours.is_empty(): return
+		visits = _shelter_markers(game, zone, root)
+		if visits.is_empty(): return
+		subject = "Shelter bench · " + _shift_hours
+	else:
+		subject = str(entry.target_labels.get(visits[0].get("target_id", visits[0].id), entry.action)) if zone == entry.destination_zone else str(visits[0].label).trim_suffix(".")
+	var visit := visits[0]
+	var label := "%s · %s" % [entry.title, subject]
+	for marker: Dictionary in markers:
+		if marker.id == visit.id:
+			marker["also_pinned"] = true
+			marker["pinned_label"] = label
+			return
+	visit["pinned"] = true
+	visit["label"] = label
+	markers.append(visit)
 
 func _dial_candidate_eligible(candidate: Variant, zone_root: Node3D) -> bool:
 	if not _eligible(candidate):
@@ -149,10 +208,104 @@ func _dial_candidate_eligible(candidate: Variant, zone_root: Node3D) -> bool:
 		return false
 	return not is_instance_valid(zone_root) or zone_root.is_ancestor_of(candidate)
 
+## A journal bearing is a reading of the live dial at the player's feet.
+## It does not change the tracked objective.
+func bearing_to_journal_entry(game: Node, entry: Dictionary) -> String:
+	if not is_instance_valid(game) or not is_instance_valid(game.player) or not is_instance_valid(game.zone_root):
+		return ""
+	var zone := str(game.current_zone_id)
+	var destination := str(entry.get("destination_zone", ""))
+	var target_id := str(entry.get("target_id", ""))
+	var targets: Array = entry.get("target_ids", [])
+	if targets.is_empty() and not target_id.is_empty(): targets = [target_id]
+	if targets.is_empty() or destination.is_empty() or game.zone_transition_pending or game.zone_load_request_pending:
+		return ""
+	var root: Node3D = game.zone_root
+	var view := {"destination_zone": destination, "target_ids": targets, "pinpoint": true}
+	var markers := _navigation_dial_markers(view, game.player, zone, game.interaction_area_cache, root)
+	if markers.is_empty(): return off_shift_bearing(game, entry)
+	var point: Vector2 = markers[0].position
+	var local := root.to_local(game.player.global_position)
+	var here := Vector2(local.x, local.z)
+	if destination != zone:
+		return "%s. %s" % [str(markers[0].label).trim_suffix("."), _bearing_sentence("The next passage", point - here)]
+	var names: Dictionary = entry.get("target_labels", {})
+	var target := str(names.get(markers[0].get("target_id", markers[0].id), entry.get("target_label", "The destination")))
+	if zone == FirstLoad.ZONE and entry.get("id", "") == FirstLoad.ENTRY:
+		var approach := FirstLoad.footway_approach(str(markers[0].id), local)
+		if not approach.is_empty():
+			var offset: Vector2 = approach.point - here
+			var footway_step := "Follow the service footway to the %s bank." % approach.direction
+			return footway_step if offset.length() < 2.0 else _bearing_sentence("The service footway", offset) + " " + footway_step
+	var spatial = game.spatial_service
+	var there := Vector3(point.x, local.y, point.y)
+	if is_instance_valid(spatial) and spatial.zone_id == zone and spatial.bank_for(local) != spatial.bank_for(there):
+		var bridge: Dictionary = spatial.nearest_bridge(local, there)
+		if bridge.is_empty(): return target + " is on the opposite bank."
+		var north_bank: bool = spatial.bank_for(there) < 0
+		var crossing := "Cross to the %s bank." % ("north" if north_bank else "south")
+		var landing: Vector3 = bridge.bank_a if spatial.bank_for(bridge.bank_a) == spatial.bank_for(local) else bridge.bank_b
+		var to_landing := Vector2(landing.x, landing.z) - here
+		if spatial.is_on_bridge(local) or to_landing.length() < 2.0:
+			return crossing
+		return _bearing_sentence("The bridge", to_landing) + " " + crossing
+	return _bearing_sentence(target, point - here)
+
+func off_shift_bearing(game: Node, entry: Dictionary) -> String:
+	var zone := str(game.current_zone_id)
+	if zone not in ["hearthward", "lantern_reach"] or entry.get("destination_zone", "") != zone: return ""
+	var targets: Array = entry.get("target_ids", [])
+	if targets.size() != 1 or not is_instance_valid(game.player) or not is_instance_valid(game.zone_root): return ""
+	var hours := _visit_shift_hours(game, str(targets[0]))
+	if hours.is_empty() or game.day_night.time_locked: return hours
+	var root := game.zone_root as Node3D
+	var benches := _shelter_markers(game, zone, root)
+	if benches.is_empty(): return hours
+	var local := root.to_local(game.player.global_position)
+	var to_bench: Vector2 = benches[0].position - Vector2(local.x, local.z)
+	return hours + " " + _bearing_sentence("The shelter bench where you can wait", to_bench)
+
+func _shelter_markers(game: Node, zone: String, root: Node3D) -> Array[Dictionary]:
+	var rest_id := "rest_hearthward" if zone == "hearthward" else "rest_lantern"
+	var view := {"destination_zone":zone, "target_ids":[rest_id], "pinpoint":true}
+	return _navigation_dial_markers(view, game.player, zone, game.interaction_area_cache, root)
+
+func _visit_shift_hours(game: Node, target: String) -> String:
+	var shifts = load("res://scripts/views/novel/community_conversation.gd")
+	if shifts == null: return ""
+	var next: Dictionary = shifts.next_visit_shift(game, target)
+	return str(next.get("hours", ""))
+
+static func _bearing_sentence(subject: String, offset: Vector2) -> String:
+	if offset.length() < 2.0:
+		return subject + " is within a few steps."
+	var directions := ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"]
+	var octant := posmod(roundi(atan2(offset.x, -offset.y) / (PI / 4.0)), 8)
+	return "%s is about %d m %s of you." % [subject, roundi(offset.length()), directions[octant]]
+
 func configure(view_source: Node, quest_manager: Node, state: Node = null) -> void:
+	for source: Node in [quests, story_state]:
+		if is_instance_valid(source) and source.has_signal("changed") and source.is_connected("changed", _forget_routes):
+			source.disconnect("changed", _forget_routes)
 	presentation = view_source
 	quests = quest_manager
 	story_state = state
+	_forget_routes()
+	for source: Node in [quests, story_state]:
+		if is_instance_valid(source) and source.has_signal("changed") and not source.is_connected("changed", _forget_routes):
+			source.connect("changed", _forget_routes)
+
+func _forget_routes() -> void:
+	_route_steps.clear()
+	_shift_refresh_at = 0
+
+## Only sector-to-sector distances survive a HUD tick. Gate eligibility, the
+## player's position and the nearest actual entrance are read from the world.
+func _steps_from_exit(neighbor: String, destination: String, current: String) -> int:
+	var key := current + "|" + neighbor + "|" + destination
+	if not _route_steps.has(key):
+		_route_steps[key] = RouteDistance.steps_to(neighbor, destination, current, quests, story_state)
+	return int(_route_steps[key])
 
 func _physical_connection(zone_id: String, destination: String, position: Vector3) -> Dictionary:
 	var best: Dictionary = {}
@@ -161,7 +314,7 @@ func _physical_connection(zone_id: String, destination: String, position: Vector
 	for edge: Dictionary in SectorManifest.connections(zone_id,story_state):
 		if not SectorManifest.edge_available(edge, quests, story_state):
 			continue
-		var steps := RouteDistance.steps_to(str(edge.target), destination, zone_id, quests, story_state)
+		var steps := _steps_from_exit(str(edge.target), destination, zone_id)
 		if steps < 0:
 			continue
 		var distance := position.distance_squared_to(SectorManifest.connector_points(edge)[0])
@@ -259,7 +412,7 @@ func build_navigation_model(player: Node3D, zone_id: String, candidates: Array) 
 				break
 	return {
 		"primary":primary, "action":action, "scope":scope, "quest_title":str(view.get("quest_title", "")),
-		"destination": destination_name, "next_zone": next_zone,
+		"destination": destination_name, "destination_zone":destination, "next_zone": next_zone,
 		"landmark": str(SectorManifest.road_landmark(zone_id, next_zone).get("name", "")) if next_zone != "" else "",
 		"distance_m":-1 if distant else objective_distance(view, player, candidates),
 		"route_hint":route_hint, "route_short":route_short, "purpose":str(view.get("purpose", "")),
@@ -329,7 +482,7 @@ func _next_exit_guidance(zone_id: String, destination: String, candidates: Array
 		var target: String = str(candidate.get("zone_target"))
 		if target == "" or target not in available:
 			continue
-		var steps: int = preload("res://scripts/core/route_distance.gd").steps_to(target, destination, zone_id, quests, story_state)
+		var steps: int = _steps_from_exit(target, destination, zone_id)
 		var distance: float = candidate.global_position.distance_squared_to(position)
 		if steps >= 0 and (steps < best_steps or (steps == best_steps and distance < best_distance)):
 			best_steps = steps

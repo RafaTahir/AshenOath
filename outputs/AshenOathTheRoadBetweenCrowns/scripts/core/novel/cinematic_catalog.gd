@@ -2,7 +2,7 @@ extends RefCounted
 
 ## Providers describe the shot for a deliberate action and its recorded result.
 const SIGNATURE := ["willow_frame", "tor_wrist", "omitted_return", "old_gate_memory"]
-const SHORT := ["two_doors", "loaned_bell", "tally_house", "rook_schedule", "culvert", "seals", "pear_and_broth", "grain_lane", "open_road_ferry", "spring_witness", "spring_mercy", "spring_duty", "spring_ash", "spring_concord", "spring_open_road"]
+const SHORT := ["coast_money", "wooden_spoon", "kitchen_water", "cold_hands", "jem_crumbs", "counterpart", "weekly_count", "north_drain", "workers_count", "above_the_flour", "mira_basin", "gate_hub", "alarm_test", "first_tenant", "under_the_bracket", "elna_ring", "twenty_nine", "short_track", "bracken_brick", "graves_in_spring", "two_doors", "loaned_bell", "bell_return", "tally_house", "freight_sill", "levy_inventory", "rook_schedule", "culvert", "vale_splinter", "seals", "pear_and_broth", "grain_lane", "dry_floor", "open_road_ferry", "spring_witness", "spring_mercy", "spring_duty", "spring_ash", "spring_concord", "spring_open_road"]
 const SIGNATURE_PATH := "res://scripts/views/novel/cinematic_signature_scenes.gd"
 const SHORT_PATH := "res://scripts/views/novel/cinematic_short_scenes.gd"
 
@@ -13,7 +13,8 @@ static func resolve(scene_id: String, beat_index: int, phase: String, state: Nod
 	if phase not in ["before", "after"] or beat_index < 0 or not is_instance_valid(state):
 		return {}
 	if state.get_flag("novel_edition", 0) != 1 or (scene_id not in SIGNATURE and scene_id not in SHORT): return {}
-	if scene_id not in SIGNATURE and phase == "before": return {}
+	if scene_id not in SIGNATURE and phase == "before":
+		if beat_index != 1 or scene_id not in ["levy_inventory", "weekly_count"]: return {}
 	if scene_id != "open_road_ferry":
 		var expected := beat_index + (1 if phase == "after" else 0)
 		if int(state.get_flag("novel_step_" + scene_id, 0)) != expected: return {}

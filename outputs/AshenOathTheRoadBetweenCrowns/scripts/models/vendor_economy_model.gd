@@ -211,7 +211,7 @@ func sell_quote(vendor_id: String, item_id: String, quantity: int) -> Dictionary
 		return _failure(result, "Keep at least %d %s for the road; this allowance may be exhausted." % [reserve, _name(item_id)])
 	if int(_inventory.coin) > 2147480000 - total:
 		return _failure(result, "Your purse cannot hold this exchange.")
-	result.merge({"ok": true, "message": "Sell %d %s for %d coin; keep %d. This is a supply exchange, not a quest handover." % [amount, _name(item_id), total, count - amount]}, true)
+	result.merge({"ok": true, "after": count - amount, "message": "Sell %d %s for %d coin; keep %d. This is a supply exchange, not a quest handover." % [amount, _name(item_id), total, count - amount]}, true)
 	return result
 
 func sell(vendor_id: String, item_id: String, quantity: int) -> Dictionary:
@@ -226,7 +226,7 @@ func sell(vendor_id: String, item_id: String, quantity: int) -> Dictionary:
 		allowance.remaining = int(allowance.remaining) - int(current.quantity)
 		_vendors["fish_allowance"] = allowance
 	return {"ok": true, "operation": "sell", "item_id": item_id, "quantity": int(current.quantity),
-		"message": "Sold %s x%d for %d coin. You have %d coin." % [_name(item_id), int(current.quantity), int(current.total_price), int(_inventory.coin)],
+		"message": "Sold %s x%d for %d coin. You carry %d and have %d coin." % [_name(item_id), int(current.quantity), int(current.total_price), int(current.after), int(_inventory.coin)],
 		"received": {"coin": int(current.total_price)}}
 
 func list_surplus(vendor_id: String) -> Array[Dictionary]:
@@ -240,16 +240,18 @@ func list_surplus(vendor_id: String) -> Array[Dictionary]:
 func presentation(vendor_id: String, selected_id: String) -> Dictionary:
 	var entries: Array[Dictionary] = []
 	for entry: Dictionary in list_stock(vendor_id, true):
-		entries.append({"id": str(entry.item_id), "title": _name(str(entry.item_id))})
+		entries.append({"id": str(entry.item_id), "title": _name(str(entry.item_id)), "unlocked": bool(entry.unlocked)})
 	if vendor_id in ["tor_forge", "mira_apothecary"]:
 		entries.append({"id": "__emergency_arrows__" if vendor_id == "tor_forge" else "__emergency_healing__",
 			"title": "Emergency arrows" if vendor_id == "tor_forge" else "Emergency medicine"})
-	var valid_selection: bool = false
+	var offer: Dictionary = {}
 	for entry: Dictionary in entries:
-		valid_selection = valid_selection or entry.id == selected_id
-	if not valid_selection:
+		var single := quote(vendor_id, str(entry.id), 1)
+		entry["terms"] = _selection_terms(single) if bool(entry.get("unlocked", true)) else "Locked"
+		if entry.id == selected_id: offer = single
+	if offer.is_empty():
 		selected_id = str(entries[0].id) if not entries.is_empty() else ""
-	var offer: Dictionary = quote(vendor_id, selected_id, 1)
+		offer = quote(vendor_id, selected_id, 1)
 	var label: String = "Buy %d · %d coin" % [int(offer.quantity), int(offer.total_price)]
 	if selected_id.begins_with("__emergency"):
 		label = "Claim emergency reserve"
@@ -257,7 +259,23 @@ func presentation(vendor_id: String, selected_id: String) -> Dictionary:
 		label = "Fit · %d coin" % int(offer.total_price)
 	if not bool(offer.ok):
 		label = "Already fitted" if bool(offer.get("upgrade", false)) and int(offer.owned) > 0 else "Unavailable"
-	var five: Dictionary = quote(vendor_id, selected_id, 5)
-	var bundle: bool = not selected_id.begins_with("__emergency") and not bool(offer.get("upgrade", false)) and bool(five.ok) and int(five.quantity) == 5
+	var bundle := _largest_bundle(vendor_id, selected_id, offer)
 	return {"entries": entries, "selected_id": selected_id, "quote": offer, "purchase_label": label,
-		"bundle": bundle, "bundle_price": int(five.total_price), "surplus": list_surplus(vendor_id)}
+		"bundle": not bundle.is_empty(), "bundle_quantity": int(bundle.get("quantity", 0)),
+		"bundle_price": int(bundle.get("total_price", 0)), "surplus": list_surplus(vendor_id)}
+
+func _largest_bundle(vendor_id: String, item_id: String, single: Dictionary) -> Dictionary:
+	if not bool(single.ok) or single.has("request_id") or bool(single.get("upgrade", false)):
+		return {}
+	for amount in range(5, 1, -1):
+		var offer := quote(vendor_id, item_id, amount)
+		if bool(offer.ok):
+			return offer if int(offer.quantity) >= 2 else {}
+	return {}
+
+func _selection_terms(offer: Dictionary) -> String:
+	if offer.has("request_id"): return "Free" if bool(offer.ok) else "Unavailable"
+	if bool(offer.ok): return "%d coin" % int(offer.unit_price)
+	if int(offer.owned) >= int(offer.cap): return "Already fitted" if bool(offer.get("upgrade", false)) else "At capacity"
+	if int(offer.stock_remaining) == 0: return "Sold out"
+	return "%d coin · need %d more" % [int(offer.unit_price), int(offer.total_price) - int(offer.coin_after)]

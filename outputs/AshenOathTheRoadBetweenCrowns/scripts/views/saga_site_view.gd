@@ -101,6 +101,8 @@ func refresh() -> void:
 					_activities.write_tag(clue, "saga_early_clue", true)
 		if _activities.host.quests.is_completed(id):
 			var aftermath_site: Variant = "arrivals" if id == "side_escort_06" else str(quest.site)
+			if id == "saga_roa_q05":
+				aftermath_site = "supply"
 			var completed: Variant = _activities._point(id + ":after", "Read " + str(quest.title) + " - " + _activities._outcome_name(id), aftermath_site, "aftermath")
 			if completed != null:
 				_activities._dress_aftermath(completed, id)
@@ -165,6 +167,10 @@ func refresh() -> void:
 				if id == "side_escort_01" and str(step[0]) == "steady_arrival" and part < 2:
 					area.position = _activities._site_position(_activities.Catalog.part_site(id, step, part, _activities.host.story_state), id + ":" + objective)
 					if old_prop != null: old_prop.visible = false
+				if id == "saga_roa_q05" and objective == "open_lane":
+					var lane_anchor := "Lane/BeamWork" if part == 0 else "Lane/BoardWork"
+					var road_work: Node3D = _activities._assemblies[id]
+					area.global_position = (road_work.get_node(lane_anchor) as Node3D).global_position
 				if id == "saga_wyc_q05":
 					if old_prop != null: old_prop.visible = false
 					var anchor_name: Variant = "PotWorkAnchor" if objective == "place_clean_pots" else "GateWorkAnchor"
@@ -230,7 +236,7 @@ func _point(id: String, prompt: String, site: String, kind: String) -> Node3D:
 		label.pixel_size = 0.003
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		point.add_child(label)
-		if kind != "person":
+		if kind != "person" and id not in ["saga_roa_q05:open_lane", "saga_roa_q05:make_handover", "saga_roa_q05:after"]:
 			if not id.contains(":inspect:") or not _activities.WorkPresentation.clue_visual(_activities.host, point, prompt):
 				_activities._add_work_prop(point, kind)
 		if id.contains(":inspect:") and (prompt.to_lower().contains("track") or prompt.to_lower().contains("hoofprint") or prompt.to_lower().contains("scar")):
@@ -242,6 +248,11 @@ func _point(id: String, prompt: String, site: String, kind: String) -> Node3D:
 	return point
 
 func _site_position(site: String, id: String) -> Vector3:
+	# A returning reader and an escort arriving at the tray use the same walkable spot.
+	if id == "saga_roa_q05:after" and site == "supply":
+		id = "saga_roa_q05_escort_leg_0"
+	elif id == "saga_roa_q05:open_lane" and site == "lane":
+		id = "saga_roa_q05_escort_destination"
 	var key: Variant = site + ":" + id
 	if _activities._site_positions.has(key):
 		return _activities._site_positions[key]
@@ -360,6 +371,9 @@ func _secret_available(secret: Array) -> bool:
 
 func _dress_aftermath(area: Node3D, id: String) -> void:
 	_activities._ensure_assembly(id)
+	if id == "saga_roa_q05":
+		var workplace: Node3D = _activities._assemblies[id]
+		area.global_position = (workplace.get_node("Supply/TrayApproach") as Node3D).global_position
 	var old_prop: Variant = area.get_node_or_null("WorkProp")
 	if old_prop != null:
 		old_prop.visible = false
@@ -369,17 +383,27 @@ func _ensure_assembly(id: String) -> void:
 	var complete: bool = _activities.host.quests.is_completed(id)
 	var outcome: Variant = str(_activities.host.story_state.get_flag(id + "_outcome", ""))
 	if is_instance_valid(assembly) and str(_activities.read_tag(assembly, "recorded_outcome", "")) != outcome:
-		assembly.get_parent().queue_free()
-		assembly = null
+		if id == "saga_roa_q05":
+			# Both plans reuse the same beam and ledger. Only the board's wording changes.
+			_activities.write_tag(assembly, "recorded_outcome", outcome)
+		else:
+			assembly.get_parent().queue_free()
+			assembly = null
 	if not is_instance_valid(assembly):
 		var anchor: Variant = Node3D.new()
 		anchor.name = id + "_workplace"
 		var site: Variant = str(_activities.Catalog.PRESENTATION_SITES.get(id, _activities.Catalog.quest_row(id,_activities.host.story_state).site))
 		if id == "side_escort_06" and _activities.zone == "greyfen":
 			site = "arrivals"
-		anchor.position = _activities._site_position(site, id + "_workplace")
+		if id == "saga_roa_q05":
+			anchor.position = _activities._site_position("lane", id + "_escort_destination")
+		else:
+			anchor.position = _activities._site_position(site, id + "_workplace")
 		_activities.add_child(anchor)
 		assembly = _activities.WorkPresentation.build(_activities.host, anchor, id, complete, outcome)
+		if id == "saga_roa_q05":
+			var supply_position: Vector3 = _activities._site_position("supply", id + "_escort_leg_0")
+			(assembly.get_node("Supply") as Node3D).global_position = _activities.to_global(supply_position)
 		_activities._assemblies[id] = assembly
 	_activities.WorkPresentation.sync_progress(assembly, _activities.host, id)
 	if id == "side_escort_03":

@@ -4,10 +4,11 @@
     {
       "id": "opening_water", "title": "A cup within reach", "zone": "greyfen",
       "body": "Anwen keeps water for an injured traveler behind the screen beside her.",
-      "known_any": [{"flag": "opening_cup_carried", "value": true}, {"flag": "opening_cup_delivered", "value": true}],
+      "known_any": [{"flag": "opening_cup_carried", "value": true}, {"flag": "opening_cup_delivered", "value": true}, {"flag": "opening_cup_returned", "value": true}],
       "stages": [
         {"gate": {"flag": "opening_cup_delivered", "value": true}, "status": "completed", "body": "Kael left the water within reach. The traveler was hurt in a fall on the south road; this was a small act of care, not evidence about the missing cart."},
-        {"gate": {"flag": "opening_cup_carried", "value": true}, "status": "open", "body": "Leave the cup on the linen-covered tray beside Anwen's privacy screen in Greyfen."}
+        {"gate": {"flag": "opening_cup_returned", "value": true}, "status": "recorded", "body": "Kael returned the cup to the linen-covered tray at Greyfen’s north shrine."},
+        {"gate": {"flag": "opening_cup_carried", "value": true}, "status": "open", "body": "The cup goes on the linen-covered tray at Greyfen’s north shrine."}
       ]
     },
     {
@@ -15,7 +16,7 @@
       "body": "Oren left his coat with Anwen because the sun was out.",
       "known_any": [{"flag": "opening_coat_sheltered", "value": true}],
       "stages": [
-        {"gate": {"flag": "opening_coat_sheltered", "value": true}, "status": "completed", "body": "Kael folded Oren's coat beneath the shelf. The child mended its torn cuff himself after Anwen threaded the needle. The coat remains on her bench, waiting for him."}
+        {"gate": {"flag": "opening_coat_sheltered", "value": true}, "status": "completed", "body": "Kael folded Oren’s coat beneath the shelf. Anwen threaded the needle. Oren sewed the three crooked red stitches in the cuff himself."}
       ]
     },
     {
@@ -50,9 +51,9 @@
     {
       "id": "mill_workers", "title": "The mill workers' way out", "zone": "old_mill",
       "body": "The workers' exit is known. Whether they reached safety has not been recorded.",
-      "known_any": [{"flag": "mill_escape_route_open", "value": true}, {"flag": "mill_escort_started", "value": true}, {"flag": "mill_workers_rescued", "value": true}],
+      "known_any": [{"flag": "mill_escape_route_open", "value": true}, {"flag": "mill_escort_started", "value": true}, {"any": [{"evidence": "mill_worker_account"}, {"flag": "mill_workers_rescued", "value": true}, {"quest": "main_ash_at_the_mill", "objective": "escort_mill_workers", "include_saved_receipt": true}]}],
       "stages": [
-        {"gate": {"flag": "mill_workers_rescued", "value": true}, "status": "completed", "body": "Completed: both workers reached clean air in the south yard. They can bring their wage accounts to Greyfen themselves."},
+        {"gate": {"any": [{"evidence": "mill_worker_account"}, {"flag": "mill_workers_rescued", "value": true}, {"quest": "main_ash_at_the_mill", "objective": "escort_mill_workers", "include_saved_receipt": true}]}, "status": "completed", "body": "Both workers reached clean air in the south yard.", "receipt": {"entry_id": "evidence:mill_worker_account", "label": "Read the workers’ arrival record"}},
         {"gate": {"flag": "mill_escort_started", "value": true}, "status": "open", "body": "Under way: lead the workers through the cleared channel toward the south yard. Stay within a few paces; they stop when left behind."},
         {"gate": {"flag": "mill_escape_route_open", "value": true}, "status": "open", "body": "The sluice has cleared a route. Call the workers into the channel and stay with them until they reach clean air."}
       ]
@@ -60,7 +61,7 @@
     {
       "id": "mill_records", "title": "The workers' wage chest", "zone": "old_mill",
       "known_any": [{"flag": "mill_records_saved", "value": true}],
-      "stages": [{"gate": {"flag": "mill_records_saved", "value": true}, "status": "completed", "body": "Preserved: the wage chest is above the floodline. The workers' shares can be proved regardless of the mill's operational future."}]
+      "stages": [{"gate": {"flag": "mill_records_saved", "value": true}, "status": "completed", "body": "The wage chest is above the floodline. Its pages preserve the workers’ shares.", "receipt": {"entry_id": "evidence:mill_worker_account", "label": "Read about the saved wage chest"}}]
     },
     {
       "id": "mill_damage", "title": "What the mill encounter left behind", "zone": "old_mill",
@@ -73,7 +74,7 @@
     {
       "id": "mill_smoke", "title": "Care after the smoke", "zone": "old_mill",
       "known_any": [{"flag": "mill_smoke_exposure", "min": 3}],
-      "stages": [{"gate": {"flag": "mill_smoke_exposure", "min": 3}, "status": "recorded", "body": "Recorded consequence: workers breathed too much smoke and need care. Reaching the yard does not make the exposure harmless."}]
+      "stages": [{"gate": {"flag": "mill_smoke_exposure", "min": 3}, "status": "recorded", "body": "The workers breathed enough smoke to need care.", "receipt": {"entry_id": "evidence:mill_worker_account", "label": "Read the smoke account"}}]
     },
     {
       "id": "root_record", "title": "The name-board in the roots", "zone": "deep_wood",

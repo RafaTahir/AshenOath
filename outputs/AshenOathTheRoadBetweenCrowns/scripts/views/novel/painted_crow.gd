@@ -26,7 +26,9 @@ var stage: Node3D
 var token: Node3D
 var setting: Node3D
 var daylight: DirectionalLight3D
+var card_header: HBoxContainer
 var title: Label
+var earlier: Button
 var subtitle: Label
 var next: Button
 var skip: Button
@@ -38,6 +40,8 @@ var display_revision := -1
 var window_size := Vector2i.ZERO
 var previous_mouse: int
 var cursor := 0
+# A negative index displays the journey’s furthest reached card.
+var reread_card := -1
 var done := false
 
 static func present(host: Node) -> bool:
@@ -76,25 +80,34 @@ func begin() -> void:
 	_make_stage()
 	reader = ScrollContainer.new()
 	reader.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	reader.follow_focus = true
 	reader.add_theme_stylebox_override("panel", backdrop)
 	shade.add_child(reader)
 	words = VBoxContainer.new()
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	reader.add_child(words)
+	card_header = HBoxContainer.new()
+	words.add_child(card_header)
 	title = Label.new()
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.add_child(title)
+	card_header.add_child(title)
 	subtitle = Label.new()
 	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	words.add_child(subtitle)
+	earlier = Button.new()
+	earlier.text = "Earlier"
+	earlier.accessibility_name = "Read the previous card"
+	earlier.tooltip_text = earlier.accessibility_name
+	earlier.pressed.connect(_read_earlier)
 	next = Button.new()
 	next.pressed.connect(_advance)
 	skip = Button.new()
 	skip.text = "Continue to Greyfen"
 	skip.pressed.connect(_close.bind(true))
-	for button: Button in [next, skip]:
+	for button: Button in [earlier, next, skip]:
 		# Keep the native accessible name while allowing the visible verb to wrap
 		# independently of the previous card's width and minimum button height.
 		button.clip_text = true
@@ -111,13 +124,13 @@ func begin() -> void:
 		label.add_theme_constant_override("line_spacing", 0)
 		Style.dialogue_choice(button, true)
 		game.hud._hide_native_button_text(button)
-		shade.add_child(button)
-	next.focus_neighbor_right = next.get_path_to(skip)
-	skip.focus_neighbor_left = skip.get_path_to(next)
-	next.focus_next = next.get_path_to(skip)
-	skip.focus_next = skip.get_path_to(next)
+		if button == earlier:
+			card_header.add_child(button)
+		else:
+			shade.add_child(button)
 	cursor = clampi(int(game.story_state.get_flag("novel_prologue_cursor",0)),0,CAPTIONS.size()-1)
 	_show_frame()
+	_record_current_card()
 	next.grab_focus()
 	image.resized.connect(_redraw)
 	get_viewport().size_changed.connect(_reflow)
@@ -154,11 +167,17 @@ func _reflow() -> void:
 	subtitle.add_theme_font_size_override("font_size", int(metrics.fonts.body))
 	for label: Label in [title, subtitle]:
 		label.add_theme_constant_override("line_spacing", 0)
-	for button: Button in [next, skip]:
+	card_header.add_theme_constant_override("separation", roundi(gap))
+	for button: Button in [earlier, next, skip]:
 		var label: Label = button.get_node("Verb")
 		label.text = button.text
 		label.add_theme_font_size_override("font_size", int(metrics.fonts.button))
 		button.add_theme_font_size_override("font_size", int(metrics.fonts.button))
+	if earlier.visible:
+		var label: Label = earlier.get_node("Verb")
+		var width := ceilf(label.get_theme_font("font").get_string_size(earlier.text, HORIZONTAL_ALIGNMENT_CENTER, -1, int(metrics.fonts.button)).x + label.offset_left - label.offset_right)
+		width = maxf(width, float(metrics.button_min_height))
+		earlier.custom_minimum_size = Vector2(width, _button_height(earlier, width, metrics))
 	image.position = safe.position
 	var usable: Vector2 = metrics.display_usable_size
 	if metrics.short_display and usable.x >= 460.0 and usable.y >= 245.0:
@@ -182,7 +201,13 @@ func _reflow() -> void:
 	var text_height := gap * 3.0
 	for label: Label in [title, subtitle]:
 		var font := label.get_theme_font("font")
-		text_height += ceilf(font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_CENTER, text_width, label.get_theme_font_size("font_size")).y)
+		var line_width := text_width
+		if label == title and earlier.visible:
+			line_width = maxf(1.0, text_width - earlier.custom_minimum_size.x - gap)
+		var height := ceilf(font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_CENTER, line_width, label.get_theme_font_size("font_size")).y)
+		if label == title and earlier.visible:
+			height = maxf(height, earlier.custom_minimum_size.y)
+		text_height += height
 	# Keep the crow in frame and both actions reachable on letterboxed phones.
 	# Text that needs more room scrolls at the player's chosen size.
 	var reader_height := minf(text_height, maxf(1.0, button_top - safe.position.y - safe.size.y * 0.23 - 2.0 * gap))
@@ -222,7 +247,7 @@ func _input(event: InputEvent) -> void:
 	if done or not is_instance_valid(reader) or game.input_router.get_context() != "dialogue": return
 	if event is InputEventJoypadButton and event.is_action_pressed("ui_accept"):
 		var focused := get_viewport().gui_get_focus_owner() as Button
-		if focused in [next, skip]:
+		if focused in [earlier, next, skip] and focused.is_visible_in_tree() and not focused.disabled:
 			get_viewport().set_input_as_handled()
 			if game.input_router.accept_event(event, &"ui_accept", "dialogue"): focused.pressed.emit()
 		return
@@ -259,7 +284,8 @@ func _show_frame() -> void:
 		stage.remove_child(setting)
 		setting.queue_free()
 	token = null
-	var shot: Dictionary = SHOTS[cursor]
+	var card := cursor if reread_card < 0 else reread_card
+	var shot: Dictionary = SHOTS[card]
 	var scene := load(SCENERY + shot.setting + ".tscn") as PackedScene
 	if scene != null:
 		setting = scene.instantiate() as Node3D
@@ -270,19 +296,51 @@ func _show_frame() -> void:
 		daylight.directional_shadow_max_distance = maxf(0.55, 2.5 * camera.global_position.distance_to(seat.global_position))
 		daylight.light_color = shot.light
 		daylight.light_energy = shot.energy
-		_place_token(seat, shot.form)
-		if cursor == 0 and is_instance_valid(token):
+		_place_token(seat, shot.form, card)
+		if card == 0 and is_instance_valid(token):
 			preload("res://scripts/views/novel/crow_eye_composition.gd").frame(camera, token.global_transform)
 	else:
 		push_error("Missing prologue setting: " + shot.setting)
-	title.text = CAPTIONS[cursor][0]
-	subtitle.text = CAPTIONS[cursor][1]
-	next.text = VERBS[cursor]
+	title.text = "%d/%d · %s" % [card + 1, CAPTIONS.size(), CAPTIONS[card][0]]
+	title.accessibility_name = "Card %d of %d. %s" % [card + 1, CAPTIONS.size(), CAPTIONS[card][0]]
+	subtitle.text = CAPTIONS[card][1]
+	next.text = "Return to card %d" % (cursor + 1) if reread_card >= 0 else VERBS[cursor]
+	var previously_focused := earlier.has_focus()
+	earlier.visible = cursor > 0
+	earlier.disabled = card == 0
+	var actions: Array[Button] = [next, skip]
+	if earlier.visible and not earlier.disabled: actions.push_front(earlier)
+	for i in actions.size():
+		var button := actions[i]
+		var left := button.get_path_to(actions[posmod(i - 1, actions.size())])
+		var right := button.get_path_to(actions[(i + 1) % actions.size()])
+		button.focus_neighbor_left = left
+		button.focus_previous = left
+		button.focus_neighbor_right = right
+		button.focus_next = right
+	if previously_focused and earlier.disabled: next.grab_focus()
 	reader.scroll_vertical = 0
 	_reflow()
 	_redraw()
 
-func _place_token(seat: Marker3D, form: String) -> void:
+func _record_current_card() -> void:
+	if not is_instance_valid(game.hud) or not game.hud.has_method("record_scene_caption"): return
+	var source_id := "scene:painted_crow:%d" % cursor
+	# Continue can reopen the same card after other text was recorded.
+	var history = game.hud.get("text_history")
+	if history != null:
+		for entry: Dictionary in history.entries:
+			if entry.get("kind") == "scene" and entry.get("source_id") == source_id: return
+	game.hud.record_scene_caption("Sella’s memory · " + str(CAPTIONS[cursor][0]), str(CAPTIONS[cursor][1]), source_id)
+
+func _read_earlier() -> void:
+	if done: return
+	var card := cursor if reread_card < 0 else reread_card
+	if card == 0: return
+	reread_card = card - 1
+	_show_frame()
+
+func _place_token(seat: Marker3D, form: String, card: int) -> void:
 	var path := CROW + form + ".tscn"
 	var scene := load(path) as PackedScene
 	if scene == null:
@@ -291,14 +349,18 @@ func _place_token(seat: Marker3D, form: String) -> void:
 	token = scene.instantiate() as Node3D
 	seat.add_child(token)
 	# The original mesh faces +Z. Lay its actual back on the authored seat.
-	var body: MeshInstance3D = token.get_node("FoldedGreyCloth" if cursor == 3 else "Token")
+	var body: MeshInstance3D = token.get_node("FoldedGreyCloth" if card == 3 else "Token")
 	token.rotation.x = -PI / 2.0
 	token.position.y = -(body.transform * body.get_aabb()).position.z
-	if cursor < 2:
+	if card < 2:
 		token.get_node("RedCord").hide()
 
 func _advance() -> void:
 	if done: return
+	if reread_card >= 0:
+		reread_card = -1
+		_show_frame()
+		return
 	if cursor+1 >= CAPTIONS.size():
 		_close(false)
 		return
@@ -307,6 +369,7 @@ func _advance() -> void:
 	game.story_save_pending = true
 	game.call_deferred("_persist_story_action")
 	_show_frame()
+	_record_current_card()
 
 func _close(skipped: bool) -> void:
 	if done: return

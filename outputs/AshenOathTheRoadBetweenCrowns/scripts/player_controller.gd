@@ -380,6 +380,9 @@ func is_blocking() -> bool:
 func take_damage(amount: float) -> bool:
 	return player_action_view.take_damage(amount)
 
+func take_damage_from(amount: float, source_name: String) -> bool:
+	return player_action_view.take_damage(amount, source_name)
+
 func face_target(target_pos: Vector3) -> void:
 	player_locomotion_view.face_target(target_pos)
 

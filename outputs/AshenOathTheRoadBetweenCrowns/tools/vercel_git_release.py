@@ -222,7 +222,7 @@ def main():
     args = parser.parse_args()
     path = args.receipt.resolve()
     if not path.is_relative_to(REPO / ".release-gate"):
-        raise ValueError("Receipt must remain within the D: repository release directory")
+        raise ValueError("Receipt must remain within the repository release directory")
     receipt = read_json(path)
     try:
         # Binding is local artifact validation, not a hosting-settings operation.

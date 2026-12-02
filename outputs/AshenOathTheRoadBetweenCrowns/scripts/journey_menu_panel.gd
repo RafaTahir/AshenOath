@@ -23,6 +23,8 @@ static func card(model: Dictionary, current: bool = false) -> String:
 	if not current:
 		lines.append(str(summary.get("time_label", "Saved time unavailable")))
 		_append(lines, "", str(summary.get("world_clock_label", "")))
+		_append(lines, "", str(model.get("last_scene_text", "")))
+	_append(lines, "Carrying", str(summary.get("carried_goods", "")))
 	_append(lines, "Promise", str(summary.get("promise", "")))
 	_append(lines, "Last commitment", str(summary.get("last_commitment", "")))
 	_append(lines, "Next known step", str(summary.get("next_action", "")))
@@ -47,6 +49,9 @@ static func slot_row(slot: Dictionary) -> String:
 		lines.append(place + (" · " if place != "" and chapter != "" else "") + chapter)
 	if not summary.is_empty():
 		lines.append(str(summary.get("time_label", "Saved time unavailable")))
+		var carried := str(summary.get("carried_goods", ""))
+		if not carried.is_empty():
+			lines.append("Carrying · " + carried)
 		var next: String = str(summary.get("next_action", ""))
 		if next != "":
 			lines.append("Next: " + (next.left(117) + "…" if next.length() > 120 else next))
@@ -55,11 +60,16 @@ static func slot_row(slot: Dictionary) -> String:
 	return "\n".join(lines)
 
 static func load_label(model: Dictionary, recovery: bool = false) -> String:
-	if str(model.get("status", "")) == "recoverable":
-		return "Load the Previous Copy" if recovery else "Continue from Previous Copy"
 	if recovery:
+		if not bool(model.get("available", false)):
+			return "Return point unavailable"
 		var summary: Dictionary = model.get("summary", {})
-		return "Load " + str(summary.get("title", "Recorded Journey"))
+		var place := str(summary.get("place", "")).strip_edges()
+		if place != "" and place != "Place not recorded":
+			return "Return to " + place
+		return "Load " + str(model.get("source_label", summary.get("title", "Recorded journey")))
+	if str(model.get("status", "")) == "recoverable":
+		return "Continue from Previous Copy"
 	return "Continue"
 
 static func _append(lines: Array[String], label: String, value: String) -> void:

@@ -267,7 +267,7 @@ func _make_village_story_clusters() -> void:
 	_host._make_firewood_stack(Vector3(8.2, 0, -1.2), 24.0)
 	_host._make_broken_fence_run(Vector3(-4.8, 0, -7.0), true)
 	_host._make_broken_fence_run(Vector3(4.9, 0, -10.4), true)
-	_host._make_wheelbarrow(Vector3(-7.9, 0, 6.6), -22.0)
+	preload("res://scripts/builders/novel/greyfen_gate_cart.gd").ensure(_scope.zone_root)
 	_host._make_wheelbarrow(Vector3(11.7, 0, -10.2), 35.0)
 	for pos in [Vector3(-10.7, 0, 10.5), Vector3(12.4, 0, 6.3), Vector3(15.6, 0, 7.7)]:
 		_host._make_mourning_marker(pos)

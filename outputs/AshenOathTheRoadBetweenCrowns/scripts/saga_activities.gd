@@ -156,6 +156,7 @@ func _advance_part(id: String, step: Array) -> void:
 		_commit()
 
 func _complete_step(id: String, step: Array, chosen_outcome: String = "") -> void:
+	var road_moment := id == "saga_roa_q05" and str(step[0]) in ["open_lane", "make_handover"] and not bool(host.quests.is_objective_done(id, str(step[0])))
 	host.story_state.begin_change()
 	host.quests.begin_change()
 	if chosen_outcome != "":
@@ -191,6 +192,32 @@ func _complete_step(id: String, step: Array, chosen_outcome: String = "") -> voi
 	host.hud.toast(account)
 	_resume_known_inspections(id)
 	_commit()
+	if road_moment:
+		_frame_road_handover.call_deferred(str(step[0]))
+
+func _frame_road_handover(step_id: String) -> void:
+	if not is_inside_tree() or zone != "bandit_road" or str(host.current_zone_id) != zone: return
+	const ID := "saga_roa_q05"
+	if not host.quests.is_objective_done(ID, step_id): return
+	var assembly := _assemblies.get(ID) as Node3D
+	if not is_instance_valid(assembly) or not is_ancestor_of(assembly) or assembly.is_queued_for_deletion(): return
+	var handover := step_id == "make_handover"
+	var path := "Supply/MaintenanceLedger/MaintenanceEntry" if handover else "Lane/OpenPassageBoard"
+	var subject := assembly.get_node_or_null(NodePath(path)) as Node3D
+	if not is_instance_valid(subject) or not subject.is_visible_in_tree(): return
+	var shot := {"subject": "site", "framing": "insert", "target_height": 0.0,
+		"seconds": 4.8 if handover else 3.6, "distance": 0.82 if handover else 2.05,
+		"axis": subject.global_basis * Vector3(0.22, 0, 1),
+		"caption": "The first traveler is through. Rook has written down a broken plank." if handover else "The old toll beam lies beside the posts. The lane is open."}
+	var shots: Array[Dictionary] = []
+	if handover:
+		var rook := CastProfile.registered_actor(host.zone_root, "rook")
+		if is_instance_valid(rook) and rook.global_position.distance_squared_to(subject.global_position) <= 9.0:
+			var reaction := {"subject": "actor:rook", "framing": "reaction", "gesture": "nod", "distance": 1.65, "seconds": 1.9}
+			if preload("res://scripts/views/novel/cinematic_shot.gd").prepare_speaker_reaction(host.zone_root, rook, reaction):
+				shots.append(reaction)
+	shots.append(shot)
+	preload("res://scripts/views/novel/cinematic_direction.gd").play_landmark_sequence(self, host, "open_road_handover", 1 if handover else 0, subject, shots, "The Road Belongs to No One")
 
 func _collect_delivery(id: String) -> void:
 	var quest: Dictionary = Catalog.quest_row(id,host.story_state)

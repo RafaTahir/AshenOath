@@ -1,6 +1,7 @@
 extends Node
 
 const Ammo = preload("res://scripts/models/ammo_loadout_model.gd")
+const FieldRecipeNote = preload("res://scripts/models/field_recipe_note.gd")
 var _ammo_state: Dictionary = {}
 
 signal changed
@@ -45,6 +46,7 @@ const KIT_CATEGORIES := ["equipment", "supplies", "ingredients"]
 var quick_slots: Dictionary = DEFAULT_QUICK_SLOTS.duplicate()
 var sort_mode := "type"
 var kit_category := "supplies"
+var field_recipe_id := ""
 var weapon_upgrades: Array[String] = []
 var reward_deliveries: Dictionary = {}
 const MAX_BLADE_UPGRADE_BONUS := 3.0
@@ -131,15 +133,46 @@ func _ammo_model() -> Ammo:
 	model.load_inventory({"items": items, "ammo_loadout": _ammo_state})
 	return model
 
-func apply_oil(id: String) -> bool:
-	if get_item_type(id) != "oil" or not can_consume(id):
-		message.emit("No %s left." % get_item_name(id))
-		return false
+func oil_application_quote(id: String) -> Dictionary:
+	var oil := get_item_type(id) == "oil"
+	var duration := get_oil_duration_seconds(id) if oil else 0.0
+	var remaining := maxf(oil_remaining_seconds, 0.0) if is_finite(oil_remaining_seconds) and active_oil != "" else 0.0
+	var current := str(active_oil) if remaining > 0.0 else ""
+	var mode := "coat" if current.is_empty() else ("refresh" if current == id else "replace")
+	var full_seconds := maxi(ceili(duration), 0) if is_finite(duration) else 0
+	var current_seconds := ceili(remaining)
+	# The clock rounds up. A 4:59.8 coating still reads 5:00. Charge a
+	# refresh only when the timer the player sees will actually increase.
+	var added_seconds := maxi(0, full_seconds - current_seconds) if mode == "refresh" else full_seconds
+	var reason := ""
+	if not oil or duration <= 0.0 or not is_finite(duration):
+		reason = "This coating has no usable duration."
+	elif not can_consume(id):
+		reason = "No %s left." % get_item_name(id)
+	elif mode == "refresh" and added_seconds == 0:
+		reason = "%s has %s remaining. Reapplying now would add no time." % [get_item_name(id), _oil_clock(current_seconds)]
+	return {"available":reason.is_empty(), "reason":reason, "mode":mode, "current_id":current,
+		"duration":duration, "remaining_time":_oil_clock(current_seconds), "full_time":_oil_clock(full_seconds),
+		"added_seconds":added_seconds, "added_time":_oil_clock(added_seconds)}
+
+func apply_oil_result(id: String) -> Dictionary:
+	var quote := oil_application_quote(id)
+	if not quote.available: return {"ok":false, "message":quote.reason, "quantity":0}
+	var item_name := get_item_name(id)
+	var words := "%s coats the bare blades for %s." % [item_name, quote.full_time]
+	match str(quote.mode):
+		"refresh": words = "%s refreshed. The timer gains %s and now reads %s." % [item_name, quote.added_time, quote.full_time]
+		"replace": words = "%s replaces %s. The new coating lasts %s." % [item_name, get_item_name(quote.current_id), quote.full_time]
 	items[id] = int(items[id]) - 1
 	active_oil = id
-	oil_remaining_seconds = get_oil_duration_seconds(id)
+	oil_remaining_seconds = float(quote.duration)
 	changed.emit()
-	return true
+	return {"ok":true, "message":words + " One bottle used.", "quantity":1}
+
+func apply_oil(id: String) -> bool:
+	var result := apply_oil_result(id)
+	if not result.ok: message.emit(result.message)
+	return bool(result.ok)
 
 func set_progression(service: Node) -> void:
 	progression = service
@@ -152,7 +185,9 @@ func get_oil_duration_seconds(id: String) -> float:
 	return duration * multiplier
 
 func oil_time_text() -> String:
-	var seconds := maxi(ceili(oil_remaining_seconds), 0)
+	return _oil_clock(maxi(ceili(oil_remaining_seconds), 0))
+
+static func _oil_clock(seconds: int) -> String:
 	return "%d:%02d" % [floori(float(seconds) / 60.0), seconds % 60]
 
 func advance_oil(delta: float) -> void:
@@ -173,6 +208,9 @@ func get_item_type(id: String) -> String:
 
 func owned_count(id: String) -> int:
 	return int(id in weapon_upgrades) if get_item_type(id) == "blade_upgrade" else int(items.get(id, 0))
+
+func fresh_fish_count() -> int:
+	return owned_count("river_dace") + owned_count("copper_perch")
 
 func blade_upgrade_bonus(blade_id: String) -> float:
 	var bonus := 0.0
@@ -222,6 +260,16 @@ func set_quick_item(slot: String, id: String) -> bool:
 	if not item_defs.has(id) or not QUICK_SLOT_TYPES.has(slot) or quick_slot_for_item(id) != slot:
 		return false
 	quick_slots[slot] = id
+	changed.emit()
+	return true
+
+func set_field_recipe(item_id: String) -> bool:
+	if item_id == field_recipe_id:
+		return false
+	if not item_id.is_empty():
+		if not FieldRecipeNote.supports(item_id) or not recipe_status(item_id).get("has_recipe", false):
+			return false
+	field_recipe_id = item_id
 	changed.emit()
 	return true
 
@@ -331,7 +379,7 @@ func save_state() -> Dictionary:
 		"items": items.duplicate(true), "ingredients": ingredients.duplicate(true),
 		"active_oil": active_oil, "oil_version": OIL_STATE_VERSION, "oil_remaining_seconds": oil_remaining_seconds,
 		"coin": coin, "quick_slots": quick_slots.duplicate(), "sort_mode": sort_mode,
-		"kit_category": kit_category, "weapon_upgrades": weapon_upgrades.duplicate(),
+		"kit_category": kit_category, "field_recipe_id": field_recipe_id, "weapon_upgrades": weapon_upgrades.duplicate(),
 		"reward_deliveries": reward_deliveries.duplicate(true)
 	})
 
@@ -377,6 +425,8 @@ func load_state(state: Dictionary, allow_legacy_oil := true) -> void:
 			if item_defs.has(item_id) and quick_slot_for_item(item_id) == slot:
 				quick_slots[slot] = item_id
 	sort_mode = "name" if str(state.get("sort_mode", "type")) == "name" else "type"
+	var saved_recipe: Variant = state.get("field_recipe_id")
+	field_recipe_id = saved_recipe if FieldRecipeNote.supports(saved_recipe) else ""
 	var saved_category: String = str(state.get("kit_category", "supplies"))
 	kit_category = saved_category if saved_category in KIT_CATEGORIES else "supplies"
 	weapon_upgrades.clear()
@@ -419,5 +469,6 @@ func reset_starting_loadout() -> void:
 	quick_slots = DEFAULT_QUICK_SLOTS.duplicate()
 	sort_mode = "type"
 	kit_category = "supplies"
+	field_recipe_id = ""
 	weapon_upgrades.clear()
 	changed.emit()

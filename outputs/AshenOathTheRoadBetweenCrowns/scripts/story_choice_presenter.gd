@@ -65,6 +65,28 @@ static func describe(action: Dictionary, state, quests, scene_id: String = "") -
 		"available":true, "reason":""
 	}
 
+## Novel replies keep their own field-work transaction. A decision preview
+## exists only for an authored alternative on this exact beat.
+static func describe_novel_option(scene_id: String, beat_index: int, option: Dictionary) -> Dictionary:
+	var flags: Dictionary = option.get("set", {})
+	if flags.is_empty():
+		return {}
+	_ensure_loaded()
+	var id := "novel:%s:%d" % [scene_id, beat_index]
+	var context: Dictionary = _contexts.get("contexts", {}).get(id, {})
+	var selected: Dictionary = _option(context, {"sets_flags": flags})
+	if selected.is_empty():
+		return {}
+	return {
+		"decision_id": id,
+		"option_key": id + ":" + _canonical(selected.when_flags).sha256_text().left(16),
+		"title": context.title,
+		"label": option.label,
+		"commitment": selected.commitment,
+		"cost": selected.cost,
+		"available": true
+	}
+
 static func receipt(action: Dictionary, state, quests, zone_id: String = "") -> Dictionary:
 	if not is_commitment(action):
 		return {}

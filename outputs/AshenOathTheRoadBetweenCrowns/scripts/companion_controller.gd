@@ -51,6 +51,7 @@ var shelter_refresh := 0.0
 var route_target := Vector3.INF
 var scent_targets: Array[WeakRef] = []
 var scent_target: WeakRef
+var scent_repeat := preload("res://scripts/core/companion_scent_repeat.gd").new()
 var scent_scan := 0.0
 var scent_cooldown := 0.0
 var scent_remaining := 0.0
@@ -122,12 +123,12 @@ static func saved_travel(host: Node) -> Dictionary:
 			position = Vector3(float(coordinates[0]), float(coordinates[1]), float(coordinates[2]))
 	return {"command": "wait" if str(data.get("command", "follow")) == "wait" else "follow", "zone": preload("res://scripts/models/save_payload_fields.gd")._normalize_zone(str(data.get("zone", "greyfen"))), "position": position}
 
-static func capture(host: Node) -> void:
+static func capture(host: Node, snapshot_flags: Variant = null) -> void:
 	if not is_instance_valid(host.zone_root):
 		return
 	var companion: Node = host.zone_root.get_node_or_null("Bracken")
 	if companion != null:
-		companion.capture_state()
+		companion.capture_state(snapshot_flags)
 
 static func depart(host: Node) -> void:
 	if not is_instance_valid(host.zone_root):
@@ -143,11 +144,13 @@ static func depart(host: Node) -> void:
 		companion.queue_free()
 
 static func issue_command(host: Node, request: String) -> bool:
-	if request not in ["follow", "wait", "recall"] or str(host.story_state.get_flag("bracken_home", "")) != "adopted":
+	if request not in ["follow", "wait", "recall", "repeat_scent"] or str(host.story_state.get_flag("bracken_home", "")) != "adopted":
 		return false
 	if not host.game_started or host._journey_load_pending() or host.zone_transition_pending or host.zone_load_request_pending or not host.pending_player_restore.is_empty() or not is_instance_valid(host.zone_root):
 		return false
 	var companion: Node3D = host.zone_root.get_node_or_null("Bracken") as Node3D
+	if request == "repeat_scent":
+		return companion != null and companion.scent_repeat.request(companion)
 	if request == "wait" and (companion == null or not companion.is_visible_in_tree()):
 		return false
 	preload("res://scripts/bracken_field_trial.gd").stop_activity(host)
@@ -222,6 +225,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	delta = preload("res://scripts/systems/character_motion_step.gd").simulation_delta(delta)
 	if game == null or get_parent() != game.zone_root or zone_id != str(game.current_zone_id) or not game.game_started or game.zone_transition_pending or game._journey_load_pending() or not is_instance_valid(game.player):
+		scent_repeat.cancel_request()
 		return
 	if placement_pending:
 		placement_retry -= delta
@@ -231,6 +235,7 @@ func _physics_process(delta: float) -> void:
 		if not _place_on_arrival():
 			return
 	if not game.input_router.is_gameplay_context():
+		scent_repeat.cancel_request()
 		cancel_care()
 		_cancel_scent()
 		velocity = Vector3.ZERO
@@ -239,6 +244,7 @@ func _physics_process(delta: float) -> void:
 	var previous := global_position
 	var wanted := Vector3.ZERO
 	_update_danger(delta)
+	scent_repeat.physics_tick(self, delta)
 	if care_kind != "":
 		wanted = _care_velocity(delta)
 	elif sheltering:
@@ -292,12 +298,14 @@ func refresh_presence() -> void:
 	game.interaction_focus_dirty = true
 	_refresh_scent_targets()
 
-func capture_state() -> void:
+func capture_state(snapshot_flags: Variant = null) -> void:
 	if not adopted or placement_pending or get_parent() != game.zone_root:
 		return
 	var position := last_safe_position
 	var data := {"command": command, "zone": zone_id, "position": [position.x, position.y, position.z]}
-	if game.story_state.get_flag("bracken_travel", {}) != data:
+	if snapshot_flags is Dictionary:
+		snapshot_flags["bracken_travel"] = data
+	elif game.story_state.get_flag("bracken_travel", {}) != data:
 		game.story_state.set_flag("bracken_travel", data)
 
 func _place_on_arrival() -> bool:
@@ -562,6 +570,10 @@ func cancel_care() -> void:
 	velocity.x = 0.0
 	velocity.z = 0.0
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		scent_repeat.cancel_request()
+
 func _exit_tree() -> void:
 	cancel_care()
 
@@ -625,28 +637,41 @@ func _scent_reaction(delta: float) -> bool:
 		var area: Node3D = candidate.get_ref()
 		if not _scent_available(area) or seen.has(str(area.interaction_id)):
 			continue
-		if _flat_distance(area.global_position, global_position) > 5.5 or _flat_distance(area.global_position, game.player.global_position) > 7.0:
+		if not _scent_in_reach(area) or not _scent_in_sight(area):
 			continue
-		if game.spatial_service.bank_for(area.global_position) != game.spatial_service.bank_for(global_position):
-			continue
-		var ray := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.6, area.global_position + Vector3.UP * 0.5, 1, [get_rid(), game.player.get_rid()])
-		if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
-			continue
-		scent_target = candidate
-		scent_remaining = 2.8
+		_indicate_scent(area)
 		scent_cooldown = 18.0
-		velocity.x = 0.0
-		velocity.z = 0.0
-		if care_pose != null:
-			care_pose.pose("sniff", scent_remaining)
-		game.hud.toast("Bracken stops beside the marks and looks back. They are close enough to inspect." if bool(area.get_meta("saga_scent", false)) else str(SCENT_TRAILS[zone_id][str(area.interaction_id)]), 4.0)
 		# This records only a reaction already shown. It never collects the clue,
 		# earns evidence, reveals a quest target or substitutes for player input.
 		seen[str(area.interaction_id)] = true
 		game.story_state.set_flag("bracken_scent_seen", seen)
+		scent_repeat.remember(self, area)
 		_save_bond()
 		return true
 	return false
+
+func _scent_in_reach(area: Node3D) -> bool:
+	if not is_instance_valid(game.spatial_service):
+		return false
+	if _flat_distance(area.global_position, global_position) > 5.5 or _flat_distance(area.global_position, game.player.global_position) > 7.0:
+		return false
+	return game.spatial_service.bank_for(area.global_position) == game.spatial_service.bank_for(global_position)
+
+func _scent_in_sight(area: Node3D) -> bool:
+	return _scent_line_clear(global_position + Vector3.UP * 0.6, area.global_position + Vector3.UP * 0.5)
+
+func _scent_line_clear(start: Vector3, finish: Vector3) -> bool:
+	var ray := PhysicsRayQueryParameters3D.create(start, finish, 1, [get_rid(), game.player.get_rid()])
+	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+func _indicate_scent(area: Node3D) -> void:
+	scent_target = weakref(area)
+	scent_remaining = 2.8
+	velocity.x = 0.0
+	velocity.z = 0.0
+	if care_pose != null:
+		care_pose.pose("sniff", scent_remaining)
+	game.hud.toast("Bracken stops beside the marks and looks back. They are close enough to inspect." if bool(area.get_meta("saga_scent", false)) else str(SCENT_TRAILS[zone_id][str(area.interaction_id)]), 4.0)
 
 func _cancel_scent() -> void:
 	if scent_remaining > 0.0 and care_pose != null:

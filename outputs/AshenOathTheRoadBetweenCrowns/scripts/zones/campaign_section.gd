@@ -112,6 +112,7 @@ func _add_content(context: ZoneBuildContext) -> void:
 				context.make_loose_role("cart",pos,Vector3.ONE*0.6,18.0)
 			context.make_clue("register_rook","Recover charred names",Vector3(-5,0,-5),"main_names_they_burned","fragment_rook",Color(0.45,0.25,0.12))
 		"marsh_crossing":
+			preload("res://scripts/builders/marsh_footing.gd").build(context)
 			for z in [-8,-4,0,4,8]:
 				context.make_prop_box("MarshBoard",Vector3(0,0.08,z),Vector3(3.2,0.16,1.4),Color(0.22,0.15,0.09))
 			context.make_clue("register_mira","Recover the healer's fragment",Vector3(3,0,-7),"main_names_they_burned","fragment_mira",Color(0.35,0.3,0.2))

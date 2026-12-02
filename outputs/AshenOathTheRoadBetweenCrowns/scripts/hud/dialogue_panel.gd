@@ -1,6 +1,11 @@
 extends "res://scripts/hud/hud_component.gd"
 ## Dialogue panel: explicit view operations; requests leave through typed signals.
 
+const StoryHistoryReader = preload("res://scripts/views/story_history_reader.gd")
+var _history_reader: StoryHistoryReader
+
+const ReplyComparison = preload("res://scripts/views/reply_comparison_reader.gd")
+
 func _build_ambient_subtitles() -> void:
 	_ambient_panel = PanelContainer.new()
 	_ambient_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -22,7 +27,7 @@ func _build_ambient_subtitles() -> void:
 	_ambient_panel.hide()
 
 func ambient_subtitle_available(owner_id: int) -> bool:
-	return not _gameplay_surface_blocked() and not view.get_tree().paused and (_ambient_owner == 0 or _ambient_owner == owner_id)
+	return is_instance_valid(hud_root) and hud_root.is_visible_in_tree() and not _gameplay_surface_blocked() and not view.get_tree().paused and (_ambient_owner == 0 or _ambient_owner == owner_id)
 
 func show_ambient_subtitle(owner_id: int, speaker: String, words: String, duration: float) -> bool:
 	if not is_instance_valid(_ambient_panel) or not ambient_subtitle_available(owner_id):
@@ -98,9 +103,11 @@ func _render_dialogue_topic_list() -> void:
 	_dialogue_reading_state.clear()
 	_decision_selected_key = ""
 	_decision_details.visible = false
+	dialogue_actions.set_meta("has_decision_options", false)
 	var primary: Dictionary = _topic_navigation.primary.get("session", {})
 	dialogue_title.text = str(primary.get("name", "Conversation")) + " — Ask more"
 	dialogue_title.visible = true
+	dialogue_page_label.visible = false
 	dialogue_page_label.text = "Optional conversation"
 	dialogue_text.text = "Ask about what has already happened."
 	if str(_topic_navigation.list_message) != "":
@@ -244,6 +251,8 @@ func _add_topic_navigation_button(label: String, key: String, callback: Callable
 	var button: Button = Button.new()
 	button.text = label
 	button.set_meta("dialogue_focus_key", key)
+	button.focus_entered.connect(_hide_decision_detail)
+	button.mouse_entered.connect(_hide_decision_detail)
 	button.process_mode = Node.PROCESS_MODE_ALWAYS
 	button.focus_mode = Control.FOCUS_ALL
 	button.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
@@ -256,6 +265,10 @@ func show_dialogue(data: Dictionary) -> void:
 	prepare_gameplay_ui()
 	view.get_tree().paused = true
 	_topic_navigation.reset()
+	if active_menu in ["compare_replies", "earlier_lines"] or (active_menu == "text_history" and _dialogue_review_open):
+		menu_layer.hide()
+		active_menu = ""
+		_set_internal_canvas(GAMEPLAY_SIZE)
 	if _dialogue_review_open:
 		_dialogue_review_open = false
 		dialogue_review_changed.emit(false)
@@ -303,6 +316,7 @@ func _render_dialogue_page(record_history: bool = true, announce_page: bool = tr
 	_cancel_dialogue_press()
 	_decision_selected_key = ""
 	_decision_details.visible = false
+	dialogue_actions.set_meta("has_decision_options", false)
 	var page: Variant = dialogue_pages[dialogue_page_index]
 	var page_speaker: String = str(dialogue_session_data.get("name", "Unknown"))
 	var page_speaker_id: String = ""
@@ -315,11 +329,15 @@ func _render_dialogue_page(record_history: bool = true, announce_page: bool = tr
 		dialogue_title.text = page_speaker
 		dialogue_text.text = str(page)
 	dialogue_title.visible = subtitle_speaker_names
-	if record_history:
-		text_history.record(page_speaker, dialogue_text.get_parsed_text(), "speech", str(page.get("text_id", "")) if page is Dictionary else "")
+	if record_history and (not page is Dictionary or bool(page.get("record_in_history", true))):
+		if page is Dictionary and page.has("novel_line_kind"):
+			preload("res://scripts/models/novel_dialogue_page.gd").record(text_history, page, dialogue_text.get_parsed_text())
+		else:
+			text_history.record(page_speaker, dialogue_text.get_parsed_text(), "speech", str(page.get("text_id", "")) if page is Dictionary else "")
 	var reading_topic: bool = str(_topic_navigation.mode) == "topic"
 	dialogue_page_label.text = "%d / %d" % [dialogue_page_index + 1, dialogue_pages.size()]
-	dialogue_page_label.visible = false
+	dialogue_page_label.accessibility_name = "Page %d of %d" % [dialogue_page_index + 1, dialogue_pages.size()]
+	dialogue_page_label.visible = dialogue_pages.size() > 1
 	if announce_page:
 		_reveal_subtitle()
 	if announce_page:
@@ -332,6 +350,7 @@ func _render_dialogue_page(record_history: bool = true, announce_page: bool = tr
 			dialogue_page_index += 1
 			_render_dialogue_page()
 		)
+		_add_earlier_lines_action()
 		if reading_topic:
 			_add_topic_navigation_button("Back to Topics", "topic_back", _open_dialogue_topics)
 		dialogue_choices_scroll.custom_minimum_size.y = 128.0 if reading_topic else 96.0
@@ -342,13 +361,16 @@ func _render_dialogue_page(record_history: bool = true, announce_page: bool = tr
 	if reading_topic:
 		_add_topic_navigation_button("Back to Topics", "topic_back", _open_dialogue_topics)
 		_add_topic_navigation_button("Back to Conversation", "topics_back", _return_to_primary_dialogue)
+		_add_earlier_lines_action()
 		dialogue_choices_scroll.custom_minimum_size.y = 128.0
 		if focus_page:
 			_focus_after_rebuild(dialogue_actions)
 		view.call_deferred("_apply_hud_layout")
 		return
 	var actions: Array = dialogue_session_data.get("actions", [])
+	var compare_rows: Array[Dictionary] = []
 	var first_decision: Dictionary = {}
+	var found_first_enabled := false
 	for raw_action: Variant in actions:
 		if not raw_action is Dictionary:
 			continue
@@ -357,16 +379,23 @@ func _render_dialogue_page(record_history: bool = true, announce_page: bool = tr
 		var committing: bool = not model.is_empty() or str(action.get("type", "")) in ["story_choice", "ending", "final_choice", "resolve_side_quest"]
 		if committing and model.is_empty():
 			model = {"label":str(action.get("label", "This choice")), "commitment":StoryJournalPresenter.decision_preview(action), "available":true}
-		if committing and first_decision.is_empty():
-			first_decision = model
+		if committing:
+			dialogue_actions.set_meta("has_decision_options", true)
 		var button: Button = Button.new()
 		var choice_key: String = str(model.get("option_key", action.get("choice_id", action.get("label", "continue"))))
 		button.set_meta("dialogue_focus_key", "action:" + choice_key)
 		button.text = ("Commit: " if committing else "") + str(action.get("label", "Continue"))
 		button.tooltip_text = PreparationPanel.decision_text(model) if committing else button.text
 		button.disabled = not bool(model.get("available", true)) or not bool(action.get("available", true))
-		if not bool(action.get("available", true)):
-			var reason := str(action.get("unavailable_reason", "Complete the current step first."))
+		if committing:
+			compare_rows.append(ReplyComparison.row(action, model, button.disabled))
+		if not button.disabled and not found_first_enabled:
+			found_first_enabled = true
+			first_decision = model
+		if button.disabled:
+			var reason := str(action.get("unavailable_reason", model.get("reason", ""))).strip_edges()
+			if reason.is_empty():
+				reason = "Complete the current step first."
 			button.text += "\n" + reason
 			button.tooltip_text = reason
 		button.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -376,26 +405,35 @@ func _render_dialogue_page(record_history: bool = true, announce_page: bool = tr
 		if committing:
 			button.focus_entered.connect(func(detail: Dictionary = model): _show_decision_detail(detail))
 			button.mouse_entered.connect(func(detail: Dictionary = model): _show_decision_detail(detail))
+		else:
+			button.focus_entered.connect(_hide_decision_detail)
+			button.mouse_entered.connect(_hide_decision_detail)
 		preload("res://scripts/views/dialogue_button_dispatch.gd").bind_pressed(button, func(action_data: Dictionary = action, is_commitment: bool = committing):
 			if not _close_dialogue_surface(false):
 				return
-			if not is_commitment:
+			if not is_commitment and bool(action_data.get("record_in_history", true)):
 				text_history.record("Kael", str(action_data.get("label", "Continue")), "question", str(action_data.get("choice_id", "")))
 			dialogue_closed.emit()
 			action_selected.emit(action_data)
 		)
 		dialogue_actions.add_child(button)
+	if compare_rows.size() >= 2:
+		_add_topic_navigation_button("Compare replies", "compare_replies", _show_reply_comparison.bind(compare_rows))
 	if actions.is_empty():
 		_add_dialogue_close()
+	_add_earlier_lines_action()
 	if _has_optional_topics():
 		_add_topic_navigation_button("Ask more", "ask_more", _open_dialogue_topics)
 	dialogue_choices_scroll.custom_minimum_size.y = 154.0 if dialogue_actions.get_child_count() > 2 else 112.0
 	if not first_decision.is_empty():
 		_show_decision_detail(first_decision)
-		if focus_page:
+	if focus_page:
+		# The Continue button from the preceding speech has just retired.
+		# Read the last line before another press can choose a commitment.
+		if dialogue_page_index > 0 and bool(dialogue_actions.get_meta("has_decision_options", false)) and input_device != "touch":
+			dialogue_text.grab_focus()
+		else:
 			_focus_after_rebuild(dialogue_actions)
-	elif focus_page:
-		_focus_after_rebuild(dialogue_actions)
 	view.call_deferred("_apply_hud_layout")
 
 func _show_decision_detail(model: Dictionary) -> void:
@@ -404,10 +442,21 @@ func _show_decision_detail(model: Dictionary) -> void:
 	var key: String = str(model.get("option_key", model.get("label", "")))
 	if key == _decision_selected_key and _decision_details.visible:
 		return
+	var was_visible := _decision_details.visible
 	_decision_selected_key = key
 	_decision_details.text = "BEFORE YOU COMMIT\n" + PreparationPanel.decision_text(model)
 	_decision_details.visible = true
 	_decision_details.scroll_to_line(0)
+	if not was_visible:
+		view.call_deferred("_apply_hud_layout")
+
+func _hide_decision_detail() -> void:
+	if not is_instance_valid(_decision_details) or not _decision_details.visible:
+		return
+	_decision_selected_key = ""
+	_decision_details.hide()
+	_decision_details.text = ""
+	view.call_deferred("_apply_hud_layout")
 
 func _focus_decision_reader(page_index: int, generation: int = -1) -> void:
 	await view.get_tree().process_frame
@@ -573,34 +622,82 @@ func save_text_history() -> Array:
 func load_text_history(raw: Variant) -> void:
 	text_history.load_state(raw)
 
-func show_text_history(back_target: String = "pause") -> void:
+const HISTORY_BACK_LABELS := {
+	"pause":"Back to Pause", "dialogue":"Back to Conversation", "journal:return":"Back to On Return",
+	"journal:work":"Back to Unfinished Work", "journal:evidence":"Back to Evidence", "journal:preparation":"Back to Preparation"
+}
+
+func show_text_history(back_target: String = "pause", scene_id: String = "", latest_passage: bool = false) -> void:
+	var box := _open_reading_menu("text_history", "Story History", back_target)
+	var page_range := _add_menu_text(box, "")
+	var reader := StoryHistoryReader.new()
+	_history_reader = reader
+	box.add_child(reader)
+	var stop := _add_menu_button(box, "Open journal stop", reader.open_visit_stop, false, "history_visit_stop")
+	reader.set_visit_control(stop, view.journal_reader_view.history_visit_stop)
+	var earlier := _add_menu_button(box, "Earlier", reader.turn_page.bind(1), false, "history_earlier")
+	var newer := _add_menu_button(box, "Newer", reader.turn_page.bind(-1), false, "history_newer")
+	var filter_button := _add_menu_button(box, "Show Choices", reader.toggle_choices, false, "history_filter")
+	var scenes_button := _add_menu_button(box, "Seen Scenes", reader.open_seen_scenes, false, "seen_scenes")
+	var return_label := str(HISTORY_BACK_LABELS.get(back_target, "Back"))
+	var leave_history := _add_menu_button(box, return_label, _return_from_history)
+	reader.set_scene_controls(scenes_button, _menu_scroll, _menu_back_button, leave_history)
+	reader.configure(text_history, page_range, earlier, newer, filter_button)
+	reader.page_changed.connect(_queue_responsive_layout)
+	if not scene_id.is_empty():
+		navigation.screens["text_history"] = {"focus": "history_text", "scrolls": {"menu": 0}}
+		reader.open_seen_scenes(scene_id, latest_passage)
+
+func _add_earlier_lines_action() -> void:
+	if dialogue_page_index > 0:
+		_add_topic_navigation_button("Read earlier lines", "earlier_lines", _show_earlier_lines)
+
+func _show_earlier_lines() -> void:
+	if dialogue_page_index <= 0 or dialogue_closing or not dialogue_layer.is_visible_in_tree(): return
+	var box := _open_reading_menu("earlier_lines", "Earlier lines", "dialogue")
+	_dialogue_reading_state["focus"] = "earlier_lines"
+	var reader := preload("res://scripts/views/conversation_readback.gd").new()
+	box.add_child(reader)
+	_menu_back_button.text = "Back to Conversation"
+	reader.bind_reader(_menu_scroll, _menu_back_button, "earlier_lines_text", "Earlier lines")
+	reader.show_earlier_lines(dialogue_pages, dialogue_page_index, str(dialogue_session_data.get("name", "")), subtitle_speaker_names)
+	navigation.screens["earlier_lines"] = {"focus": "earlier_lines_text", "scrolls": {"menu": 0}}
+	_menu_scroll.grab_focus()
+
+func _show_reply_comparison(rows: Array[Dictionary]) -> void:
+	if not dialogue_layer.is_visible_in_tree() or dialogue_closing or rows.size() < 2:
+		return
+	var box := _open_reading_menu("compare_replies", "Compare replies", "dialogue")
+	_dialogue_reading_state["focus"] = "compare_replies"
+	var reader := ReplyComparison.new()
+	box.add_child(reader)
+	_menu_back_button.text = "Back to Conversation"
+	reader.configure(rows, _menu_scroll, _menu_back_button, dialogue_title.text if subtitle_speaker_names else "", dialogue_text.get_parsed_text())
+	navigation.screens["compare_replies"] = {"focus": "reply_comparison_text", "scrolls": {"menu": 0}}
+	_menu_scroll.grab_focus()
+
+func _open_reading_menu(screen: String, title: String, back_target: String) -> VBoxContainer:
 	if back_target == "dialogue":
 		_capture_dialogue_reading_state()
+		_cancel_dialogue_press()
 		_dialogue_review_open = true
 		dialogue_review_changed.emit(true)
+	elif back_target.begins_with("journal:") and HISTORY_BACK_LABELS.has(back_target):
+		_capture_inventory_state()
+		inventory_layer.hide()
 	library_back_target = back_target
-	active_menu = "text_history"
+	active_menu = screen
 	dialogue_layer.visible = false
 	_set_internal_canvas(Vector2i(MENU_SIZE))
 	_set_ui_pointer("pause")
 	_clear_menu()
 	menu_layer.visible = true
-	var box := _menu_box("Conversation History", "Words and promises", "most recent 400 entries")
-	var log := RichTextLabel.new()
-	log.name = "HistoryReader"
-	log.set_meta("navigation_key", "history_text")
-	log.set_meta("navigation_scroll", "history_text")
-	log.text = text_history.text()
-	log.bbcode_enabled = false
-	log.custom_minimum_size = Vector2(340, 410)
-	log.add_theme_font_size_override("normal_font_size", int(20 * story_text_scale))
-	log.focus_mode = Control.FOCUS_ALL
-	log.scroll_active = true
-	log.scroll_following = false
-	box.add_child(log)
-	_add_menu_button(box, "Back to Conversation" if back_target == "dialogue" else "Back", _return_from_history)
+	navigation.screens.erase(screen)
+	return _menu_box(title)
 
 func _return_from_history() -> void:
+	if active_menu == "text_history" and is_instance_valid(_history_reader) and _history_reader.back_to_history(): return
+	var from_current_conversation := active_menu in ["compare_replies", "earlier_lines"]
 	_capture_menu_state()
 	if library_back_target == "dialogue":
 		menu_layer.visible = false
@@ -610,7 +707,13 @@ func _return_from_history() -> void:
 		dialogue_layer.visible = true
 		_dialogue_review_open = false
 		dialogue_review_changed.emit(false)
+		if from_current_conversation:
+			_restore_dialogue_reading_state()
 		view.call_deferred("_restore_dialogue_reading_state")
+	elif library_back_target.begins_with("journal:") and HISTORY_BACK_LABELS.has(library_back_target) and not _journal_context.is_empty():
+		menu_layer.hide()
+		active_menu = ""
+		show_inventory(_journal_context.inventory, _journal_context.quests, _journal_context.state, _journal_context.progression, library_back_target.trim_prefix("journal:"))
 	else:
 		_return_from_library()
 

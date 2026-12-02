@@ -1,6 +1,7 @@
 extends "res://scripts/systems/game_bindings.gd"
 signal opening_phase_changed(phase: String)
 
+const PackWait = preload("res://scripts/core/pack_preparation_wait.gd")
 const OpeningBuildInputs = preload("res://scripts/core/opening_build_inputs.gd")
 
 func _record_opening_stage(root: Node3D, stage: String) -> void:
@@ -259,8 +260,8 @@ func _begin_opening_prewarm_if_ready(generation: int) -> void:
 		startup_packs_waiting = false
 
 func _wait_for_startup_packs_then_prewarm(generation: int) -> void:
-	var deadline := Time.get_ticks_msec() + 120000
-	while Time.get_ticks_msec() < deadline:
+	var wait := PackWait.new(PackWait.clock_msec(), runtime_packs, runtime_packs.required_startup_packs() if runtime_packs != null else [])
+	while true:
 		if not _opening_attempt_current(generation) or not startup_packs_waiting:
 			return
 		if runtime_packs != null and runtime_packs.has_method("startup_packs_ready") and runtime_packs.startup_packs_ready():
@@ -272,9 +273,8 @@ func _wait_for_startup_packs_then_prewarm(generation: int) -> void:
 			startup_packs_waiting = false
 			_opening_prepare_failed("Opening content could not be prepared: %s. Select Retry to try again." % "; ".join(failures))
 			return
+		if wait.stalled(PackWait.clock_msec()): break
 		await _host.get_tree().process_frame
-	if not _opening_attempt_current(generation):
-		return
 	startup_packs_waiting = false
 	_opening_prepare_failed("Opening content took too long to prepare. Select New Game to retry.")
 

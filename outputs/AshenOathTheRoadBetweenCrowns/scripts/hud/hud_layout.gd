@@ -117,6 +117,8 @@ func _finish_reflow_restore(snapshot: Dictionary, generation: int, surface_key: 
 	if generation != _layout_generation or surface_key != _responsive_surface_key():
 		return
 	var restored: bool = HudReflowState.restore(snapshot, view)
+	if inventory_layer.visible and _inventory_screen == "journal:evidence" and view.journal_evidence_view.reading_mark.restore_requested(view.journal_evidence_view):
+		return
 	if restored:
 		_reveal_menu_focus()
 		return
@@ -209,6 +211,7 @@ func _apply_responsive_journal(policy: Dictionary) -> void:
 	var model: Dictionary = policy.journal
 	var frame: Rect2 = model.frame
 	var compact: bool = bool(model.compact)
+	var direct_recipe := active_menu == "recipe_detail"
 	var gap: float = float(policy.gap)
 	var pane: String = str(_inventory_panes.get(_inventory_screen, "reader"))
 	if not _inventory_panes.has(_inventory_screen):
@@ -221,8 +224,8 @@ func _apply_responsive_journal(policy: Dictionary) -> void:
 	_inventory_root.add_theme_constant_override("separation", int(round(gap)))
 	_inventory_columns.add_theme_constant_override("separation", int(round(gap)))
 	_inventory_columns.custom_minimum_size = Vector2(0.0, float(model.content_height))
-	_journal_column.visible = not compact or pane == "reader"
-	_journal_actions_scroll.visible = not compact or pane == "entries"
+	_journal_column.visible = direct_recipe or not compact or pane == "reader"
+	_journal_actions_scroll.visible = not direct_recipe and (not compact or pane == "entries")
 	_journal_column.custom_minimum_size = Vector2.ZERO
 	_journal_column.add_theme_constant_override("separation", int(round(gap)))
 	_journal_actions_scroll.custom_minimum_size = Vector2(float(model.sidebar_width) if not compact else 0.0, 0.0)
@@ -238,12 +241,20 @@ func _apply_responsive_journal(policy: Dictionary) -> void:
 	_preparation_actions_scroll.custom_minimum_size = Vector2(0.0, action_height)
 	_preparation_actions.add_theme_constant_override("separation", int(round(gap)))
 	inventory_text.custom_minimum_size = Vector2(0.0, maxf(0.0, float(model.reader_height) - action_height - (gap if has_actions else 0.0)))
-	_inventory_footer.columns = 2 if int(model.footer_rows) > 1 else 3
+	_inventory_footer.columns = 1 if direct_recipe else (2 if int(model.footer_rows) > 1 else 3)
 	_inventory_footer.add_theme_constant_override("h_separation", int(round(gap)))
 	_inventory_footer.add_theme_constant_override("v_separation", int(round(gap)))
 	_inventory_footer.custom_minimum_size = Vector2(0.0, float(model.footer_height))
-	_inventory_read_button.visible = compact
-	_inventory_entries_button.visible = compact
+	_inventory_read_button.visible = compact and not direct_recipe
+	_inventory_entries_button.visible = compact and not direct_recipe
+	var close_label := "Close"
+	if direct_recipe:
+		close_label = "Back to More" if view.inventory_panel.recipe_detail.origin == "touch_actions" else "Back to On Return"
+	if _inventory_close_button.text != close_label:
+		_inventory_close_button.text = close_label
+		_inventory_close_button.tooltip_text = close_label
+		for child in _inventory_close_button.get_children():
+			if child is Label: child.text = close_label
 	_inventory_read_button.button_pressed = pane == "reader"
 	_inventory_entries_button.button_pressed = pane == "entries"
 	_inventory_close_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -282,6 +293,7 @@ func _inventory_pane_state_key(pane: String) -> String:
 	return _inventory_screen + ":" + pane + ":" + (reading_key if pane == "reader" else "list")
 
 func _close_inventory() -> void:
+	if view.inventory_panel.recipe_detail.back(view.inventory_panel): return
 	dialogue_closed.emit()
 	hide_menus()
 	resume_requested.emit()
@@ -297,16 +309,19 @@ func _wire_responsive_inventory_focus() -> void:
 		var control: Control = controls[index]
 		control.focus_next = control.get_path_to(controls[(index + 1) % controls.size()])
 		control.focus_previous = control.get_path_to(controls[posmod(index - 1, controls.size())])
-		if control != inventory_text:
+		if control != inventory_text and not control.has_meta("spatial_focus"):
 			control.focus_neighbor_top = control.focus_previous
 			control.focus_neighbor_bottom = control.focus_next
 			control.focus_neighbor_left = NodePath() if bool(_layout_policy.get("compact", false)) else control.get_path_to(inventory_text)
 
 func _apply_responsive_dialogue(policy: Dictionary) -> void:
-	var initial: Dictionary = HudLayoutPolicy.dialogue_layout(policy, _decision_details.visible, dialogue_actions.get_child_count())
+	# Keep the reply rows still under the pointer. An ordinary reply gives
+	# its unused preview space back to the speaker's text.
+	var has_stakes := _decision_details.visible or bool(dialogue_actions.get_meta("has_decision_options", false))
+	var initial: Dictionary = HudLayoutPolicy.dialogue_layout(policy, has_stakes, dialogue_actions.get_child_count())
 	var fonts: Dictionary = policy.fonts
 	var line_count := HudVisualStyle.subtitle_lines(dialogue_text.get_parsed_text(), dialogue_text.get_theme_font("normal_font"), int(fonts.subtitle), float(initial.content_width))
-	var model: Dictionary = HudLayoutPolicy.dialogue_layout(policy, _decision_details.visible, dialogue_actions.get_child_count(), line_count)
+	var model: Dictionary = HudLayoutPolicy.dialogue_layout(policy, has_stakes, dialogue_actions.get_child_count(), line_count)
 	var frame: Rect2 = model.frame
 	var gap: float = float(model.gap)
 	var outer_scroll: bool = bool(model.outer_scroll)
@@ -320,7 +335,10 @@ func _apply_responsive_dialogue(policy: Dictionary) -> void:
 	(dialogue_layer.get_child(0) as VBoxContainer).add_theme_constant_override("separation", int(round(gap)))
 	_dialogue_body_scroll.custom_minimum_size = Vector2(0.0, float(model.body_height))
 	_dialogue_body_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if outer_scroll else ScrollContainer.SCROLL_MODE_DISABLED
-	dialogue_text.custom_minimum_size = Vector2(0.0, float(model.reader_height))
+	var reader_height := float(model.reader_height)
+	if has_stakes and not _decision_details.visible:
+		reader_height += float(model.stakes_height) + gap
+	dialogue_text.custom_minimum_size = Vector2(0.0, reader_height)
 	_decision_details.custom_minimum_size = Vector2(0.0, float(model.stakes_height))
 	dialogue_choices_scroll.custom_minimum_size = Vector2(0.0, float(model.choices_height))
 	dialogue_actions.add_theme_constant_override("separation", int(round(gap)))

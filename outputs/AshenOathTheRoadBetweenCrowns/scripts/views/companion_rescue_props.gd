@@ -91,12 +91,28 @@ static func _make_water_bowl(parent: Node3D) -> MeshInstance3D:
 	return bowl
 
 static func command_menu(travel: Dictionary) -> Dictionary:
-	var place := str(travel.get("zone", "greyfen")).replace("_", " ").capitalize()
 	var present := bool(travel.get("present", false))
-	var status := "Along the road with Kael" if present else "Finding a safe path to Kael"
-	if str(travel.get("command", "follow")) == "wait":
-		status = "Waiting in " + place
 	var commands: Array = [["follow", "Walk with me"], ["recall", "Come, Bracken"]]
 	if present:
 		commands.insert(1, ["wait", "Wait here"])
-	return {"status": status, "commands": commands}
+		if bool(travel.get("repeat_scent", false)):
+			commands.append(["repeat_scent", "Show me that scent again"])
+	return {"status": _command_status(travel, present), "commands": commands}
+
+static func _command_status(travel: Dictionary, present: bool) -> String:
+	var waiting := str(travel.get("command", "follow")) == "wait"
+	if not present:
+		if not waiting:
+			return "Finding a safe path to Kael"
+		if bool(travel.get("wait_in_current_zone", false)):
+			return "Finding a safe place to wait"
+		var place := preload("res://scripts/story_route_catalog.gd").zone_name(str(travel.get("zone", "greyfen")))
+		return "Waiting in " + place
+	if bool(travel.get("sheltering", false)):
+		return "Taking cover"
+	if not travel.has("nearby"):
+		return "Waiting here" if waiting else "Following Kael"
+	var nearby := bool(travel.nearby)
+	if waiting:
+		return "Waiting nearby" if nearby else "Waiting farther away"
+	return "Following close by" if nearby else "Following at a distance"

@@ -4,7 +4,9 @@ extends Node
 const EcologyResponse = preload("res://scripts/models/ecology_response.gd")
 const Cast = preload("res://scripts/story_cast_profile.gd")
 const Presence = preload("res://scripts/character_presence.gd")
+const RestMeal = preload("res://scripts/core/rest_meal.gd")
 const Scenes = preload("res://scripts/story_world_scenes.gd")
+const Shelf = preload("res://scripts/models/keepsake_shelf.gd")
 var host
 var content: Dictionary = {}
 var social_cooldowns: Dictionary = {}
@@ -18,7 +20,9 @@ var work: Dictionary = {}
 var meal: Dictionary = {}
 var presentation: Node
 var keepsake_shelf: Node3D
+var shelf_menu := preload("res://scripts/views/keepsake_shelf_menu.gd").new()
 var surrender_targets: Array[Dictionary]=[]
+const FRESH_FISH_LIMIT := 6
 const FISHING := {
 	"greyfen":{"bank":Vector3(-8,0,8),"water":Vector3(-8,0.08,5.1)},
 	"wychwood":{"bank":Vector3(-7,0,3.6),"water":Vector3(-7,0.08,0.8)},
@@ -52,20 +56,22 @@ func configure() -> void:
 		point_action("stone", "Take a loose stone", Vector3(-3.8, 0, 10.4), true)
 	if str(host.current_zone_id) in ["greyfen", "old_mill"]:
 		point_action("kitchen", "Prepare a meal at the kitchen", Vector3(-1,0,7.6) if str(host.current_zone_id) == "greyfen" else Vector3(-5.6,0,10.2))
+	if host.current_zone_id == "marsh_crossing":
+		point_action("pale_stone", "Look at the pale stone", preload("res://scripts/builders/marsh_footing.gd").ORIGIN)
 	if FISHING.has(str(host.current_zone_id)):
 		point_action("fish","Borrow the bank rod",FISHING[str(host.current_zone_id)].bank)
 	if str(host.current_zone_id) == "greyfen":
 		keepsake_shelf = point_action("keepsakes","Arrange keepsakes",Vector3(-2.2,0,11.8))
 		box(keepsake_shelf,Vector3(1.65,0.1,0.48),Vector3(0,0.76,0),Color(0.28,0.20,0.13),true)
 		for x in [-0.7,0.7]: box(keepsake_shelf,Vector3(0.09,0.72,0.09),Vector3(x,0.36,0.1))
-		for index in 6:
-			var slot := point_action("keepsake_slot:"+str(index),"Arrange keepsake "+str(index+1),keepsake_shelf.position+Vector3((index%3-1)*0.48,0.78,-0.12+0.24*(index/3)))
+		for index: int in Shelf.ORDER:
+			var slot := point_action("keepsake_slot:" + str(index), "Arrange keepsakes · " + Shelf.position_name(index), keepsake_shelf.position + Shelf.offset(index, 0.78))
 			slot.set_meta("slot",index)
 			box(slot,Vector3(0.4,0.015,0.18),Vector3.ZERO,Color(0.24,0.29,0.25))
 	presentation = load("res://scripts/everyday_world_presentation.gd").new()
 	add_child(presentation)
 	presentation.configure(self)
-	if is_instance_valid(keepsake_shelf) and not host.story_state.get_flag("everyday_display",{}).is_empty():
+	if is_instance_valid(keepsake_shelf) and not Shelf.placements(host.story_state).is_empty():
 		if OS.has_feature("web") and not host.runtime_packs.is_ready("leisure"):
 			host.runtime_packs.request_pack("leisure",30)
 	preload("res://scripts/regional_meet.gd").install(self)
@@ -97,9 +103,12 @@ func append_topics(actor: Node3D, dialogue: Dictionary) -> void:
 	if controller != null:
 		var scene: Dictionary = controller.joinable_world_conversation(actor)
 		if not scene.is_empty(): joinable[actor.get_instance_id()] = scene
-	actions.append({"type":"everyday_action", "operation":"social_menu", "actor":actor.get_instance_id(), "label":"A moment, apart from business."})
+	actions.append({"type":"everyday_action", "operation":"social_menu", "actor":actor.get_instance_id(), "label":"A moment, apart from business.", "record_in_history":false})
 
 func choose(action: Dictionary) -> void:
+	if str(action.get("operation", "")) == "keepsake":
+		shelf_menu.choose(self, action)
+		return
 	host._resume_game()
 	if str(action.get("operation", "")) == "cancel_assets":
 		pending_assets.clear()
@@ -114,26 +123,15 @@ func choose(action: Dictionary) -> void:
 	if str(action.get("operation","")) == "fishing":
 		var area := instance_from_id(int(action.get("station",0))) as Node3D
 		if not safe_station(area) or not FISHING.has(str(host.current_zone_id)): return
+		if host.inventory.fresh_fish_count() >= FRESH_FISH_LIMIT:
+			host.hud.toast("Your pack holds six fresh fish. Cook a meal or see whether Nessa is buying.")
+			return
 		if not ensure_assets(action): return
 		var fishing = load("res://scripts/fishing_activity.gd").new()
 		add_child(fishing)
 		if not fishing.begin(self,area,FISHING[str(host.current_zone_id)].water):
 			fishing.queue_free()
-			host.hud.toast("Six fresh fish fit in your pack. Cook or sell some before borrowing the rod again.")
-		return
-	if str(action.get("operation","")) == "keepsake":
-		if not is_instance_valid(keepsake_shelf) or keepsake_shelf.global_position.distance_to(host.player.global_position)>3.0: return
-		var slot := int(action.get("slot",-1))
-		var id := str(action.get("keepsake",""))
-		if slot<0 or slot>=6 or (id!="" and not bool(host.story_state.get_flag("everyday_favour:"+id,false))):return
-		if not ensure_assets(action):return
-		var placed: Dictionary = host.story_state.get_flag("everyday_display",{}).duplicate()
-		for key in placed.keys():
-			if str(placed[key])==id:placed.erase(key)
-		placed[str(slot)]=id
-		host.story_state.set_flag("everyday_display",placed)
-		presentation.refresh_keepsakes()
-		persist()
+			host.hud.toast("Finish what you are doing before borrowing the rod.")
 		return
 	var actor := instance_from_id(int(action.get("actor", 0))) as Node3D
 	if not valid_actor(actor): return
@@ -146,12 +144,23 @@ func choose(action: Dictionary) -> void:
 			if int(supplies.get(str(favour.item),0))<1:
 				host.hud.toast("You do not have that supply to spare.")
 				return
+			host.story_state.begin_change()
 			host.story_state.set_flag("everyday_favour:"+str(favour.id),true)
 			supplies[str(favour.item)]=int(supplies[str(favour.item)])-1
-			host.inventory.changed.emit()
 			host.story_state.record_evidence("everyday_keepsake:"+str(favour.id),{"title":favour.title,"kind":"observed","source":identity,"zone":host.current_zone_id,"text":favour.reply})
-			speak(actor,"I can spare this for the work.",str(favour.reply),"favour:"+str(favour.id))
-			host.hud.toast(str(favour.title)+" kept for the Greyfen shelf. No XP or Honor awarded.")
+			host.hud.text_history.record("Kael · " + Cast.display_name(identity), str(favour.request), "choice", "everyday:favour:" + str(favour.id))
+			host.story_state.end_change()
+			host.inventory.changed.emit()
+			var opening := str(favour.get("opening", "I can spare this for the work."))
+			if speak(actor, opening, str(favour.reply), "favour:" + str(favour.id)):
+				host.hud.toast(str(favour.title) + " · Kept for your shelf in Greyfen.")
+			else:
+				var speaker := Cast.display_name(identity)
+				host.audio.set_game_paused(true)
+				host.hud.show_dialogue({"name": speaker, "pages": [
+					{"speaker": "Kael", "speaker_id": "player", "text": opening},
+					{"speaker": speaker, "speaker_id": str(actor.get("interaction_id")), "text": favour.reply}],
+					"actions": [{"type": "close", "label": "Return to the road", "record_in_history": false}]})
 			persist()
 		return
 	if operation == "request_scene":
@@ -221,7 +230,7 @@ func open_social(actor: Node3D, identity: String) -> void:
 	var controller := life()
 	for favour: Dictionary in content.get("favours",[]):
 		if favour_available(favour,identity):
-			actions.append({"type":"everyday_action","operation":"favour","actor":actor.get_instance_id(),"favour":favour.id,"label":favour.request})
+			actions.append(_favour_offer(actor, favour))
 	for kind: String in labels:
 		if not content.voices[identity].has(kind): continue
 		if kind == "apology" and (controller == null or not controller.has_minor_friction(actor)): continue
@@ -240,20 +249,26 @@ func open_social(actor: Node3D, identity: String) -> void:
 		var scene_labels := {"everyday_mira_outing":"Walk the gathering bank together", "everyday_rook_outing":"Inspect the supplies together", "everyday_nera_outing":"Check the crossing together", "everyday_performance_rook":"Hear a short story", "everyday_performance_tor":"Watch the pin demonstration", "everyday_performance_table":"Share the table's tune"}
 		personal_offers[str(scene.id)] = actor.get_instance_id()
 		actions.append({"type":"everyday_action", "operation":"request_scene", "scene":scene.id, "scene_generation":personal_offer_generation, "actor":actor.get_instance_id(), "label":str(scene.get("offer_label", scene_labels.get(str(scene.id), "Spend a moment together")))})
-	actions.append({"type":"close", "label":"Leave them to their work"})
+	actions.append({"type":"close", "label":"Leave them to their work", "record_in_history":false})
 	host.get_tree().paused = true
 	host.audio.set_game_paused(true)
-	host.hud.show_dialogue({"name":Cast.display_name(identity), "pages":[{"speaker":Cast.display_name(identity), "speaker_id":str(actor.get("interaction_id")), "text":"A moment between jobs."}], "actions":actions})
+	host.hud.show_dialogue({"name":Cast.display_name(identity), "pages":[{"speaker":Cast.display_name(identity), "speaker_id":str(actor.get("interaction_id")), "text":"A moment between jobs.", "record_in_history":false}], "actions":actions})
 
-func speak(actor: Node3D, opening: String, reply: String, key: String) -> void:
+func speak(actor: Node3D, opening: String, reply: String, key: String) -> bool:
 	var controller := life()
-	if controller == null: return
+	if controller == null: return false
 	var identity := Cast.canonical_identity(str(actor.get("interaction_id")))
 	var cooldown_key := identity + ":" + key
-	if Time.get_ticks_msec() < int(social_cooldowns.get(cooldown_key, 0)): return
+	if Time.get_ticks_msec() < int(social_cooldowns.get(cooldown_key, 0)): return false
 	var turns: Array = [["player", "Kael", opening], [str(actor.get("interaction_id")), Cast.display_name(identity), reply]]
 	if controller.play_optional_exchange(actor, turns, "everyday:" + cooldown_key):
 		social_cooldowns[cooldown_key] = Time.get_ticks_msec() + 30000
+		if identity == "mira" and key == "favour:stems":
+			preload("res://scripts/views/mira_seed_case.gd").on_exchange(self, controller)
+		elif identity == "nessa" and key == "favour:parcel":
+			preload("res://scripts/views/nessa_delivery_sleeve.gd").on_exchange(self, controller)
+		return true
+	return false
 
 func persist() -> void:
 	host.story_save_pending = true
@@ -284,6 +299,25 @@ func favour_available(favour: Dictionary, identity: String) -> bool:
 	if str(favour.actor)!=identity or str(favour.zone)!=str(host.current_zone_id) or bool(host.story_state.get_flag("everyday_favour:"+str(favour.id),false)):return false
 	return not favour.has("requires_scene") or bool(host.story_state.get_flag("world_scenes_heard",{}).get(str(favour.requires_scene),false))
 
+func _favour_offer(actor: Node3D, favour: Dictionary) -> Dictionary:
+	var id := str(favour.item)
+	var is_ingredient := str(favour.kind) == "ingredients"
+	var name := id.replace("_", " ").capitalize() if is_ingredient else str(host.inventory.get_item_name(id))
+	var supplies: Dictionary = host.inventory.get(str(favour.kind))
+	var count := int(supplies.get(id, 0))
+	var reason := "You need one %s to share." % name.to_lower() if count <= 0 else ""
+	var cost := "%s in your pack · %d → %d." % [name, count, count - 1] if count > 0 else ""
+	var pinned := str(host.inventory.field_recipe_id)
+	if is_ingredient and count > 0 and pinned != "":
+		var recipe: Dictionary = host.inventory.recipe_status(pinned)
+		var required := int(recipe.required.get(id, 0))
+		if required > count - 1:
+			cost += " Your pinned %s recipe needs %d %s." % [host.inventory.get_item_name(pinned), required, name.to_lower()]
+	var model := {"title": "Sharing a supply", "label": str(favour.request), "commitment": str(favour.request),
+		"option_key": "everyday:favour:" + str(favour.id), "cost": cost, "available": count > 0, "reason": reason}
+	return {"type": "everyday_action", "operation": "favour", "actor": actor.get_instance_id(), "favour": favour.id,
+		"label": favour.request, "decision_model": model, "available": count > 0, "unavailable_reason": reason}
+
 func box(parent: Node3D, size: Vector3, point: Vector3, color: Color = Color(0.28,0.20,0.13), solid: bool = false) -> MeshInstance3D:
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = preload("res://scripts/prop_craft_geometry.gd").box(size)
@@ -308,6 +342,8 @@ func activate(area: Node3D) -> void:
 	var id := str(area.get_meta("everyday_action", ""))
 	if id == "road_call":
 		preload("res://scripts/views/wychwood_pack_encounter.gd").answer(self, area)
+	elif id == "pale_stone":
+		preload("res://scripts/views/marsh_stone_inspection.gd").open(self)
 	elif id == "surrender":
 		host.accept_ordinary_surrender(area.get_parent())
 		area.set_interaction_enabled(false)
@@ -316,14 +352,7 @@ func activate(area: Node3D) -> void:
 	elif id == "fish":
 		choose({"operation":"fishing","station":area.get_instance_id()})
 	elif id == "keepsakes" or id.begins_with("keepsake_slot:"):
-		var slot := int(area.get_meta("slot",0))
-		var actions: Array=[]
-		for favour: Dictionary in content.get("favours",[]):
-			if bool(host.story_state.get_flag("everyday_favour:"+str(favour.id),false)):
-				actions.append({"type":"everyday_action","operation":"keepsake","slot":slot,"keepsake":favour.id,"label":favour.title})
-		actions.append({"type":"everyday_action","operation":"keepsake","slot":slot,"keepsake":"","label":"Leave the space empty"})
-		actions.append({"type":"close","label":"Step away"})
-		show_actions("Kept along the road", "Space %d of six. These are gifts, not essential evidence or borrowed possessions."%[slot+1],actions)
+		shelf_menu.open(self, area)
 	elif id == "clean":
 		presentation.clean_wear()
 		host.audio.play_event("cloth")
@@ -333,12 +362,8 @@ func activate(area: Node3D) -> void:
 		presentation.browse_stock(area)
 	elif id == "kitchen":
 		if not safe_station(area): return
-		var actions: Array = []
-		for item: String in MEALS:
-			var quote: Dictionary = host.inventory.recipe_status(item, true)
-			actions.append({"type":"everyday_action", "operation":"cook", "item":item, "station":area.get_instance_id(), "label":"Prepare " + host.inventory.get_item_name(item), "available":quote.craftable, "unavailable_reason":quote.reason})
-		actions.append({"type":"close", "label":"Leave the kitchen"})
-		show_actions("The kitchen", "A fish for the grill; a fish and bitterleaf for broth; bread and bitterleaf for supper. Meals are for resting, not battle.", actions)
+		var kitchen := RestMeal.kitchen(host.inventory, area, MEALS)
+		show_actions("The kitchen", kitchen.words, kitchen.actions)
 	elif id == "stone":
 		if host.inventory.owned_count("loose_stone") >= 1:
 			host.hud.toast("One loose stone is enough to carry.")
@@ -393,11 +418,10 @@ func show_actions(title: String, words: String, actions: Array) -> void:
 func safe_station(area: Node3D) -> bool:
 	return is_instance_valid(area) and host.zone_root.is_ancestor_of(area) and area.global_position.distance_to(host.player.global_position) <= 2.8 and get_parent()._rest_unavailable(area) == ""
 
-func append_rest_actions(area: Node3D, actions: Array) -> void:
-	for item: String in MEALS:
-		if host.inventory.owned_count(item) > 0:
-			actions.insert(actions.size()-1, {"type":"everyday_action", "operation":"eat", "item":item, "station":area.get_instance_id(), "label":"Sit and eat " + host.inventory.get_item_name(item)})
-	actions.insert(actions.size()-1, {"type":"everyday_action", "operation":"reflect", "station":area.get_instance_id(), "label":"Put a thought in the journal"})
+func append_rest_actions(area: Node3D, actions: Array) -> String:
+	var words := RestMeal.add_meals(host, area, actions, MEALS)
+	actions.insert(actions.size()-1, {"type":"everyday_action", "operation":"reflect", "station":area.get_instance_id(), "label":"Put a thought in the journal", "record_in_history":false})
+	return words
 
 func choose_rest_activity(action: Dictionary) -> void:
 	var area := instance_from_id(int(action.get("station", 0))) as Node3D
@@ -411,9 +435,10 @@ func choose_rest_activity(action: Dictionary) -> void:
 	var item := str(action.get("item", ""))
 	if item not in MEALS: return
 	if operation == "cook" and str(area.get_meta("everyday_action", "")) != "kitchen": return
-	if operation == "eat" and str(area.get("interaction_id")) != str(get_parent().REST_PLACES.get(str(host.current_zone_id), {}).get("id", "")): return
-	if operation == "eat" and host.player.global_position.distance_to(area.global_position) > 0.65:
-		host.hud.toast("Come close to the clear seat before sitting down.")
+	if operation == "eat" and not get_parent().is_rest_place(area): return
+	var quote: Dictionary = RestMeal.recovery(host, area, item) if operation == "eat" else RestMeal.recipe(host.inventory, item)
+	if not quote.ok:
+		host.hud.toast(str(quote.reason))
 		return
 	if not ensure_assets(action): return
 	cancel_work()
@@ -434,31 +459,27 @@ func tick_meal(delta: float) -> void:
 		return
 	if not bool(meal.posed):
 		meal.posed = true
-		host.player.animation_driver.set_life_activity("seated_eat" if str(meal.operation) == "eat" else "bake")
-		var packed := load("res://assets/everyday/cooking_pot.glb") as PackedScene
-		if packed != null:
-			var pot := packed.instantiate() as Node3D
-			area.add_child(pot)
-			pot.position = Vector3(0.5,0.2,0.3)
-			meal["pot"] = weakref(pot)
+		if str(meal.operation) == "eat":
+			host.player.animation_driver.set_life_activity("seated_eat")
+			host.player.animation_driver.set_activity_prop("bread" if str(meal.item) == "bread_supper" else "bowl")
+		else:
+			host.player.animation_driver.set_life_activity("bake")
+			var packed := load("res://assets/everyday/cooking_pot.glb") as PackedScene
+			if packed != null:
+				var pot := packed.instantiate() as Node3D
+				area.add_child(pot)
+				pot.position = Vector3(0.5,0.2,0.3)
+				meal["pot"] = weakref(pot)
 	meal.elapsed = float(meal.elapsed) + delta
 	if float(meal.elapsed) < 4.0: return
 	var item := str(meal.item)
 	var result: Dictionary
 	if str(meal.operation) == "cook":
-		result = host.crafting.cook_result(item, func(): return safe_station(area))
+		var quote := RestMeal.recipe(host.inventory, item)
+		result = host.crafting.cook_result(item, func(): return safe_station(area)) if quote.ok else {"ok":false, "message":quote.reason}
 	else:
-		var effect: Dictionary = host.inventory.item_defs[item].effect
-		var hp := minf(float(effect.get("heal",0)), maxf(0.0,host.player.health_component.max_health-host.player.health_component.health))
-		var stamina := minf(float(effect.get("stamina",0)), maxf(0.0,host.player.stamina_component.max_stamina-host.player.stamina_component.stamina))
-		result = {"ok":false, "message":"You need no recovery. The meal stays packed."}
-		if (hp > 0 or stamina > 0) and host.inventory.can_consume(item):
-			# One synchronous save boundary: inventory observers see the completed recovery.
-			host.inventory.items[item] = host.inventory.owned_count(item)-1
-			host.player.health_component.heal(hp)
-			host.player.stamina_component.restore(stamina)
-			host.inventory.changed.emit()
-			result = {"ok":true, "message":"The meal restores %d health and %d stamina." % [int(hp),int(stamina)]}
+		result = RestMeal.eat(host, area, item)
+		if result.ok and area.get("interaction_id") != preload("res://scripts/models/flour_store_lodging.gd").STATION:
 			var controller := life()
 			if controller != null:
 				for entry: Dictionary in controller.actors:
@@ -479,31 +500,16 @@ func cancel_meal() -> void:
 		Presence.release(host.player, "work", get_instance_id())
 
 func reflect(action: Dictionary, area: Node3D) -> void:
-	var available := Scenes.reflections(host.story_state)
-	var id := str(action.get("reflection", ""))
-	if str(action.operation) == "reflection_choice":
-		if not available.any(func(entry): return str(entry.id) == id): return
-		var options := ["I want to remember the useful work.", "I am not ready to settle what this means.", "I want to listen before making another promise.", "Leave unwritten"]
-		var index := int(action.get("choice", -1))
-		if index < 0 or index >= options.size(): return
-		host.story_state.set_flag("everyday_reflection:" + id, options[index])
-		persist()
-		return
-	var actions: Array = []
-	for entry: Dictionary in available:
-		if str(action.get("reflection", "")) == "":
-			actions.append({"type":"everyday_action", "operation":"reflect", "reflection":entry.id, "station":area.get_instance_id(), "label":entry.title})
-		elif str(entry.id) == id:
-			var options := ["Remember the useful work", "Leave the meaning unsettled", "Listen before promising", "Leave unwritten"]
-			for index in options.size(): actions.append({"type":"everyday_action", "operation":"reflection_choice", "reflection":id, "choice":index, "station":area.get_instance_id(), "label":options[index]})
-	actions.append({"type":"close", "label":"Close the journal"})
-	show_actions("A page of your own", "Only what you have actually encountered belongs on these pages. No thought is required.", actions)
+	preload("res://scripts/views/rest_journal.gd").open(self, area, action)
 
 func ensure_assets(action: Dictionary) -> bool:
 	if not OS.has_feature("web") or host.runtime_packs.is_ready("leisure"): return true
 	pending_assets = action.duplicate(true)
 	if host.runtime_packs.get_state("leisure") == "failed": host.runtime_packs.retry_pack("leisure")
 	else: host.runtime_packs.request_pack("leisure", 0)
+	if action.get("operation") == "keepsake":
+		shelf_menu.loading_page(self)
+		return false
 	host.get_tree().paused = true
 	host.audio.set_game_paused(true)
 	host.hud.show_dialogue({"name":"Preparing the activity", "pages":[{"speaker":"", "text":"The optional activity's objects are being prepared. Your journey is kept."}], "actions":[{"type":"everyday_action", "operation":"cancel_assets", "label":"Return to the road"}]})
@@ -515,10 +521,16 @@ func _assets_ready(id: String) -> void:
 	if pending_assets.is_empty(): return
 	var action := pending_assets.duplicate(true)
 	pending_assets.clear()
-	choose(action)
+	if action.get("operation") == "keepsake":
+		shelf_menu.assets_ready(self, action)
+	else:
+		choose(action)
 
 func _assets_failed(id: String, reason: String) -> void:
 	if id != "leisure" or pending_assets.is_empty() or get_parent().get_parent() != host.zone_root: return
+	if pending_assets.get("operation") == "keepsake":
+		if shelf_menu.owns_loading_page(self, pending_assets): shelf_menu.loading_page(self, reason)
+		return
 	var retry := pending_assets.duplicate(true)
 	retry["type"] = "everyday_action"
 	retry["label"] = "Retry activity"

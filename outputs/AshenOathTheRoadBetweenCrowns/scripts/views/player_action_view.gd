@@ -281,7 +281,7 @@ func _handle_combat_input() -> void:
 		if _actor.animation_driver != null:
 			_actor.animation_driver.trigger_action("parry")
 
-func take_damage(amount: float) -> bool:
+func take_damage(amount: float, source_name: String = "") -> bool:
 	var resolution: Dictionary = _actor.combat_model.damage_resolution(amount, _actor.dodge_time, _actor.parry_window, _actor.is_blocking(), _actor.stamina_component.stamina, _actor.difficulty_profile, _actor._entitlement_value("saga_guard_multiplier", 1.0))
 	amount = float(resolution.damage)
 	if _actor.dodge_time > 0.0:
@@ -301,14 +301,14 @@ func take_damage(amount: float) -> bool:
 		_actor.cancel_beam_charge("hit")
 	if resolution.kind == "blocked" and _actor.stamina_component.spend(float(resolution.cost)):
 		var reduced: float = amount
-		_actor.health_component.damage(reduced)
+		_actor.health_component.damage(reduced, source_name)
 		_actor.hurt_flash_time = 0.10
 		_actor.hurt_react_time = 0.13
 		if _actor.animation_driver != null:
 			_actor.animation_driver.trigger_action("hit")
 		_actor.blocked.emit(reduced)
 	else:
-		_actor.health_component.damage(amount)
+		_actor.health_component.damage(amount, source_name)
 		_actor.hurt_flash_time = 0.18
 		_actor.hurt_react_time = 0.20
 		if _actor.animation_driver != null:

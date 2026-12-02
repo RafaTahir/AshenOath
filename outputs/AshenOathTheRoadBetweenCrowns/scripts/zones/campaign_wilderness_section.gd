@@ -227,6 +227,7 @@ func _build_farmstead(context: ZoneBuildContext) -> bool:
 	return true
 
 func _build_marsh(context: ZoneBuildContext) -> bool:
+	preload("res://scripts/builders/marsh_footing.gd").build(context)
 	var marker := Node3D.new()
 	marker.name = "AuthoredMarshCrossing"
 	marker.set_meta("boardwalk_width", 3.2)

@@ -501,6 +501,8 @@ func _build_gameplay_content(context: ZoneBuildContext) -> void:
 	context.make_clue("sacrifice_roots", "Study the sacrifice-root bed", Vector3(10, 0, -9.2), "side_bitter_roots", "study_roots", Color(0.38, 0.16, 0.13))
 	context.make_herb("mooncap", Vector3(-7, 0, -6), Color(0.58, 0.65, 0.86))
 	context.make_herb("redroot", Vector3(-10, 0, -2), Color(0.55, 0.12, 0.11))
+	# East verge of the Greyfen path, before the root arch.
+	context.make_herb("bitterleaf", Vector3(2.75, 0, 11.65), Color(0.36, 0.50, 0.27))
 	context.make_herb("grave_moss", Vector3(5, 0, -13), Color(0.24, 0.42, 0.24))
 
 func _build_encounter_wave(context: ZoneBuildContext, wave: int) -> void:

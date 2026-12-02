@@ -290,6 +290,8 @@ func get_dialogue(id: String) -> Dictionary:
 	for page_index: int in range(base["pages"].size()):
 		var page: Dictionary = base["pages"][page_index]
 		page["scene_id"] = id
+		if id == "opening_care_coat" and page.has("line_id"):
+			page["text_id"] = page.line_id
 		page["performance"] = preload("res://scripts/story_scene_direction.gd").for_page(id, page, page_index)
 	return base
 

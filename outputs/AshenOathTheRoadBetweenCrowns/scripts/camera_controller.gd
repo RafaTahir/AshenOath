@@ -1,6 +1,7 @@
 extends Node3D
 
 const CombatBodyQuery = preload("res://scripts/combat_body_query.gd")
+const CombatLook = preload("res://scripts/core/combat_look_input.gd")
 
 var _query_scratch = preload("res://scripts/physics_query_scratch.gd").new()
 var _visibility_batch := false
@@ -58,8 +59,7 @@ var _enemy_cache_refresh := 0.0
 var _enemy_cache_authoritative := false
 var _locked_combat_target: Node3D
 var _target_lock_marker: MeshInstance3D
-var _target_switch_cooldown := 0.0
-var _target_switch_axis_latched := false
+var _adjusting_locked_view := false
 var _target_obscured_time := 0.0
 var _collision_refresh := 0.0
 var _cached_collision_position := Vector3.ZERO
@@ -437,10 +437,28 @@ func frame_dialogue_target(dialogue_target: Node3D) -> void:
 	_transition_dialogue_camera(desired, midpoint, 58.0)
 	_initialized = true
 
+func frame_dialogue_insert(actor: Node3D, compose: Callable) -> bool:
+	if _reduced_story_motion or not is_instance_valid(camera) or not is_instance_valid(target) or _dialogue_return.is_empty(): return false
+	if _dialogue_actor == null or _dialogue_actor.get_ref() != actor: return false
+	var shot: Dictionary = compose.call(self, actor)
+	if shot.is_empty(): return false
+	var key := "insert:" + str(shot.subject_id)
+	if _dialogue_frame_key == key: return true
+	begin_story_frame(key)
+	_dialogue_last_cut = Time.get_ticks_msec()
+	_dialogue_focus = shot.look
+	_cached_collision_position = shot.eye
+	_place_dialogue_camera(shot.eye)
+	_look_at_dialogue_point(shot.look)
+	camera.fov = float(shot.fov)
+	return true
+
 func frame_dialogue_beat(actor: Node3D, speaker_id: String, framing: String) -> void:
 	if not is_instance_valid(target) or not is_instance_valid(actor) or camera == null: return
-	# Only authored beats change the two-shot, and Reduced Motion keeps it.
+	var leaving_insert := _dialogue_frame_key.begins_with("insert:")
+	# A physical detail belongs only to the pages which requested it.
 	if _reduced_story_motion or framing not in ["authored_close", "authored_two_shot"]:
+		if leaving_insert: frame_dialogue_target(actor)
 		return
 	var actor_changed: bool = _dialogue_actor == null or _dialogue_actor.get_ref() != actor
 	if framing == "authored_two_shot":
@@ -453,7 +471,7 @@ func frame_dialogue_beat(actor: Node3D, speaker_id: String, framing: String) -> 
 	var now := Time.get_ticks_msec()
 	# Hold an established composition across consecutive turns and rapid skips.
 	# Text/input never waits for a camera beat to complete.
-	if not actor_changed and (frame_key == _dialogue_frame_key or now - _dialogue_last_cut < 900):
+	if not actor_changed and (frame_key == _dialogue_frame_key or (not leaving_insert and now - _dialogue_last_cut < 900)):
 		return
 	_dialogue_frame_key = frame_key
 	_dialogue_last_cut = now
@@ -655,16 +673,17 @@ func _apply_keyboard_camera(delta: float) -> void:
 	var steady := _bow_aim_sensitivity()
 	var turn := look.x
 	var tilt := look.y
-	# A hard horizontal stick deflection is a target-cycle gesture while
-	# locked. Smaller corrections still retain the free camera fallback.
-	var cycling_target := _locked_combat_target != null and absf(turn) >= 0.78 and not is_first_person()
-	if abs(turn) > 0.01 and not cycling_target:
-		_begin_manual_orbit()
+	var pad_lock: bool = _locked_combat_target != null and input_source != null and input_source.active_device == "gamepad" and "combat_look" in input_source
+	var horizontal: int = input_source.combat_look.horizontal if pad_lock else CombatLook.Motion.FREE_ORBIT
+	var vertical: int = input_source.combat_look.vertical if pad_lock else CombatLook.Motion.FREE_ORBIT
+	_adjusting_locked_view = pad_lock and ((horizontal == CombatLook.Motion.ADJUST and absf(turn) > 0.01) or (vertical == CombatLook.Motion.ADJUST and absf(tilt) > 0.01))
+	if absf(turn) > 0.01 and horizontal != CombatLook.Motion.SWITCH:
+		if horizontal == CombatLook.Motion.FREE_ORBIT: _begin_manual_orbit()
 		var look_turn: float = -turn * keyboard_turn_speed * steady * delta
 		_manual_look_yaw += look_turn
 		yaw = wrapf(yaw + look_turn, -PI, PI)
-	if abs(tilt) > 0.01:
-		_begin_manual_orbit()
+	if absf(tilt) > 0.01 and vertical != CombatLook.Motion.SWITCH:
+		if vertical == CombatLook.Motion.FREE_ORBIT: _begin_manual_orbit()
 		var y_direction = -1.0 if invert_y else 1.0
 		pitch = _clamp_pitch(pitch - tilt * keyboard_turn_speed * steady * 0.55 * delta * y_direction)
 	var zoom_axis: float = input_source.action_axis("camera_zoom_in", "camera_zoom_out") \
@@ -830,7 +849,6 @@ func _action_just_pressed(action: StringName) -> bool:
 	return Input.is_action_just_pressed(action)
 
 func _update_target_lock(delta: float) -> void:
-	_target_switch_cooldown = maxf(_target_switch_cooldown - delta, 0.0)
 	if _locked_combat_target != null and not is_instance_valid(_locked_combat_target):
 		_clear_locked_combat_target()
 	if _locked_combat_target != null:
@@ -839,7 +857,7 @@ func _update_target_lock(delta: float) -> void:
 		elif _target_is_visible(_locked_combat_target):
 			_target_obscured_time = 0.0
 			_set_target_marker_visible(true)
-			if not is_first_person():
+			if not is_first_person() and not _adjusting_locked_view:
 				_soft_frame_locked_target(_locked_combat_target, delta)
 		else:
 			# Keep the target through a brief tree/actor occlusion. A sustained
@@ -848,16 +866,6 @@ func _update_target_lock(delta: float) -> void:
 			_set_target_marker_visible(false)
 			if _target_obscured_time > TARGET_OBSTRUCTION_GRACE:
 				_clear_locked_combat_target()
-	if _locked_combat_target == null:
-		return
-	var look := _look_input()
-	var horizontal := look.x
-	if absf(horizontal) < 0.78:
-		_target_switch_axis_latched = false
-	elif not _target_switch_axis_latched and _target_switch_cooldown <= 0.0:
-		_cycle_combat_target(1 if horizontal > 0.0 else -1)
-		_target_switch_axis_latched = true
-		_target_switch_cooldown = 0.30
 
 func _is_valid_combat_target(candidate: Node3D) -> bool:
 	return _is_target_alive_in_range(candidate) and _target_is_visible(candidate)
@@ -937,8 +945,6 @@ func _cycle_combat_target(direction: int) -> void:
 	else:
 		index = posmod(index + direction, candidates.size())
 	_set_locked_combat_target(candidates[index])
-	_target_switch_cooldown = 0.30
-	_target_switch_axis_latched = true
 
 func _set_locked_combat_target(value: Node3D) -> void:
 	if not _is_valid_combat_target(value):
@@ -979,7 +985,7 @@ func _clear_locked_combat_target() -> void:
 	if not is_instance_valid(_cached_combat_focus):
 		_cached_combat_focus = null
 	_target_obscured_time = 0.0
-	_target_switch_axis_latched = false
+	_adjusting_locked_view = false
 
 func _set_target_marker_visible(value: bool) -> void:
 	if _target_lock_marker != null and is_instance_valid(_target_lock_marker):

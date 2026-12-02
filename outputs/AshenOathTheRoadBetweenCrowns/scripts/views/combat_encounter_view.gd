@@ -1,6 +1,9 @@
 extends RefCounted
+
+const BogCore = preload("res://scripts/views/bog_memory_core.gd")
 ## combat encounter view: scene effects and consequence presentation.
 
+const Health = preload("res://scripts/health_component.gd")
 var _actor: Node3D
 
 func _init(actor: Node3D) -> void:
@@ -43,7 +46,7 @@ func _on_enemy_died(enemy: Variant) -> void:
 			_actor.story_state.set_flag("bog_memory_core_revealed", true)
 			if not bool(_actor.story_state.get_flag("bog_core_exposed", false)):
 				_actor.story_state.set_flag("bog_core_forced_open", true)
-			_actor._make_named_interactable("bog_core_choice", "dialogue", "Choose the memory core's fate", enemy.global_position, Color(0.35,0.58,0.52), Vector3.ONE * 0.4)
+			BogCore.drop(_actor, enemy)
 		elif enemy.enemy_id == "halvern_boss":
 			_actor.story_state.set_flag("halvern_fate", "defeated")
 			_actor._publish_halvern_exit()
@@ -88,7 +91,7 @@ func _on_enemy_died(enemy: Variant) -> void:
 		_actor.story_state.set_flag("bog_memory_core_revealed", true)
 		if not bool(_actor.story_state.get_flag("bog_core_exposed", false)):
 			_actor.story_state.set_flag("bog_core_forced_open", true)
-		_actor._make_named_interactable("bog_core_choice", "dialogue", "Choose the memory core's fate", enemy.global_position, Color(0.35, 0.58, 0.52), Vector3(0.4, 0.4, 0.4))
+		BogCore.drop(_actor, enemy)
 		_actor.hud.show_status_cue("A memory remains", "victory")
 		_actor._show_current_objective_guidance(5.0)
 	elif enemy.enemy_id == "wychwood_stalker" and _actor.current_zone_id == "record_hall":
@@ -185,22 +188,33 @@ func _record_encounter_knowledge(enemy: Variant) -> void:
 		"body": "Kael has faced this foe and seen how it moves."
 	})
 
+func _bog_core_still_covered(enemy: Variant) -> bool:
+	return is_instance_valid(enemy) and not enemy.is_queued_for_deletion() and enemy.enemy_id == "bog_wretch" and not enemy.dead \
+		and is_instance_valid(_actor.zone_root) and _actor.zone_root.is_ancestor_of(enemy) and enemy.is_encounter_active() \
+		and _actor.story_state.get_flag("bog_core_exposed", false) != true and _actor.story_state.get_flag("bog_memory_core_revealed", false) != true \
+		and str(_actor.story_state.get_flag("bog_core_fate", "")).is_empty()
+
 func _record_bog_stagger(enemy: Variant, source: String) -> void:
-	var count: Variant = int(_actor.story_state.get_flag("bog_stagger_hits", 0)) + 1
+	if not _bog_core_still_covered(enemy): return
+	var count := clampi(int(_actor.story_state.get_flag("bog_stagger_hits", 0)) + 1, 1, 2)
+	_actor.story_state.begin_change()
 	_actor.story_state.set_flag("bog_stagger_hits", count)
-	if count >= 2:
+	if count == 2:
 		_actor._expose_bog_core(enemy, source)
+	else:
+		_actor.hud.show_status_cue("Something amber stirs under the roots", "item")
+	_actor.story_state.end_change()
 
 func _expose_bog_core(enemy: Variant, method: String) -> void:
-	if enemy == null or not is_instance_valid(enemy) or enemy.enemy_id != "bog_wretch":
-		return
-	if bool(_actor.story_state.get_flag("bog_core_exposed", false)):
-		return
+	if not _bog_core_still_covered(enemy): return
+	_actor.story_state.begin_change()
 	_actor.story_state.set_flag("bog_core_exposed", true)
 	_actor.story_state.set_flag("bog_core_exposure_method", method)
+	_actor.story_state.end_change()
+	BogCore.expose(enemy)
 	enemy.stagger(1.15)
-	_actor.hud.show_status_cue("Memory core exposed", "victory")
-	_actor.hud.toast("%s tears the dead memory loose from the Wretch's hide." % method)
+	_actor.hud.show_status_cue("Memory core exposed", "parry")
+	_actor.hud.toast("The roots part. The amber core is still with the Wretch.")
 	_actor.audio.play_event("reveal", 0.035)
 
 func _has_living_enemy(enemy_id: String) -> bool:
@@ -237,13 +251,15 @@ func _nearest_living_enemy(max_distance: float) -> Variant:
 	return best
 
 func _on_player_died() -> void:
+	var health: Health = _actor.player.get("health_component") as Health if is_instance_valid(_actor.player) else null
+	var source := health.fatal_hit_source if health != null else ""
 	if _actor.camera_rig != null and (_actor.camera_rig != null):
 		_actor.camera_rig.clear_target_lock()
 	if _actor.hud != null and (_actor.hud != null):
 		_actor.hud.clear_target_lock_status()
-	_actor.audio.play_event("hurt")
 	_actor.audio.set_game_paused(true)
 	_actor._host.get_tree().paused = true
 	_actor.hud.clear_journey_transients(false)
 	_actor._refresh_journey_models()
-	_actor.hud.show_death_screen("The road keeps its dead.\n\nChoose a recorded journey to return to its saved story state.")
+	_actor.hud.show_death_screen("The final hit came from %s." % source if not source.is_empty() else "")
+	_actor.audio.play_fall_cue()

@@ -18,6 +18,8 @@ func _track_action_event(event: InputEvent) -> void:
 	if event is InputEventMouseMotion or event is InputEventScreenDrag:
 		return
 	var echo: bool = event is InputEventKey and event.echo
+	var gamepad_motion := event is InputEventJoypadMotion and _event_matches_active_device(event)
+	var new_target_press: bool = gamepad_motion and _router.combat_look.observe(event)
 	var now: Variant = Time.get_ticks_msec()
 	for raw_action in InputMap.get_actions():
 		var action: Variant = str(raw_action)
@@ -29,6 +31,8 @@ func _track_action_event(event: InputEvent) -> void:
 				_router._pending_released[action] = now
 		elif event.is_action_pressed(raw_action) and not echo and _router._event_matches_active_device(event):
 			var repeated_axis: Variant = event is InputEventJoypadMotion and bool(_router._event_down.get(action, false))
+			if gamepad_motion and raw_action in _router.combat_look.CYCLE_ACTIONS:
+				repeated_axis = not new_target_press
 			_router._event_down[action] = true
 			if str(_router._awaiting_release.get(action, "")) in ["focus_lost", "device_changed"] and (event is InputEventKey or event is InputEventMouseButton):
 				_router._awaiting_release.erase(action)

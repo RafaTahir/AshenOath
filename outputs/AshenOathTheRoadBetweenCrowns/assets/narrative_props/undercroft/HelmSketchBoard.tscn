@@ -1,0 +1,68 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/narrative_props/undercroft/helm_sketch.png" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.24, 0.17, 0.098, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="Paper"]
+albedo_color = Color(0.78, 0.73, 0.60, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Drawing"]
+albedo_texture = ExtResource("1")
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="Charcoal"]
+albedo_color = Color(0.09, 0.071, 0.053, 1)
+roughness = 0.97
+
+[sub_resource type="BoxMesh" id="Bench"]
+material = SubResource("Wood")
+size = Vector3(0.70, 0.36, 0.43)
+
+[sub_resource type="BoxMesh" id="Clipboard"]
+material = SubResource("Wood")
+size = Vector3(0.54, 0.018, 0.34)
+
+[sub_resource type="BoxMesh" id="Blank"]
+material = SubResource("Paper")
+size = Vector3(0.46, 0.002, 0.262)
+
+[sub_resource type="PlaneMesh" id="Leaf"]
+material = SubResource("Drawing")
+size = Vector2(0.46, 0.262)
+
+[sub_resource type="CylinderMesh" id="Stick"]
+material = SubResource("Charcoal")
+top_radius = 0.0035
+bottom_radius = 0.006
+height = 0.092
+radial_segments = 7
+rings = 0
+
+[node name="SketchBoard" type="Node3D"]
+
+[node name="LowSeat" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.18, 0)
+mesh = SubResource("Bench")
+
+[node name="WritingBoard" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.37, 0)
+rotation = Vector3(0, -0.075, 0)
+mesh = SubResource("Clipboard")
+
+[node name="Paper" type="MeshInstance3D" parent="WritingBoard"]
+position = Vector3(-0.01, 0.011, 0)
+mesh = SubResource("Blank")
+
+[node name="Drawing" type="MeshInstance3D" parent="WritingBoard/Paper"]
+visible = false
+position = Vector3(0, 0.0018, 0)
+mesh = SubResource("Leaf")
+
+[node name="Charcoal" type="MeshInstance3D" parent="WritingBoard"]
+position = Vector3(0.242, 0.016, 0)
+rotation = Vector3(1.5708, 0.05, 0)
+mesh = SubResource("Stick")

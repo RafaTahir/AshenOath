@@ -38,6 +38,7 @@ const DEFAULT_SETTINGS := {
 	"subtitle_scale": 1.0,
 	"subtitle_background_opacity": 0.55,
 	"subtitle_speaker_names": true,
+	"advance_cinematic_captions_manually": false,
 	"flash_reduction": false,
 	"blood_effects": true,
 	"targeting_assist": true,
@@ -48,6 +49,7 @@ const DEFAULT_SETTINGS := {
 	"reduced_motion": false,
 	"high_contrast": false,
 	"assisted_work": false,
+	"tap_to_reel_when_fishing": false,
 	"control_preset": "standard",
 }
 
@@ -57,7 +59,7 @@ const OPTION_GROUPS := {
 	"Play": ["difficulty", "targeting_assist", "block_mode", "sprint_mode"],
 	"Controls": ["control_preset", "touch_controls", "touch_aim_mode", "gamepad_vibration", "pause_on_focus_loss"],
 	"Camera": ["mouse_sensitivity", "gamepad_look_sensitivity", "touch_look_sensitivity", "invert_y", "camera_shake"],
-	"Accessibility": ["assisted_work", "subtitle_scale", "subtitle_background_opacity", "subtitle_speaker_names", "high_contrast", "reduced_motion", "flash_reduction", "blood_effects"],
+	"Accessibility": ["assisted_work", "tap_to_reel_when_fishing", "subtitle_scale", "subtitle_background_opacity", "subtitle_speaker_names", "advance_cinematic_captions_manually", "high_contrast", "reduced_motion", "flash_reduction", "blood_effects"],
 	"Audio": ["master_volume", "music_volume", "sfx_volume", "voice_volume"],
 	"Display": ["quality_preset", "shadow_quality", "vsync", "fullscreen"],
 }

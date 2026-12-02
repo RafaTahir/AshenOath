@@ -3,6 +3,9 @@ extends "res://scripts/systems/game_bindings.gd"
 signal dialogue_action_completed(action: Dictionary)
 
 func _handle_dialogue_action(action: Dictionary) -> void:
+	if action.get("type") == "mira_field_directions":
+		preload("res://scripts/models/field_herb_directions.gd").learn_at_counter(_host, str(action.get("item_id", "")))
+		return
 	if action.get("type") == "wychwood_road_reply":
 		preload("res://scripts/views/monster_road_signs_view.gd").answer_road_sign(_host, action)
 		return
@@ -46,7 +49,15 @@ func _handle_dialogue_action(action: Dictionary) -> void:
 		_show_companion_commands()
 		return
 	if str(action.get("type", "")) == "companion_command":
-		if not preload("res://scripts/companion_controller.gd").issue_command(_host, str(action.get("command", ""))):
+		var command := str(action.get("command", ""))
+		if command == "repeat_scent":
+			if hud.active_menu != "companion": return
+			_resume_game()
+			if _host.get_tree().paused or not input_router.is_gameplay_context(): return
+			if not preload("res://scripts/companion_controller.gd").issue_command(_host, command):
+				hud.toast("Bracken can’t pick up that scent here now.")
+			return
+		if not preload("res://scripts/companion_controller.gd").issue_command(_host, command):
 			hud.toast("Bracken cannot take that command during this journey handoff.")
 		_resume_game()
 		return
@@ -63,6 +74,10 @@ func _handle_dialogue_action(action: Dictionary) -> void:
 			effect_keys.sort()
 			choice_id = "promise:" + ",".join(effect_keys)
 		save_manager.predecision(_host, choice_id)
+	# Keep the specific world prop selected in dialogue until the transaction
+	# retires its Use area. A declined or stale choice has no aftermath.
+	var bog_site: Node3D = active_interactable if action.get("objective") == "bog_core_choice" else null
+	var senn_speaker: Node3D = active_interactable if action.get("objective") == "senn_choice" else null
 	var transaction = StoryDecisionCoordinator.new()
 	transaction.begin(_host)
 	var applied: bool = _apply_dialogue_action(action)
@@ -70,6 +85,10 @@ func _handle_dialogue_action(action: Dictionary) -> void:
 	var blocking: bool = hud._gameplay_surface_blocked() or _journey_load_pending()
 	_host.get_tree().paused = blocking
 	audio.set_game_paused(blocking)
+	if applied and not blocking and is_instance_valid(bog_site):
+		preload("res://scripts/views/bog_memory_aftermath.gd").present(_host, bog_site, action)
+	elif applied and not blocking and is_instance_valid(senn_speaker):
+		preload("res://scripts/views/senn_signed_account.gd").present(_host, senn_speaker, action)
 
 func _finish_story_action(action: Dictionary) -> void:
 	if not game_started or resource_shutdown_prepared:
@@ -135,8 +154,9 @@ func _apply_dialogue_action(action: Dictionary) -> bool:
 			story_state.set_flag("opening_care_introduced", true)
 			_host.call_deferred("_handle_interaction", opening_anwen)
 	elif type == "opening_care_resume":
-		var care_hint := "Oren's coat is on the bench. Anwen can tell you about the road whenever you are ready." if bool(story_state.get_flag("opening_cup_delivered", false)) else "The cup is on the low step. Anwen can tell you about the road whenever you are ready."
-		hud.set_guidance_hint(care_hint, 8.0)
+		var care := preload("res://scripts/models/opening_care_guidance.gd").describe(story_state, quests)
+		if not care.is_empty():
+			hud.set_guidance_hint(str(care.next_step), 8.0)
 	elif type == "companion_choice":
 		if not preload("res://scripts/companion_controller.gd").apply_choice(_host, action):
 			return false
@@ -379,6 +399,8 @@ func _stage_dialogue_moment(area) -> void:
 
 func _on_dialogue_page_changed(_speaker: String, _speaker_id: String, _page_index: int, _total_pages: int) -> void:
 	var page: Dictionary = hud.get_current_dialogue_page()
+	# A single live speaker may have a line within an otherwise narrated paragraph.
+	if page.has("spoken_excerpt"): page["text"] = page.spoken_excerpt
 	var read_only: bool = bool(page.get("read_only", false))
 	# Optional questions enter the existing reading history, without registering
 	# new story evidence or changing a person's commitments. Persist on close.

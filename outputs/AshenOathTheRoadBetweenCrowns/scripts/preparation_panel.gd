@@ -36,8 +36,17 @@ static func craft_text(quote: Dictionary) -> String:
 		if not raw is Dictionary:
 			continue
 		var cost: Dictionary = raw
-		lines.append("%s: carrying %d / need %d" % [str(cost.get("name", cost.get("id", "Ingredient"))), int(cost.get("owned", 0)), int(cost.get("required", 0))])
-		lines.append("Spend %d · Remaining %d%s" % [int(cost.get("spent", cost.get("required", 0))), int(cost.get("after", 0)), " · %d returned through practice" % int(cost.get("returned", 0)) if int(cost.get("returned", 0)) > 0 else ""])
+		var owned := int(cost.get("owned", 0))
+		var required := int(cost.get("required", 0))
+		var name := str(cost.get("name", cost.get("id", "Ingredient")))
+		var line := "%s · %d carried / %d needed" % [name, owned, required]
+		if bool(quote.get("ok", false)):
+			line += " · %d left after crafting" % int(cost.get("after", 0))
+			if int(cost.get("returned", 0)) > 0:
+				line += " (%d returned through practice)" % int(cost.returned)
+		elif required > owned:
+			line += " · %d short" % (required - owned)
+		lines.append(line)
 	if bool(quote.get("ok", false)):
 		lines.append("Makes %d. Ingredients are spent when you craft." % int(quote.get("output_quantity", 1)))
 	else:

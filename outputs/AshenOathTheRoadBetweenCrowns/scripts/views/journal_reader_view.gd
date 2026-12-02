@@ -1,4 +1,5 @@
 extends "res://scripts/hud/hud_component.gd"
+const SeenScenes = preload("res://scripts/models/seen_scene_history.gd")
 func set_operation_notice(message: String) -> void:
 	inventory_notice_label.text = message
 	inventory_notice_label.visible = _inventory_screen != "journal:atlas" or message != ""
@@ -25,6 +26,28 @@ func _journal_model(key: String, sources: Array, build: Callable) -> Variant:
 		_journal_models[key] = build.callv([])
 	var model: Variant = _journal_models[key]
 	return model.duplicate(true) if model is Array or model is Dictionary else model
+
+func history_visit_stop(entry_id: String, include_bearing: bool = false) -> Dictionary:
+	if not entry_id.begins_with("visit:") or not is_instance_valid(_game_owner): return {}
+	var state: Node = _game_owner.story_state
+	var quests: Node = _game_owner.quests
+	if not is_instance_valid(state) or not is_instance_valid(quests): return {}
+	var scene_id := entry_id.trim_prefix("visit:")
+	if not scene_id.is_valid_identifier() or int(state.get_flag("novel_step_" + scene_id, 0)) <= 0 or state.get_flag("novel_done_" + scene_id, false): return {}
+	var zone := _journal_zone_id()
+	var visits: Array = _journal_model("history_visits:" + zone, [state, quests], func() -> Variant:
+		return preload("res://scripts/views/novel/novel_scenes.gd").optional_visits(state, quests, zone))
+	for visit: Dictionary in visits:
+		if visit.id == entry_id:
+			return {"title":str(visit.title), "body":_entry_body(visit) if include_bearing else str(visit.body)}
+	return {}
+
+func _entry_body(entry: Dictionary) -> String:
+	var body := str(entry.get("body", ""))
+	if (entry.has("target_id") or entry.has("target_ids")) and is_instance_valid(_game_owner) and _game_owner.quest_hud_coordinator != null:
+		var bearing: String = _game_owner.quest_hud_coordinator.bearing_to_journal_entry(_game_owner, entry)
+		if not bearing.is_empty(): body += "\n" + bearing
+	return body
 
 func show_inventory(inventory: Variant, quests: Variant, story_state: Variant = null, progression: Variant = null, requested_section: String = "") -> void:
 	prepare_gameplay_ui()
@@ -71,6 +94,18 @@ func show_inventory(inventory: Variant, quests: Variant, story_state: Variant = 
 	var linked: bool = not reference.is_empty()
 	_prepare_inventory_surface(preparing or growing or evidence or linked)
 	var section_entries: Array = current_section.get("entries", [])
+	if _journal_section_id == "return":
+		var recipe_note := preload("res://scripts/models/field_recipe_note.gd").describe(inventory, _preparation_services)
+		if not recipe_note.is_empty():
+			section_entries = section_entries.duplicate()
+			var carried := int(recipe_note.carried)
+			var stock := "You carry %d %s." % [carried, "dose" if carried == 1 else "doses"]
+			var recipe_body := stock + " " + str(recipe_note.summary)
+			if not recipe_note.missing.is_empty() and is_instance_valid(_game_owner):
+				var places := preload("res://scripts/models/field_herb_directions.gd").known_lines(inventory, story_state, _game_owner.removed_interactions, recipe_note.item_id, recipe_note.missing)
+				if not places.is_empty(): recipe_body += "\n" + places
+			section_entries.append({"id": "field_recipe_note", "title": "Pinned recipe · " + str(recipe_note.name),
+				"body": recipe_body, "item_id": recipe_note.item_id})
 	var reading: String = str(current_section.get("title", "Journal")).to_upper() + "\n\n" + str(current_section.get("body", ""))
 	var paragraph_by_entry: Dictionary = {}
 	for raw_entry: Variant in section_entries:
@@ -79,7 +114,7 @@ func show_inventory(inventory: Variant, quests: Variant, story_state: Variant = 
 		var entry: Dictionary = raw_entry
 		reading += "\n\n"
 		paragraph_by_entry[str(entry.get("id", ""))] = reading.count("\n")
-		reading += str(entry.get("title", "")) + "\n" + str(entry.get("body", ""))
+		reading += str(entry.get("title", "")) + "\n" + _entry_body(entry)
 	_evidence_position_key = ""
 	if linked:
 		inventory_text.text = str(current_section.get("title", "Journal")).to_upper() + "\n\n" + str(reference.get("title", "")) + "\n\n" + str(reference.get("body", ""))
@@ -105,10 +140,19 @@ func show_inventory(inventory: Variant, quests: Variant, story_state: Variant = 
 		if is_instance_valid(_game_owner) and _game_owner.get("quest_hud_coordinator") != null:
 			var areas: Array = _game_owner.interaction_area_cache if _game_owner.zone_root != null else []
 			navigation = _game_owner.quest_hud_coordinator.build_navigation_model(_game_owner.player, zone_id, areas)
-		_world_atlas.configure(zone_id, known, preload("res://scripts/campaign_revision.gd").from_state(story_state), navigation)
+		var pin := preload("res://scripts/models/novel_visit_pin.gd").current(story_state)
+		var visit := _journal_entry_from_sections(sections, "work", str(pin.id)) if not pin.is_empty() else {}
+		_world_atlas.configure(zone_id, known, preload("res://scripts/campaign_revision.gd").from_state(story_state), navigation, quests, story_state, visit)
 	elif not evidence:
 		inventory_text.text = reading
 	_add_preparation_heading("JOURNAL")
+	if _journal_section_id == "return" and not text_history.entries.is_empty():
+		var last_scene := SeenScenes.latest_cinematic(text_history.entries)
+		if not last_scene.is_empty():
+			var direct := _preparation_button("Read last scene · " + str(last_scene.title), "last_scene", craft_buttons)
+			direct.pressed.connect(show_text_history.bind("journal:return", str(last_scene.id), true))
+		var history_button := _preparation_button("Open Story History", "story_history", craft_buttons)
+		history_button.pressed.connect(show_text_history.bind("journal:return"))
 	if _journal_section_id == "greyfen_guide" and story_state != null and is_instance_valid(_game_owner):
 		var guide_active: Variant = str(story_state.get_flag("greyfen_guide", "")) == "active"
 		var guide_button: Variant = _preparation_button("Pause village guidance" if guide_active else "Resume village guidance", "guide_mode", craft_buttons)
@@ -141,12 +185,20 @@ func show_inventory(inventory: Variant, quests: Variant, story_state: Variant = 
 		_build_evidence_content(quests, story_state, zone_id, sections)
 	elif not preparing and not linked and not section_entries.is_empty():
 		_add_preparation_heading("IN THIS SECTION")
+		var visit_links := {}
+		var pin := preload("res://scripts/models/novel_visit_pin.gd").current(story_state)
+		if section_entries.any(func(row: Variant) -> bool: return row is Dictionary and str(row.get("pinned_visit_id", row.get("id", ""))).begins_with("visit:")):
+			visit_links = SeenScenes.visit_links(text_history.entries)
 		for raw_entry: Variant in section_entries:
 			if not raw_entry is Dictionary:
 				continue
 			var entry: Dictionary = raw_entry
 			var entry_id: String = str(entry.get("id", ""))
 			var entry_button: Button = _preparation_button(str(entry.get("title", "Read entry")), "entry:" + entry_id, craft_buttons)
+			if entry_id == "field_recipe_note":
+				entry_button.tooltip_text = "Open recipe in Preparation"
+				entry_button.pressed.connect(view.inventory_panel.open_recipe_detail.bind(str(entry.item_id), "return", "entry:" + entry_id, _journal_context))
+				continue
 			if _journal_section_id == "creatures":
 				entry_button.pressed.connect(func(id_value: String = entry_id) -> void: _open_evidence_reference({"section_id":"creatures", "entry_id":id_value}))
 				continue
@@ -155,6 +207,29 @@ func show_inventory(inventory: Variant, quests: Variant, story_state: Variant = 
 				inventory_text.scroll_to_paragraph(paragraph)
 				inventory_text.grab_focus()
 			)
+			if entry.has("receipt"):
+				var receipt := _preparation_button(str(entry.get("receipt_label", "Read the delivery record")), "receipt:" + entry_id, craft_buttons)
+				receipt.pressed.connect(_open_evidence_reference.bind({"section_id": "evidence", "entry_id": entry.receipt}))
+			var visit_id := str(entry.get("pinned_visit_id", entry_id))
+			if visit_id.begins_with("visit:"):
+				var selected: bool = pin.get("id", "") == visit_id
+				if selected or _journal_section_id in ["work", "return"]:
+					var moving := not selected and not pin.is_empty()
+					var pin_label := "Unpin visit" if selected else ("Move pin here" if moving else "Pin this visit")
+					var pin_button := _preparation_button(pin_label, "pin:" + visit_id, craft_buttons)
+					var visit_title := str(entry.title).trim_prefix("Pick up again · ").trim_prefix("Pinned visit · ")
+					pin_button.accessibility_name = pin_label + " · " + visit_title
+					pin_button.tooltip_text = "Remove this visit’s pin from On Return and the dial." if selected else "Keep this visit in On Return and mark its next reachable stop on the dial."
+					if moving: pin_button.tooltip_text = "Move the visit pin from %s to %s." % [pin.title, visit_title]
+					pin_button.accessibility_description = pin_button.tooltip_text
+					pin_button.pressed.connect(inventory_preference_requested.emit.bind("unpin_visit" if selected else "pin_visit", visit_id))
+			if visit_links.has(visit_id):
+				var visit_button := _preparation_button("Read this visit", "read:" + entry_id, craft_buttons)
+				visit_button.accessibility_name = "Read this visit · " + str(entry.get("title", ""))
+				visit_button.pressed.connect(show_text_history.bind("journal:" + _journal_section_id, str(visit_links[visit_id])))
+			if entry_id == "work:opening_coat" and SeenScenes.has_coat_account(text_history.entries):
+				var account := _preparation_button("Read Anwen’s coat conversation", "read_coat_account", craft_buttons)
+				account.pressed.connect(show_text_history.bind("journal:work", SeenScenes.COAT_SCENE_ID))
 	_add_preparation_close()
 	if _evidence_position_key != "":
 		var memory: Dictionary = _evidence_navigation.position(_evidence_position_key)

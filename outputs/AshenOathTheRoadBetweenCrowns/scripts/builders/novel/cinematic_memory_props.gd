@@ -8,6 +8,7 @@ const Work = preload("res://scripts/builders/novel/tabletop.gd")
 const Paper = preload("res://scripts/views/novel/cinematic_paper_props.gd")
 const FieldCast = preload("res://scripts/views/novel/field_cast.gd")
 const ActorMark = preload("res://scripts/views/novel/field_actor_mark.gd")
+const GateRefusal = preload("res://scripts/builders/novel/old_gate_refusal.gd")
 const WOOD := Color("#68503a")
 const LINEN := Color("#968976")
 const IRON := Color("#545450")
@@ -18,6 +19,7 @@ var traveler_pivots: Array[Node3D] = []
 var nera: FieldCast
 var source_work: Node3D
 var left_grip: WeakRef
+var refusal: GateRefusal
 
 class UnsteadyGrip extends SkeletonModifier3D:
 	var curl := 0.0
@@ -65,9 +67,14 @@ func dress(layer: Node, subject: String, beat: int) -> void:
 			_mark(self, subject, Vector3(.23,.49,.01) if subject == "Wool" else Vector3(0,.50,0))
 		"PanRim", "CalledName":
 			_queue_memory(layer)
-		"Crossbar", "KeeperSocket":
+		"Crossbar", "HalvernRefuses", "RanksClose":
 			_hide_work(layer, "old_gate_memory", beat)
 			_gate()
+			if subject != "Crossbar":
+				refusal = GateRefusal.new()
+				add_child(refusal)
+				refusal.stage(layer.game.asset_helper)
+				_mark(self, subject, refusal.focus())
 		_:
 			_hide_work(layer, "omitted_return", beat)
 			_conversation(layer, beat)
@@ -108,7 +115,7 @@ static func _rod(parent: Node3D, a: Vector3, b: Vector3, radius: float, color: C
 	stick.quaternion = Quaternion(Vector3.UP, (b - a).normalized())
 	return stick
 
-static func _stool(parent: Node3D, x: float, z: float, yaw: float) -> void:
+static func place_stool(parent: Node3D, x: float, z: float, yaw: float) -> Marker3D:
 	var seat := _mark(parent, "Stool", Vector3(x,0,z))
 	seat.rotation.y = yaw
 	for i in 3:
@@ -117,12 +124,13 @@ static func _stool(parent: Node3D, x: float, z: float, yaw: float) -> void:
 		_rod(seat, radial * .21, radial * .13 + Vector3.UP*.41, .032, WOOD)
 	for i in 3:
 		Work.box(seat, Vector3(0,.438,-.135+i*.135),Vector3(.44-abs(i-1)*.045,.066,.13),WOOD.lightened(.034*i))
+	return seat
 
 func _conversation(layer: Node, beat: int) -> void:
 	# The seats do not teleport when Kael crosses to the board for his account.
 	var place := _mark(self, "PlaceOfConversation", Vector3(-2.3,0,1.0) if beat == 1 else Vector3.ZERO)
-	_stool(place, -.75, -.19, -.58)
-	_stool(place, .83, .27, .46)
+	place_stool(place, -.75, -.19, -.58)
+	place_stool(place, .83, .27, .46)
 	var stone := CylinderMesh.new()
 	stone.radial_segments = 9
 	stone.top_radius = .55
@@ -262,7 +270,7 @@ func _gate() -> void:
 	moving = Work.box(rail,Vector3(0,.966,.147),Vector3(1.95,.111,.081),WOOD.lightened(.09))
 	moving.name = "GateBar"
 	Work.box(moving,Vector3(.91,0,0),Vector3(.119,.126,.096),IRON)
-	_mark(self, action, Vector3(.87,.96,.07) if action == "KeeperSocket" else Vector3(0,.94,.06))
+	if action == "Crossbar": _mark(self, action, Vector3(.35,.96,.05))
 
 func shrine_door() -> void:
 	action = "ShrineDoor"
@@ -298,8 +306,9 @@ func pose(t: float) -> void:
 			moving.rotation.z = .16 * sin(TAU*t*1.5) - .06
 		"Crossbar":
 			moving.position.x = lerpf(-.95,.0,smoothstep(.12,.80,t))
-		"KeeperSocket":
+		"HalvernRefuses", "RanksClose":
 			moving.position.x = 0.0
+			refusal.pose(t, action == "RanksClose")
 		"ShrineDoor":
 			moving.rotation.y = lerpf(-.16,-1.55,smoothstep(.06,.89,t))
 		"ClearPlace":

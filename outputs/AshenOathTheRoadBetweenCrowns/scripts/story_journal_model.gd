@@ -2,6 +2,13 @@ extends RefCounted
 
 ## Presentation consumes explicit knowledge; it never completes objectives or
 ## treats a document, old quest completion, or a person's silence as consent.
+const WoodlandBoard = preload("res://scripts/models/woodland_name_board.gd")
+const HubRepair = preload("res://scripts/models/greyfen_cart_repair.gd")
+const FirstWatch = preload("res://scripts/models/hearthward_first_watch.gd")
+const Refuge = preload("res://scripts/models/hearthward_refuge.gd")
+const FirstLoad = preload("res://scripts/models/lantern_first_load.gd")
+const LanternMeal = preload("res://scripts/models/lantern_first_meal.gd")
+const ReliefJournal = preload("res://scripts/models/household_relief_journal.gd")
 const CartAccount = preload("res://scripts/core/novel/road_account.gd")
 const Routes = preload("res://scripts/story_route_catalog.gd")
 const RouteText = preload("res://scripts/views/journal_route_text.gd")
@@ -10,6 +17,7 @@ const WORK_PATH := "res://data/journal_work.json"
 const EVIDENCE_DETAILS_PATH := "res://data/journal_evidence_details.json"
 const ENEMIES_PATH := "res://data/enemies.json"
 const PREPARATION_PATH := "res://data/preparation_notes.json"
+const KeepsakeShelf = preload("res://scripts/models/keepsake_shelf.gd")
 const CastProfile = preload("res://scripts/story_cast_profile.gd")
 static var _people_data: Dictionary = {}
 static var _work_data: Dictionary = {}
@@ -62,6 +70,16 @@ static func sections(campaign: Dictionary, quests, state, zone_id: String) -> Ar
 		{"id": "last_commitment", "title": "What Kael last committed to", "body": str(recap.last_commitment)},
 		{"id": "next_action", "title": "The next known step", "body": RouteText.next_step(recap)}
 	]
+	var care := preload("res://scripts/models/opening_care_guidance.gd").describe(state, quests)
+	if not care.is_empty():
+		returns.append(care)
+	var relief := ReliefJournal.current(state)
+	if not relief.is_empty(): returns.append(relief)
+	var mill := preload("res://scripts/models/mill_escape_route.gd")
+	if mill.underway(state):
+		var escort := mill.work(state)
+		escort.body = escort.action
+		returns.append(escort)
 	var report: String = preload("res://scripts/core/road_evidence_report.gd").summary(state)
 	if report != "":
 		returns.append({"id": "road_report", "title": "The Greyfen road report", "body": report})
@@ -70,7 +88,22 @@ static func sections(campaign: Dictionary, quests, state, zone_id: String) -> Ar
 		returns.append(covenant)
 	var people: Array[Dictionary] = _people_entries(campaign, quests, state)
 	var evidence: Array[Dictionary] = _evidence_entries(campaign, quests, state, zone_id)
-	var work: Array[Dictionary] = _work_entries(quests, state, zone_id)
+	var regional_work: Array[Dictionary] = [HubRepair.journal_entry(state, quests), LanternMeal.journal_entry(state, quests), FirstLoad.journal_entry(state, quests), Refuge.journal_entry(state, quests), FirstWatch.journal_entry(state, quests)]
+	for entry in regional_work:
+		if not entry.is_empty() and entry.status != "completed" and not entry.target_ids.is_empty() and entry.action != recap.next_action:
+			returns.append(entry)
+	var visits := preload("res://scripts/views/novel/novel_scenes.gd").optional_visits(state, quests, zone_id)
+	var pin := preload("res://scripts/models/novel_visit_pin.gd").current(state)
+	var resume := _return_visit(visits, pin, state, zone_id)
+	if not pin.is_empty() and resume.get("id", "") != pin.id:
+		returns.append({"id":"waiting_visit", "title":"Pinned visit · " + str(pin.title),
+			"body":"There is no next step open for this visit right now.", "pinned_visit_id":pin.id})
+	if not resume.is_empty():
+		var reminder := resume.duplicate()
+		reminder.title = ("Pinned visit · " if resume.id == pin.get("id", "") else "Pick up again · ") + str(resume.title)
+		returns.append(reminder)
+	regional_work.append_array(visits)
+	var work: Array[Dictionary] = _work_entries(quests, state, zone_id, regional_work)
 	var preparation: Array[Dictionary] = _preparation_entries(quests, state)
 	var creatures: Array[Dictionary] = creature_entries(campaign, quests, state)
 	var honor: Dictionary = state.honor_view() if state != null else {"score":0, "band":"Unproven", "deeds":[]}
@@ -89,6 +122,18 @@ static func sections(campaign: Dictionary, quests, state, zone_id: String) -> Ar
 		{"id": "creatures", "title": "Known Creatures", "body": "Observed encounters and discovered accounts. Inference is not testimony; an unrecorded cause remains unknown." if not creatures.is_empty() else "No creature account is known yet. Undiscovered creatures and their details remain concealed.", "entries": creatures},
 		{"id": "preparation", "title": "Preparation", "body": "What recovered evidence teaches Kael about surviving the road. Equipment and supplies remain available alongside these notes." if not preparation.is_empty() else "Newly understood encounters will add practical preparation here. Equipment and supplies remain available alongside the journal.", "entries": preparation}
 	]
+
+static func _return_visit(visits: Array[Dictionary], pin: Dictionary, state, zone_id: String) -> Dictionary:
+	if visits.is_empty(): return {}
+	var local: Dictionary = {}
+	var recent: Dictionary = {}
+	var last_id := str(state.get_flag(preload("res://scripts/core/novel/novel_campaign.gd").LAST_OPEN_VISIT, ""))
+	for visit: Dictionary in visits:
+		if visit.id == pin.get("id", ""): return visit
+		if visit.id == last_id: recent = visit
+		if local.is_empty() and visit.zone == zone_id: local = visit
+	if not recent.is_empty(): return recent
+	return local if not local.is_empty() else visits.front()
 
 static func recap_model(campaign: Dictionary, quests, state, zone_id: String) -> Dictionary:
 	var promise: String = "Follow the missing travelers' account and preserve what the road reveals. No further personal pledge has been recorded."
@@ -113,6 +158,10 @@ static func recap_model(campaign: Dictionary, quests, state, zone_id: String) ->
 		if not known_outcomes.is_empty() or _flag_text(state, "evidence_report") in ["private", "public", "retained"]:
 			last = "The journal keeps the earlier choices that survive in this save. Their order is unknown."
 	var recap: Dictionary = {"heading": "The road ahead", "promise": promise, "last_commitment": last, "next_action": "Read Greyfen's notice or speak with Anwen about the missing travelers.", "destination_zone": "greyfen", "destination_name": "Greyfen", "reason": "Begin with the people asking for an account; no new promise has been made for you."}
+	var goods := PackedStringArray()
+	for label: String in [ReliefJournal.carried_goods(state), FirstLoad.carried_label(state)]:
+		if not label.is_empty(): goods.append(label)
+	recap["carried_goods"] = " · ".join(goods)
 	var continuation: Dictionary = Routes.ending_continuation(state, zone_id) if state != null else {}
 	if not continuation.is_empty():
 		recap["heading"] = str(continuation.get("title", "What follows the covenant"))
@@ -255,7 +304,7 @@ static func _resolved_outcomes(campaign: Dictionary, state) -> Array[Dictionary]
 static func evidence_model(campaign: Dictionary, quests, state, zone_id: String = "") -> Dictionary:
 	var entries: Array[Dictionary] = _evidence_entries(campaign, quests, state, zone_id)
 	var filters: Array[Dictionary] = [{"id": "all", "label": "All records", "count": entries.size()}]
-	for kind: String in ["observed", "testimony", "inference"]:
+	for kind: String in ["observed", "document", "testimony", "inference"]:
 		var count: int = 0
 		for entry: Dictionary in entries:
 			if str(entry.get("kind", "")) == kind:
@@ -278,10 +327,35 @@ static func evidence_detail(campaign: Dictionary, entry_id: String, quests, stat
 	return {}
 
 static func _evidence_kind_label(kind: String) -> String:
-	return str({"observed": "Observation", "testimony": "Testimony", "inference": "Inference"}.get(kind, "Record"))
+	return str({"observed": "Observation", "document": "Document", "testimony": "Testimony", "inference": "Inference"}.get(kind, "Record"))
+
+static func _levy_inventory_entry(state) -> Dictionary:
+	# The ledger receipt also exists in journeys saved before the physical table.
+	if state == null or state.get_flag("novel_levy_listed", false) != true: return {}
+	var step: Variant = state.get_flag("novel_step_levy_inventory", 0)
+	if not (step is float or step is int) or int(step) < 2: return {}
+	var inventory := "Two axes. Three bracelets. One small shoe." + "\n\n" + "Four sacks of seed barley, kept for spring planting."
+	var delivery := "The barley is ready to load at the outward cart by the marsh road."
+	if state.get_flag("novel_done_levy_inventory", false) == true:
+		delivery = "Kael loaded all four sacks onto the outward cart facing Marsh Crossing."
+	var place: String = Routes.zone_name("bandit_road")
+	var id := "evidence:levy_household_inventory"
+	return {"id": id, "detail_id": id, "title": "The inventory of seized goods",
+		"kind": "document", "kind_label": "Inventory", "source": "Kael’s inventory table",
+		"zone": "bandit_road", "place": place, "place_label": "Recorded at",
+		"text_label": "In the ledger", "recorded_text": inventory, "body": inventory + "\n\n" + delivery,
+		"blocks": [{"kind": "observation", "title": "Seed barley", "body": delivery}],
+		"known_relevance": [], "links": []}
 
 static func _evidence_entries(campaign: Dictionary, quests, state, zone_id: String = "") -> Array[Dictionary]:
 	var entries: Array[Dictionary] = []
+	var levy := _levy_inventory_entry(state)
+	if not levy.is_empty(): entries.append(levy)
+	var repair := preload("res://scripts/models/road_repair_record.gd").read(quests, state)
+	if not repair.is_empty(): entries.append(repair)
+	entries.append_array(ReliefJournal.records(state))
+	var board := WoodlandBoard.reading(state)
+	if not board.is_empty(): entries.append(board)
 	var authored_by_id: Dictionary = {}
 	var raw_details: Variant = evidence_details_catalog().get("details", [])
 	if raw_details is Array:
@@ -353,19 +427,46 @@ static func _evidence_entries(campaign: Dictionary, quests, state, zone_id: Stri
 							words+="\n\n"+(str(rumour.finding) if quests.is_completed(str(rumour.quest)) else "Unconfirmed. This remains testimony, not a discovered fact.")
 			entries.append({"id":"evidence:" + id, "detail_id":"evidence:" + id, "title":str(record.get("title", id)), "body":words + "\n\nRecorded at: " + place, "kind":"observed", "kind_label":"Regional record", "source":"This journey's recorded regional work", "place":place, "place_label":"Recorded at", "zone":str(record.get("zone", "")), "recorded_text":words, "text_label":"Recorded account", "blocks":[], "known_relevance":[], "links":[]})
 			if id.begins_with("novel:"):
-				entries.back().kind = str(record.get("kind","observed"))
-				entries.back().kind_label = "Document" if entries.back().kind=="document" else _evidence_kind_label(entries.back().kind)
-				entries.back().source = "Kael’s dated account"
+				var entry: Dictionary = entries.back()
+				var detail: Dictionary = authored_by_id.get(id, {})
+				entry.kind = str(detail.get("kind", record.get("kind", "observed")))
+				entry.kind_label = _evidence_kind_label(entry.kind)
+				entry.source = str(detail.get("source", "Kael’s dated account"))
+				if not detail.is_empty():
+					if str(record.get("title", "")).strip_edges().is_empty():
+						entry.title = str(detail.get("title", id))
+					entry.merge(_evidence_provenance(detail, detail, state), true)
+					entry.body = words + "\n\n%s: %s" % [entry.place_label, entry.place]
+					entry.text_label = str(detail.get("text_label", "Recorded account"))
+					entry.blocks = _evidence_blocks(detail, quests, state)
 			if id.begins_with("everyday_"):
 				entries.back().kind=str(record.get("kind","observed"))
 				entries.back().kind_label="Local account" if entries.back().kind=="testimony" else "Observed on the road"
 				entries.back().source=str(record.get("source","This journey"))
+			if id.begins_with("everyday_keepsake:"):
+				var favour_id := id.trim_prefix("everyday_keepsake:")
+				if bool(state.get_flag("everyday_favour:" + favour_id, false)):
+					var placement: Variant = state.get_flag("everyday_display", {})
+					var slot := KeepsakeShelf.displayed_slot(placement if placement is Dictionary else {}, favour_id)
+					var location := "In your keeping. From the Greyfen bridge, walk past the kitchen. The keepsake shelf stands a few paces beyond it."
+					if slot >= 0:
+						location = "On the Greyfen keepsake shelf · " + KeepsakeShelf.position_name(slot) + "."
+					var keepsake: Dictionary = entries.back()
+					keepsake.kind_label = "Personal keepsake"
+					keepsake.giver_entry = "person:" + CastProfile.canonical_identity(str(record.get("source", "")))
+					keepsake.source = CastProfile.display_name(str(record.get("source", "")), "This journey")
+					keepsake.shelf_status = location
+					keepsake.body = str(keepsake.body) + "\n\n" + location
 	var creatures: Array[Dictionary] = creature_entries(campaign, quests, state)
 	var visible: Dictionary = {"evidence": {}, "people": {}, "preparation": {}, "creatures": {}}
 	for entry: Dictionary in entries:
 		visible["evidence"][str(entry.get("id", ""))] = str(entry.get("title", "Record"))
+	var identified_people: Dictionary = {}
 	for entry: Dictionary in _people_entries(campaign, quests, state):
-		visible["people"][str(entry.get("id", ""))] = str(entry.get("title", "Person"))
+		var person_id := str(entry.get("id", ""))
+		visible["people"][person_id] = str(entry.get("title", "Person"))
+		if bool(entry.get("identified", false)):
+			identified_people[person_id] = visible.people[person_id]
 	for entry: Dictionary in _preparation_entries(quests, state):
 		visible["preparation"][str(entry.get("id", ""))] = str(entry.get("title", "Preparation"))
 	for creature: Dictionary in creatures:
@@ -373,6 +474,12 @@ static func _evidence_entries(campaign: Dictionary, quests, state, zone_id: Stri
 	for entry: Dictionary in entries:
 		var id: String = str(entry.get("id", "")).trim_prefix("evidence:")
 		entry["links"] = _evidence_links(authored_by_id.get(id, {}), visible, str(entry.get("id", "")))
+		var receipt := str(entry.get("related_receipt", ""))
+		if not receipt.is_empty() and visible.evidence.has(receipt):
+			entry.links.append({"section_id": "evidence", "entry_id": receipt, "label": visible.evidence[receipt]})
+		var giver := str(entry.get("giver_entry", ""))
+		if identified_people.has(giver):
+			entry.links.append({"section_id": "people", "entry_id": giver, "label": identified_people[giver]})
 		for creature: Dictionary in creatures:
 			for link: Dictionary in creature.get("links", []):
 				if str(link.get("entry_id", "")) == str(entry.id):
@@ -398,6 +505,7 @@ static func _evidence_blocks(authored: Dictionary, quests, state) -> Array[Dicti
 			continue
 		var fallback_title: String = str({"observation": "Recorded observation", "testimony": "Recorded account", "interpretation": "Kael's interpretation", "limit": "Limits of this record", "relevance": "Known relevance"}[kind])
 		blocks.append({"id": str(section.get("id", "block_%d" % blocks.size())), "kind": kind, "title": str(section.get("title", fallback_title)), "body": body})
+		if section.has("seen_visit"): blocks.back().seen_visit = section.seen_visit
 	return blocks
 
 static func _evidence_provenance(evidence: Dictionary, authored: Dictionary, state) -> Dictionary:
@@ -483,11 +591,11 @@ static func _evidence_known_lead(authored: Dictionary, quests, state, zone_id: S
 			body += "\nWhere: " + destination
 		if hint != "" and hint != body:
 			body += "\n" + hint
-		leads.append({"id": "quest:%s:%s" % [quest_id, objective_id], "title": "Current known lead â€” " + str(definition.get("title", "The current task")), "body": body})
+		leads.append({"id": "quest:%s:%s" % [quest_id, objective_id], "title": "Current known lead · " + str(definition.get("title", "The current task")), "body": body})
 		break
 	return leads
 
-static func _work_entries(quests, state, zone_id: String) -> Array[Dictionary]:
+static func _work_entries(quests, state, zone_id: String, regional_work: Array[Dictionary] = []) -> Array[Dictionary]:
 	var open_entries: Array[Dictionary] = []
 	var settled_entries: Array[Dictionary] = []
 	for work in work_catalog().get("work", []):
@@ -503,15 +611,48 @@ static func _work_entries(quests, state, zone_id: String) -> Array[Dictionary]:
 		var zone: String = str(work.get("zone", ""))
 		body += "\n\nWhere: " + _zone_name(zone) if zone != "" else ""
 		var entry: Dictionary = {"id": "work:" + str(work.get("id", "")), "title": str(work.get("title", "Known work")), "body": body, "status": status, "zone": zone, "local": zone == zone_id}
+		var receipt: Dictionary = selected.get("receipt", {})
+		if not receipt.is_empty():
+			entry.receipt = receipt.entry_id
+			entry.receipt_label = receipt.label
+		if work.get("id") == "mill_workers" and status != "completed" and preload("res://scripts/models/mill_escape_route.gd").underway(state):
+			var escort := preload("res://scripts/models/mill_escape_route.gd").work(state)
+			entry.body = escort.action
+			entry.merge({"destination_zone": zone, "target_ids": escort.target_ids, "target_labels": escort.target_labels}, true)
+		if work.get("id") == "root_record":
+			var form := WoodlandBoard.condition(state)
+			if form == "broken" or _flag_bool(state, "rootbound_colossus_defeated"):
+				entry.merge({"destination_zone": zone, "target_ids": [WoodlandBoard.STATION], "target_labels": WoodlandBoard.LABELS}, true)
+			if form in ["whole", "fragments"]:
+				entry.receipt = WoodlandBoard.RECORD
+				entry.receipt_label = "Read what survived on the board"
+		if work.get("id") == "household_relief":
+			var shares := preload("res://scripts/models/greyfen_relief.gd").describe(state)
+			if int(shares.delivered) > 0:
+				entry.receipt = ReliefJournal.DELIVERY
+			if shares.report_pending:
+				entry.body = "Both households have their shares. The empty baskets can go back to the common kitchen ledger."
+			var current := ReliefJournal.current(state)
+			if not current.is_empty():
+				entry.merge({"destination_zone": current.destination_zone, "target_ids": current.target_ids, "target_labels": current.target_labels}, true)
 		if status in ["completed", "recorded"]:
 			settled_entries.append(entry)
 		else:
 			open_entries.append(entry)
+	for landing_work: Dictionary in regional_work:
+		if landing_work.is_empty(): continue
+		landing_work.local = zone_id == landing_work.zone
+		if landing_work.status in ["completed", "recorded"]:
+			settled_entries.append(landing_work)
+		else:
+			open_entries.append(landing_work)
 	open_entries.append_array(settled_entries)
 	return open_entries
 
 static func _preparation_entries(quests, state) -> Array[Dictionary]:
 	var entries: Array[Dictionary] = []
+	const FlourLodging = preload("res://scripts/models/flour_store_lodging.gd")
+	if FlourLodging.offered(state): entries.append(FlourLodging.journal_entry())
 	var known_creatures: Dictionary = _known_creatures(quests, state)
 	var grave_count: int = 0
 	for id in ["grave_harl", "grave_child", "grave_soldier"]:
@@ -525,6 +666,11 @@ static func _preparation_entries(quests, state) -> Array[Dictionary]:
 		entries.append({"id": "preparation:halvern", "title": "Question the guarded account", "body": "The order establishes the witness's refusal, not his knowledge of the present. A clean parry gives a longer first opening in each phase for the question his bounded memory can answer."})
 	if _discovered({"id": "chapel_names", "gate": {"quest": "main_teeth_in_rain", "objective": "read_chapel_names"}}, quests, state) and _discovered({"id": "ritual_stones", "gate": {"quest": "main_teeth_in_rain", "objective": "name_the_dead"}}, quests, state):
 		entries.append({"id": "preparation:bog", "title": "Read the restored name", "body": "The restored name gives time to read the Bog Wretch's first approach. Moon Oil and clean interruptions help expose its memory; neither is a required purchase."})
+	if _flag_bool(state, "moon_oil_mastery"):
+		for note: Dictionary in _preparation_data.get("known_use", []):
+			if note.get("id") == "mira_refined_formula":
+				entries.append({"id": "preparation:mira_refined_formula", "title": note.title, "body": note.body})
+				break
 	for enemy_id: String in _enemy_data:
 		if not known_creatures.has(enemy_id) and not _has_evidence(state, "creature:" + enemy_id):
 			continue
@@ -549,6 +695,8 @@ static func _known_creatures(quests, state) -> Dictionary:
 		var outcome_flag: String = str(note.get("outcome_flag", ""))
 		if _has_evidence(state, "creature:" + id) or _has_evidence(state, "saga_approach:" + id) or _gate(note.get("known_gate", {}), quests, state) or (outcome_flag != "" and _gate({"flag":outcome_flag}, quests, state)):
 			known[id] = true
+	if state != null and (state.get_flag("bog_core_exposed", false) == true or state.get_flag("bog_memory_core_revealed", false) == true):
+		known["bog_wretch"] = true
 	var graves: int = 0
 	for id: String in ["grave_harl", "grave_child", "grave_soldier"]:
 		if _discovered({"id":id, "gate":{"quest":"main_bell_beneath_greyfen", "objective":id}}, quests, state):
@@ -561,6 +709,28 @@ static func _known_creatures(quests, state) -> Dictionary:
 		known["bog_wretch"] = true
 	return known
 
+static func _bog_memory_note(quests, state) -> Dictionary:
+	var note := {"trace": "", "advice": "", "fallen": false}
+	if state == null: return note
+	var exposed := state.get_flag("bog_core_exposed", false) == true
+	var forced := state.get_flag("bog_core_forced_open", false) == true
+	var fallen := state.get_flag("bog_memory_core_revealed", false) == true or (quests != null and quests.is_objective_done("main_teeth_in_rain", "fight_bog_wretch"))
+	note.fallen = fallen
+	if exposed and not forced:
+		var methods := {"Moon Oil": "The roots parted on a hit with Moon Oil.", "Ash Bomb": "The roots parted in an Ash Bomb burst.",
+			"parries": "A parry finally shook the roots apart.", "heavy blows": "A heavy hit finally shook the roots apart."}
+		var method := str(state.get_flag("bog_core_exposure_method", ""))
+		note.trace = str(methods.get(method, "Kael saw the amber core through the parted roots."))
+	elif fallen and forced and not exposed:
+		note.trace = "The roots opened when the Wretch fell. The fragment survived."
+	elif not fallen and int(state.get_flag("bog_stagger_hits", 0)) == 1:
+		note.trace = "Something amber stirred under the roots after the first interruption."
+	if fallen:
+		note.advice = "The Wretch has fallen. Approach the amber fragment to decide what becomes of the memory." if str(state.get_flag("bog_core_fate", "")).is_empty() else "The Wretch has fallen. Kael’s decision about the memory is recorded below."
+	elif exposed:
+		note.advice = "The core is visible. It stays with the Wretch until the encounter ends."
+	return note
+
 static func creature_entries(campaign: Dictionary, quests, state) -> Array[Dictionary]:
 	var known: Dictionary = _known_creatures(quests, state)
 	var entries: Array[Dictionary] = []
@@ -569,17 +739,22 @@ static func creature_entries(campaign: Dictionary, quests, state) -> Array[Dicti
 			continue
 		var definition: Dictionary = _enemy_data[id]
 		var note: Dictionary = _preparation_data.get("creatures", {}).get(id, {})
+		var memory: Dictionary = _bog_memory_note(quests, state) if id == "bog_wretch" else {}
+		var advice := str(memory.get("advice", ""))
+		if advice.is_empty(): advice = str(note.get("approach", "Leave room to retreat and watch a committed attack before answering."))
 		var observed: bool = _has_evidence(state, "creature:" + id)
 		var body: String = "Observed: Kael has faced this creature." if observed else "Known from a recovered account or a recorded encounter outcome."
 		if not observed and _has_evidence(state, "saga_approach:" + id):
 			body = "Approach signs inspected. The creature itself has not been recorded as directly observed."
 			var trace: Dictionary = state.evidence.get("saga_approach:" + id, {})
 			body += "\n\nObservation: " + str(trace.get("text", "")) + "\nPractical inference: " + str(trace.get("advice", ""))
+		if not str(memory.get("trace", "")).is_empty():
+			body += "\n\n" + str(memory.trace)
 		var blade: String = EquipmentLoadout.preferred_blade_for_tag(str(definition.get("tag", "")))
-		body += "\n\nPREPARATION\n"
-		if blade != "":
+		body += "\n\nTHE MEMORY\n" if memory.get("fallen", false) == true else "\n\nPREPARATION\n"
+		if blade != "" and memory.get("fallen", false) != true:
 			body += "%s has a %d%% affinity advantage; the other blade still works normally.\n" % ["Steel" if blade == "steel" else "Oathblade", int(round((EquipmentLoadout.AFFINITY_MULTIPLIER - 1.0) * 100.0))]
-		body += str(note.get("approach", "Leave room to retreat and watch a committed attack before answering."))
+		body += advice
 		var links: Array[Dictionary] = []
 		for raw: Variant in campaign.get("evidence", []):
 			if not raw is Dictionary or str(raw.get("id", "")) not in note.get("evidence", []) or not _discovered(raw, quests, state):
@@ -600,6 +775,8 @@ static func creature_entries(campaign: Dictionary, quests, state) -> Array[Dicti
 						if str(result.get("value", "")) == str(outcome):
 							body += "\n" + str(result.get("result", result.get("label", "")))
 			body += "\nNo further attack is needed for this recorded outcome." if resolved else "\nThis intention is not yet a completed resolution. Follow the current objective."
+		if id == "bog_wretch" and resolved and _flag_bool(state, "moon_oil_mastery"):
+			links.append({"section_id": "preparation", "entry_id": "preparation:mira_refined_formula", "label": "Read Mira’s Moon Oil formula"})
 		var suggested: Array[String] = []
 		var tag: String = str(definition.get("tag", ""))
 		if tag in ["spirit", "undead"]:
@@ -607,7 +784,8 @@ static func creature_entries(campaign: Dictionary, quests, state) -> Array[Dicti
 		var weakness: String = str(definition.get("weakness", ""))
 		if weakness in ["iron_trap", "ash_bomb"]:
 			suggested.append(weakness)
-		entries.append({"id":"creature:" + id, "title":str(definition.get("name", id)), "body":body, "links":links, "suggested_items":suggested, "resolved":resolved, "approach":str(note.get("approach", "")), "preferred_blade":blade, "zones":_preparation_data.get("encounter_zones", {}).get(id, [])})
+		if memory.get("fallen", false) == true: suggested.clear()
+		entries.append({"id":"creature:" + id, "title":str(definition.get("name", id)), "body":body, "links":links, "suggested_items":suggested, "resolved":resolved, "encounter_finished":memory.get("fallen", false), "approach":advice, "preferred_blade":"" if memory.get("fallen", false) == true else blade, "zones":_preparation_data.get("encounter_zones", {}).get(id, [])})
 	if _ecology_data.is_empty():
 		_ecology_data = _catalog("res://data/design_pack_ecology.json")
 	for sighting: Dictionary in _ecology_data.get("sightings", []):
@@ -660,6 +838,12 @@ static func _gate(raw: Variant, quests, state) -> bool:
 		var evidence_history: Variant = quests.get("evidence_history")
 		if typeof(evidence_history) == TYPE_DICTIONARY and bool(evidence_history.get(str(gate.quest) + ":" + str(gate.objective), false)):
 			return true
+		# Older completed quests sometimes retain the actual optional step in
+		# their archived objective list, without its corresponding story flag.
+		if gate.get("include_saved_receipt", false) == true:
+			var archive: Variant = quests.get("completed_objectives")
+			var steps: Variant = archive.get(str(gate.quest), {}) if archive is Dictionary else {}
+			if steps is Dictionary and is_same(steps.get(str(gate.objective)), true): return true
 		return bool(quests.is_active(str(gate.quest))) and bool(quests.is_objective_done(str(gate.quest), str(gate.objective)))
 	return false
 

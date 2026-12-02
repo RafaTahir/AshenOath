@@ -106,6 +106,28 @@
       ]
     },
     {
+      "id": "mill_worker_account",
+      "source": "Kael at the Old Mill",
+      "related_ids": ["mill_accounts", "novel:seven_out"],
+      "sections": [
+        {"id": "yard", "kind": "observation", "seen_visit": "mill_workers_arrive", "title": "Into the south yard", "body": "Kael walked beside the two workers through the channel. Both reached clean air in the south yard.", "gate": {"any": [{"evidence": "mill_worker_account"}, {"flag": "mill_workers_rescued", "value": true}, {"quest": "main_ash_at_the_mill", "objective": "escort_mill_workers", "include_saved_receipt": true}]}},
+        {"id": "wages", "kind": "observation", "title": "Above the floodline", "body": "Kael moved the wage chest above the water. Its pages preserve the workers’ shares.", "gate": {"flag": "mill_records_saved", "value": true}},
+        {"id": "smoke", "kind": "observation", "title": "Care after the smoke", "body": "Smoke reached the workers while the sluice was shut. They breathed enough of it to need care.", "gate": {"flag": "mill_smoke_exposure", "min": 3}}
+      ]
+    },
+    {
+      "id": "novel:seven_out",
+      "title": "Seven out of the gallery",
+      "source": "Kael at the south-yard wage table",
+      "zone": "old_mill",
+      "text_label": "The count in the yard",
+      "related_ids": ["mill_worker_account"],
+      "sections": [
+        {"id": "bench", "kind": "observation", "title": "The drinking cup", "body": "Six workers took the cup. The seventh held a strip of cloth against someone’s head."},
+        {"id": "due", "kind": "observation", "title": "The wage marks", "body": "At the time of the count, wages were still owed to all seven workers."}
+      ]
+    },
+    {
       "id": "mill_accounts",
       "source": "Mill measure and ledger",
       "record_ids": ["millstones"],
@@ -122,20 +144,112 @@
       "id": "senn_account",
       "source": "Senn's recorded admission",
       "record_ids": [],
-      "related_ids": ["command_proof", "renewal_order"],
+      "related_ids": ["command_proof", "renewal_order", "road_first_repair", "senn_road_stand_down"],
       "related_quests": ["main_soldier_without_banner", "main_blood_under_stone"],
       "related_entries": [{"section_id": "people", "entry_id": "person:senn"}],
       "sections": [
         {"id": "record", "kind": "testimony", "title": "What Senn admits", "body": "Senn says that Halvern refused to close the military retreat and was hanged. Senn then carried out the closure himself. He also acknowledges turning the old grievance into an excuse for present raids."},
         {"id": "limits", "kind": "limit", "title": "Limits of this record", "body": "This is Senn's account of his own part. It cannot supply every other person's motives, excuse the people hurt by his raids, or grant permission to speak for those who followed him."},
-        {"id": "relevance", "kind": "relevance", "title": "An admission that remains evidence", "body": "His admission can be considered alongside other recovered records. Keeping that account does not settle his accountability or promise his future participation."}
+        {"id": "relevance", "kind": "relevance", "title": "An admission that remains evidence", "body": "His admission can be considered alongside other recovered records. Keeping that account does not settle his accountability or promise his future participation."},
+        {"id": "custody", "kind": "observation", "seen_visit": "senn_account_testimony", "title": "At the command table", "body": "Senn laid down his sword and signed his own account. He entered custody and offered to speak of his own choice.", "gate": {"flag": "senn_fate", "value": "testimony"}},
+        {"id": "exile", "kind": "observation", "seen_visit": "senn_account_exile", "title": "At the command table", "body": "Senn left his confession and the stolen supplies behind. He went into exile without offering to appear as a witness.", "gate": {"flag": "senn_fate", "value": "exile"}},
+        {"id": "punished", "kind": "observation", "seen_visit": "senn_account_punished", "title": "At the command table", "body": "Senn died. The signed account stayed at the camp. Anyone speaking about him afterward must answer for their own words.", "gate": {"flag": "senn_fate", "value": "punished"}}
+      ]
+    },
+    {
+      "id": "senn_road_stand_down",
+      "source": "Kael at the soldiers’ marker",
+      "related_ids": ["senn_account"]
+    },
+    {
+      "id": "road_first_repair",
+      "source": "The road repair ledger",
+      "related_ids": ["senn_account"]
+    },
+    {
+      "id": "novel:helm_star",
+      "title": "Star cut into the rim",
+      "source": "Kael’s sketch at the lamp bracket",
+      "zone": "undercroft",
+      "text_label": "Sketch note",
+      "related_ids": ["novel:halvern_limit"],
+      "sections": [
+        {"id": "rim", "kind": "observation", "title": "At the bracket", "body": "Kael sketched the dented rim where the helm lay. The star has five uneven arms."}
+      ]
+    },
+    {
+      "id": "novel:halvern_limit",
+      "title": "Where the gate account ends",
+      "source": "Kael’s wrapped copy of the gate account",
+      "zone": "undercroft",
+      "text_label": "Limit of Halvern’s account",
+      "related_ids": ["novel:helm_star", "command_proof", "novel:suppression", "kael_confession"],
+      "sections": [
+        {"id": "copy", "kind": "observation", "title": "Inside the wrapper", "body": "The copy covers the promise of sanctuary, the closure and Halvern’s refusal. Kael set the newer instruction aside before wrapping this account."}
+      ]
+    },
+    {
+      "id": "novel:suppression",
+      "title": "The dated instruction",
+      "source": "The instruction in red office thread and the old closure order",
+      "zone": "record_hall",
+      "text_label": "Comparison of the dates",
+      "related_ids": ["novel:halvern_limit"]
+    },
+    {
+      "id": "nera_released_dates",
+      "source": "Nera’s account at Hearthward",
+      "sections": [
+        {"id": "dates", "kind": "testimony", "title": "The two dates", "body": "The first death came before dawn on the fourth day. The second came two days later."},
+        {"id": "custody", "kind": "limit", "title": "In Kael’s keeping", "body": "Nera released these dates. She took the page with her family’s story back."}
+      ]
+    },
+    {
+      "id": "novel:warrant_counterpart",
+      "kind": "document",
+      "source": "The folded office copy Kael kept",
+      "text_label": "On the warrant",
+      "related_ids": ["novel:merrow_warrant", "novel:refusal_glimpse"],
+      "sections": [
+        {"id": "blank", "kind": "observation", "seen_visit": "counterpart", "title": "Above the signature", "body": "The order gives a time and a place for inspection. The space for expected persons is empty."},
+        {"id": "delay", "kind": "testimony", "title": "What Rook was told", "body": "Merrow told Rook there might be a delay. He told Kael he knew the load could be seized."}
+      ]
+    },
+    {
+      "id": "novel:merrow_warrant",
+      "source": "Merrow’s account of his signature",
+      "text_label": "What Merrow acknowledged",
+      "related_ids": ["novel:warrant_counterpart"],
+      "sections": [
+        {"id": "signature", "kind": "testimony", "seen_visit": "merrow_receipt", "title": "The empty space", "body": "Merrow acknowledged signing the inspection and leaving the space for expected persons blank. He asked Kael to keep that space visible in the copy."},
+        {"id": "paper", "kind": "observation", "title": "In Kael’s keeping", "body": "Kael also kept the office counterpart. The empty field can still be read above the signature.", "gate": {"evidence": "novel:warrant_counterpart"}}
+      ]
+    },
+    {
+      "id": "novel:refusal_glimpse",
+      "source": "Kael at the weekly cash count",
+      "text_label": "At that visit",
+      "related_ids": ["novel:warrant_counterpart", "novel:duplicate_refusal"],
+      "sections": [
+        {"id": "tray", "kind": "observation", "seen_visit": "weekly_count", "title": "Beneath the coins", "body": "Merrow lifted the lid. The last column gave reasons a household had gone short. Kael left the duplicate with him."},
+        {"id": "later", "kind": "observation", "title": "On the later reading", "body": "Kael later saw the dates and amounts alongside an entry in Merrow’s hand about refusing assent.", "gate": {"evidence": "novel:duplicate_refusal"}}
+      ]
+    },
+    {
+      "id": "novel:duplicate_refusal",
+      "source": "The faded volume from the north kitchen",
+      "text_label": "Inside the duplicate",
+      "related_ids": ["novel:refusal_glimpse"],
+      "sections": [
+        {"id": "hinge", "kind": "observation", "seen_visit": "refusal_book", "title": "The old chopping bench", "body": "The clerk’s key opened the outer lock. The inner lock held as the old hinge gave way."},
+        {"id": "earlier", "kind": "observation", "title": "At the earlier count", "body": "Kael had already seen this book under the coin tray when Merrow opened the box for the weekly count.", "gate": {"evidence": "novel:refusal_glimpse"}}
       ]
     },
     {
       "id": "command_proof",
       "source": "Copied command ledger",
       "record_ids": [],
-      "related_ids": ["vargan_wire", "mill_accounts", "senn_account", "renewal_order"],
+      "related_ids": ["vargan_wire", "mill_accounts", "senn_account", "renewal_order", "novel:halvern_limit"],
       "related_quests": ["main_blood_under_stone", "main_last_witness", "main_crowns_without_mercy"],
       "related_entries": [{"section_id": "people", "entry_id": "person:edric"}, {"section_id": "people", "entry_id": "person:halvern"}, {"section_id": "preparation", "entry_id": "preparation:halvern"}],
       "sections": [

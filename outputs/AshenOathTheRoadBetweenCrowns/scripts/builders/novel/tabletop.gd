@@ -29,6 +29,8 @@ static func dress(parent: Node3D, kind: String, height: float = 0.0) -> Node3D:
 	parent.add_child(stand)
 	stand.position.y = height
 	match kind:
+		"warming_box":
+			preload("res://scripts/builders/novel/first_tenant_box.gd").dress(stand)
 		"spoon":
 			box(stand,Vector3(0,0.25,0),Vector3(0.70,0.50,0.38),WOOD.darkened(0.27))
 			var surface := SurfaceTool.new()
@@ -85,6 +87,8 @@ static func dress(parent: Node3D, kind: String, height: float = 0.0) -> Node3D:
 		"bell", "strongbox", "crow":
 			var prop := keepsake("elna_bell" if kind=="bell" else ("oren_crow" if kind=="crow" else "merrow_strongbox"),"cemetery" if kind=="bell" else "")
 			if prop != null: stand.add_child(prop.instantiate())
+		"levy_effects":
+			preload("res://scripts/builders/novel/levy_effects.gd").dress(stand)
 		"ledger", "order", "copy", "petition":
 			box(stand,Vector3(0,0.15,0),Vector3(0.78,0.30,0.47),WOOD)
 			box(stand,Vector3(0,0.32,0),Vector3(0.53,0.05,0.33),PAINT)

@@ -3,6 +3,11 @@ extends "res://scripts/builders/novel/community_work_geometry.gd"
 ## Retained craft materials and reusable joinery, projected from durable work.
 ## No process callbacks: the one activity director refreshes changed state.
 const Rules = preload("res://scripts/community_campaign.gd")
+const FirstCargo = preload("res://scripts/builders/lantern_first_cargo.gd")
+const FirstTable = preload("res://scripts/builders/lantern_first_table.gd")
+const Handovers = preload("res://scripts/builders/hearthward_practice_handovers.gd")
+const WatchPost = preload("res://scripts/builders/hearthward_watch_post.gd")
+const WelcomeRoom = preload("res://scripts/builders/hearthward_welcome_room.gd")
 const Ending = preload("res://scripts/community_ending.gd")
 
 static func build(context: ZoneBuildContext) -> void:
@@ -19,9 +24,10 @@ static func build(context: ZoneBuildContext) -> void:
 		assembly.set_meta("community_work",id)
 		root.add_child(assembly)
 		match id:
-			"kitchen_trestle", "kitchen_places", "promise_meal":
+			"promise_meal", "promise_records":
+				Handovers.build(host, assembly, id)
+			"kitchen_trestle", "kitchen_places":
 				_table(host,assembly)
-				for x in [-0.4,0.0,0.4]: _bowl(host,assembly,Vector3(x,0.84,0))
 				var brace := _box(host,assembly,Vector3(0,0.38,0),Vector3(1.15,0.08,0.10),WOOD)
 				brace.name = "WorkingPart"
 				brace.set_meta("unfinished_rotation",Vector3(0,0,0.32))
@@ -38,8 +44,7 @@ static func build(context: ZoneBuildContext) -> void:
 				for x in [-0.58,0.58]: _box(host,assembly,Vector3(x,0.85,0),Vector3(0.055,0.18,0.21),IRON)
 			"crossing_load", "ferry_load":
 				_table(host,assembly,0.3)
-				var load := _box(host,assembly,Vector3(0,0.6,0),Vector3(0.7,0.44,0.48),LINEN)
-				load.name = "WorkingPart"
+				var load := FirstCargo.make_workpiece(assembly)
 				load.set_meta("unfinished_rotation",Vector3(0,0,0.16))
 				_wheel(host,assembly,Vector3(0.65,0.32,0))
 			"ferry_landing":
@@ -61,7 +66,7 @@ static func build(context: ZoneBuildContext) -> void:
 				bed.name = "WorkingPart"
 				bed.set_meta("unfinished_rotation",Vector3(0,0,0.10))
 				_box(host,assembly,Vector3(0,0.65,-0.6),Vector3(0.8,0.14,0.35),LINEN.lightened(0.1))
-			"refuge_shelves", "promise_records":
+			"refuge_shelves":
 				for x in [-0.6,0.6]: _box(host,assembly,Vector3(x,0.8,0),Vector3(0.09,1.6,0.4),WOOD)
 				for y in [0.35,0.85,1.35]:
 					_box(host,assembly,Vector3(0,y,0),Vector3(1.25,0.07,0.5),WOOD)
@@ -70,14 +75,7 @@ static func build(context: ZoneBuildContext) -> void:
 				lining.name = "WorkingPart"
 				lining.set_meta("unfinished_rotation",Vector3(0,0,0.15))
 			"promise_alarm":
-				for x in [-0.5,0.5]: _box(host,assembly,Vector3(x,1,0),Vector3(0.1,2,0.1),WOOD)
-				_box(host,assembly,Vector3(0,1.95,0),Vector3(1.1,0.12,0.12),WOOD)
-				var bell := CylinderMesh.new()
-				bell.top_radius=0.12; bell.bottom_radius=0.26; bell.height=0.4
-				var hung := _mesh(host,assembly,bell,Vector3(0,1.65,0),IRON)
-				hung.name = "WorkingPart"
-				hung.set_meta("unfinished_rotation",Vector3(0,0,0))
-				_box(host,assembly,Vector3(0.2,0.95,0),Vector3(0.02,1.15,0.02),LINEN)
+				preload("res://scripts/builders/hearthward_warning_bell.gd").fit(host, assembly)
 		# These are visible supports with explicit collision and a clear 0.65 m
 		# work edge. Actor/player capsules never share the prop's centre.
 		if id not in ["refuge_bunks","refuge_places","ferry_landing"]:
@@ -159,14 +157,7 @@ static func _choice_arrangements(host, root: Node3D, zone: String) -> void:
 		assembly.set_meta("community_choice_flag","community_distribution" if zone=="lantern_reach" else "community_records")
 		root.add_child(assembly)
 		_table(host,assembly)
-		for index in range(3):
-			var at := Vector3(-0.4+index*0.4,0.87,0)
-			if choice=="central": _bowl(host,assembly,at)
-			elif choice=="households": _box(host,assembly,at+Vector3(0,0.1,0),Vector3(0.32,0.2,0.3),LINEN)
-			elif choice=="distributed": _box(host,assembly,at,Vector3(0.32,0.035,0.38),LINEN)
-			else:
-				_box(host,assembly,at,Vector3(0.32,0.07,0.38),WOOD)
-				_box(host,assembly,at+Vector3(0,0.05,0),Vector3(0.04,0.015,0.4),IRON)
+		if zone == "hearthward": WelcomeRoom.dress_public_table(assembly, choice)
 	if zone == "lantern_reach":
 		for choice in ["crossing","ferry"]:
 			var route := Node3D.new()
@@ -176,7 +167,9 @@ static func _choice_arrangements(host, root: Node3D, zone: String) -> void:
 			root.add_child(route)
 			if choice=="crossing":
 				for x in range(3,11):
-					_box(host,route,Vector3(x,0.12,0),Vector3(0.95,0.13,2),WOOD)
+					var board := _box(host,route,Vector3(x,0.12,0),Vector3(0.95,0.13,2),WOOD)
+					if x == 3: board.name = "WestDeckBoard"
+					elif x == 10: board.name = "EastDeckBoard"
 					for z in [-1.1,1.1]: _box(host,route,Vector3(x,0.65,z),Vector3(0.07,1.3,0.07),WOOD)
 				for z in [-1.1,1.1]: _box(host,route,Vector3(6.5,1.2,z),Vector3(8,0.08,0.08),WOOD)
 				ZoneBuildContext.add_collision_box(route,"CrossingDeck",Vector3(6.5,0.12,0),Vector3(8,0.13,2))
@@ -204,7 +197,9 @@ static func _choice_arrangements(host, root: Node3D, zone: String) -> void:
 				ferry.position=Vector3(3.5,0,0)
 				route.add_child(ferry)
 				for z in [-0.5,0,0.5]: _box(host,ferry,Vector3(0,0.15,z),Vector3(2.2,0.18,0.45),WOOD)
-				for x in [-1,1]: _box(host,ferry,Vector3(x,0.45,0),Vector3(0.1,0.5,1.45),WOOD)
+				for x in [-1,1]:
+					var side := _box(host,ferry,Vector3(x,0.45,0),Vector3(0.1,0.5,1.45),WOOD)
+					if x == 1: side.name = "EastFerrySide"
 				ZoneBuildContext.add_collision_box(ferry,"FerryDeck",Vector3(0,0.15,0),Vector3(2.2,0.18,1.45))
 
 static func refresh(root: Node3D, state) -> void:
@@ -238,10 +233,25 @@ static func refresh(root: Node3D, state) -> void:
 						var departing := str(state.get_flag("final_covenant",""))=="open_road"
 						ferry.position.x=9.5 if Rules._true(state,"open_road_route_crossed" if departing else "community_route_load_crossed") else 3.5
 		if not assembly.has_meta("community_work"): continue
+		var work_id := str(assembly.get_meta("community_work"))
+		if work_id in ["promise_meal", "promise_records"]:
+			Handovers.project(assembly, work_id, state)
+			continue
 		var piece := assembly.get_node_or_null("WorkingPart") as Node3D
 		if piece != null: piece.rotation = Vector3.ZERO if Rules._true(state,"community_work:"+str(assembly.get_meta("community_work"))) else piece.get_meta("unfinished_rotation",Vector3.ZERO)
 
-static func animate_work(root: Node3D, id: String, fraction: float) -> void:
+	if work.has_node("kitchen_places"):
+		FirstTable.project(work, state)
+		FirstCargo.project(root, work, state)
+	elif work.has_node("refuge_places"):
+		WelcomeRoom.project_bedding(work, state)
+		WatchPost.project(root, work, state)
+
+static func animate_work(root: Node3D, id: String, fraction: float, reduced_motion: bool = false) -> void:
+	if id in ["promise_meal", "promise_records"]:
+		var assembly := root.get_node_or_null(NodePath("CommunityWork/" + id)) as Node3D
+		if assembly != null: Handovers.animate(assembly, id, fraction, reduced_motion)
+		return
 	var piece := root.get_node_or_null("CommunityWork/"+id+"/WorkingPart") as Node3D
 	if piece != null: piece.rotation = (piece.get_meta("unfinished_rotation",Vector3.ZERO) as Vector3).lerp(Vector3.ZERO,clampf(fraction,0,1))
 

@@ -1,9 +1,12 @@
 extends RefCounted
 
 const Catalog = preload("res://scripts/saga_catalog.gd")
+const SennCheckpoint = preload("res://scripts/models/senn_checkpoint.gd")
 const BOG_CENTER := Vector3(0, 0, -9.0)
 
 static func refresh(game, owner) -> void:
+	if str(game.current_zone_id) in ["wychwood", "deep_wood"]:
+		preload("res://scripts/views/bog_memory_core.gd").project_broken_roots(game)
 	if str(game.current_zone_id) == "wychwood" and game.quests.is_active("main_teeth_in_rain") and game.quests.is_objective_done("main_teeth_in_rain", "name_the_dead"):
 		if not game.quests.is_objective_done("main_teeth_in_rain", "fight_bog_wretch"):
 			if not game._has_living_enemy("bog_wretch"):
@@ -12,7 +15,7 @@ static func refresh(game, owner) -> void:
 			game._make_named_interactable("bog_core_choice", "dialogue", "Choose the memory core's fate", BOG_CENTER, Color(0.35,0.58,0.52), Vector3.ONE * 0.4)
 	if str(game.current_zone_id) != "bandit_road":
 		return
-	var pending: bool = game.quests.is_active("main_soldier_without_banner") and not game.quests.is_objective_done("main_soldier_without_banner", "senn_confrontation") and str(game.story_state.get_flag("senn_fate", "")) in ["", "unresolved"]
+	var pending := SennCheckpoint.pending(game.story_state, game.quests)
 	var senn: Node3D = game.zone_root.find_child("captain_senn", true, false)
 	var fighter: Node
 	for enemy in game.active_enemies:
@@ -20,7 +23,7 @@ static func refresh(game, owner) -> void:
 			fighter = enemy
 			break
 	if pending and not game._has_living_enemy("captain_senn"):
-		owner._point("saga_senn_challenge", "Challenge Senn, or earn the soldiers' stand-down", "command", "record")
+		owner._point("saga_senn_challenge", "Challenge Captain Senn to a duel", "command", "record")
 	if fighter != null:
 		if not pending:
 			fighter.set_meta("story_surrender_protected", true)
@@ -28,11 +31,15 @@ static func refresh(game, owner) -> void:
 			fighter.visible = false
 			fighter.collision_layer = 0
 			fighter.collision_mask = 0
-		if senn != null:
-			senn.visible = not pending
-			senn.set_interaction_enabled(not pending)
-			if pending:
-				game._remove_interaction_candidate(senn)
+	if is_instance_valid(senn) and not senn.is_queued_for_deletion():
+		var remains := preload("res://scripts/story_actor_presence.gd").remains("captain_senn", str(game.story_state.get_flag("senn_fate", "")))
+		if fighter != null or not remains:
+			var available: bool = remains and not pending
+			senn.visible = available
+			senn.set_interaction_enabled(available)
+			if not available: game._remove_interaction_candidate(senn)
+		if remains and game.quests.is_objective_done("main_soldier_without_banner", "senn_confrontation"):
+			senn.prompt = "Speak with Captain Senn"
 
 static func activate(game, id: String, _area: Node3D) -> void:
 	if id == "saga_bog_challenge":
@@ -44,7 +51,7 @@ static func activate(game, id: String, _area: Node3D) -> void:
 			game.story_state.set_flag("saga_bog_arena_owner", "wychwood")
 			game.hud.toast("The frightened memory gathers in the northern clearing. Ash, Moon Oil, heavy blows and parries still expose its core.")
 	elif id == "saga_senn_challenge":
-		if str(game.current_zone_id) != "bandit_road" or not game.quests.is_active("main_soldier_without_banner") or game.quests.is_objective_done("main_soldier_without_banner", "senn_confrontation") or game._has_living_enemy("captain_senn"):
+		if str(game.current_zone_id) != "bandit_road" or not SennCheckpoint.pending(game.story_state, game.quests) or game._has_living_enemy("captain_senn"):
 			return
 		var senn = game._spawn_enemy("captain_senn", Vector3(7,0,-0.5))
 		if senn != null:
@@ -68,11 +75,7 @@ static func senn_yields(game, actor: Node) -> void:
 	game.story_state.set_flag("saga_senn_guard_broken", true)
 	game.story_state.set_flag("senn_ready_to_testify", true)
 	game.quests.complete_objective("main_soldier_without_banner", "senn_confrontation")
-	for guard in game.active_enemies:
-		if is_instance_valid(guard) and bool(guard.get_meta("senn_guard", false)) and not guard.dead:
-			guard.set_meta("story_surrender_protected", true)
-			guard.set_encounter_active(false)
-			guard.velocity = Vector3.ZERO
+	stand_down_guards(game)
 	game.story_state.end_change()
 	game.quests.end_change()
 	var controller := actor.get_node_or_null("BossEncounterController")
@@ -84,3 +87,9 @@ static func senn_yields(game, actor: Node) -> void:
 	var owner: Node = game.zone_root.get_node_or_null("StoryActivities/SixWorldStories")
 	if owner != null:
 		owner.queue_refresh()
+
+static func stand_down_guards(game: Node) -> void:
+	if str(game.current_zone_id) != "bandit_road" or not is_instance_valid(game.zone_root): return
+	for guard in game.active_enemies:
+		if is_instance_valid(guard) and not guard.is_queued_for_deletion() and game.zone_root.is_ancestor_of(guard) and guard.get_meta("senn_guard", false) == true:
+			guard.stand_down()

@@ -1,4 +1,7 @@
 extends "res://scripts/hud/hud_component.gd"
+
+var reading_mark := preload("res://scripts/views/evidence_reading_mark.gd").new()
+
 func _build_evidence_content(quests: Variant, state: Variant, zone_id: String, sections: Array) -> void:
 	var model: Dictionary = _journal_model("evidence:" + zone_id, [quests, state], func() -> Variant: return StoryJournalPresenter.evidence_model(quests, state, zone_id))
 	var entries: Array = model.get("entries", [])
@@ -30,12 +33,28 @@ func _build_evidence_content(quests: Variant, state: Variant, zone_id: String, s
 	else:
 		_evidence_position_key = "record:" + str(detail.get("id", ""))
 		inventory_text.text = _evidence_detail_text(detail)
+		if detail.get("id") == "evidence:novel:helm_star" and state.has_evidence("novel:helm_star"):
+			preload("res://scripts/views/novel/helm_sketch_insert.gd").add_to_record(inventory_text)
 		_add_evidence_return_controls()
 		var cart_clue := str(detail.get("cart_clue", ""))
 		if not cart_clue.is_empty():
 			var inspect := _preparation_button("Look closer", "evidence_cart_inspection", _preparation_actions)
 			inspect.pressed.connect(func() -> void:
 				load("res://scripts/views/novel/broken_cart_inspection.gd").replay(view, cart_clue, inspect))
+		var detail_id := str(detail.get("id", ""))
+		var field_scene := ""
+		for block: Dictionary in detail.get("blocks", []):
+			if block.has("seen_visit"):
+				field_scene = "visit:" + str(block.seen_visit)
+				break
+		if detail_id.begins_with("evidence:novel:") or not field_scene.is_empty():
+			var retained := preload("res://scripts/models/seen_scene_history.gd").visit_links(text_history.entries)
+			var visit := str(retained.get(field_scene, ""))
+			if visit.is_empty():
+				visit = preload("res://scripts/views/novel/novel_scenes.gd").history_for_evidence(state, detail_id, retained)
+			if not visit.is_empty():
+				var read_visit := _preparation_button("Read the visit behind this record", "evidence_visit:" + detail_id, craft_buttons)
+				read_visit.pressed.connect(show_text_history.bind("journal:evidence", visit))
 		var links: Array = detail.get("links", [])
 		var heading_added: bool = false
 		for raw: Variant in links:
@@ -51,6 +70,7 @@ func _build_evidence_content(quests: Variant, state: Variant, zone_id: String, s
 			var link_key: String = str(link.get("section_id", "")) + ":" + str(link.get("entry_id", ""))
 			var button: Button = _preparation_button(str(link.get("label", target.get("title", "Read entry"))), "evidence_link:" + link_key, craft_buttons)
 			button.pressed.connect(func(reference: Dictionary = link) -> void: _open_evidence_reference(reference))
+	reading_mark.add_controls(self, state, entries, detail)
 	_add_preparation_heading("RECORDED ACCOUNTS · %d" % entries.size())
 	var filter_grid: GridContainer = GridContainer.new()
 	filter_grid.columns = 2
@@ -87,6 +107,9 @@ func _evidence_detail_text(detail: Dictionary) -> String:
 	var recorded_text: String = str(detail.get("recorded_text", ""))
 	if recorded_text != "":
 		lines.append("\n" + str(detail.get("text_label", "Recorded account")) + "\n" + recorded_text)
+	var shelf_status := str(detail.get("shelf_status", ""))
+	if shelf_status != "":
+		lines.append("\n" + shelf_status)
 	for raw: Variant in detail.get("blocks", []):
 		if not raw is Dictionary or str(raw.get("body", "")) == "":
 			continue

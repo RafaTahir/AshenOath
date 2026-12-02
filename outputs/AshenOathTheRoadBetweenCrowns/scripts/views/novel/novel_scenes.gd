@@ -2,8 +2,11 @@ extends Node
 
 ## Installed by the published sector's StoryActivityDirector. Scene progress
 ## belongs to StoryState so a discarded sector can reconstruct unfinished work.
+const StewardVisit = preload("res://scripts/core/novel/vargan_steward_visit.gd")
 const Edition = preload("res://scripts/core/novel/novel_campaign.gd")
 const Direction = preload("res://scripts/views/novel/cinematic_direction.gd")
+const VisitHistory = preload("res://scripts/models/novel_visit_history.gd")
+const ResultPages = preload("res://scripts/views/novel/novel_result_pages.gd")
 const Tableau = preload("res://scripts/builders/novel/tabletop.gd")
 const LAYER := "NovelScenes"
 static var books: Dictionary = {}
@@ -16,11 +19,46 @@ var pending: Dictionary = {}
 var menu: Dictionary = {}
 var generation := 0
 const ManualWork = preload("res://scripts/views/novel/field_work.gd")
+const Tenant = preload("res://scripts/views/novel/first_tenant_resident.gd")
+const FlourLodging = preload("res://scripts/models/flour_store_lodging.gd")
+const MillWageMarks = preload("res://scripts/views/novel/mill_wage_marks.gd")
+const FlourStoreWindow = preload("res://scripts/views/novel/flour_store_window.gd")
+const MiraWindowWash = preload("res://scripts/views/novel/mira_window_wash.gd")
+const LocumRoster = preload("res://scripts/builders/novel/mira_locum_roster.gd")
+const SpoonCarving = preload("res://scripts/views/novel/spoon_carving_work.gd")
+const FlourSlate = preload("res://scripts/builders/novel/rook_flour_slate.gd")
+const SouthYardBench = preload("res://scripts/builders/novel/mill_south_yard_bench.gd")
+const KitchenWater = preload("res://scripts/builders/novel/kitchen_water_stand.gd")
+const KitchenChest = preload("res://scripts/builders/novel/vargan_kitchen_lock.gd")
+const NorthCupboard = preload("res://scripts/builders/novel/vargan_north_cupboard.gd")
+const NorthDrainClearance = preload("res://scripts/views/novel/north_drain_clearance.gd")
+# These fittings all follow the station's original timer and release on cancel.
+const TIMED_STATIONS := {
+	KitchenWater.WATER: KitchenWater, KitchenWater.HOURS: KitchenWater,
+	SpoonCarving.STATION: SpoonCarving,
+	FlourSlate.STATION: FlourSlate,
+	KitchenChest.KEY: KitchenChest, KitchenChest.HINGE: KitchenChest, KitchenChest.COMPARE: KitchenChest,
+	MiraWindowWash.STATION: MiraWindowWash, FlourStoreWindow.STATION: FlourStoreWindow,
+	SouthYardBench.STATION: SouthYardBench, MillWageMarks.COUNT: MillWageMarks,
+	NorthCupboard.STATION: NorthCupboard, NorthDrainClearance.STATION: NorthDrainClearance
+}
+var station_work
+const CabbageUnload = preload("res://scripts/views/novel/gate_cabbage_unload.gd")
+var cabbage_unload: CabbageUnload
+const GateCart = preload("res://scripts/builders/novel/greyfen_gate_cart.gd")
+var gate_hub_work: GateCart
+const HelmSketchWork = preload("res://scripts/views/novel/helm_sketch_work.gd")
+const CoveredStepRehearsal = preload("res://scripts/views/novel/covered_step_rehearsal.gd")
+var pan_rehearsal: CoveredStepRehearsal
+var helm_sketch_work: HelmSketchWork
 var manual_work: ManualWork
 var elapsed := 0.0
 var work_start := Vector3.ZERO
 var refresh_queued := false
+var pinned_entry: Dictionary = {}
 var board_turn: Dictionary = {}
+var alarm_area: Node3D
+const ALARM_REST := 1.0
 var alarm_count := 0
 var alarm_silence := 0.0
 
@@ -68,8 +106,79 @@ static func route(state: Node, objective: String, quests: Node = null, sector: S
 			var index := int(state.get_flag("novel_step_"+id,0))
 			if index < 0 or index >= scene.beats.size(): return {}
 			var beat := resolve_beat(scene.beats[index],state,quests,id,sector)
-			return {"destination_zone":beat.zone,"destination_name":str(beat.zone).replace("_"," ").capitalize(),"next_action":beat.prompt,"target_ids":[beat.get("actor","novel_"+id+"_"+str(index))],"route_hint":str(beat.get("place",scene.title)),"pinpoint":true}
+			return {"destination_zone":beat.zone,"destination_name":preload("res://scripts/story_route_catalog.gd").zone_name(str(beat.zone)),"next_action":beat.prompt,"target_ids":[beat.get("host_target",beat.get("actor","novel_"+id+"_"+str(index)))],"route_hint":str(beat.get("place",scene.title)),"pinpoint":true}
 	return {}
+
+## Return directions come from the same beat that can be performed in the world.
+static func optional_visits(state: Node, quests: Node, sector: String) -> Array[Dictionary]:
+	var visits: Array[Dictionary] = []
+	if state == null or state.get_flag("novel_edition", 0) != 1: return visits
+	var started := {}
+	var flags: Dictionary = state.flags
+	for flag: String in flags:
+		if not flag.begins_with("novel_step_"): continue
+		var raw_step: Variant = flags[flag]
+		if typeof(raw_step) not in [TYPE_FLOAT, TYPE_INT] or int(raw_step) <= 0: continue
+		var id := flag.trim_prefix("novel_step_")
+		if flags.get("novel_done_" + id, false): continue
+		# These have their own work journal or a tracked campaign objective.
+		if id in Edition.SEPARATE_ROUTES or not Edition.owning_quest(id).is_empty(): continue
+		started[id] = int(raw_step)
+	if started.is_empty(): return visits
+	for act in range(1, 5):
+		for scene: Dictionary in _book(act):
+			if not started.has(scene.id): continue
+			var entry := _visit_entry(scene, started[scene.id], state, quests, sector)
+			started.erase(scene.id)
+			if not entry.is_empty(): visits.append(entry)
+		if started.is_empty(): break
+	return visits
+
+static func _visit_entry(scene: Dictionary, index: int, state: Node, quests: Node, sector: String, published: Node3D = null) -> Dictionary:
+	if index <= 0 or index >= scene.beats.size() or not matches_rule(scene.get("when", {}), state, quests): return {}
+	var beat := resolve_beat(scene.beats[index], state, quests, str(scene.id), sector, published)
+	if not matches_rule(beat.get("when", {}), state, quests): return {}
+	var destination := str(beat.zone)
+	var place := preload("res://scripts/story_route_catalog.gd").zone_name(destination)
+	var subject := str(beat.get("speaker", "")) if beat.has("actor") else str(beat.get("place", ""))
+	var target := str(beat.get("host_target", beat.get("actor", "novel_%s_%d" % [scene.id, index])))
+	var action := str(beat.prompt)
+	var where := str(beat.get("visit_bearing", place if subject.is_empty() or subject == place else subject + " · " + place))
+	var labels := {}
+	labels[target] = "The work site" if subject.is_empty() else subject
+	return {"id":"visit:" + str(scene.id), "title":str(scene.title), "status":"underway", "zone":destination,
+		"destination_zone":destination, "target_ids":[target], "target_labels":labels,
+		"body":where + "\n" + action.trim_suffix(".") + ".", "action":action, "route_hint":where}
+
+static func history_for_evidence(state: Node, journal_id: String, links: Dictionary) -> String:
+	if state == null or links.is_empty() or not journal_id.begins_with("evidence:novel:"): return ""
+	var record_id := journal_id.trim_prefix("evidence:")
+	var record: Dictionary = state.evidence.get(record_id, {})
+	if record.is_empty(): return ""
+	if record.has("source_visit"):
+		return str(links.get("visit:" + str(record.source_visit), ""))
+	# Earlier saves kept the item but omitted its source chapter. Only link a
+	# performed beat when its own evidence ID identifies an unambiguous visit.
+	var item := record_id.trim_prefix("novel:")
+	var found := ""
+	var flags: Dictionary = state.flags
+	for act in range(1, 5):
+		for scene: Dictionary in _book(act):
+			var completed := mini(int(flags.get("novel_step_" + str(scene.id), 0)), scene.beats.size())
+			for index in completed:
+				if not _records_item(scene.beats[index], item): continue
+				var visit := "visit:" + str(scene.id)
+				if not found.is_empty() and found != visit: return ""
+				found = visit
+				break
+	return str(links.get(found, ""))
+
+static func _records_item(row: Dictionary, item: String) -> bool:
+	if row.get("evidence", {}).get("id") == item: return true
+	for branch: String in ["variants", "choices"]:
+		for option: Dictionary in row.get(branch, []):
+			if _records_item(option, item): return true
+	return false
 
 func schedule_refresh() -> void:
 	if refresh_queued: return
@@ -80,34 +189,80 @@ func refresh() -> void:
 	refresh_queued = false
 	if not is_inside_tree() or owner_director.get_parent() != game.zone_root: return
 	turns.clear()
+	pinned_entry = {}
+	var pin := preload("res://scripts/models/novel_visit_pin.gd").current(game.story_state)
+	var visit_id := str(pin.get("id", "")).trim_prefix("visit:")
 	var active: Dictionary = {}
 	_refresh_burden()
-	preload("res://scripts/builders/novel/working_places.gd").project(self,zone,game.story_state)
 	for act in range(1, 5):
 		for scene: Dictionary in _book(act):
+			if scene.id == visit_id and visit_id not in Edition.SEPARATE_ROUTES and Edition.owning_quest(visit_id).is_empty():
+				var step := int(game.story_state.get_flag("novel_step_" + visit_id, 0))
+				if not game.story_state.get_flag("novel_done_" + visit_id, false):
+					pinned_entry = _visit_entry(scene, step, game.story_state, game.quests, zone, game.zone_root)
+			if zone == "greyfen" and scene.id == FlourLodging.SCENE and FlourLodging.offered(game.story_state):
+				var shutter := resolve_beat(scene.beats[1], game.story_state, game.quests, FlourLodging.SCENE, zone)
+				var door := _station(FlourLodging.SCENE, 1, shutter, str(scene.title))
+				active[door] = true
+				door.state_label = "Use the room above the flour store"
+				if not FlourLodging.settled(game.story_state) and _allows(scene.get("when", {})) and _allows(shutter.get("when", {})):
+					turns[FlourLodging.SCENE] = {"scene":scene, "index":1, "beat":shutter}
+					door.state_label = "Set the shutter or use the room"
+				continue
+			if zone == "hearthward" and scene.id == "first_tenant" and Tenant.earned(game.story_state):
+				var corner := _station("first_tenant", 0, scene.beats[0], str(scene.title))
+				active[corner] = Tenant.project(self, corner, true)
+				if int(game.story_state.get_flag("novel_step_first_tenant", 0)) == 0: continue
 			var quest := Edition.owning_quest(scene.id)
 			if not quest.is_empty() and not game.quests.is_active(quest): continue
 			var index := int(game.story_state.get_flag("novel_step_" + str(scene.id), 0))
 			if index < 0 or index >= scene.beats.size(): continue
-			var beat := resolve_beat(scene.beats[index],game.story_state,game.quests,scene.id,zone)
+			var beat := resolve_beat(scene.beats[index],game.story_state,game.quests,scene.id,zone,game.zone_root)
 			if beat.zone != zone or not _allows(scene.get("when", {})) or not _allows(beat.get("when", {})): continue
 			var key := str(scene.id)
 			turns[key] = {"scene":scene, "index":index, "beat":beat}
 			if beat.has("actor"): continue
 			var station := _station(key, index, beat)
+			if key == "first_tenant" and index == 0: Tenant.project(self, station, false)
 			active[station] = true
+	preload("res://scripts/builders/novel/working_places.gd").project(self, zone, game.story_state, turns.has("alarm_test"))
 	for area: Node3D in stations.values():
-		var enabled := active.has(area)
-		if area.visible == enabled and area.is_interaction_enabled() == enabled: continue
-		area.visible = enabled
+		var shown := active.has(area)
+		if not shown and area.get("interaction_id") == Tenant.STATION:
+			var resident := area.get_node_or_null(Tenant.RESIDENT_PATH) as Tenant
+			if resident != null and is_instance_valid(resident.body): resident.cover()
+		var enabled := bool(active.get(area, false))
+		if area.visible == shown and area.is_interaction_enabled() == enabled: continue
+		area.visible = shown
 		area.set_interaction_enabled(enabled)
 		if not enabled: game._remove_interaction_candidate(area)
+	if zone == "greyfen":
+		FlourStoreWindow.project(self)
+		MiraWindowWash.project(self)
+		GateCart.project(self)
+		CabbageUnload.project_result(self)
 	game.interaction_focus_dirty = true
 	preload("res://scripts/views/novel/grain_lane_queue.gd").project(self)
 	preload("res://scripts/views/novel/field_performances.gd").project(self)
 	preload("res://scripts/views/novel/west_bank_encounter.gd").project(self)
+	if zone == "hearthward":
+		LocumRoster.project(self)
+		SpoonCarving.project(self)
+		FlourSlate.project(self)
+		load("res://scripts/builders/novel/returned_listening_stools.gd").project(game.zone_root, game.story_state)
+	if zone == "record_hall":
+		KitchenWater.project(self)
+		KitchenChest.project(self)
+		preload("res://scripts/builders/novel/vale_copy_place.gd").project(self)
+	if zone == "old_mill":
+		SouthYardBench.project(self)
+		MillWageMarks.project(self)
+	if zone == "vargan_court": NorthDrainClearance.project(self)
+	if zone == "bandit_road": preload("res://scripts/builders/novel/levy_outward_cart.gd").project(self)
 
-static func resolve_beat(base: Dictionary, state: Node, quests: Node, scene_id: String = "", sector: String = "") -> Dictionary:
+static func resolve_beat(base: Dictionary, state: Node, quests: Node, scene_id: String = "", sector: String = "", source_zone: Node3D = null) -> Dictionary:
+	if scene_id in StewardVisit.VISITS and base.get("zone") == StewardVisit.APPROACH and base.get("actor") == StewardVisit.STEWARD:
+		return StewardVisit.resolve(base, state, sector, source_zone)
 	# Fresh journeys walk to Greyfen’s cemetery court. A save in the former
 	# standalone sector keeps its original grave, model and receipt.
 	if scene_id == "two_doors" and base.has("door_slot") and sector != "cemetery":
@@ -115,6 +270,16 @@ static func resolve_beat(base: Dictionary, state: Node, quests: Node, scene_id: 
 		return base.merged({"zone":"greyfen", "at":doors[int(base.door_slot)], "place":"Greyfen cemetery"}, true)
 	if scene_id == "willow_frame" and base.zone == "cemetery" and sector != "cemetery":
 		return base.merged({"zone":"greyfen", "at":preload("res://scripts/cemetery_staging.gd").WILLOW_FAMILY_GRAVES, "place":"Greyfen cemetery"}, true)
+	if scene_id == "graves_in_spring" and base.zone == "cemetery" and sector != "cemetery":
+		const GraveSites = preload("res://scripts/cemetery_staging.gd")
+		var original: Array = base.at
+		var at := [
+			original[0] - GraveSites.STANDALONE_FAMILY_GRAVES[0] + GraveSites.WILLOW_FAMILY_GRAVES[0],
+			original[1] - GraveSites.STANDALONE_FAMILY_GRAVES[1] + GraveSites.WILLOW_FAMILY_GRAVES[1]
+		]
+		return base.merged({"zone":"greyfen", "at":at, "place":"Greyfen cemetery"}, true)
+	if scene_id == "above_the_flour" and base.has("quiet_result") and FlourStoreWindow.bell_is_quiet(state):
+		return base.merged({"result":base.quiet_result}, true)
 	for variant: Dictionary in base.get("variants",[]):
 		if matches_rule(variant.get("when",{}),state,quests):
 			var resolved := base.merged(variant,true)
@@ -142,34 +307,63 @@ static func matches_rule(rule: Dictionary, state: Node, quests: Node) -> bool:
 		if state.get_flag(key, null) == rule.unless[key]: return false
 	return true
 
-func _station(key: String, index: int, beat: Dictionary) -> Node3D:
+func _station(key: String, index: int, beat: Dictionary, scene_title: String = "") -> Node3D:
+	var title := scene_title if not scene_title.is_empty() else str(turns[key].scene.title)
 	var id := "novel_" + key + "_" + str(index)
 	if stations.has(id):
 		var existing: Node3D = stations[id]
-		existing.state_label = str(beat.prompt)
-		existing.display_name = str(beat.get("place",turns[key].scene.title))
+		if id == CabbageUnload.STATION and cabbage_unload == null: CabbageUnload.dress(self, existing)
+		existing.state_label = _alarm_caption() if alarm_count > 0 and existing == alarm_area else str(beat.prompt)
+		existing.display_name = str(beat.get("place", title))
 		return existing
 	var ground := Vector3(beat.at[0], 0, beat.at[1])
 	owner_director._point(game.zone_root, id, str(beat.prompt), ground, "", Color.WHITE)
 	var area := game.zone_root.find_child(id, true, false) as Node3D
 	area.state_label = str(beat.prompt)
-	area.display_name = str(beat.get("place",turns[key].scene.title))
+	area.display_name = str(beat.get("place", title))
 	area.add_to_group("novel_scene")
-	var prop := Tableau.dress(area, str(beat.get("object","")), float(beat.get("height",0)))
+	var prop: Node3D
+	if id == CabbageUnload.STATION:
+		prop = CabbageUnload.dress(self, area)
+	elif key == "under_the_bracket" and index == 0:
+		prop = Node3D.new()
+		prop.name = "Workpiece"
+		area.add_child(prop)
+		var board := preload("res://scripts/views/novel/helm_sketch_insert.gd").mount(prop)
+		if board == null:
+			prop.name = "RetiringSketch"
+			prop.queue_free()
+			prop = Tableau.dress(area, "copy")
+	elif id not in [KitchenWater.WATER, KitchenWater.HOURS, LocumRoster.STATION, SpoonCarving.STATION, FlourSlate.STATION, SouthYardBench.STATION, NorthCupboard.STATION, NorthCupboard.DRAIN, KitchenChest.WEEKLY, KitchenChest.KEY, KitchenChest.HINGE, KitchenChest.COMPARE]:
+		prop = Tableau.dress(area, str(beat.get("object","")), float(beat.get("height",0)))
 	if beat.get("object","") == "bow_rack": preload("res://scripts/views/novel/bow_custody.gd").hang_spare(prop,game.player)
 	stations[id] = area
 	return area
 
 func _actor_id(area: Node3D) -> String:
 	var identity := str(area.get("interaction_id"))
+	if identity in ["merrow", "steward_merrow", "vargan_gate_guard"] and StewardVisit.local_speaker(game.zone_root) == area: return StewardVisit.STEWARD
 	return "saga_nera" if identity=="saga_maren" else identity
 
 func invitations(area: Node3D, content: Dictionary) -> void:
+	var resumed: Array[Dictionary] = []
+	var fresh: Array[Dictionary] = []
+	var actor := _actor_id(area)
+	if zone == StewardVisit.APPROACH and actor == StewardVisit.STEWARD and StewardVisit.local_speaker(game.zone_root) == area:
+		# A restored/streamed resident may become available after the first field refresh.
+		refresh()
 	for key: String in turns:
 		var turn: Dictionary = turns[key]
-		if str(turn.beat.get("actor", "")) == _actor_id(area):
-			var position: int = 0 if key == "hart_invitation" else content.actions.size()
-			content.actions.insert(position, {"type":"novel_visit","label":turn.beat.prompt,"id":key,"index":turn.index,"source":area.get_instance_id()})
+		if str(turn.beat.get("actor", "")) != actor: continue
+		var invitation := {"type":"novel_visit","record_in_history":false,"label":turn.beat.prompt,"id":key,"index":turn.index,"source":area.get_instance_id()}
+		if key == "hart_invitation":
+			content.actions.push_front(invitation)
+		elif int(turn.index) > 0:
+			resumed.append(invitation)
+		else:
+			fresh.append(invitation)
+	content.actions.append_array(resumed)
+	content.actions.append_array(fresh)
 
 func _valid(key: String, index: int, area: Node3D) -> bool:
 	if not is_instance_valid(area) or area.is_queued_for_deletion() or not is_instance_valid(game.player) or not turns.has(key): return false
@@ -181,13 +375,26 @@ func _valid(key: String, index: int, area: Node3D) -> bool:
 	if not required.is_empty() and not game.quests.is_active(required): return false
 	if not area.is_visible_in_tree() or not area.is_interaction_enabled() or game.player.global_position.distance_to(area.global_position) > 3.6 or game._story_has_active_combat(): return false
 	if index != int(game.story_state.get_flag("novel_step_"+key,0)) or index != turn.index or not _allows(turn.scene.get("when", {})) or not _allows(turn.beat.get("when", {})): return false
-	if resolve_beat(turn.scene.beats[index],game.story_state,game.quests,key,zone) != turn.beat: return false
+	if resolve_beat(turn.scene.beats[index],game.story_state,game.quests,key,zone,game.zone_root) != turn.beat: return false
 	if turn.beat.has("actor"): return _actor_id(area) == str(turn.beat.actor)
 	return stations.get("novel_%s_%d"%[key,index]) == area
 
 static func use_station(host: Node, area: Node3D) -> void:
 	var layer := current(host)
 	if layer == null: return
+	if area.get("interaction_id") == FlourLodging.STATION:
+		if not FlourLodging.offered(host.story_state) or layer.stations.get(FlourLodging.STATION) != area or not area.is_interaction_enabled(): return
+		if not layer.pending.is_empty() or layer.get_node_or_null("CinematicDirection") != null or not is_instance_valid(host.player) or not host.player.can_control or host.player.transition_locked: return
+		var shutter: Dictionary = {}
+		if layer._valid(FlourLodging.SCENE, 1, area):
+			var turn: Dictionary = layer.turns[FlourLodging.SCENE]
+			shutter = {"type":"novel_visit", "id":FlourLodging.SCENE, "index":1, "source":area.get_instance_id(),
+				"label":str(turn.beat.prompt), "record_in_history":false}
+		layer.owner_director._open_rest(FlourLodging.STATION, shutter)
+		return
+	if area.get("interaction_id") == Tenant.STATION and Tenant.earned(host.story_state):
+		Tenant.look(layer, area)
+		return
 	for key: String in layer.turns:
 		var index := int(layer.turns[key].index)
 		if layer.stations.get("novel_%s_%d"%[key,index]) == area:
@@ -204,8 +411,12 @@ static func choose(host: Node, action: Dictionary) -> void:
 
 func activate(key: String, index: int, area: Node3D) -> void:
 	if not _valid(key,index,area) or not pending.is_empty() or get_node_or_null("CinematicDirection") != null: return
+	if alarm_count > 0 and area != alarm_area: _clear_alarm()
+	generation += 1
+	ResultPages.dismiss(self)
 	var source: WeakRef = weakref(area)
-	if not Direction.play(self, key, index, "before", area, _activate_after.bind(key, index, source)):
+	var scene_title := str(turns[key].scene.title)
+	if not Direction.play(self, key, index, "before", area, _activate_after.bind(key, index, source), scene_title):
 		_activate_after(key, index, source)
 
 func _activate_after(key: String, index: int, source: WeakRef) -> void:
@@ -218,18 +429,21 @@ func _activate_after(key: String, index: int, source: WeakRef) -> void:
 		_strike(key,index,area)
 		return
 	if beat.has("actor") or not choices.is_empty():
-		generation += 1
 		var actions: Array[Dictionary] = []
 		var offered: Array = []
 		for option: Dictionary in choices:
 			if _allows(option.get("when",{})): offered.append(option)
 		if choices.is_empty(): offered.append({"label":beat.get("reply","Listen"),"result":beat.get("result","")})
 		for i in offered.size():
-			actions.append({"type":"novel_reply","label":offered[i].label,"index":i,"generation":generation})
-		actions.append({"type":"close","label":"Leave it for now"})
-		var page := {"speaker":beat.get("speaker","Kael"),"speaker_id":beat.get("actor","player"),"text":beat.get("line",beat.prompt)}
+			var reply_action := {"type":"novel_reply","label":offered[i].label,"index":i,"generation":generation,"record_in_history":false}
+			var model := preload("res://scripts/story_choice_presenter.gd").describe_novel_option(key, index, offered[i])
+			if not model.is_empty():
+				reply_action["decision_model"] = model
+			actions.append(reply_action)
+		actions.append({"type":"close","label":"Leave it for now","record_in_history":false})
+		var page := preload("res://scripts/models/novel_dialogue_page.gd").build(turns[key].scene, index, beat, _actor_id(area))
 		var content := {"name":turns[key].scene.title,"pages":[page],"actions":actions}
-		if beat.has("actor"):
+		if beat.has("actor") and page.speaker_id == beat.actor:
 			game._stage_dialogue_moment(area)
 			preload("res://scripts/story_performance.gd").begin(area,game.player,content,game.story_state)
 			if key == "two_pass":
@@ -273,21 +487,52 @@ func _refresh_burden() -> void:
 	prop.position = Vector3(-0.43,0.72,0.26)
 	prop.rotation.z = -0.08
 
+func _alarm_caption() -> String:
+	if alarm_count < 3: return "First group · %d of 3. Strike the pan again." % alarm_count
+	if alarm_count == 3:
+		return "Three blows. Let the note fade." if alarm_silence < ALARM_REST else "Second group ready. Strike the pan."
+	return "Second group · %d of 3. Strike the pan again." % (alarm_count - 3)
+
+func _show_alarm_count() -> void:
+	var words := _alarm_caption()
+	alarm_area.set("prompt", words)
+	alarm_area.set("state_label", words)
+	game.interaction_focus_dirty = true
+	game.hud.set_guidance_hint(words, 4.5)
+
+func _clear_alarm() -> void:
+	if is_instance_valid(alarm_area) and turns.has("alarm_test") and turns.alarm_test.index == 2:
+		var prompt := str(turns.alarm_test.beat.prompt)
+		alarm_area.set("prompt", prompt)
+		alarm_area.set("state_label", prompt)
+		game.interaction_focus_dirty = true
+	alarm_area = null
+	alarm_count = 0
+	alarm_silence = 0.0
+
 func _strike(key: String, index: int, area: Node3D) -> void:
+	if alarm_count > 0 and alarm_area != area: _clear_alarm()
 	if alarm_count > 0 and alarm_silence < 0.23: return
-	game.audio.play_event("shrine_bell",0.03)
-	if alarm_count == 3 and alarm_silence < 1.0:
-		alarm_count = 0
-		alarm_silence = 0.0
-		game.hud.set_guidance_hint("Let the third note die before the second group. Start again.",3)
+	if alarm_count == 3 and alarm_silence < ALARM_REST:
+		_show_alarm_count()
 		return
+	alarm_area = area
+	preload("res://scripts/builders/novel/household_alarm_pan.gd").strike(self, area)
 	alarm_count += 1
 	alarm_silence = 0.0
 	if alarm_count < 6:
-		game.hud.set_guidance_hint("Three. Leave a breath of silence." if alarm_count == 3 else "%d of three" % ((alarm_count-1)%3+1),2)
+		_show_alarm_count()
 		return
-	alarm_count = 0
-	_begin_work(key,index,area,{})
+	_clear_alarm()
+	_begin_work(key, index, area, {})
+
+func _tick_alarm(delta: float) -> void:
+	if not _valid("alarm_test", 2, alarm_area):
+		_clear_alarm()
+		return
+	var waiting := alarm_count == 3 and alarm_silence < ALARM_REST
+	alarm_silence += delta
+	if waiting and alarm_silence >= ALARM_REST: _show_alarm_count()
 
 func _begin_work(key: String, index: int, area: Node3D, option: Dictionary) -> void:
 	var beat: Dictionary = turns[key].beat
@@ -308,9 +553,18 @@ func _begin_work(key: String, index: int, area: Node3D, option: Dictionary) -> v
 	if float(beat.get("seconds",0)) <= 0:
 		_finish()
 		return
+	var work_script: Variant = TIMED_STATIONS.get(str(area.get("interaction_id")))
+	if work_script != null: station_work = work_script.begin(self, area)
+	if key == "gate_hub" and index == 0: cabbage_unload = CabbageUnload.begin(self, area)
+	if key == "gate_hub" and index == 1: gate_hub_work = GateCart.begin(self, area)
+	if key == "under_the_bracket" and index == 0:
+		var settings = game.input_router.settings_manager
+		helm_sketch_work = HelmSketchWork.begin(area, settings != null and bool(settings.settings.get("reduced_motion", false)))
 	if game.player.animation_driver != null:
 		game.player.animation_driver.trigger_action("story_offer",1.0,0.12,false,float(beat.seconds))
-	game.hud.set_guidance_hint(str(beat.get("working",beat.prompt)),float(beat.seconds))
+	if key == "alarm_test" and index == 0: pan_rehearsal = CoveredStepRehearsal.begin(self, area)
+	var words := CoveredStepRehearsal.CAPTION if pan_rehearsal != null else str(beat.get("working", beat.prompt))
+	game.hud.quest_panel.begin_timed_work(self, words)
 
 func _board_closed() -> void:
 	board_turn = {}
@@ -325,7 +579,7 @@ func _board_result(kind: String, outcome: String) -> void:
 	_finish()
 
 func _physics_process(delta: float) -> void:
-	if alarm_count > 0: alarm_silence += delta
+	if alarm_count > 0: _tick_alarm(delta)
 	if pending.is_empty(): return
 	var area: Node3D = pending.area.get_ref()
 	if not _valid(pending.key,pending.index,area) or game.player.global_position.distance_to(work_start) > 0.55:
@@ -333,24 +587,45 @@ func _physics_process(delta: float) -> void:
 		return
 	if manual_work != null: return
 	elapsed += delta
-	if pending.key=="refusal_book" and turns[pending.key].beat.get("mechanic","")=="pry":
-		Tableau.loosen_chest(area.get_node_or_null("Workpiece"),elapsed/float(turns[pending.key].beat.seconds))
-	if elapsed >= float(turns[pending.key].beat.get("seconds",0)): _finish()
+	var beat: Dictionary = turns[pending.key].beat
+	var duration := float(beat.get("seconds", 0.0))
+	var fraction := clampf(elapsed / maxf(duration, 0.001), 0.0, 1.0)
+	game.hud.quest_panel.advance_timed_work(self, fraction)
+	if is_instance_valid(station_work): station_work.advance(fraction)
+	if cabbage_unload != null: cabbage_unload.advance(fraction)
+	if is_instance_valid(gate_hub_work): gate_hub_work.advance(fraction)
+	if pan_rehearsal != null: pan_rehearsal.advance(elapsed)
+	if helm_sketch_work != null: helm_sketch_work.set_progress(fraction)
+	if elapsed >= duration: _finish()
 
 func _notification(what: int) -> void:
-	if what in [NOTIFICATION_PAUSED, NOTIFICATION_EXIT_TREE, NOTIFICATION_APPLICATION_FOCUS_OUT]: cancel()
+	if what in [NOTIFICATION_PAUSED, NOTIFICATION_EXIT_TREE, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		if is_instance_valid(manual_work) and is_instance_valid(manual_work.controls) and manual_work.controls.keeps_work_on(what): return
+		cancel()
 
 func work_is_current(site: Node3D) -> bool:
 	return not pending.is_empty() and not get_tree().paused and _valid(pending.key,pending.index,site)
 
 func cancel() -> void:
+	if not pending.is_empty() and is_instance_valid(game) and is_instance_valid(game.hud):
+		game.hud.quest_panel.end_timed_work(self)
+	if is_instance_valid(station_work): station_work.cancel_work()
+	station_work = null
+	if cabbage_unload != null:
+		cabbage_unload.reset()
+		cabbage_unload = null
+	if is_instance_valid(gate_hub_work): gate_hub_work.cancel_work()
+	gate_hub_work = null
+	if pan_rehearsal != null:
+		pan_rehearsal.close()
+		pan_rehearsal = null
+	if helm_sketch_work != null:
+		helm_sketch_work.reset()
+		helm_sketch_work = null
 	if manual_work != null:
 		manual_work.close()
 		manual_work = null
 	if pending.is_empty(): return
-	if pending.key=="refusal_book":
-		var station: Node3D = pending.area.get_ref()
-		if is_instance_valid(station): Tableau.loosen_chest(station.get_node_or_null("Workpiece"),0.0)
 	pending = {}
 	if is_instance_valid(game) and is_instance_valid(game.player) and game.player.animation_driver != null and game.player.animation_driver.current_state == "story_offer":
 		game.player.animation_driver.stop_action("idle",0.12)
@@ -360,19 +635,61 @@ func _finish() -> void:
 	var turn: Dictionary = turns[request.key]
 	var beat: Dictionary = turn.beat
 	var option: Dictionary = request.option
+	var completed_unload := cabbage_unload
+	cabbage_unload = null
 	cancel()
 	var state = game.story_state
 	var spring: bool = option.get("set",{}).get("novel_season") == "spring" and state.get_flag("novel_season","") != "spring"
 	state.begin_change()
+	game.quests.begin_change()
 	var recorded := Edition.record_step(state,game.quests,turn.scene,beat,option,int(request.index))
-	if spring and recorded: game.day_night.set_time(game.day_night.get_time(),int(game.day_night.day_count)+180)
+	if recorded:
+		var decision := preload("res://scripts/story_choice_presenter.gd").describe_novel_option(str(turn.scene.id), int(request.index), option)
+		if not decision.is_empty():
+			state.record_decision(str(decision.decision_id), {
+				"label": "%s · %s" % [turn.scene.title, decision.label], "sets_flags": option.get("set", {})
+			})
+			game.hud.record_novel_choice(str(turn.scene.title), decision)
+		elif option.get("label") is String:
+			# Listen is the generic advance when the author supplied no reply.
+			# Keep it in the raw History without presenting it as a spoken turn.
+			var authored_reply: bool = beat.has("reply") or not beat.get("choices", []).is_empty()
+			var reply_source := VisitHistory.source(turn.scene, int(request.index), "reply") if authored_reply else ""
+			game.hud.text_history.record("Kael", str(option.label), "question", reply_source)
+		if spring: game.day_night.set_time(game.day_night.get_time(),int(game.day_night.day_count)+180)
+	game.quests.end_change()
 	state.end_change()
-	if not recorded: return
+	if not recorded:
+		if completed_unload != null: completed_unload.reset()
+		return
+	if completed_unload != null: completed_unload.leave_at_boot(self)
 	game.story_save_pending = true
 	game.call_deferred("_persist_story_action")
 	refresh()
+	if request.key == "mira_basin" and int(request.index) == 0 and is_instance_valid(game.audio):
+		var bowl := MiraWindowWash.settled_bowl(game)
+		if is_instance_valid(bowl): game.audio.play_cinematic_detail(bowl, "mira_bowl_set_down", bowl.global_position)
 	var words := str(option.get("result",beat.get("result","")))
-	if turns.has(request.key):
-		words += "  " + str(turns[request.key].beat.prompt) + "."
-	if words != "": game.hud.set_guidance_hint(words,7.0)
-	Direction.play(self, request.key, request.index, "after", request.area.get_ref())
+	var receipt := {"key":request.key, "scene":turn.scene, "step":int(request.index) + 1, "action":generation, "flags":state.flags, "hint":game.hud.raw_hint}
+	if not Direction.play(self, request.key, request.index, "after", request.area.get_ref(), _show_result.bind(receipt, words), str(turn.scene.title)):
+		_show_result(receipt, words)
+
+func _show_result(receipt: Dictionary, words: String) -> void:
+	if not _result_is_current(receipt): return
+	if game.hud.raw_hint != "" and game.hud.raw_hint != receipt.hint: return
+	var next: Dictionary = turns.get(receipt.key, {})
+	var prompt := str(next.beat.prompt).trim_suffix(".") + "." if next.get("index", -1) == receipt.step else ""
+	if prompt.is_empty():
+		var visit := _visit_entry(receipt.scene, int(receipt.step), game.story_state, game.quests, zone)
+		if not visit.is_empty() and visit.zone != zone:
+			prompt = str(visit.route_hint) + " · " + str(visit.action).trim_suffix(".") + "."
+	ResultPages.present(self, game.hud, words, prompt, receipt)
+
+func _result_is_current(receipt: Dictionary) -> bool:
+	return result_belongs_to_visit(receipt) and not get_tree().paused and game.input_router.is_gameplay_context() and Direction._safe(game) and not game.hud._gameplay_surface_blocked()
+
+func result_belongs_to_visit(receipt: Dictionary) -> bool:
+	if not is_inside_tree() or is_queued_for_deletion() or not is_instance_valid(game): return false
+	if not is_instance_valid(game.zone_root) or game.zone_root.is_queued_for_deletion() or owner_director.get_parent() != game.zone_root or game.current_zone_id != zone: return false
+	# A restore replaces the flag dictionary even if both saves reached this same beat.
+	return receipt.action == generation and is_same(receipt.flags, game.story_state.flags) and int(game.story_state.get_flag("novel_step_" + str(receipt.key), 0)) == receipt.step

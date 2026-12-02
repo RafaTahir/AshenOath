@@ -332,19 +332,43 @@
         window.dispatchEvent(new CustomEvent('ashen-oath-boot', { detail: { ...bootMetrics } }));
       }
       performance.mark('ashen-oath-first-paint');
-      let startupDeadline = window.setTimeout(checkStartupDeadline, 120000);
+      const STARTUP_IDLE_MS = 120000;
+      let foregroundSince = 0, hiddenElapsed = 0;
+      let hiddenAt = document.hidden ? performance.now() : null;
+      function visibleNow(lastResume = false) {
+        return lastResume ? foregroundSince : (hiddenAt ?? performance.now()) - hiddenElapsed;
+      }
+      window.__ashenOathVisibleNow = visibleNow;
+      let startupProgressAt = visibleNow();
+      let startupBytes = 0;
+      let startupDeadline = window.setTimeout(checkStartupDeadline, STARTUP_IDLE_MS);
       function checkStartupDeadline() {
-        if (failed || bootMetrics.ui_ready_ms) return;
-        if (document.hidden) {
-          startupDeadline = window.setTimeout(checkStartupDeadline, 120000);
+        if (failed || bootMetrics.ui_ready_ms || bootMetrics.menu_ready_ms || document.hidden) return;
+        const remaining = STARTUP_IDLE_MS - (visibleNow() - Math.max(startupProgressAt, foregroundSince));
+        if (remaining > 0) {
+          startupDeadline = window.setTimeout(checkStartupDeadline, remaining);
           return;
         }
         showStartupError('The game could not finish starting. Check your connection and reload.');
       }
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          if (hiddenAt === null) hiddenAt = performance.now();
+          window.clearTimeout(startupDeadline);
+          return;
+        }
+        if (hiddenAt === null) return;
+        hiddenElapsed += performance.now() - hiddenAt;
+        hiddenAt = null;
+        foregroundSince = visibleNow();
+        if (failed) reload.focus({ preventScroll: true });
+        else checkStartupDeadline();
+      });
       function showStartupError(message, error = null) {
         if (failed || bootMetrics.menu_ready_ms) return;
         failed = true;
         window.clearTimeout(startupDeadline);
+        filesystemReadyResolve(false);
         manifestAttempt?.controller.abort(new Error('Game startup stopped'));
         document.getElementById('error-message').textContent = message;
         errorPanel.hidden = false;
@@ -588,16 +612,19 @@
         if (!response.body?.getReader) return response.arrayBuffer();
         const payload = new Uint8Array(bytes);
         const reader = response.body.getReader();
+        const cancelRead = () => { void reader.cancel().catch(() => {}); };
+        operation.controller.signal.addEventListener('abort', cancelRead, { once: true });
         let received = 0;
         try {
           while (true) {
             if (operation.controller.signal.aborted) throw new Error('Pack operation cancelled');
             const { done, value } = await reader.read();
             if (done) break;
+            if (value.byteLength === 0) continue;
             if (received + value.byteLength > bytes) throw new Error(`${id} pack exceeds declared size`);
             payload.set(value, received);
             received += value.byteLength;
-            operation.lastProgressAt = performance.now();
+            operation.lastProgressAt = visibleNow();
             if (packOperations.get(id) === operation) {
               window.__ashenOathPreloadedPacks[id] = { state: 'loading', received_bytes: received, total_bytes: bytes, progress: received / bytes * 0.9 };
             }
@@ -606,6 +633,7 @@
           await reader.cancel().catch(() => {});
           throw error;
         } finally {
+          operation.controller.signal.removeEventListener('abort', cancelRead);
           reader.releaseLock();
         }
         if (received !== bytes) throw new Error(`${id} pack byte count mismatch`);
@@ -614,14 +642,16 @@
       // Fetch operations share only metadata/promises, never retained PCK bodies.
       async function fetchPack(id, operation, expected) {
         const { controller } = operation;
-        const startedAt = performance.now();
-        operation.lastProgressAt = startedAt;
+        operation.lastProgressAt = visibleNow();
+        let waitingForFilesystem = false;
         let timeoutReason = '';
         const timeout = window.setInterval(() => {
-          const now = performance.now();
-          if (now - startedAt >= 120000) timeoutReason = 'The pack exceeded its download and verification deadline.';
-          else if (now - operation.lastProgressAt >= 30000) timeoutReason = 'The pack download stopped making progress.';
-          if (timeoutReason) controller.abort(new Error(timeoutReason));
+          if (document.hidden || controller.signal.aborted) return;
+          // A verified pack can arrive ahead of a slowly downloading engine.
+          const lastProgress = Math.max(foregroundSince, operation.lastProgressAt, waitingForFilesystem ? startupProgressAt : 0);
+          if (visibleNow() - lastProgress < (waitingForFilesystem ? STARTUP_IDLE_MS : 30000)) return;
+          timeoutReason = waitingForFilesystem ? 'The game filesystem did not finish starting.' : 'The pack stopped making progress.';
+          controller.abort(new Error(timeoutReason));
         }, 1000);
         let packCache = null, packUrl = '';
         try {
@@ -648,15 +678,15 @@
             return skipped;
           }
           const fromCache = Boolean(response);
-          if (!response) response = await fetch(packUrl, { cache: operation.reload ? 'reload' : 'force-cache', signal: controller.signal });
+          if (!response) response = await awaitWithAbort(fetch(packUrl, { cache: operation.reload ? 'reload' : 'force-cache', signal: controller.signal }), controller.signal);
           if (!response.ok) throw new Error(`${id} pack HTTP ${response.status}`);
-          operation.lastProgressAt = performance.now();
-          const payload = await readPackBody(response, id, operation, pack.bytes);
+          operation.lastProgressAt = visibleNow();
+          const payload = await awaitWithAbort(readPackBody(response, id, operation, pack.bytes), controller.signal);
           if (payload.byteLength !== pack.bytes) throw new Error(`${id} pack byte count mismatch`);
-          operation.lastProgressAt = performance.now();
+          operation.lastProgressAt = visibleNow();
           const digest = await awaitWithAbort(sha256Hex(payload), controller.signal);
           if (digest !== pack.sha256) throw new Error(`${id} pack hash mismatch`);
-          operation.lastProgressAt = performance.now();
+          operation.lastProgressAt = visibleNow();
           const metadata = { state: 'verified', progress: 0.95, path: `/${id}-${digest.slice(0, 20)}.pck`, url: packUrl, version: pack.version, bytes: payload.byteLength, sha256: digest };
           if (controller.signal.aborted || packOperations.get(id) !== operation) return null;
           // Speculation owns HTTP-cache bytes, not a second in-memory game pack.
@@ -683,7 +713,8 @@
             if (controller.signal.aborted) abortWait();
           });
           try {
-            if (!await Promise.race([filesystemReady, aborted])) return null;
+            waitingForFilesystem = true;
+            if (!await Promise.race([filesystemReady, aborted])) throw new Error('Game startup stopped');
           } finally {
             controller.signal.removeEventListener('abort', abortWait);
           }
@@ -817,6 +848,7 @@
       window.__ashenOathStart = async () => {
         if (started || failed) return;
         started = true;
+        startupProgressAt = visibleNow();
         bootMetrics.engine_start_ms = performance.now();
         setBootState('engine_starting');
         try {
@@ -834,6 +866,10 @@
           try {
             const starting = engine.startGame({
               onProgress: (current, total) => {
+                if (current > startupBytes) {
+                  startupBytes = current;
+                  startupProgressAt = visibleNow();
+                }
                 bootMetrics.progress_samples += 1;
                 bootMetrics.downloaded_bytes = current;
                 bootMetrics.download_total_bytes = total;
@@ -858,6 +894,7 @@
             // and project startup. Verified packs can enter the filesystem as
             // soon as init completes, overlapping those remaining startup steps.
             const initializing = engine.init(GODOT_CONFIG.executable).then(() => {
+              startupProgressAt = visibleNow();
               bootMetrics.filesystem_ready_ms = performance.now();
               filesystemReadyResolve(true);
             });
@@ -866,6 +903,7 @@
           if (failed) return;
           engineBooted = true;
           updateAudioNotice();
+          startupProgressAt = visibleNow();
           bootMetrics.engine_ready_ms = performance.now();
           performance.mark('ashen-oath-engine-ready');
           if (!bootMetrics.menu_ready_ms) setBootState('engine_ready');

@@ -50,6 +50,8 @@ static func knowledge_summary(inventory, quests, state, context: Dictionary) -> 
 		var approach := str(creature.get("approach", ""))
 		if approach != "":
 			lines.append(approach)
+		if creature.get("encounter_finished", false) == true:
+			continue
 		var suggested: Array = creature.get("suggested_items", [])
 		if suggested.is_empty():
 			lines.append("Known: your carried blades remain usable. Leave stamina for a retreat.")
@@ -69,19 +71,102 @@ static func knowledge_summary(inventory, quests, state, context: Dictionary) -> 
 	lines.append("\nSERVICES\nTor's Forge: arrows and field tools. Mira's Apothecary: remedies and prepared oils. Travel to the counter for a purchase; this journal does not reserve stock or change your objective.")
 	return "\n".join(lines)
 
+static func _number(value: Variant) -> bool:
+	return typeof(value) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(value))
+
 static func resolved_effect(item_id: String, inventory, progression = null) -> Dictionary:
-	var definition: Dictionary = inventory.item_defs.get(item_id, {})
-	var source: Dictionary = definition.get("effect", {})
-	var result: Dictionary = {}
+	var definition: Variant = inventory.item_defs.get(item_id) if is_instance_valid(inventory) else null
+	if not definition is Dictionary or not definition.get("effect") is Dictionary:
+		return {}
+	var source: Dictionary = definition.effect
+	var result := {}
 	for key: String in ["heal", "stamina", "damage"]:
-		if source.has(key):
+		if _number(source.get(key)):
 			result[key] = maxf(float(source[key]), 0.0)
 	if item_id == "redroot_potion" and result.has("heal") and progression != null:
-		result["heal"] = float(result.heal) + float(progression.effect_value("potion_heal_bonus", 0.0))
+		var bonus: Variant = progression.effect_value("potion_heal_bonus", 0.0)
+		var dose := float(result.heal) + float(bonus) if _number(bonus) else NAN
+		if is_finite(dose) and float(result.heal) > 0.0:
+			result["heal"] = maxf(dose, 0.0)
+		else:
+			result.erase("heal")
 	return result
 
+static func remedy_vitals(player) -> Dictionary:
+	if not is_instance_valid(player) or not is_instance_valid(player.health_component):
+		return {}
+	var health = player.health_component
+	var result := {"health": health.health, "max_health": health.max_health, "dead": health.dead}
+	if is_instance_valid(player.stamina_component):
+		result["stamina"] = player.stamina_component.stamina
+		result["max_stamina"] = player.stamina_component.max_stamina
+	return result
+
+static func _recovery_meter(resource: String, dose: float, context: Dictionary) -> Dictionary:
+	var current: Variant = context.get(resource)
+	var maximum: Variant = context.get("max_" + resource)
+	var known := _number(current) and _number(maximum) and float(maximum) > 0.0 and float(current) >= 0.0 and float(current) <= float(maximum)
+	var result := {"resource": resource, "dose": dose, "vitals_known": known, "current": 0.0, "maximum": 0.0, "gain": 0.0, "after": 0.0}
+	if known:
+		result.current = float(current)
+		result.maximum = float(maximum)
+		result.gain = minf(dose, float(maximum) - float(current))
+		result.after = minf(float(maximum), float(current) + float(result.gain))
+		if result.after == result.current:
+			result.gain = 0.0
+	return result
+
+static func remedy_preview(item_id: String, inventory, progression, context: Dictionary) -> Dictionary:
+	var resource := str({"redroot_potion": "health", "bitterleaf_tonic": "stamina"}.get(item_id, ""))
+	var effect_key := "heal" if resource == "health" else "stamina"
+	var definition: Variant = inventory.item_defs.get(item_id) if is_instance_valid(inventory) else null
+	var effect := resolved_effect(item_id, inventory, progression) if not resource.is_empty() else {}
+	var dose := float(effect.get(effect_key, 0.0))
+	var result := _recovery_meter(resource, dose, context)
+	var stock: Variant = inventory.items.get(item_id, 0) if is_instance_valid(inventory) else null
+	var count_valid := _number(stock) and float(stock) >= 0.0 and float(stock) == floorf(float(stock))
+	result.item_id = item_id
+	result.count = int(stock) if count_valid else 0
+	result.valid_remedy = not resource.is_empty() and definition is Dictionary and definition.get("type") == "potion" and dose > 0.0 and count_valid
+	var reason := ""
+	if not result.valid_remedy:
+		reason = "No usable remedy is available."
+	elif bool(context.get("dead", false)) or (_number(context.get("health")) and float(context.health) == 0.0):
+		reason = "Kael has fallen."
+	elif not result.vitals_known or not _valid_life_context(context):
+		reason = "Current %s is unavailable." % resource
+	elif result.count == 0 or not inventory.can_consume(item_id):
+		reason = "None in your pack."
+	elif result.current == result.maximum:
+		reason = "%s is full." % resource.capitalize()
+	elif result.gain <= 0.0:
+		reason = "This dose would not change %s." % resource
+	result.reason = reason
+	result.available = reason.is_empty()
+	if not result.available:
+		result.gain = 0.0
+		result.after = result.current
+	return result
+
+static func _valid_life_context(context: Dictionary) -> bool:
+	if context.has("health") and (not _number(context.health) or float(context.health) < 0.0):
+		return false
+	if context.has("max_health"):
+		if not _number(context.max_health) or float(context.max_health) <= 0.0:
+			return false
+		if context.has("health") and float(context.health) > float(context.max_health):
+			return false
+	return true
+
+static func remedy_units(value: float) -> String:
+	if not is_finite(value) or value < 0.0: return "—"
+	if value > 0.0 and value < 0.1: return "<0.1"
+	if value == floorf(value): return String.num(value, 0)
+	return String.num(floorf(value * 10.0) / 10.0, 1).trim_suffix(".0")
+
 static func item_detail(item_id: String, inventory, progression = null, context: Dictionary = {}, state = null, quests = null) -> Dictionary:
-	var definition: Dictionary = inventory.item_defs.get(item_id, {})
+	var raw_definition: Variant = inventory.item_defs.get(item_id)
+	var definition: Dictionary = raw_definition if raw_definition is Dictionary else {}
 	if definition.is_empty():
 		return {"id": item_id, "title": "Unavailable item", "body": "This item has no preparation record.", "type": "misc", "owned": 0, "cap": 0, "selected": false, "effects": [], "comparison": [], "actions": [], "known_use": []}
 	var catalog: Dictionary = _load_catalog()
@@ -92,7 +177,9 @@ static func item_detail(item_id: String, inventory, progression = null, context:
 	var active_arrow: String = str(context.get("selected_arrow_id", "standard_arrow"))
 	var active_oil: String = str(inventory.active_oil)
 	var selected: bool = (kind == "ammo" and active_arrow == item_id) or (kind == "oil" and active_oil == item_id)
-	var effects: Array[Dictionary] = _effect_rows(item_id, inventory, progression, context)
+	var remedy := remedy_preview(item_id, inventory, progression, context) if kind == "potion" else {}
+	var coating: Dictionary = inventory.oil_application_quote(item_id) if kind == "oil" else {}
+	var effects: Array[Dictionary] = _effect_rows(item_id, inventory, progression, context, remedy, coating)
 	for raw: Variant in notes.get("effects", []):
 		if typeof(raw) == TYPE_DICTIONARY:
 			effects.append({"id": str(raw.get("id", "")), "label": str(raw.get("title", "")), "text": str(raw.get("text", ""))})
@@ -100,9 +187,21 @@ static func item_detail(item_id: String, inventory, progression = null, context:
 	if kind == "ammo":
 		comparison = _arrow_comparison(item_id, active_arrow, inventory)
 	elif kind == "oil":
-		comparison.append({"id": "coating", "label": "Blade coating", "current": "%s (%s remaining)" % [inventory.get_item_name(active_oil), inventory.oil_time_text()] if active_oil != "" else "No coating selected", "candidate": str(inventory.get_item_name(item_id)), "delta": "Refresh duration; uses one bottle" if selected else "Replace coating; uses one bottle"})
+		var current := "Bare blades"
+		if coating.current_id != "":
+			current = "%s (%s remaining)" % [inventory.get_item_name(coating.current_id), coating.remaining_time]
+		var candidate := "%s (%s)" % [inventory.get_item_name(item_id), coating.full_time]
+		var change := "Coat bare blades with one bottle."
+		if coating.mode == "replace":
+			change = "One bottle replaces the current coating."
+		elif coating.mode == "refresh":
+			change = "One bottle adds %s to the timer." % coating.added_time
+			if coating.added_seconds == 0:
+				candidate = current
+				change = "No time gained. Keep the bottle."
+		comparison.append({"id":"coating", "label":"Blade coating", "current":current, "candidate":candidate + ". " + change, "delta":change})
 	var actions: Array[Dictionary] = []
-	var action: Dictionary = _item_action(item_id, kind, owned, selected, context)
+	var action: Dictionary = _item_action(kind, owned, selected, remedy, coating)
 	if not action.is_empty():
 		actions.append(action)
 	var slot: String = inventory.quick_slot_for_item(item_id)
@@ -146,44 +245,47 @@ static func ingredient_text(id: String, inventory) -> String:
 			uses.append("%s: %d required" % [inventory.get_item_name(item_id), int(recipe[id])])
 	return "%s\nCarrying %d\n\n%s" % [id.replace("_", " ").to_upper(), int(inventory.ingredients.get(id, 0)), "FIELD RECIPES\n" + "\n".join(uses) if not uses.is_empty() else "No known field recipe uses this material. It remains in your pack."]
 
-static func _effect_rows(item_id: String, inventory, progression, context: Dictionary) -> Array[Dictionary]:
-	var effect: Dictionary = resolved_effect(item_id, inventory, progression)
+static func _effect_rows(item_id: String, inventory, progression, context: Dictionary, remedy: Dictionary, coating: Dictionary) -> Array[Dictionary]:
+	var effect: Dictionary = resolved_effect(item_id, inventory, progression) if remedy.is_empty() else {}
 	var rows: Array[Dictionary] = []
-	if effect.has("heal"):
-		var text: String = "Restore up to %d health immediately." % int(effect.heal)
-		if context.has("health") and context.has("max_health"):
-			var recovery: int = int(ceilf(minf(float(effect.heal), maxf(float(context.max_health) - float(context.health), 0.0))))
-			text += " At your current health: up to %d." % recovery
-		rows.append({"id": "heal", "label": "Recovery", "text": text})
-	if effect.has("stamina"):
-		var text: String = "Restore up to %d stamina immediately." % int(effect.stamina)
-		if context.has("stamina") and context.has("max_stamina"):
-			var recovery: int = int(ceilf(minf(float(effect.stamina), maxf(float(context.max_stamina) - float(context.stamina), 0.0))))
-			text += " At your current stamina: up to %d." % recovery
-		rows.append({"id": "stamina", "label": "Recovery", "text": text})
+	for resource: String in ["health", "stamina"]:
+		var key := "heal" if resource == "health" else "stamina"
+		var recovery: Dictionary
+		if not remedy.is_empty() and remedy.resource == resource:
+			recovery = remedy
+		elif effect.has(key):
+			recovery = _recovery_meter(resource, float(effect[key]), context)
+		else:
+			continue
+		if recovery.dose <= 0.0: continue
+		var text := "Up to %s %s." % [remedy_units(recovery.dose), resource]
+		if recovery.vitals_known:
+			text += " Now +%s (%s → %s / %s)." % [remedy_units(recovery.gain), remedy_units(recovery.current), remedy_units(recovery.after), remedy_units(recovery.maximum)]
+		rows.append({"id": key, "label": "Recovery", "text": text})
 	if effect.has("damage"):
 		rows.append({"id": "damage", "label": "Base damage", "text": "%d before the target's response." % int(effect.damage)})
-	if inventory.get_item_type(item_id) == "oil":
-		var duration: int = ceili(inventory.get_oil_duration_seconds(item_id))
-		rows.append({"id": "duration", "label": "Coating duration", "text": "%d:%02d of active play per bottle. Paused in menus, dialogue and loading; saved on Continue. The coating applies to blade contacts, not arrows or Oathfire." % [floori(float(duration) / 60.0), duration % 60]})
+	if not coating.is_empty():
+		rows.append({"id":"duration", "label":"Coating duration", "text":"%s of active play on the blades. Only blade contacts carry the coating. The timer pauses in menus, dialogue and loading and resumes on Continue." % coating.full_time})
 	if inventory.get_item_type(item_id) == "blade_upgrade":
 		var definition: Dictionary = inventory.item_defs.get(item_id, {})
 		var bonus: float = minf(float(definition.get("effect", {}).get("blade_damage_bonus", 0)), inventory.MAX_BLADE_UPGRADE_BONUS)
 		rows.append({"id": "forge", "label": "Permanent blade improvement", "text": "+%.0f %s strike damage, added once after learned practice and before target affinity. No effect on the other blade, arrows or Oathfire. One fitting; no upkeep." % [bonus, str(definition.get("blade_id", "steel")).capitalize()]})
 	return rows
 
-static func _item_action(item_id: String, kind: String, owned: int, selected: bool, context: Dictionary) -> Dictionary:
+static func _item_action(kind: String, owned: int, selected: bool, remedy: Dictionary, coating: Dictionary) -> Dictionary:
 	var id: String = ""
 	var verb: String = ""
 	if kind == "ammo":
 		id = "select_arrow"
 		verb = "Select arrow"
 	elif kind == "oil":
-		id = "apply_oil"
-		verb = "Refresh oil" if selected else "Apply oil"
+		verb = "Coat bare blades"
+		if coating.mode == "replace": verb = "Replace coating"
+		if coating.mode == "refresh":
+			verb = "Refresh · +%s" % coating.added_time if coating.added_seconds > 0 else "No time gained"
+		return {"id":"apply_oil", "verb":verb, "available":coating.available, "reason":coating.reason}
 	elif kind == "potion":
-		id = "use"
-		verb = "Use remedy"
+		return {"id": "use", "verb": "Use remedy", "available": remedy.available, "reason": remedy.reason}
 	elif kind == "bomb":
 		id = "throw"
 		verb = "Equip bomb"
@@ -197,10 +299,6 @@ static func _item_action(item_id: String, kind: String, owned: int, selected: bo
 		reason = "You do not carry this item."
 	elif selected and kind == "ammo":
 		reason = "This arrow is already selected."
-	elif item_id == "redroot_potion" and context.has("health") and context.has("max_health") and float(context.health) >= float(context.max_health):
-		reason = "Your health is full; keep the remedy for an injury."
-	elif item_id == "bitterleaf_tonic" and context.has("stamina") and context.has("max_stamina") and float(context.stamina) >= float(context.max_stamina):
-		reason = "Your stamina is full; keep the tonic for spent breath."
 	return {"id": id, "verb": verb, "available": reason == "", "reason": reason}
 
 static func _arrow_comparison(item_id: String, selected_id: String, inventory) -> Array[Dictionary]:

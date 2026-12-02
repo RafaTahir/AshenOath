@@ -24,6 +24,7 @@ const HELP_MEMORIES := {
 }
 
 var world_reads = preload("res://scripts/world_read_scope.gd").new()
+var evidence_bookmark: Dictionary = {}
 var _flags: Dictionary = {}
 var flags: Dictionary:
 	get:
@@ -336,7 +337,9 @@ func matches(conditions: Dictionary) -> bool:
 	return true
 
 func save_state() -> Dictionary:
-	return {"version": VERSION, "flags": flags.duplicate(true), "values": values.duplicate(true), "evidence": evidence.duplicate(true), "decisions": decisions.duplicate(true)}
+	var result := {"version": VERSION, "flags": flags.duplicate(true), "values": values.duplicate(true), "evidence": evidence.duplicate(true), "decisions": decisions.duplicate(true)}
+	if not evidence_bookmark.is_empty(): result["evidence_bookmark"] = evidence_bookmark.duplicate()
+	return result
 
 func _repair_greyfen_prop_choices() -> void:
 	for key: String in GREYFEN_DECISIONS:
@@ -364,6 +367,7 @@ func confirm_greyfen_choice(key: String, value: String) -> bool:
 	return true
 
 func load_state(data: Dictionary) -> void:
+	evidence_bookmark = preload("res://scripts/journal_evidence_navigation.gd").read_bookmark(data.get("evidence_bookmark"))
 	_change_depth = 0
 	_change_pending = false
 	_changed_keys.clear()

@@ -6,41 +6,70 @@ param(
     [switch]$AllowRegisteredWorktree,
     [ValidateSet('codex/masterpiece-rebuild', 'codex/art-recovery-anwen')]
     [string]$DevelopmentBranch = 'codex/masterpiece-rebuild',
-    [string]$PythonPath = "C:\Users\User\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"
+    [string]$PythonPath = ""
 )
 
 $ErrorActionPreference = "Stop"
+$OnWindows = [System.Environment]::OSVersion.Platform -eq [System.PlatformID]::Win32NT
+$PathComparison = if ($OnWindows) { [StringComparison]::OrdinalIgnoreCase } else { [StringComparison]::Ordinal }
+$PublishBranch = if ($OnWindows) { $DevelopmentBranch } else { 'main' }
+if (-not $PythonPath) {
+    $PythonPath = if ($OnWindows) {
+        'C:\Users\User\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe'
+    } else { 'python3' }
+}
 $ProjectRoot = [IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
 $RepositoryRoot = [IO.Path]::GetFullPath((Split-Path -Parent (Split-Path -Parent $ProjectRoot)))
-if ($RepositoryRoot -ne 'D:\Projects\AshenOath') {
-    if (-not $AllowRegisteredWorktree -or [IO.Path]::GetPathRoot($RepositoryRoot) -ne 'D:\') {
-        throw 'Publish from the canonical D: repository, or explicitly allow its registered D: worktree.'
+$CanonicalRoot = 'D:\Projects\AshenOath'
+if (-not $OnWindows) {
+    $worktrees = @(& git -C $RepositoryRoot worktree list --porcelain)
+    if ($LASTEXITCODE -ne 0 -or -not $worktrees.Count -or -not $worktrees[0].StartsWith('worktree ')) {
+        throw 'The primary Git worktree is unavailable.'
     }
-    $canonicalCommon = (& git -C 'D:\Projects\AshenOath' rev-parse --path-format=absolute --git-common-dir).Trim()
+    $CanonicalRoot = [IO.Path]::GetFullPath($worktrees[0].Substring(9))
+}
+if (-not $RepositoryRoot.Equals($CanonicalRoot, $PathComparison)) {
+    if (-not $AllowRegisteredWorktree -or ($OnWindows -and [IO.Path]::GetPathRoot($RepositoryRoot) -ne 'D:\')) {
+        throw "Publish from $CanonicalRoot, or explicitly allow a registered worktree of that repository."
+    }
+    $canonicalCommon = & git -C $CanonicalRoot rev-parse --path-format=absolute --git-common-dir
     if ($LASTEXITCODE -ne 0) { throw 'The canonical repository identity is unavailable.' }
-    $actualCommon = (& git -C $RepositoryRoot rev-parse --path-format=absolute --git-common-dir).Trim()
-    if ($LASTEXITCODE -ne 0 -or [IO.Path]::GetFullPath($actualCommon) -ne [IO.Path]::GetFullPath($canonicalCommon)) {
+    $actualCommon = & git -C $RepositoryRoot rev-parse --path-format=absolute --git-common-dir
+    if ($LASTEXITCODE -ne 0 -or -not ([IO.Path]::GetFullPath($actualCommon)).Equals([IO.Path]::GetFullPath($canonicalCommon), $PathComparison)) {
         throw 'The release worktree does not share the canonical repository.'
     }
-    $registered = @(& git -C 'D:\Projects\AshenOath' worktree list --porcelain | Where-Object {
-        $_.StartsWith('worktree ') -and [IO.Path]::GetFullPath($_.Substring(9)) -eq $RepositoryRoot
+    $registered = @(& git -C $CanonicalRoot worktree list --porcelain | Where-Object {
+        $_.StartsWith('worktree ') -and ([IO.Path]::GetFullPath($_.Substring(9))).Equals($RepositoryRoot, $PathComparison)
     })
     if ($LASTEXITCODE -ne 0 -or $registered.Count -ne 1) { throw 'The release directory is not a registered canonical worktree.' }
 }
+$RepositoryPrefix = $RepositoryRoot + [IO.Path]::DirectorySeparatorChar
 if ($Ticket -notmatch '^(LR|MOBILE|BOOT|XP|OPT|WORLD-SAGA|FINISH|CAST)-\d{3}$') { throw 'Expected a supported project ticket ID.' }
 if (-not $CommitPaths.Count) { throw 'Explicit authored and generated commit paths are required.' }
 if ($RuntimeEvidence) {
     if ([IO.Path]::IsPathRooted($RuntimeEvidence)) { throw 'Runtime evidence must use a repository-relative path.' }
     $evidencePath = [IO.Path]::GetFullPath((Join-Path $RepositoryRoot $RuntimeEvidence))
-    if (-not $evidencePath.StartsWith($RepositoryRoot + '\', [StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path -LiteralPath $evidencePath -PathType Leaf)) {
+    if (-not $evidencePath.StartsWith($RepositoryPrefix, $PathComparison) -or -not (Test-Path -LiteralPath $evidencePath -PathType Leaf)) {
         throw 'The specified targeted-runtime evidence is unavailable in this repository.'
     }
 }
 $WebRoot = Join-Path $RepositoryRoot 'web'
-$LinkPath = Join-Path $RepositoryRoot '.vercel/project.json'
-if (-not (Test-Path -LiteralPath $LinkPath)) { throw 'Link this D: checkout to the existing ashenoath Vercel project first.' }
-$link = Get-Content -LiteralPath $LinkPath -Raw | ConvertFrom-Json
-if ($link.projectId -ne 'prj_hJ4rsZ7wOpK7XKVpbqGlMx3VjMSQ') { throw 'Refusing to deploy to a different Vercel project.' }
+if ($OnWindows) {
+    $LinkPath = Join-Path $RepositoryRoot '.vercel/project.json'
+    if (-not (Test-Path -LiteralPath $LinkPath)) { throw 'Link this D: checkout to the existing ashenoath Vercel project first.' }
+    $link = Get-Content -LiteralPath $LinkPath -Raw | ConvertFrom-Json
+    if ($link.projectId -ne 'prj_hJ4rsZ7wOpK7XKVpbqGlMx3VjMSQ') { throw 'Refusing to deploy to a different Vercel project.' }
+} else {
+    $originPattern = '^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)RafaTahir/AshenOath(\.git)?/?$'
+    $fetchUrls = @(& git -C $RepositoryRoot remote get-url --all origin)
+    if ($LASTEXITCODE -ne 0 -or $fetchUrls.Count -ne 1 -or $fetchUrls[0] -notmatch $originPattern) {
+        throw 'Expected origin to fetch from RafaTahir/AshenOath on GitHub.'
+    }
+    $pushUrls = @(& git -C $RepositoryRoot remote get-url --push --all origin)
+    if ($LASTEXITCODE -ne 0 -or $pushUrls.Count -ne 1 -or $pushUrls[0] -notmatch $originPattern) {
+        throw 'Expected origin to push to RafaTahir/AshenOath on GitHub.'
+    }
+}
 
 $RunRoot = Join-Path $RepositoryRoot ('.release-gate/living-road/' + $Ticket + '-' + (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ'))
 New-Item -ItemType Directory -Path $RunRoot | Out-Null
@@ -52,15 +81,17 @@ function Invoke-Git([string[]]$GitArgs) {
     if ($LASTEXITCODE -ne 0) { throw "Git failed: $($GitArgs[0]); retained checkpoint: $RunRoot" }
 }
 
-$branch = (& git -C $RepositoryRoot branch --show-current).Trim()
-if ($LASTEXITCODE -ne 0 -or $branch -ne $DevelopmentBranch) { throw "Expected $DevelopmentBranch." }
+$branch = & git -C $RepositoryRoot branch --show-current
+if ($LASTEXITCODE -ne 0 -or -not ([string]$branch).Equals($PublishBranch, $PathComparison)) { throw "Expected $PublishBranch." }
 foreach ($relative in $CommitPaths) {
     if ($relative -match '[*?]' -or $relative.StartsWith(':') -or [IO.Path]::IsPathRooted($relative)) { throw "Use explicit repository-relative paths: $relative" }
     $absolute = [IO.Path]::GetFullPath((Join-Path $RepositoryRoot $relative))
-    if (-not $absolute.StartsWith($RepositoryRoot + '\', [StringComparison]::OrdinalIgnoreCase)) { throw "Path escapes repository: $relative" }
+    if (-not $absolute.StartsWith($RepositoryPrefix, $PathComparison)) { throw "Path escapes repository: $relative" }
 }
 Invoke-Git @('fetch', 'origin')
-foreach ($remoteBranch in @('origin/main', ('origin/' + $DevelopmentBranch))) {
+$remoteBranches = @('origin/main')
+if ($OnWindows) { $remoteBranches += 'origin/' + $DevelopmentBranch }
+foreach ($remoteBranch in $remoteBranches) {
     & git -C $RepositoryRoot merge-base --is-ancestor $remoteBranch HEAD
     if ($LASTEXITCODE -ne 0) { throw "$remoteBranch contains changes that must be integrated before publication." }
 }
@@ -80,7 +111,7 @@ $receipt = [ordered]@{
     runtime_evidence = $RuntimeEvidence
     production_url = 'https://ashenoath.vercel.app'
     deployment_method = 'git_automatic_production'
-    development_branch = $DevelopmentBranch
+    development_branch = $(if ($OnWindows) { $DevelopmentBranch } else { $null })
     repository_root = $RepositoryRoot
 }
 function Save-Receipt {
@@ -106,7 +137,7 @@ Save-Receipt
 Invoke-Git (@('add', '--') + $CommitPaths)
 Invoke-Git (@('commit', '--only', '-m', $Message, '--') + $CommitPaths)
 Invoke-PublicationStep 'bind'
-Invoke-Git @('push', 'origin', ('HEAD:' + $DevelopmentBranch))
+if ($OnWindows) { Invoke-Git @('push', 'origin', ('HEAD:' + $DevelopmentBranch)) }
 
 # Recheck main before the production push; never overwrite concurrent work.
 Invoke-Git @('fetch', 'origin', 'main')

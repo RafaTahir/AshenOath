@@ -1,6 +1,63 @@
 {
   "version": 1,
   "contexts": {
+    "novel:loaned_bell:0": {
+      "title": "Harl’s cart bell",
+      "options": [
+        {"when_flags": {"novel_bell_custody": "loan"}, "commitment": "Carry Harl’s bell with you to examine the marks.", "cost": "You owe Elna this same bell back."},
+        {"when_flags": {"novel_bell_custody": "declined"}, "commitment": "Leave Harl’s bell in Elna’s hands.", "cost": "You’ll examine the marks without the bell to compare them against."}
+      ]
+    },
+    "novel:freight_sill:1": {
+      "title": "One chest on the sill",
+      "options": [
+        {"when_flags": {"novel_freight_saved": "medicine", "novel_freight_lost": "tools"}, "commitment": "Steady the medicine chest on the sill.", "cost": "The tool chest will go into the water."},
+        {"when_flags": {"novel_freight_saved": "tools", "novel_freight_lost": "medicine"}, "commitment": "Steady the tool chest on the sill.", "cost": "The medicine chest will go into the water."}
+      ]
+    },
+    "novel:first_night:1": {
+      "title": "One length of sailcloth",
+      "options": [
+        {"when_flags": {"novel_sailcloth": "roof"}, "commitment": "Stretch the patched sailcloth over the leaking roof.", "cost": "The sleepers will rely on the borrowed screen for privacy."},
+        {"when_flags": {"novel_sailcloth": "privacy"}, "commitment": "Hang the sailcloth between the beds.", "cost": "The roof will still leak. The records need the dry washroom."}
+      ]
+    },
+    "novel:omitted_return:1": {
+      "title": "Kael’s correction",
+      "options": [
+        {"when_flags": {"novel_kael_correction": "named"}, "commitment": "Add that you chose to stay away after the retreat.", "cost": "Your name goes on the correction."},
+        {"when_flags": {"novel_kael_correction": "protected"}, "commitment": "Write down your decision to stay away for the relief crew.", "cost": "The exact wording stays in the crew’s sealed account."},
+        {"when_flags": {"novel_kael_correction": "declined"}, "commitment": "Leave your correction sheet blank for now.", "cost": ""}
+      ]
+    },
+    "novel:twenty_nine:0": {
+      "title": "Nera’s own account",
+      "options": [
+        {"when_flags": {"novel_nera_private_account": "closed"}, "commitment": "Offer Nera a closed sleeve. She decides whether to put her account inside.", "cost": "Offering the sleeve gives you no permission to share her words."},
+        {"when_flags": {"novel_nera_private_account": "oral"}, "commitment": "Set the pen down and hear Nera out. You’ll leave no written copy.", "cost": ""}
+      ]
+    },
+    "novel:elna_paragraph:0": {
+      "title": "Elna’s two pages",
+      "options": [
+        {"when_flags": {"novel_elna_account": "paragraph"}, "commitment": "Accept Elna’s paragraph about Harl at the gate. His letter stays with her.", "cost": ""},
+        {"when_flags": {"novel_elna_account": "private"}, "commitment": "Leave both pages in Elna’s hands. You take no copy of the paragraph.", "cost": ""}
+      ]
+    },
+    "novel:weather_paragraph:1": {
+      "title": "Senn’s account",
+      "options": [
+        {"when_flags": {"novel_senn_copy": "witnessed"}, "commitment": "Keep the rain in the copy. Mark which details Senn saw for himself.", "cost": ""},
+        {"when_flags": {"novel_senn_copy": "sealed"}, "commitment": "Keep Senn’s signed account under seal.", "cost": "His account will be closed to public reading."}
+      ]
+    },
+    "novel:receipt_without_a_name:1": {
+      "title": "The grain receipt",
+      "options": [
+        {"when_flags": {"novel_grain_receipt": "weight"}, "commitment": "Record how much grain the family receives. Leave the statement column blank.", "cost": ""},
+        {"when_flags": {"novel_grain_receipt": "private_offer"}, "commitment": "Offer the woman a separate sheet. She can take the grain whether she writes on it or leaves it blank.", "cost": ""}
+      ]
+    },
     "main_road_of_crows:return_village": {
       "title": "Who receives the road's account",
       "evidence": ["bram", "sella", "oren", "vargan_wire", "drag_marks"],
@@ -29,6 +86,7 @@
         {"id": "chapel_names", "title": "Oren's name on the chapel wall", "text": "The erased chapel names include Oren. His recovered name can be spoken without treating a memory fragment as the whole person.", "kind": "observed", "source": "Erased Crow Chapel names", "gate": {"quest": "main_teeth_in_rain", "objective": "read_chapel_names"}}
       ],
       "uncertainty": "The fragment cannot answer every question about the road or give consent for the child it remembers.",
+      "follow_through": "Mira offers a bottle of Moon Oil and her formula whichever answer Kael gives. Brewing a full batch with her method returns one mooncap.",
       "options": [
         {"when_flags": {"bog_core_fate": "destroyed"}, "commitment": "End the vessel by destroying the exposed memory core.", "cost": "The memory held in this vessel disperses; it cannot be kept here for further study."},
         {"when_flags": {"bog_core_fate": "preserved"}, "commitment": "Keep the exposed fragment for bounded study with Mira.", "cost": "Keeping a fragment creates a continuing duty to limit how it is used."},

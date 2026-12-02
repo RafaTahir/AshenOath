@@ -17,11 +17,11 @@ param(
     [string[]]$PublishPaths = @()
 )
 
-# Production packaging by default. The explicit -Publish option also commits
-# explicitly selected source/artifacts and pushes development/main for Vercel's
-# automatic deployment. Neither mode invokes gameplay tests or browsers, and
-# publication does not wait for the remote build or manually deploy it.
+# Production packaging by default. Use -Publish to delegate the selected
+# source and generated artifacts to the Git publisher. Vercel deploys through
+# its Git integration after the push.
 $ErrorActionPreference = "Stop"
+$IsWindowsHost = [System.Environment]::OSVersion.Platform -eq [System.PlatformID]::Win32NT
 $ProjectRoot = [System.IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
 $RepositoryRoot = [System.IO.Path]::GetFullPath((Split-Path -Parent (Split-Path -Parent $ProjectRoot)))
 $GeneratedRoot = Join-Path $RepositoryRoot ".release-gate"
@@ -58,7 +58,8 @@ if ($Publish -and (-not $PublishPaths.Count -or $Ticket -notmatch '^(LR|OPT)-\d{
 function Assert-Within([string]$Path, [string]$Root) {
     $resolved = [System.IO.Path]::GetFullPath($Path)
     $boundary = [System.IO.Path]::GetFullPath($Root).TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar
-    if (-not $resolved.StartsWith($boundary, [System.StringComparison]::OrdinalIgnoreCase)) {
+    $comparison = if ($IsWindowsHost) { [System.StringComparison]::OrdinalIgnoreCase } else { [System.StringComparison]::Ordinal }
+    if (-not $resolved.StartsWith($boundary, $comparison)) {
         throw "Build output must stay within $boundary : $resolved"
     }
     return $resolved
@@ -70,7 +71,17 @@ function Invoke-BuildProcess([string]$Executable, [string[]]$Arguments, [string]
     $stdout = Join-Path $LogRoot ($LogName + ".stdout.log")
     $stderr = Join-Path $LogRoot ($LogName + ".stderr.log")
     Write-Host ("Building: {0}" -f $LogName)
-    $process = Start-Process -FilePath $Executable -ArgumentList ($quoted -join ' ') -WorkingDirectory $ProjectRoot -WindowStyle Hidden -Wait -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    $processOptions = @{
+        FilePath = $Executable
+        ArgumentList = $quoted -join ' '
+        WorkingDirectory = $ProjectRoot
+        Wait = $true
+        PassThru = $true
+        RedirectStandardOutput = $stdout
+        RedirectStandardError = $stderr
+    }
+    if ($IsWindowsHost) { $processOptions.WindowStyle = 'Hidden' }
+    $process = Start-Process @processOptions
     if ($Executable -eq $GodotPath) {
         # Godot may return zero after reporting an unsuccessful script import.
         # These are compiler diagnostics from this build process, not a QA run.
@@ -142,9 +153,10 @@ if ($ReuseCommittedAssets) {
     [IO.File]::WriteAllText((Join-Path $OutputDirectory 'asset-reuse.json'), (($reuseReceipt | ConvertTo-Json -Depth 5) + [Environment]::NewLine), [Text.UTF8Encoding]::new($false))
 }
 
-# Keep the system awake only while this build process is active. Closing the
-# laptop lid or a manual sleep request remains under the user's control.
-Add-Type -TypeDefinition @'
+# Keep Windows awake only while the build is active. Closing the laptop lid
+# or manually suspending the system remains under the user's control.
+if ($IsWindowsHost) {
+    Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 public static class AshenOathBuildPower {
@@ -152,7 +164,8 @@ public static class AshenOathBuildPower {
     public static extern uint SetThreadExecutionState(uint flags);
 }
 '@
-[AshenOathBuildPower]::SetThreadExecutionState([uint32]2147483649) | Out-Null
+    [AshenOathBuildPower]::SetThreadExecutionState([uint32]2147483649) | Out-Null
+}
 try {
 Invoke-BuildProcess $PythonPath @((Join-Path $PSScriptRoot "verify_native_attack_profiles.py"), "--project", $ProjectRoot) "native-attack-profiles"
 if (-not $CharacterAssetsOnly) {
@@ -412,5 +425,7 @@ if ($Publish) {
 }
 Write-Host "No gameplay, browser QA or benchmark was run. Publication, when requested, pushes Git; the remote Vercel build is not awaited or verified."
 } finally {
-    [AshenOathBuildPower]::SetThreadExecutionState([uint32]2147483648) | Out-Null
+    if ($IsWindowsHost) {
+        [AshenOathBuildPower]::SetThreadExecutionState([uint32]2147483648) | Out-Null
+    }
 }

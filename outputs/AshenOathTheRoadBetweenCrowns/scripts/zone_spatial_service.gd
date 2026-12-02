@@ -268,7 +268,7 @@ func build_route(start: Vector3, destination: Vector3, clearance: float = 0.9, i
 func _build_route_uncached(source: Vector3, target: Vector3, clearance: float) -> Array[Vector3]:
 	var result: Array[Vector3] = [source]
 	if bank_for(source) != 0 and bank_for(target) != 0 and bank_for(source) != bank_for(target):
-		var bridge := _nearest_bridge(source, target)
+		var bridge := nearest_bridge(source, target)
 		if bridge.is_empty():
 			return []
 		var source_anchor: Vector3 = bridge.bank_a if bank_for(bridge.bank_a) == bank_for(source) else bridge.bank_b
@@ -422,7 +422,7 @@ func _nearest_spawn(position: Vector3, preferred_bank: int = 0) -> Vector3:
 			best_distance = distance
 	return best
 
-func _nearest_bridge(start: Vector3, destination: Vector3) -> Dictionary:
+func nearest_bridge(start: Vector3, destination: Vector3) -> Dictionary:
 	var best: Dictionary = {}
 	var best_distance := INF
 	for bridge in bridges.values():

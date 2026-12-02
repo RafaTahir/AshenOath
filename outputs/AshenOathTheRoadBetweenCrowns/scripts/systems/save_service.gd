@@ -60,15 +60,14 @@ func _apply_loaded_journey(data: Dictionary) -> void:
 	progression.load_state(data.get("progression", {}))
 	if seamless_world != null and seamless_world.has_method("load_state"):
 		seamless_world.load_state(data.get("seamless_world", {}))
-	var saved_sector := str(data.get("world_sector", data.get("zone", "greyfen")))
+	var zone := str(data.get("world_sector", data.get("zone", "greyfen")))
 	var discovered: Dictionary = seamless_world.discovered_sectors if seamless_world != null else {}
-	progression.restore_journey(quests, story_state, saved_sector, discovered)
+	progression.restore_journey(quests, story_state, zone, discovered)
 	# Restore entitlement ownership before migrating a legacy coating duration.
 	inventory.load_state(preload("res://scripts/models/ammo_loadout_model.gd").migrate_inventory(data.get("inventory", {}), data.get("equipment", {})), int(data.get("migrated_from_version", data.get("version", 0))) < 13)
 	if int(data.get("version", 0)) < 3 and quests.is_completed("main_road_of_crows"):
 		story_state.set_flag("legacy_report_choice_required", true)
 	load_world_state(data.get("world_state", {}))
-	var zone = str(data.get("world_sector", data.get("zone", "greyfen")))
 	var pos_array: Array = data.get("player_position", [0, 1, 7])
 	var pos = Vector3(float(pos_array[0]), float(pos_array[1]), float(pos_array[2]))
 	var world_array: Array = data.get("world_position", [])
@@ -126,6 +125,7 @@ func _refresh_journey_models() -> void:
 	var current: Dictionary = {}
 	if game_started:
 		current = preload("res://scripts/story_journal.gd").recap_model(quests, story_state, str(current_zone_id))
+		current["place"] = preload("res://scripts/story_route_catalog.gd").zone_name(str(current_zone_id))
 	hud.set_journey_models({"continue": save_manager.continue_model(), "recovery": save_manager.checkpoint_model(), "current": current})
 
 func _request_journey_load(selection: Dictionary) -> void:
@@ -181,6 +181,7 @@ func load_world_state(state: Dictionary) -> void:
 	wychwood_pack_kills = int(state.get("wychwood_pack_kills", state.get("ghoulkin_kills", wychwood_pack_kills)))
 	var encounter: Variant = state.get("wychwood_encounter", {})
 	wychwood_encounter_started = bool(encounter.get("started", wychwood_pack_kills > 0)) if encounter is Dictionary else wychwood_pack_kills > 0
+	tutorial_flags.erase("combat")
 	boss_saved_states = state.get("boss_states", {}).duplicate(true) if typeof(state.get("boss_states", {})) == TYPE_DICTIONARY else {}
 	if day_night != null:
 		day_night.load_state(state.get("day_night", {}))

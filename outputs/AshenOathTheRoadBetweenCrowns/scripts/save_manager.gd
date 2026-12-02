@@ -53,7 +53,10 @@ func save_game(game, path: String = SAVE_PATH, label: String = "Game saved.") ->
 	if not _has_valid_player(game):
 		message.emit("Save failed. Your previous save was preserved.")
 		return false
-	var data := _build_save_data(game, path == CHECKPOINT_PATH or path.ends_with("replay_checkpoint.json"))
+	var campaign_path := path.replace("user://ashen_oath_replay_", "user://ashen_oath_")
+	var checkpoint_copy := campaign_path == CHECKPOINT_PATH or path.ends_with("replay_checkpoint.json")
+	var background := checkpoint_copy or campaign_path in [AUTOSAVE_PATH, PRE_COVENANT_PATH, PRE_DECISION_PATH, COMPLETED_CAMPAIGN_PATH]
+	var data := _build_save_data(game, checkpoint_copy, background)
 	if replay_session and path in [SAVE_PATH, AUTOSAVE_PATH, CHECKPOINT_PATH, PRE_DECISION_PATH, PRE_COVENANT_PATH]:
 		path = path.replace("user://ashen_oath_", "user://ashen_oath_replay_")
 	if not _write_atomic(path, data):
@@ -109,7 +112,7 @@ func load_checkpoint(game) -> bool:
 	return _request_model(checkpoint_model())
 
 func load_pre_covenant(game) -> bool:
-	return load_game(game, PRE_COVENANT_PATH.replace("user://ashen_oath_", "user://ashen_oath_replay_") if replay_session else PRE_COVENANT_PATH)
+	return _request_model(checkpoint_model(true))
 
 func load_first_available(game, paths: Array) -> bool:
 	for path_value in paths:
@@ -125,23 +128,24 @@ func backup_path(path: String) -> String:
 	return path + ".bak"
 
 static func stop_transient_activity_for_save(game) -> void:
-	# An in-flight ferry is transient motion. Its existing activity owner returns
-	# the player to the safe bank before snapshotting; carried work stays durable.
+	# Explicit Quick Save and named saves retain the usual return from physical
+	# activities. A background copy projects the same durable facts in place.
 	var root = game.get("zone_root")
 	var activities = root.get_node_or_null("StoryActivities") if is_instance_valid(root) else null
 	# Closing one reading page can queue an autosave while its answer page is
 	# already open. Snapshotting stops physical work, not that new menu's owner.
 	if activities != null and activities.get("community") != null: activities.community.cancel(false)
 
-func _build_save_data(game, for_checkpoint: bool = false) -> Dictionary:
-	stop_transient_activity_for_save(game)
-	preload("res://scripts/bracken_field_trial.gd").stop_activity(game)
-	preload("res://scripts/greyfen_archery_range.gd").stop_activity(game)
-	preload("res://scripts/companion_controller.gd").capture(game)
+func _build_save_data(game, for_checkpoint: bool = false, background: bool = false) -> Dictionary:
+	if not background:
+		stop_transient_activity_for_save(game)
+		preload("res://scripts/bracken_field_trial.gd").stop_activity(game)
+		preload("res://scripts/greyfen_archery_range.gd").stop_activity(game)
+		preload("res://scripts/companion_controller.gd").capture(game)
 	if journey_id.is_empty():
 		journey_id = "%d-%d" % [int(Time.get_unix_time_from_system()), Time.get_ticks_msec()]
 	var position: Vector3 = game.checkpoint_return_position() if for_checkpoint else game.player.global_position
-	return {
+	var data := {
 		"version": CURRENT_VERSION,
 		"ruleset_version": preload("res://scripts/core/sim_clock.gd").RULESET_VERSION,
 		"game_id": "ashen-oath",
@@ -172,6 +176,9 @@ func _build_save_data(game, for_checkpoint: bool = false) -> Dictionary:
 		"settings": game.settings.settings.duplicate(true) if game.get("settings") != null else {},
 		"world_state": game.save_world_state()
 	}
+	if background:
+		preload("res://scripts/models/activity_save_snapshot.gd").project(game, data)
+	return data
 
 func _write_atomic(path: String, data: Dictionary) -> bool:
 	var temporary := path + ".tmp"
@@ -427,7 +434,7 @@ func continue_model() -> Dictionary:
 			candidates.append(model)
 	return Selection.fallback_continue(candidates, newer_found)
 
-func checkpoint_model() -> Dictionary:
+func checkpoint_model(before_covenant: bool = false) -> Dictionary:
 	var current_id: String = journey_id
 	var current_replay: bool = replay_session
 	if current_id == "":
@@ -437,6 +444,8 @@ func checkpoint_model() -> Dictionary:
 		current_id = str(resume.get("summary", {}).get("journey_id", ""))
 		current_replay = bool(resume.get("summary", {}).get("replay", false))
 	var ids: Array = ["replay_checkpoint", "replay", "replay_quick"] if current_replay else ["checkpoint", "auto", "quick"]
+	if before_covenant:
+		ids = ["replay_covenant" if current_replay else "covenant"]
 	for id: String in ids:
 		var model: Dictionary = _slot_model(id)
 		if str(model.get("status", "")) == "newer_version":
@@ -447,6 +456,8 @@ func checkpoint_model() -> Dictionary:
 		for recovery: Dictionary in model.get("recovery", []):
 			if Selection._matches_journey(recovery.get("summary", {}), current_id, current_replay):
 				return recovery
+	if before_covenant:
+		return Selection._empty_model("unavailable", "There is no readable record from before this journey’s covenant.")
 	var missing: Dictionary = Selection._empty_model("unavailable", "No readable checkpoint for this journey is available. Open Saved Journeys to choose another recorded copy.")
 	missing["recovery"] = _same_journey_recovery(current_id, current_replay)
 	return missing
@@ -519,6 +530,11 @@ func _read_selection(selection: Dictionary, require_token: bool = true) -> Dicti
 		if expected == "" or str(result.get("token", "")) != expected:
 			return {"ok": false, "reason": "changed", "path": path}
 	return result
+
+func selected_scene_text(selection: Dictionary) -> String:
+	var result := _read_selection(selection)
+	if not bool(result.get("ok", false)): return ""
+	return preload("res://scripts/dialogue_history.gd").latest_saved_scene(result.data.get("text_history", []))
 
 func _request_model(model: Dictionary) -> bool:
 	if not bool(model.get("available", false)):
@@ -774,7 +790,7 @@ func load_slot(game, slot_id: String) -> bool:
 func predecision(game, choice_id: String) -> bool:
 	if _is_game_shutting_down(game) or _save_is_gated(game) or not _has_valid_player(game):
 		return false
-	var data := _build_save_data(game)
+	var data := _build_save_data(game, false, true)
 	data["slot_name"] = "Before " + choice_id.replace("_", " ").replace(":", ": ")
 	var path := PRE_DECISION_PATH.replace("user://ashen_oath_", "user://ashen_oath_replay_") if replay_session else PRE_DECISION_PATH
 	var written: bool = _write_atomic(path, data)
@@ -892,7 +908,7 @@ func _restore_text_history(game, data: Dictionary) -> void:
 func capture_chapter(game) -> void:
 	if replay_session or _save_is_gated(game) or _is_game_shutting_down(game) or not _has_valid_player(game) or game.get("quests") == null:
 		return
-	var data := _build_save_data(game)
+	var data := _build_save_data(game, false, true)
 	if bool(game.story_state.get_flag("final_choice_completed", false)):
 		data["slot_name"] = "Completed campaign — " + str(game.story_state.get_flag("final_covenant", "The road home")).capitalize()
 		_write_atomic(COMPLETED_CAMPAIGN_PATH, data)

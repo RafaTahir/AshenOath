@@ -1,6 +1,43 @@
 {
   "version": 1,
   "sources": {
+    "world_scene:roa_crossing:turn:0": {
+      "speaker_id": "saga_nera",
+      "text_sha256": "4418750238ba95713b348934856b97e4428b065b6d3d77729683af520de7b75a",
+      "performance": {
+        "gesture": "explain",
+        "emotion": "neutral",
+        "attention": {
+          "mode": "point",
+          "anchor": "mooring_stone",
+          "seconds": 1.8
+        }
+      }
+    },
+    "world_scene:roa_crossing:turn:1": {
+      "speaker_id": "player",
+      "text_sha256": "8437435fff426b6bfd306552f8182a8b889dee06912cf6918426d058d4de4d15",
+      "performance": {
+        "listener_gesture": "",
+        "listener_emotion": "guarded",
+        "listener_attention": {
+          "mode": "actor",
+          "seconds": 1.0
+        }
+      }
+    },
+    "world_scene:roa_crossing:turn:2": {
+      "speaker_id": "saga_nera",
+      "text_sha256": "a76397834e61728848e4d7ecc6925496271a795db994e71f6620813b35f13417",
+      "performance": {
+        "gesture": "reassure",
+        "emotion": "warmth",
+        "attention": {
+          "mode": "actor",
+          "seconds": 1.2
+        }
+      }
+    },
     "conversation_topic:life2_anwen_five_minutes:line:0": {
       "speaker_id": "player",
       "text_sha256": "160fd95348f4c5e44fe49765cc93680bdbdf6ce3b48fefda09fd313219f8e8bb",

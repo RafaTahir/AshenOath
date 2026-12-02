@@ -1,7 +1,11 @@
 extends RefCounted
+
+const BogCore = preload("res://scripts/views/bog_memory_core.gd")
 const Api = preload("res://scripts/core/zone_construction_api.gd")
 const Scope = preload("res://scripts/core/zone_instance_scope.gd")
+const FieldHerbs = preload("res://scripts/builders/field_herb_patch.gd")
 const NovelInjury = preload("res://scripts/views/novel_cast_injury_view.gd")
+const ElnaBand = preload("res://scripts/views/elna_wedding_band.gd")
 var _host: Api
 var _scope: Scope
 func _init(host: Api, scope: Scope) -> void:
@@ -19,6 +23,8 @@ func _make_clue(id: String, prompt: String, pos: Vector3, quest_id: String, obje
 func _make_named_interactable(id: String, type: String, prompt: String, pos: Vector3, color: Color, scale_override: Vector3 = Vector3.ONE) -> Variant:
 	if _host._is_interaction_removed(id):
 		return null
+	if id == "bog_core_choice":
+		pos = BogCore.saved_position(_host.story_state, _scope.zone_id, pos)
 	pos = _host.river_safe_position(pos,0.8)
 	var area = _host.Interactable.new()
 	area.setup(id, type, prompt)
@@ -51,8 +57,15 @@ func _make_named_interactable(id: String, type: String, prompt: String, pos: Vec
 		_host.write_construction_tag(area, "external_story_visual", "covenant_record")
 	elif id in ["crow_shrine_choice", "rootbound_challenge"]:
 		_host.write_construction_tag(area, "external_story_visual", "authored_shrine")
+	elif id == "bog_core_choice":
+		BogCore.dress(area, _host.story_state.get_flag("bog_core_exposed", false) == true)
+		_host.write_construction_tag(area, "interaction_anchor", Vector3(0, 0.19, 0.094))
 	elif id in ["oren_token", "retain_evidence"]:
 		_host._make_token_interaction_visual(area, Vector3.ONE * 0.65)
+	elif type == "herb" and _scope.zone_id == "wychwood" and id in ["redroot", "bitterleaf"]:
+		var plant_anchor := FieldHerbs.dress(area, id)
+		_host.write_construction_tag(area, "interaction_anchor", plant_anchor)
+		_host.write_construction_tag(area, "ingredient_yield", 2)
 	elif type == "clue" and _scope.zone_id == "wychwood" and _host.WychwoodEvidencePresentation.apply(area, id):
 		pass
 	elif type == "clue" and _host.CemeteryEvidencePresentation.apply(area, id):
@@ -180,6 +193,8 @@ func _spawn_enemy(id: String, pos: Vector3, visual_role: String = "") -> Node:
 	if not _host.CharacterAnimationDriver.record_configuration(_scope.zone_root, "%s:%s" % [id, enemy.get_instance_id()], enemy.animation_driver):
 		enemy.queue_free()
 		return null
+	if id == "bog_wretch" and _host.story_state.get_flag("bog_core_exposed", false) == true:
+		BogCore.expose(enemy)
 	enemy.visible = true
 	enemy.encounter_slot = _scope.active_enemies.size()
 	enemy.setup_navigation(_scope.spatial_service)
@@ -225,6 +240,7 @@ func _configure_npc_animation(mapped: Node3D, id: String) -> bool:
 	var existing: Variant = mapped.get_node_or_null("CharacterAnimationDriver")
 	if existing != null:
 		if NovelInjury.FLAGS.has(id): NovelInjury.bind_named_actor(existing, id, _host.story_state)
+		if id == "widow_elna": ElnaBand.bind_named_actor(existing, _host.story_state)
 		return _host.CharacterAnimationDriver.record_configuration(_scope.zone_root, id, existing)
 	var clips: Variant = {
 		"idle": "Idle", "walk": "Walk", "walk_back": "Walk",
@@ -276,6 +292,7 @@ func _configure_npc_animation(mapped: Node3D, id: String) -> bool:
 	var npc_animation_rate: Variant = 8.0
 	driver.set_update_rate_hz(npc_animation_rate)
 	if NovelInjury.FLAGS.has(id): NovelInjury.bind_named_actor(driver, id, _host.story_state)
+	if id == "widow_elna": ElnaBand.bind_named_actor(driver, _host.story_state)
 	return true
 func should_defer_character_role(_role: String, _actor_id: String) -> bool:
 	return false

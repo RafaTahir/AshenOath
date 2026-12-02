@@ -42,6 +42,17 @@
           "aftermath": "Carriers pack smaller parcels. Families prepare meals in their own shelters; the extra journeys consume time and make bad weather harder."
         }
       },
+      "serving_board": {
+        "compare": {
+          "text": "One hearth uses less fuel. A few cooks take on most of the work, and the ration book stays open.\n\nWith household shares, families cook at home. Carriers make extra trips from the landing, even in bad weather.\n\nEvery household can eat under either arrangement. Nobody has to give a name."
+        },
+        "central": {
+          "text": "The board records a common kitchen. Fill the first bowl beside the open ration book at the serving table under the shelter."
+        },
+        "households": {
+          "text": "The board records household shares. At the serving table under the shelter, pack the first parcels for the carriers."
+        }
+      },
       "aftermath_task": "serve_first_meal",
       "completed_flag": "campaign_empty_tables_completed"
     },
@@ -133,6 +144,17 @@
           "aftermath": "The public summary names the responsible institutions and acts. Protected copies remain available through their keepers; fewer hands reduce exposure but make absence and neglect more dangerous."
         }
       },
+      "decision_board": {
+        "compare": {
+          "text": "With public copies on several shelves, a reader can compare the accounts of the orders. Someone will need to keep those copies in step.\n\nWith protected custody, everyone can read the summary. Willing custodians hold the full record.\n\nEither way, the sleeping places are open. A person can keep their own story."
+        },
+        "distributed": {
+          "text": "The public copies have their shelves. Take the open place at the welcome table and show the first arrivals where they can rest."
+        },
+        "protected": {
+          "text": "The public summary is ready. Private papers stay with their custodians. Go to the welcome table and offer the first arrivals a place to rest."
+        }
+      },
       "aftermath_task": "welcome_first_arrivals",
       "completed_flag": "campaign_house_many_names_completed"
     },
@@ -167,6 +189,214 @@
       ],
       "aftermath_task": "first_watch",
       "completed_flag": "campaign_what_we_promise_completed"
+    }
+  },
+  "first_meal": {
+    "central": {
+      "title": "The first bowl at Lantern Reach",
+      "serve": {
+        "label": "Serve the first bowl at the common kitchen",
+        "description": "Set a bowl beside the ration book. Stay at the table to finish."
+      },
+      "inspect": {
+        "label": "Inspect the bowls and the open ration book"
+      },
+      "portion": {
+        "text": "The first bowl is full. The next bowl is within reach."
+      },
+      "arrangement": {
+        "text": "Beside the bowls, the ration book lies open where anyone in line can read it."
+      }
+    },
+    "households": {
+      "title": "The first shares at Lantern Reach",
+      "serve": {
+        "label": "Pack the first shares for the household carriers",
+        "description": "Tie the first share and set it beside the carrier’s basket. Stay at the table to finish."
+      },
+      "inspect": {
+        "label": "Inspect the parcels at the carrier’s basket"
+      },
+      "portion": {
+        "text": "The knot holds the first household’s share together for the walk home."
+      },
+      "arrangement": {
+        "text": "The parcels fit side by side in the carrier’s basket. Each one goes to a different hearth."
+      }
+    }
+  },
+  "first_load_passage": {
+    "western_mark": {
+      "label": "Carry the load onto the public crossing"
+    },
+    "eastern_mark": {
+      "label": "Follow the rails to the far landing"
+    },
+    "bridge": {
+      "text": "Walk east between the two railings. The receiving place is just beyond the far end."
+    },
+    "boarded": {
+      "text": "The first load is aboard. The ferry is leaving the west landing."
+    },
+    "midstream": {
+      "text": "The ferry is midstream with the first load."
+    },
+    "approaching": {
+      "text": "The east landing is ahead. Take the load ashore and set it down."
+    },
+    "back": {
+      "label": "Return to west landing"
+    },
+    "back_ashore": {
+      "text": "You and the first load are back at the west landing. Board again when ready."
+    },
+    "readback": {
+      "label": "Inspect the first load at the far landing"
+    }
+  },
+  "first_public_load": {
+    "title": "The first load on the east bank",
+    "crossing": {
+      "text": "The first load rests beyond the last board of the crossing. Its cord is still tied."
+    },
+    "ferry": {
+      "text": "The first load off the ferry rests on the east bank. Its cord still holds the mouth of the sack shut."
+    },
+    "bank": {
+      "text": "The first public load rests on the east bank, its cord still tied."
+    }
+  },
+  "first_refuge_welcome": {
+    "title": "An open bed at Hearthward",
+    "bed": {
+      "text": "The blanket is turned back at the foot of the bed. Whoever needs this place can sleep here without giving a name."
+    },
+    "anwen": {
+      "text": "Sister Anwen is beside the raised bunks. The blanket is turned back, ready for whoever needs the bed."
+    },
+    "mira": {
+      "text": "The blanket beside Mira is turned back. The next person can use this bed without giving a name."
+    },
+    "distributed": {
+      "text": "Matching copies of the public account lie open on the table. Beyond them, a blanket is folded at the foot of the bunk."
+    },
+    "protected": {
+      "text": "The public summary lies open on the table. Beyond it, the folded blanket is ready for whoever needs the bunk."
+    },
+    "return_bed": {
+      "text": "The folded edge of the blanket is within reach. This sleeping place stays open to anyone who needs it."
+    }
+  },
+  "first_watch_board": {
+    "draft": {
+      "title": "Shifts people have offered",
+      "description": "You can post this sheet with blank lines. The kitchen and the beds stay open."
+    },
+    "posted": {
+      "title": "The posted rota",
+      "description": "To change a shift, speak with its keeper. Anyone who steps away leaves the line open."
+    },
+    "record": {
+      "title": "The rota at Hearthward",
+      "description": "These are the last answers entered beside the work."
+    },
+    "vacant": {
+      "label": "Open"
+    },
+    "terms": {
+      "label": "Read the terms beside the names",
+      "title": "Terms on the rota"
+    },
+    "back": {
+      "label": "Return to the public table"
+    },
+    "post": {
+      "result": "Rota posted. Walk past the public table to take the first watch."
+    },
+    "withdraw": {
+      "label": "Hear what the keeper needs to give back",
+      "description": "Mark this shift open.",
+      "result": "The shift is open again."
+    },
+    "record_offer": {
+      "label": "Enter this offer on the rota.",
+      "result": "The keeper’s terms are on the rota."
+    },
+    "record_refusal": {
+      "label": "Leave this shift open.",
+      "result": "The shift stays open."
+    },
+    "revisit": {
+      "label": "Read the first watch mark"
+    },
+    "keep": {
+      "label": "Keep the first watch",
+      "description": "Stay by the watch point. You can walk away at any time."
+    },
+    "kept": {
+      "text": "Kael has kept the first watch. The offers on the rota are still the keepers’ to change."
+    },
+    "duties": {
+      "anwen": {
+        "label": "Dawn care round"
+      },
+      "mira": {
+        "label": "Evening care round"
+      },
+      "nera": {
+        "label": "Morning crossing"
+      },
+      "nessa": {
+        "label": "Kitchen count"
+      },
+      "vale": {
+        "label": "Public copy"
+      },
+      "merrow": {
+        "label": "Weekly comparison and handover"
+      }
+    },
+    "hear": {
+      "label": "Hear the terms of the recorded shift."
+    },
+    "bell": {
+      "description": "Take the cord and ring the warning once. Stay to hear the note fade.",
+      "text": "The warning bell rings out across the sleeping places."
+    }
+  },
+  "first_watch_scene": {
+    "title": "The first watch at Hearthward",
+    "notch": {
+      "text": "One notch in the upright marks the watch Kael kept."
+    },
+    "open": {
+      "text": "All six pegs are bare. The shifts are still open."
+    },
+    "mixed": {
+      "text": "Name slips hang beside bare pegs. A keeper can take their own slip down."
+    },
+    "covered": {
+      "text": "Each peg holds an offered name. The slips lift off when a keeper gives back a shift."
+    },
+    "board": {
+      "heading": {
+        "label": "Offered shifts"
+      },
+      "care": {
+        "label": "Care"
+      },
+      "logistics": {
+        "label": "Road and stores"
+      },
+      "records": {
+        "label": "Records"
+      },
+      "vacant": {
+        "label": "Open"
+      },
+      "withdrawal": {
+        "label": "Keepers can take their names down."
+      }
     }
   },
   "work": {
@@ -454,7 +684,37 @@
       "name": "Elna",
       "lantern_reach": "People keep bringing me empty bowls as if I can fill them with a speech. Give me a table that stays upright. I can begin there.",
       "hearthward": "Leave a place by the door for anyone who cannot sleep among strangers yet. They are still staying with us.",
-      "speaker_id": "widow_elna"
+      "speaker_id": "widow_elna",
+      "kitchen": {
+        "prepared": {
+          "speaker": "Elna",
+          "speaker_id": "widow_elna",
+          "text": "Go on. You have the expression you get before a careful question."
+        },
+        "served": {
+          "speaker": "Elna",
+          "speaker_id": "widow_elna",
+          "text": "Ask an ordinary question sometimes. What I ate. Whether the roof kept the rain out."
+        },
+        "served_record": {
+          "text": "The first meal has been served at Lantern Reach."
+        },
+        "visitor": {
+          "label": "Ask Elna what makes a good visitor",
+          "pages": [
+            {
+              "speaker": "Kael",
+              "speaker_id": "player",
+              "text": "What makes a good visitor?"
+            },
+            {
+              "speaker": "Elna",
+              "speaker_id": "widow_elna",
+              "text": "One who moves the basket before sitting down. You are improving."
+            }
+          ]
+        }
+      }
     },
     "toma": {
       "name": "Toma",

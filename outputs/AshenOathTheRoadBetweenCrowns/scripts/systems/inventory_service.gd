@@ -2,6 +2,8 @@ extends "res://scripts/systems/game_bindings.gd"
 ## Owns inventory operations; configure() injects dependencies.
 signal inventory_operation_completed(result: Dictionary)
 
+const Preparation = preload("res://scripts/preparation_view_model.gd")
+
 func _use_potion() -> void:
 	_use_quick_item(inventory.quick_item("use_potion"))
 
@@ -11,16 +13,21 @@ func _throw_bomb() -> void:
 func _use_inventory_item(item_id: String) -> Dictionary:
 	if player == null or not is_instance_valid(player) or inventory == null:
 		return _preparation_item_result(item_id, false, "Kael must be on the road to prepare this item.")
+	if item_id in ["redroot_potion", "bitterleaf_tonic"]:
+		return _use_remedy(item_id)
 	var item_name: String = inventory.get_item_name(item_id)
 	if inventory.get_item_type(item_id) == "meal":
 		return _preparation_item_result(item_id, false, "Eat this meal while seated at a safe resting place.")
+	if inventory.get_item_type(item_id) == "oil":
+		var applied: Dictionary = inventory.apply_oil_result(item_id)
+		return _preparation_item_result(item_id, bool(applied.ok), str(applied.message), "apply", int(applied.quantity))
 	if not inventory.can_consume(item_id):
 		return _preparation_item_result(item_id, false, "No %s left." % item_name)
 	if item_id in ["ash_bomb", "iron_trap", "loose_stone"]:
 		if _host.get_tree().paused or not input_router.is_gameplay_context():
 			var equipped: bool = inventory.set_quick_item("throw_bomb", item_id)
 			return _preparation_item_result(item_id, equipped, "%s selected. Use the field-tool control on the road." % item_name, "select")
-		var tool_effect: Dictionary = preload("res://scripts/preparation_view_model.gd").resolved_effect(item_id, inventory, progression)
+		var tool_effect: Dictionary = Preparation.resolved_effect(item_id, inventory, progression)
 		var deployed: Dictionary = combat.deploy_tool(_host, item_id, float(tool_effect.get("damage", 45.0)))
 		return _preparation_item_result(item_id, bool(deployed.ok), str(deployed.message), "use", 1 if deployed.ok else 0)
 	if inventory.get_item_type(item_id) == "ammo":
@@ -28,31 +35,33 @@ func _use_inventory_item(item_id: String) -> Dictionary:
 			return _preparation_item_result(item_id, false, "%s is already selected." % item_name, "select")
 		var selected: bool = player.select_arrow(item_id)
 		return _preparation_item_result(item_id, selected, "%s selected for the next shot." % item_name if selected else "These arrows cannot be selected.", "select")
-	if inventory.get_item_type(item_id) == "oil":
-		var applied: bool = inventory.apply_oil(item_id)
-		return _preparation_item_result(item_id, applied, "%s coats the blades for %s of active play. One bottle used." % [item_name, inventory.oil_time_text()] if applied else "The coating could not be applied.", "apply", 1 if applied else 0)
-	var effect: Dictionary = preload("res://scripts/preparation_view_model.gd").resolved_effect(item_id, inventory, progression)
-	if item_id == "redroot_potion":
-		var missing_health: float = maxf(0.0, player.health_component.max_health - player.health_component.health)
-		if missing_health <= 0.0:
-			return _preparation_item_result(item_id, false, "Health is full. Redroot remains in your pack.")
-		if not inventory.consume(item_id):
-			return _preparation_item_result(item_id, false, "No Redroot remains.")
-		var restored: float = minf(missing_health, float(effect.get("heal", 45.0)))
-		player.health_component.heal(restored)
-		audio.play_event("potion")
-		return _preparation_item_result(item_id, true, "Redroot restored %s health." % str(snappedf(restored, 0.1)), "use", 1)
-	if item_id == "bitterleaf_tonic":
-		var missing_stamina: float = maxf(0.0, player.stamina_component.max_stamina - player.stamina_component.stamina)
-		if missing_stamina <= 0.0:
-			return _preparation_item_result(item_id, false, "Stamina is full. Bitterleaf remains in your pack.")
-		if not inventory.consume(item_id):
-			return _preparation_item_result(item_id, false, "No Bitterleaf remains.")
-		var restored: float = minf(missing_stamina, float(effect.get("stamina", 55.0)))
-		player.stamina_component.restore(restored)
-		audio.play_event("potion")
-		return _preparation_item_result(item_id, true, "Bitterleaf restored %s stamina." % str(snappedf(restored, 0.1)), "use", 1)
 	return _preparation_item_result(item_id, false, "This item has no preparation action.")
+
+func _use_remedy(item_id: String) -> Dictionary:
+	var dose := Preparation.remedy_preview(item_id, inventory, progression, Preparation.remedy_vitals(player))
+	if not bool(dose.get("available", false)):
+		return _preparation_item_result(item_id, false, str(dose.get("reason", "This remedy is unavailable.")))
+	var resource := str(dose.resource)
+	var gain := float(dose.gain)
+	var before := float(dose.current)
+	# As with eating a packed meal, inventory observers receive one change
+	# after both the dose and the meter have settled.
+	inventory.items[item_id] = int(dose.count) - 1
+	var after: float
+	if resource == "health":
+		player.health_component.heal(gain)
+		after = player.health_component.health
+	else:
+		player.stamina_component.restore(gain)
+		after = player.stamina_component.stamina
+	var restored := after - before
+	if not is_finite(restored) or restored <= 0.0:
+		inventory.items[item_id] = int(inventory.items.get(item_id, 0)) + 1
+		return _preparation_item_result(item_id, false, "This dose restored no %s. It stays in your pack." % resource)
+	inventory.changed.emit()
+	audio.play_event("potion")
+	var message := "%s restored %s %s. %d left in your pack." % [inventory.get_item_name(item_id), Preparation.remedy_units(restored), resource, inventory.owned_count(item_id)]
+	return _preparation_item_result(item_id, true, message, "use", 1)
 
 func _preparation_item_result(item_id: String, ok: bool, message: String, operation: String = "use", consumed: int = 0) -> Dictionary:
 	return {
@@ -78,9 +87,8 @@ func _update_preparation_context() -> void:
 				supply_sources[item_id].append({"vendor_id":vendor_id, "name":str(vendor_service.get_vendor(vendor_id).get("name", vendor_id)), "price":int(stock.get("price", 0)), "reason":str(quote.get("reason", ""))})
 	snapshot["supply_sources"] = supply_sources
 	if player != null and is_instance_valid(player):
+		snapshot.merge(Preparation.remedy_vitals(player))
 		snapshot.merge({
-			"health": float(player.health_component.health), "max_health": float(player.health_component.max_health),
-			"stamina": float(player.stamina_component.stamina), "max_stamina": float(player.stamina_component.max_stamina),
 			"weapon_mode": str(player.get_weapon_mode()), "selected_arrow_id": str(player.get_selected_arrow_id()),
 			"equipment": player.save_equipment_state()
 		})
@@ -103,6 +111,27 @@ func _use_preparation_item(item_id: String) -> void:
 	_finish_preparation_operation(result)
 
 func _set_inventory_preference(key: String, value: String) -> void:
+	if key in ["pin_visit", "unpin_visit"]:
+		const VisitPin = preload("res://scripts/models/novel_visit_pin.gd")
+		if key == "unpin_visit":
+			if VisitPin.release(story_state, value):
+				_finish_preparation_operation({"ok":true, "operation":"inventory_preference", "message":"Visit unpinned from On Return and the navigation dial."})
+			return
+		var visits := preload("res://scripts/views/novel/novel_scenes.gd").optional_visits(story_state, quests, current_zone_id)
+		for visit: Dictionary in visits:
+			if visit.id == value:
+				VisitPin.keep(story_state, visit)
+				_finish_preparation_operation({"ok":true, "operation":"inventory_preference", "message":str(visit.title) + " pinned in On Return. Look for the bookmark on the navigation dial when the next stop is reachable."})
+				break
+		return
+	if key in ["pin_recipe", "unpin_recipe"]:
+		var remove := key == "unpin_recipe"
+		if remove and inventory.field_recipe_id != value: return
+		var changed: bool = inventory.set_field_recipe("" if remove else value)
+		if changed:
+			var notice: String = inventory.get_item_name(value) + (" recipe unpinned." if remove else " recipe pinned in On Return.")
+			_finish_preparation_operation({"ok": true, "operation": "inventory_preference", "message": notice})
+		return
 	var ok: bool = inventory.set_quick_item(key.trim_prefix("quick:"), value) if key.begins_with("quick:") else inventory.set_kit_preference(key, value)
 	var message: String = "Pack order saved."
 	if key == "category":
@@ -169,7 +198,9 @@ func _refresh_preparation_after_operation(result: Dictionary, vendor_id: String,
 		hud.post_notice(str(result.get("message", result.get("reason", ""))), "inventory" if bool(result.get("ok", false)) else "error", 3.5)
 		return
 	_update_preparation_context()
-	if vendor_id == "":
+	if vendor_id == "" and hud.active_menu == "recipe_detail":
+		hud.inventory_panel.recipe_detail.draw(hud.inventory_panel)
+	elif vendor_id == "":
 		hud.show_inventory(inventory, quests, story_state, progression)
 	else:
 		hud.show_vendor(vendor_id, vendor_service, inventory, quests, story_state)

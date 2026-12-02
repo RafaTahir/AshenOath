@@ -209,8 +209,8 @@
       "context": "campaign_dialogue.bog_core_choice.actions.0"
     },
     "campaign_dialogue.bog_core_choice.actions.0.result": {
-      "source": "The vessel collapses; its memory disperses into the wet ground. Mira keeps ordinary medicine available and prepares the refined oil.",
-      "text": "The vessel collapses; its memory disperses into the wet ground. Mira keeps ordinary medicine available and prepares the refined oil.",
+      "source": "The roots give way. The memory disperses into the wet ground. Mira keeps ordinary medicine available. She gives Kael one bottle of Moon Oil and teaches him her formula.",
+      "text": "The roots give way. The memory disperses into the wet ground. Mira keeps ordinary medicine available. She gives Kael one bottle of Moon Oil and teaches him her formula.",
       "speaker": "",
       "context": "campaign_dialogue.bog_core_choice.actions.0"
     },
@@ -233,8 +233,8 @@
       "context": "campaign_dialogue.bog_core_choice.actions.1"
     },
     "campaign_dialogue.bog_core_choice.actions.1.result": {
-      "source": "Mira wraps the fragment and limits her study to what is already exposed. The future treatment must respect family consent.",
-      "text": "Mira wraps the fragment and limits her study to what is already exposed. The future treatment must respect family consent.",
+      "source": "Mira wraps the fragment in cloth. She will study only what it has already shown. Further treatment needs the family’s consent. Kael leaves with one bottle of Moon Oil and her formula.",
+      "text": "Mira wraps the fragment in cloth. She will study only what it has already shown. Further treatment needs the family’s consent. Kael leaves with one bottle of Moon Oil and her formula.",
       "speaker": "",
       "context": "campaign_dialogue.bog_core_choice.actions.1"
     },
@@ -257,8 +257,8 @@
       "context": "campaign_dialogue.bog_core_choice.actions.2"
     },
     "campaign_dialogue.bog_core_choice.actions.2.result": {
-      "source": "The fragment is settled beneath Oren's named marker. Its dangerous shape ends without opening its intimate memory to the village.",
-      "text": "The fragment is settled beneath Oren's named marker. Its dangerous shape ends without opening its intimate memory to the village.",
+      "source": "The fragment rests beneath Oren’s named marker. His memory stays private. Mira gives Kael one bottle of Moon Oil and teaches him her formula.",
+      "text": "The fragment rests beneath Oren’s named marker. His memory stays private. Mira gives Kael one bottle of Moon Oil and teaches him her formula.",
       "speaker": "",
       "context": "campaign_dialogue.bog_core_choice.actions.2"
     },
@@ -521,8 +521,8 @@
       "context": "campaign_dialogue.captain_senn.variants.0.lines"
     },
     "campaign_dialogue.captain_senn.variants.0.lines.1": {
-      "source": "Kael: Then sign the part you know. Leave the rest for the people who lived it.",
-      "text": "Kael: Then sign the part you know. Leave the rest for the people who lived it.",
+      "source": "Kael: Your name is under your own words. The others can give me theirs themselves.",
+      "text": "Kael: Your name is under your own words. The others can give me theirs themselves.",
       "speaker": "",
       "context": "campaign_dialogue.captain_senn.variants.0.lines"
     },
@@ -543,6 +543,36 @@
       "text": "Kael: Leaving does not make the missing travelers someone else's problem.",
       "speaker": "",
       "context": "campaign_dialogue.captain_senn.variants.1.lines"
+    },
+    "campaign_dialogue.captain_senn.variants.2.greeting": {
+      "source": "I used to know who was coming by the sound that beam made.",
+      "text": "I used to know who was coming by the sound that beam made.",
+      "speaker": "",
+      "context": "campaign_dialogue.captain_senn.variants.2"
+    },
+    "campaign_dialogue.captain_senn.variants.2.lines.0": {
+      "source": "Kael: Rook opened the book after the traveler went by.",
+      "text": "Kael: Rook opened the book after the traveler went by.",
+      "speaker": "",
+      "context": "campaign_dialogue.captain_senn.variants.2.lines"
+    },
+    "campaign_dialogue.captain_senn.variants.2.lines.1": {
+      "source": "Senn: What did he put down?",
+      "text": "Senn: What did he put down?",
+      "speaker": "",
+      "context": "campaign_dialogue.captain_senn.variants.2.lines"
+    },
+    "campaign_dialogue.captain_senn.variants.2.lines.2": {
+      "source": "Kael: One broken plank.",
+      "text": "Kael: One broken plank.",
+      "speaker": "",
+      "context": "campaign_dialogue.captain_senn.variants.2.lines"
+    },
+    "campaign_dialogue.captain_senn.variants.2.lines.3": {
+      "source": "Senn: I used to make them give me a name.",
+      "text": "Senn: I used to make them give me a name.",
+      "speaker": "",
+      "context": "campaign_dialogue.captain_senn.variants.2.lines"
     },
     "campaign_dialogue.crow_shrine_choice.actions.0.cost": {
       "source": "This records an explicit promise or practical action. A record cannot supply someone else's consent.",
@@ -4947,6 +4977,12 @@
       "text": "Oren's name on the chapel wall",
       "speaker": "",
       "context": "decision_contexts.contexts.main_teeth_in_rain:bog_core_choice.facts.chapel_names"
+    },
+    "decision_contexts.contexts.main_teeth_in_rain:bog_core_choice.follow_through": {
+      "source": "Mira offers a bottle of Moon Oil and her formula whichever answer Kael gives. Brewing a full batch with her method returns one mooncap.",
+      "text": "Mira offers a bottle of Moon Oil and her formula whichever answer Kael gives. Brewing a full batch with her method returns one mooncap.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.main_teeth_in_rain:bog_core_choice"
     },
     "decision_contexts.contexts.main_teeth_in_rain:bog_core_choice.options.0.commitment": {
       "source": "End the vessel by destroying the exposed memory core.",
@@ -9455,8 +9491,8 @@
       "context": "interaction_scenes.opening_care_water"
     },
     "interaction_scenes.soldiers_stand_down.greeting": {
-      "source": "The nearest soldier lets his sword point fall into the mud. The other watches Senn before doing the same.",
-      "text": "The nearest soldier lets his sword point fall into the mud. The other watches Senn before doing the same.",
+      "source": "A soldier lowers his sword. For a moment he watches the mud gather on its point.",
+      "text": "A soldier lowers his sword. For a moment he watches the mud gather on its point.",
       "speaker": "",
       "context": "interaction_scenes.soldiers_stand_down"
     },
@@ -9495,6 +9531,18 @@
       "text": "The soldiers at the road",
       "speaker": "",
       "context": "interaction_scenes.soldiers_stand_down"
+    },
+    "interaction_scenes.soldiers_stand_down.variants.0.greeting": {
+      "source": "Kael describes the two Greyfen doorsteps where he left the food. A soldier listens to the end, then lowers his sword.",
+      "text": "Kael describes the two Greyfen doorsteps where he left the food. A soldier listens to the end, then lowers his sword.",
+      "speaker": "",
+      "context": "interaction_scenes.soldiers_stand_down.variants.0"
+    },
+    "interaction_scenes.soldiers_stand_down.variants.1.greeting": {
+      "source": "Kael unrolls the muster sheet. A soldier follows the writing with his eyes. His sword point settles into the mud.",
+      "text": "Kael unrolls the muster sheet. A soldier follows the writing with his eyes. His sword point settles into the mud.",
+      "speaker": "",
+      "context": "interaction_scenes.soldiers_stand_down.variants.1"
     },
     "interaction_scenes.work_cart_finish.greeting": {
       "source": "Mind the corner. That sack has already had a worse journey than either of us.",
@@ -10312,6 +10360,48 @@
       "speaker": "",
       "context": "journal_evidence_details.details.mill_accounts"
     },
+    "journal_evidence_details.details.mill_worker_account.sections.smoke.body": {
+      "source": "Smoke reached the workers while the sluice was shut. They breathed enough of it to need care.",
+      "text": "Smoke reached the workers while the sluice was shut. They breathed enough of it to need care.",
+      "speaker": "",
+      "context": "journal_evidence_details.details.mill_worker_account.sections.smoke"
+    },
+    "journal_evidence_details.details.mill_worker_account.sections.smoke.title": {
+      "source": "Care after the smoke",
+      "text": "Care after the smoke",
+      "speaker": "",
+      "context": "journal_evidence_details.details.mill_worker_account.sections.smoke"
+    },
+    "journal_evidence_details.details.mill_worker_account.sections.wages.body": {
+      "source": "Kael moved the wage chest above the water. Its pages preserve the workers’ shares.",
+      "text": "Kael moved the wage chest above the water. Its pages preserve the workers’ shares.",
+      "speaker": "",
+      "context": "journal_evidence_details.details.mill_worker_account.sections.wages"
+    },
+    "journal_evidence_details.details.mill_worker_account.sections.wages.title": {
+      "source": "Above the floodline",
+      "text": "Above the floodline",
+      "speaker": "",
+      "context": "journal_evidence_details.details.mill_worker_account.sections.wages"
+    },
+    "journal_evidence_details.details.mill_worker_account.sections.yard.body": {
+      "source": "Kael walked beside the two workers through the channel. Both reached clean air in the south yard.",
+      "text": "Kael walked beside the two workers through the channel. Both reached clean air in the south yard.",
+      "speaker": "",
+      "context": "journal_evidence_details.details.mill_worker_account.sections.yard"
+    },
+    "journal_evidence_details.details.mill_worker_account.sections.yard.title": {
+      "source": "Into the south yard",
+      "text": "Into the south yard",
+      "speaker": "",
+      "context": "journal_evidence_details.details.mill_worker_account.sections.yard"
+    },
+    "journal_evidence_details.details.mill_worker_account.source": {
+      "source": "Kael at the Old Mill",
+      "text": "Kael at the Old Mill",
+      "speaker": "",
+      "context": "journal_evidence_details.details.mill_worker_account"
+    },
     "journal_evidence_details.details.oren.sections.limits.body": {
       "source": "The token cannot supply the whole account of Oren's death. It also cannot, by itself, give a name to another unnamed burial.",
       "text": "The token cannot supply the whole account of Oren's death. It also cannot, by itself, give a name to another unnamed burial.",
@@ -10408,6 +10498,12 @@
       "speaker": "",
       "context": "journal_evidence_details.details.renewal_order"
     },
+    "journal_evidence_details.details.road_first_repair.source": {
+      "source": "The road repair ledger",
+      "text": "The road repair ledger",
+      "speaker": "",
+      "context": "journal_evidence_details.details.road_first_repair"
+    },
     "journal_evidence_details.details.sella.sections.limits.body": {
       "source": "Recognizing the knot does not explain every action that followed it. The thread alone cannot establish what each person intended or understood.",
       "text": "Recognizing the knot does not explain every action that followed it. The thread alone cannot establish what each person intended or understood.",
@@ -10450,6 +10546,30 @@
       "speaker": "",
       "context": "journal_evidence_details.details.sella"
     },
+    "journal_evidence_details.details.senn_account.sections.custody.body": {
+      "source": "Senn laid down his sword and signed his own account. He entered custody and offered to speak of his own choice.",
+      "text": "Senn laid down his sword and signed his own account. He entered custody and offered to speak of his own choice.",
+      "speaker": "",
+      "context": "journal_evidence_details.details.senn_account.sections.custody"
+    },
+    "journal_evidence_details.details.senn_account.sections.custody.title": {
+      "source": "At the command table",
+      "text": "At the command table",
+      "speaker": "",
+      "context": "journal_evidence_details.details.senn_account.sections.custody"
+    },
+    "journal_evidence_details.details.senn_account.sections.exile.body": {
+      "source": "Senn left his confession and the stolen supplies behind. He went into exile without offering to appear as a witness.",
+      "text": "Senn left his confession and the stolen supplies behind. He went into exile without offering to appear as a witness.",
+      "speaker": "",
+      "context": "journal_evidence_details.details.senn_account.sections.exile"
+    },
+    "journal_evidence_details.details.senn_account.sections.exile.title": {
+      "source": "At the command table",
+      "text": "At the command table",
+      "speaker": "",
+      "context": "journal_evidence_details.details.senn_account.sections.exile"
+    },
     "journal_evidence_details.details.senn_account.sections.limits.body": {
       "source": "This is Senn's account of his own part. It cannot supply every other person's motives, excuse the people hurt by his raids, or grant permission to speak for those who followed him.",
       "text": "This is Senn's account of his own part. It cannot supply every other person's motives, excuse the people hurt by his raids, or grant permission to speak for those who followed him.",
@@ -10461,6 +10581,18 @@
       "text": "Limits of this record",
       "speaker": "",
       "context": "journal_evidence_details.details.senn_account.sections.limits"
+    },
+    "journal_evidence_details.details.senn_account.sections.punished.body": {
+      "source": "Senn died. The signed account stayed at the camp. Anyone speaking about him afterward must answer for their own words.",
+      "text": "Senn died. The signed account stayed at the camp. Anyone speaking about him afterward must answer for their own words.",
+      "speaker": "",
+      "context": "journal_evidence_details.details.senn_account.sections.punished"
+    },
+    "journal_evidence_details.details.senn_account.sections.punished.title": {
+      "source": "At the command table",
+      "text": "At the command table",
+      "speaker": "",
+      "context": "journal_evidence_details.details.senn_account.sections.punished"
     },
     "journal_evidence_details.details.senn_account.sections.record.body": {
       "source": "Senn says that Halvern refused to close the military retreat and was hanged. Senn then carried out the closure himself. He also acknowledges turning the old grievance into an excuse for present raids.",
@@ -10491,6 +10623,12 @@
       "text": "Senn's recorded admission",
       "speaker": "",
       "context": "journal_evidence_details.details.senn_account"
+    },
+    "journal_evidence_details.details.senn_road_stand_down.source": {
+      "source": "Kael at the soldiers’ marker",
+      "text": "Kael at the soldiers’ marker",
+      "speaker": "",
+      "context": "journal_evidence_details.details.senn_road_stand_down"
     },
     "journal_evidence_details.details.vargan_wire.sections.limits.body": {
       "source": "This wire is not proof that Edric ordered the original attack. Evidence of later containment cannot settle that separate question on its own.",
@@ -11069,10 +11207,16 @@
       "context": "journal_work.work.mill_damage"
     },
     "journal_work.work.mill_records.stages.0.body": {
-      "source": "Preserved: the wage chest is above the floodline. The workers' shares can be proved regardless of the mill's operational future.",
-      "text": "Preserved: the wage chest is above the floodline. The workers' shares can be proved regardless of the mill's operational future.",
+      "source": "The wage chest is above the floodline. Its pages preserve the workers’ shares.",
+      "text": "The wage chest is above the floodline. Its pages preserve the workers’ shares.",
       "speaker": "",
       "context": "journal_work.work.mill_records.stages.0"
+    },
+    "journal_work.work.mill_records.stages.0.receipt.label": {
+      "source": "Read about the saved wage chest",
+      "text": "Read about the saved wage chest",
+      "speaker": "",
+      "context": "journal_work.work.mill_records.stages.0.receipt"
     },
     "journal_work.work.mill_records.title": {
       "source": "The workers' wage chest",
@@ -11081,10 +11225,16 @@
       "context": "journal_work.work.mill_records"
     },
     "journal_work.work.mill_smoke.stages.0.body": {
-      "source": "Recorded consequence: workers breathed too much smoke and need care. Reaching the yard does not make the exposure harmless.",
-      "text": "Recorded consequence: workers breathed too much smoke and need care. Reaching the yard does not make the exposure harmless.",
+      "source": "The workers breathed enough smoke to need care.",
+      "text": "The workers breathed enough smoke to need care.",
       "speaker": "",
       "context": "journal_work.work.mill_smoke.stages.0"
+    },
+    "journal_work.work.mill_smoke.stages.0.receipt.label": {
+      "source": "Read the smoke account",
+      "text": "Read the smoke account",
+      "speaker": "",
+      "context": "journal_work.work.mill_smoke.stages.0.receipt"
     },
     "journal_work.work.mill_smoke.title": {
       "source": "Care after the smoke",
@@ -11099,10 +11249,16 @@
       "context": "journal_work.work.mill_workers"
     },
     "journal_work.work.mill_workers.stages.0.body": {
-      "source": "Completed: both workers reached clean air in the south yard. They can bring their wage accounts to Greyfen themselves.",
-      "text": "Completed: both workers reached clean air in the south yard. They can bring their wage accounts to Greyfen themselves.",
+      "source": "Both workers reached clean air in the south yard.",
+      "text": "Both workers reached clean air in the south yard.",
       "speaker": "",
       "context": "journal_work.work.mill_workers.stages.0"
+    },
+    "journal_work.work.mill_workers.stages.0.receipt.label": {
+      "source": "Read the workers’ arrival record",
+      "text": "Read the workers’ arrival record",
+      "speaker": "",
+      "context": "journal_work.work.mill_workers.stages.0.receipt"
     },
     "journal_work.work.mill_workers.stages.1.body": {
       "source": "Under way: lead the workers through the cleared channel toward the south yard. Stay within a few paces; they stop when left behind.",
@@ -11327,8 +11483,8 @@
       "context": "preparation_notes.items.standard_arrow"
     },
     "preparation_notes.known_use.mira_refined_formula.body": {
-      "source": "Your learned formula returns one mooncap after a successful craft. You still need the full recipe in hand to begin; the quote shows both the required ingredients and the return.",
-      "text": "Your learned formula returns one mooncap after a successful craft. You still need the full recipe in hand to begin; the quote shows both the required ingredients and the return.",
+      "source": "Gather the full Moon Oil recipe before you start. After each successful batch, Mira’s method gives you one mooncap back. The crafting quote shows how many you need and how many you will keep.",
+      "text": "Gather the full Moon Oil recipe before you start. After each successful batch, Mira’s method gives you one mooncap back. The crafting quote shows how many you need and how many you will keep.",
       "speaker": "",
       "context": "preparation_notes.known_use.mira_refined_formula"
     },
@@ -13143,6 +13299,24 @@
       "text": "Useful ash and stolen weight",
       "speaker": "",
       "context": "story_campaign.evidence.mill_accounts"
+    },
+    "story_campaign.evidence.mill_worker_account.source": {
+      "source": "Kael at the Old Mill",
+      "text": "Kael at the Old Mill",
+      "speaker": "",
+      "context": "story_campaign.evidence.mill_worker_account"
+    },
+    "story_campaign.evidence.mill_worker_account.text": {
+      "source": "Kael’s account of the workers at the Old Mill.",
+      "text": "Kael’s account of the workers at the Old Mill.",
+      "speaker": "",
+      "context": "story_campaign.evidence.mill_worker_account"
+    },
+    "story_campaign.evidence.mill_worker_account.title": {
+      "source": "The workers at the Old Mill",
+      "text": "The workers at the Old Mill",
+      "speaker": "",
+      "context": "story_campaign.evidence.mill_worker_account"
     },
     "story_campaign.evidence.oren.source": {
       "source": "Child's token",

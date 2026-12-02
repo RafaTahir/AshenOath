@@ -53,6 +53,34 @@ static func _available(host: Node, enemy: Node) -> bool:
 	return _live_raider(host, enemy) and host.story_state.get_flag(ANSWER, "") == "open_hand" \
 		and not host.story_state.get_flag(BROKEN, false) and not host.story_state.get_flag(SPARED, false)
 
+## A restored journey re-arms this announcement. Ordinary wave advances keep
+## their own cue, including the Raider’s actual empty-hand offer.
+static func arrival_cue(host: Node) -> Dictionary:
+	var zone: Node = host.zone_root
+	if not is_instance_valid(zone) or host.zone_transition_pending or not host.player.can_control:
+		return {}
+	if host.input_router != null and not host.input_router.is_gameplay_context():
+		return {}
+	for enemy: Node in host.active_enemies:
+		if not is_instance_valid(enemy) or not zone.is_ancestor_of(enemy) or enemy.dead or not enemy.is_encounter_active():
+			continue
+		if int(enemy.read_presentation_tag(enemy, "wychwood_wave", -1)) != host.wychwood_pack_kills:
+			continue
+		var cue: Dictionary
+		match str(enemy.enemy_id):
+			"ghoulkin": cue = {"notice": "Survive the Ghoulkin."}
+			"wychwood_stalker": cue = {"notice": "The Stalker circles the wheel ruts."}
+			"wychwood_brute": cue = {"notice": "The Brute plants its feet in the wheel ruts."}
+			"wychwood_raider":
+				if _available(host, enemy) and not enemy.surrender_declined:
+					cue = {"notice": "The Raider heard your call.", "peaceful_hint": "Approach with your weapon sheathed. Answer the Raider with an empty hand."}
+				else:
+					cue = {"notice": "The Raider raises its gate board."}
+			_: continue
+		host.tutorial_flags["combat"] = true
+		return cue
+	return {}
+
 static func hands_empty(player: Node) -> bool:
 	return is_instance_valid(player) and player.can_control and player.equipment_loadout != null and not player.equipment_loadout.is_drawn() \
 		and not player.equipment_loadout.is_transitioning() and not player.bow_aiming and player.beam_cast_state == "" and player.attack_anim_time <= 0.0
@@ -69,7 +97,7 @@ static func refresh_offer(host: Node, enemy: Node) -> void:
 	var at: Vector3 = host.player.global_position
 	at.y = enemy.global_position.y
 	if enemy.global_position.distance_squared_to(at) > 0.01: enemy.look_at(at)
-	host.hud.toast("The Raider loops the cord over one finger. It waits for an empty hand.")
+	host.hud.toast("The Raider turns to face you and waits for an empty hand.")
 
 static func _on_damaged(enemy: Node, current: float, maximum: float, owner: Node) -> void:
 	if current >= maximum or not _live_raider(owner.host, enemy) or owner.host.story_state.get_flag(BROKEN, false):
@@ -104,6 +132,6 @@ static func answer(owner: Node, area: Node3D) -> bool:
 		host._collect_progression_rewards()
 	host._record_encounter_knowledge(enemy)
 	host.hud.hide_enemy()
-	host._activate_wychwood_wave(["wychwood_brute"], "The Raider lowers the cord. Behind it the Brute plants both feet in the wheel ruts.")
+	host._activate_wychwood_wave(["wychwood_brute"], "The Raider lets you pass. Behind it the Brute plants both feet in the wheel ruts.")
 	owner.persist()
 	return true

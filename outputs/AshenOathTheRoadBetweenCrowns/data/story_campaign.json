@@ -108,6 +108,26 @@
   ],
   "evidence": [
     {
+      "id": "nera_released_dates",
+      "title": "The dates Nera released",
+      "text": "The first death came before dawn on the fourth day. The second came two days later.",
+      "kind": "testimony",
+      "source": "Nera’s account at Hearthward",
+      "zone": "hearthward",
+      "gate": {
+        "all": [
+          {
+            "flag": "novel_done_jem_crumbs",
+            "value": true
+          },
+          {
+            "flag": "novel_nera_own_words",
+            "value": "dates"
+          }
+        ]
+      }
+    },
+    {
       "id": "bram",
       "title": "Bram stayed with the cart",
       "text": "Bram's marked tool and the repair traces place him at the damaged axle. He did not simply abandon the wagon.",
@@ -226,6 +246,19 @@
         "flag": "renewal_announced",
         "value": true
       }
+    },
+    {
+      "id": "mill_worker_account",
+      "title": "The workers at the Old Mill",
+      "text": "Kael’s account of the workers at the Old Mill.",
+      "kind": "observed",
+      "source": "Kael at the Old Mill",
+      "zone": "old_mill",
+      "gate": {"any": [
+        {"any": [{"evidence": "mill_worker_account"}, {"flag": "mill_workers_rescued", "value": true}, {"quest": "main_ash_at_the_mill", "objective": "escort_mill_workers", "include_saved_receipt": true}]},
+        {"flag": "mill_records_saved", "value": true},
+        {"flag": "mill_smoke_exposure", "min": 3}
+      ]}
     },
     {
       "id": "mill_accounts",

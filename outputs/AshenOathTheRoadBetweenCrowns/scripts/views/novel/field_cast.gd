@@ -152,7 +152,22 @@ func take(game: Node, parent: Node3D, point: ActorMark, identity: String, role: 
 	return true
 
 func escort_has_priority(game: Node) -> bool:
-	return mill_escort_body and game.story_state.get_flag("mill_escort_started", false)
+	if not mill_escort_body: return false
+	var state: Node = game.story_state
+	if state.get_flag("mill_escort_started", false) == true: return true
+	if state.get_flag("mill_workers_rescued", false) != true or state.get_flag("ashwing_defeated", false) == true: return false
+	# The idle gallery is visible across this small sector. It can borrow Tor
+	# from the yard when Kael attends his work, then release him back there.
+	if id != "blacksmith_tor": return true
+	var activities := game.zone_root.get_node_or_null("StoryActivities") as Node
+	if activities == null or activities.get_node_or_null("CinematicDirection") != null: return true
+	var novel := activities.get_node_or_null("NovelScenes")
+	if novel == null: return true
+	var film := novel.get_node_or_null("CinematicDirection")
+	if film != null: return film.scene_id != "tor_wrist"
+	if novel.pending.get("key", "") == "tor_wrist" or novel.menu.get("key", "") == "tor_wrist": return false
+	var station := game.active_interactable as Area
+	return not is_instance_valid(station) or not station.is_visible_in_tree() or not str(station.interaction_id).begins_with("novel_tor_wrist_")
 
 func has_protected_subject() -> bool:
 	return (is_instance_valid(actor) and Presence.has_protected_owner(actor)) or (is_instance_valid(alias_area) and Presence.has_protected_owner(alias_area))

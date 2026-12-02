@@ -85,6 +85,8 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}) -> vo
 		return
 	if actor != previous_actor:
 		_face_pair(actor, player)
+	var insert: Callable = page.get("dialogue_insert", Callable())
+	if insert.is_valid() and is_instance_valid(camera_rig) and camera_rig.has_method("frame_dialogue_insert") and camera_rig.frame_dialogue_insert(actor, insert): return
 	if camera_rig != null and camera_rig.has_method("frame_dialogue_beat"):
 		camera_rig.call("frame_dialogue_beat", actor, str(page.get("speaker_id", "")), str(page.get("performance", {}).get("framing", "speaker")))
 	else:

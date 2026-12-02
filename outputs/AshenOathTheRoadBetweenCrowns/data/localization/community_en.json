@@ -166,6 +166,24 @@
       "speaker": "",
       "context": "community_campaign.chapters.main_empty_tables"
     },
+    "community_campaign.chapters.main_empty_tables.serving_board.central.text": {
+      "source": "The board records a common kitchen. Fill the first bowl beside the open ration book at the serving table under the shelter.",
+      "text": "The board records a common kitchen. Fill the first bowl beside the open ration book at the serving table under the shelter.",
+      "speaker": "",
+      "context": "community_campaign.chapters.main_empty_tables.serving_board.central"
+    },
+    "community_campaign.chapters.main_empty_tables.serving_board.compare.text": {
+      "source": "One hearth uses less fuel. A few cooks take on most of the work, and the ration book stays open.\n\nWith household shares, families cook at home. Carriers make extra trips from the landing, even in bad weather.\n\nEvery household can eat under either arrangement. Nobody has to give a name.",
+      "text": "One hearth uses less fuel. A few cooks take on most of the work, and the ration book stays open.\n\nWith household shares, families cook at home. Carriers make extra trips from the landing, even in bad weather.\n\nEvery household can eat under either arrangement. Nobody has to give a name.",
+      "speaker": "",
+      "context": "community_campaign.chapters.main_empty_tables.serving_board.compare"
+    },
+    "community_campaign.chapters.main_empty_tables.serving_board.households.text": {
+      "source": "The board records household shares. At the serving table under the shelter, pack the first parcels for the carriers.",
+      "text": "The board records household shares. At the serving table under the shelter, pack the first parcels for the carriers.",
+      "speaker": "",
+      "context": "community_campaign.chapters.main_empty_tables.serving_board.households"
+    },
     "community_campaign.chapters.main_empty_tables.stakes": {
       "source": "A common kitchen saves fuel and concentrates work. Household distribution preserves independence but asks more of the carriers.",
       "text": "A common kitchen saves fuel and concentrates work. Household distribution preserves independence but asks more of the carriers.",
@@ -195,6 +213,24 @@
       "text": "Keep a public summary and entrust the full account to willing custodians.",
       "speaker": "",
       "context": "community_campaign.chapters.main_house_many_names.choices.protected"
+    },
+    "community_campaign.chapters.main_house_many_names.decision_board.compare.text": {
+      "source": "With public copies on several shelves, a reader can compare the accounts of the orders. Someone will need to keep those copies in step.\n\nWith protected custody, everyone can read the summary. Willing custodians hold the full record.\n\nEither way, the sleeping places are open. A person can keep their own story.",
+      "text": "With public copies on several shelves, a reader can compare the accounts of the orders. Someone will need to keep those copies in step.\n\nWith protected custody, everyone can read the summary. Willing custodians hold the full record.\n\nEither way, the sleeping places are open. A person can keep their own story.",
+      "speaker": "",
+      "context": "community_campaign.chapters.main_house_many_names.decision_board.compare"
+    },
+    "community_campaign.chapters.main_house_many_names.decision_board.distributed.text": {
+      "source": "The public copies have their shelves. Take the open place at the welcome table and show the first arrivals where they can rest.",
+      "text": "The public copies have their shelves. Take the open place at the welcome table and show the first arrivals where they can rest.",
+      "speaker": "",
+      "context": "community_campaign.chapters.main_house_many_names.decision_board.distributed"
+    },
+    "community_campaign.chapters.main_house_many_names.decision_board.protected.text": {
+      "source": "The public summary is ready. Private papers stay with their custodians. Go to the welcome table and offer the first arrivals a place to rest.",
+      "text": "The public summary is ready. Private papers stay with their custodians. Go to the welcome table and offer the first arrivals a place to rest.",
+      "speaker": "",
+      "context": "community_campaign.chapters.main_house_many_names.decision_board.protected"
     },
     "community_campaign.chapters.main_house_many_names.objectives.hear_households.text": {
       "source": "Read the refuge's needs and hear the available keepers.",
@@ -970,6 +1006,450 @@
       "speaker": "narrator",
       "context": "community_campaign.ending_rituals.share.2"
     },
+    "community_campaign.first_load_passage.approaching.text": {
+      "source": "The east landing is ahead. Take the load ashore and set it down.",
+      "text": "The east landing is ahead. Take the load ashore and set it down.",
+      "speaker": "",
+      "context": "community_campaign.first_load_passage.approaching"
+    },
+    "community_campaign.first_load_passage.back.label": {
+      "source": "Return to west landing",
+      "text": "Return to west landing",
+      "speaker": "",
+      "context": "community_campaign.first_load_passage.back"
+    },
+    "community_campaign.first_load_passage.back_ashore.text": {
+      "source": "You and the first load are back at the west landing. Board again when ready.",
+      "text": "You and the first load are back at the west landing. Board again when ready.",
+      "speaker": "",
+      "context": "community_campaign.first_load_passage.back_ashore"
+    },
+    "community_campaign.first_load_passage.boarded.text": {
+      "source": "The first load is aboard. The ferry is leaving the west landing.",
+      "text": "The first load is aboard. The ferry is leaving the west landing.",
+      "speaker": "",
+      "context": "community_campaign.first_load_passage.boarded"
+    },
+    "community_campaign.first_load_passage.bridge.text": {
+      "source": "Walk east between the two railings. The receiving place is just beyond the far end.",
+      "text": "Walk east between the two railings. The receiving place is just beyond the far end.",
+      "speaker": "",
+      "context": "community_campaign.first_load_passage.bridge"
+    },
+    "community_campaign.first_load_passage.eastern_mark.label": {
+      "source": "Follow the rails to the far landing",
+      "text": "Follow the rails to the far landing",
+      "speaker": "",
+      "context": "community_campaign.first_load_passage.eastern_mark"
+    },
+    "community_campaign.first_load_passage.midstream.text": {
+      "source": "The ferry is midstream with the first load.",
+      "text": "The ferry is midstream with the first load.",
+      "speaker": "",
+      "context": "community_campaign.first_load_passage.midstream"
+    },
+    "community_campaign.first_load_passage.readback.label": {
+      "source": "Inspect the first load at the far landing",
+      "text": "Inspect the first load at the far landing",
+      "speaker": "",
+      "context": "community_campaign.first_load_passage.readback"
+    },
+    "community_campaign.first_load_passage.western_mark.label": {
+      "source": "Carry the load onto the public crossing",
+      "text": "Carry the load onto the public crossing",
+      "speaker": "",
+      "context": "community_campaign.first_load_passage.western_mark"
+    },
+    "community_campaign.first_meal.central.arrangement.text": {
+      "source": "Beside the bowls, the ration book lies open where anyone in line can read it.",
+      "text": "Beside the bowls, the ration book lies open where anyone in line can read it.",
+      "speaker": "",
+      "context": "community_campaign.first_meal.central.arrangement"
+    },
+    "community_campaign.first_meal.central.inspect.label": {
+      "source": "Inspect the bowls and the open ration book",
+      "text": "Inspect the bowls and the open ration book",
+      "speaker": "",
+      "context": "community_campaign.first_meal.central.inspect"
+    },
+    "community_campaign.first_meal.central.portion.text": {
+      "source": "The first bowl is full. The next bowl is within reach.",
+      "text": "The first bowl is full. The next bowl is within reach.",
+      "speaker": "",
+      "context": "community_campaign.first_meal.central.portion"
+    },
+    "community_campaign.first_meal.central.serve.description": {
+      "source": "Set a bowl beside the ration book. Stay at the table to finish.",
+      "text": "Set a bowl beside the ration book. Stay at the table to finish.",
+      "speaker": "",
+      "context": "community_campaign.first_meal.central.serve"
+    },
+    "community_campaign.first_meal.central.serve.label": {
+      "source": "Serve the first bowl at the common kitchen",
+      "text": "Serve the first bowl at the common kitchen",
+      "speaker": "",
+      "context": "community_campaign.first_meal.central.serve"
+    },
+    "community_campaign.first_meal.central.title": {
+      "source": "The first bowl at Lantern Reach",
+      "text": "The first bowl at Lantern Reach",
+      "speaker": "",
+      "context": "community_campaign.first_meal.central"
+    },
+    "community_campaign.first_meal.households.arrangement.text": {
+      "source": "The parcels fit side by side in the carrier’s basket. Each one goes to a different hearth.",
+      "text": "The parcels fit side by side in the carrier’s basket. Each one goes to a different hearth.",
+      "speaker": "",
+      "context": "community_campaign.first_meal.households.arrangement"
+    },
+    "community_campaign.first_meal.households.inspect.label": {
+      "source": "Inspect the parcels at the carrier’s basket",
+      "text": "Inspect the parcels at the carrier’s basket",
+      "speaker": "",
+      "context": "community_campaign.first_meal.households.inspect"
+    },
+    "community_campaign.first_meal.households.portion.text": {
+      "source": "The knot holds the first household’s share together for the walk home.",
+      "text": "The knot holds the first household’s share together for the walk home.",
+      "speaker": "",
+      "context": "community_campaign.first_meal.households.portion"
+    },
+    "community_campaign.first_meal.households.serve.description": {
+      "source": "Tie the first share and set it beside the carrier’s basket. Stay at the table to finish.",
+      "text": "Tie the first share and set it beside the carrier’s basket. Stay at the table to finish.",
+      "speaker": "",
+      "context": "community_campaign.first_meal.households.serve"
+    },
+    "community_campaign.first_meal.households.serve.label": {
+      "source": "Pack the first shares for the household carriers",
+      "text": "Pack the first shares for the household carriers",
+      "speaker": "",
+      "context": "community_campaign.first_meal.households.serve"
+    },
+    "community_campaign.first_meal.households.title": {
+      "source": "The first shares at Lantern Reach",
+      "text": "The first shares at Lantern Reach",
+      "speaker": "",
+      "context": "community_campaign.first_meal.households"
+    },
+    "community_campaign.first_public_load.bank.text": {
+      "source": "The first public load rests on the east bank, its cord still tied.",
+      "text": "The first public load rests on the east bank, its cord still tied.",
+      "speaker": "",
+      "context": "community_campaign.first_public_load.bank"
+    },
+    "community_campaign.first_public_load.crossing.text": {
+      "source": "The first load rests beyond the last board of the crossing. Its cord is still tied.",
+      "text": "The first load rests beyond the last board of the crossing. Its cord is still tied.",
+      "speaker": "",
+      "context": "community_campaign.first_public_load.crossing"
+    },
+    "community_campaign.first_public_load.ferry.text": {
+      "source": "The first load off the ferry rests on the east bank. Its cord still holds the mouth of the sack shut.",
+      "text": "The first load off the ferry rests on the east bank. Its cord still holds the mouth of the sack shut.",
+      "speaker": "",
+      "context": "community_campaign.first_public_load.ferry"
+    },
+    "community_campaign.first_public_load.title": {
+      "source": "The first load on the east bank",
+      "text": "The first load on the east bank",
+      "speaker": "",
+      "context": "community_campaign.first_public_load"
+    },
+    "community_campaign.first_refuge_welcome.anwen.text": {
+      "source": "Sister Anwen is beside the raised bunks. The blanket is turned back, ready for whoever needs the bed.",
+      "text": "Sister Anwen is beside the raised bunks. The blanket is turned back, ready for whoever needs the bed.",
+      "speaker": "",
+      "context": "community_campaign.first_refuge_welcome.anwen"
+    },
+    "community_campaign.first_refuge_welcome.bed.text": {
+      "source": "The blanket is turned back at the foot of the bed. Whoever needs this place can sleep here without giving a name.",
+      "text": "The blanket is turned back at the foot of the bed. Whoever needs this place can sleep here without giving a name.",
+      "speaker": "",
+      "context": "community_campaign.first_refuge_welcome.bed"
+    },
+    "community_campaign.first_refuge_welcome.distributed.text": {
+      "source": "Matching copies of the public account lie open on the table. Beyond them, a blanket is folded at the foot of the bunk.",
+      "text": "Matching copies of the public account lie open on the table. Beyond them, a blanket is folded at the foot of the bunk.",
+      "speaker": "",
+      "context": "community_campaign.first_refuge_welcome.distributed"
+    },
+    "community_campaign.first_refuge_welcome.mira.text": {
+      "source": "The blanket beside Mira is turned back. The next person can use this bed without giving a name.",
+      "text": "The blanket beside Mira is turned back. The next person can use this bed without giving a name.",
+      "speaker": "",
+      "context": "community_campaign.first_refuge_welcome.mira"
+    },
+    "community_campaign.first_refuge_welcome.protected.text": {
+      "source": "The public summary lies open on the table. Beyond it, the folded blanket is ready for whoever needs the bunk.",
+      "text": "The public summary lies open on the table. Beyond it, the folded blanket is ready for whoever needs the bunk.",
+      "speaker": "",
+      "context": "community_campaign.first_refuge_welcome.protected"
+    },
+    "community_campaign.first_refuge_welcome.return_bed.text": {
+      "source": "The folded edge of the blanket is within reach. This sleeping place stays open to anyone who needs it.",
+      "text": "The folded edge of the blanket is within reach. This sleeping place stays open to anyone who needs it.",
+      "speaker": "",
+      "context": "community_campaign.first_refuge_welcome.return_bed"
+    },
+    "community_campaign.first_refuge_welcome.title": {
+      "source": "An open bed at Hearthward",
+      "text": "An open bed at Hearthward",
+      "speaker": "",
+      "context": "community_campaign.first_refuge_welcome"
+    },
+    "community_campaign.first_watch_board.back.label": {
+      "source": "Return to the public table",
+      "text": "Return to the public table",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.back"
+    },
+    "community_campaign.first_watch_board.bell.description": {
+      "source": "Take the cord and ring the warning once. Stay to hear the note fade.",
+      "text": "Take the cord and ring the warning once. Stay to hear the note fade.",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.bell"
+    },
+    "community_campaign.first_watch_board.bell.text": {
+      "source": "The warning bell rings out across the sleeping places.",
+      "text": "The warning bell rings out across the sleeping places.",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.bell"
+    },
+    "community_campaign.first_watch_board.draft.description": {
+      "source": "You can post this sheet with blank lines. The kitchen and the beds stay open.",
+      "text": "You can post this sheet with blank lines. The kitchen and the beds stay open.",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.draft"
+    },
+    "community_campaign.first_watch_board.draft.title": {
+      "source": "Shifts people have offered",
+      "text": "Shifts people have offered",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.draft"
+    },
+    "community_campaign.first_watch_board.duties.anwen.label": {
+      "source": "Dawn care round",
+      "text": "Dawn care round",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.duties.anwen"
+    },
+    "community_campaign.first_watch_board.duties.merrow.label": {
+      "source": "Weekly comparison and handover",
+      "text": "Weekly comparison and handover",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.duties.merrow"
+    },
+    "community_campaign.first_watch_board.duties.mira.label": {
+      "source": "Evening care round",
+      "text": "Evening care round",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.duties.mira"
+    },
+    "community_campaign.first_watch_board.duties.nera.label": {
+      "source": "Morning crossing",
+      "text": "Morning crossing",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.duties.nera"
+    },
+    "community_campaign.first_watch_board.duties.nessa.label": {
+      "source": "Kitchen count",
+      "text": "Kitchen count",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.duties.nessa"
+    },
+    "community_campaign.first_watch_board.duties.vale.label": {
+      "source": "Public copy",
+      "text": "Public copy",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.duties.vale"
+    },
+    "community_campaign.first_watch_board.hear.label": {
+      "source": "Hear the terms of the recorded shift.",
+      "text": "Hear the terms of the recorded shift.",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.hear"
+    },
+    "community_campaign.first_watch_board.keep.description": {
+      "source": "Stay by the watch point. You can walk away at any time.",
+      "text": "Stay by the watch point. You can walk away at any time.",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.keep"
+    },
+    "community_campaign.first_watch_board.keep.label": {
+      "source": "Keep the first watch",
+      "text": "Keep the first watch",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.keep"
+    },
+    "community_campaign.first_watch_board.kept.text": {
+      "source": "Kael has kept the first watch. The offers on the rota are still the keepers’ to change.",
+      "text": "Kael has kept the first watch. The offers on the rota are still the keepers’ to change.",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.kept"
+    },
+    "community_campaign.first_watch_board.post.result": {
+      "source": "Rota posted. Walk past the public table to take the first watch.",
+      "text": "Rota posted. Walk past the public table to take the first watch.",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.post"
+    },
+    "community_campaign.first_watch_board.posted.description": {
+      "source": "To change a shift, speak with its keeper. Anyone who steps away leaves the line open.",
+      "text": "To change a shift, speak with its keeper. Anyone who steps away leaves the line open.",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.posted"
+    },
+    "community_campaign.first_watch_board.posted.title": {
+      "source": "The posted rota",
+      "text": "The posted rota",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.posted"
+    },
+    "community_campaign.first_watch_board.record.description": {
+      "source": "These are the last answers entered beside the work.",
+      "text": "These are the last answers entered beside the work.",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.record"
+    },
+    "community_campaign.first_watch_board.record.title": {
+      "source": "The rota at Hearthward",
+      "text": "The rota at Hearthward",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.record"
+    },
+    "community_campaign.first_watch_board.record_offer.label": {
+      "source": "Enter this offer on the rota.",
+      "text": "Enter this offer on the rota.",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.record_offer"
+    },
+    "community_campaign.first_watch_board.record_offer.result": {
+      "source": "The keeper’s terms are on the rota.",
+      "text": "The keeper’s terms are on the rota.",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.record_offer"
+    },
+    "community_campaign.first_watch_board.record_refusal.label": {
+      "source": "Leave this shift open.",
+      "text": "Leave this shift open.",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.record_refusal"
+    },
+    "community_campaign.first_watch_board.record_refusal.result": {
+      "source": "The shift stays open.",
+      "text": "The shift stays open.",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.record_refusal"
+    },
+    "community_campaign.first_watch_board.revisit.label": {
+      "source": "Read the first watch mark",
+      "text": "Read the first watch mark",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.revisit"
+    },
+    "community_campaign.first_watch_board.terms.label": {
+      "source": "Read the terms beside the names",
+      "text": "Read the terms beside the names",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.terms"
+    },
+    "community_campaign.first_watch_board.terms.title": {
+      "source": "Terms on the rota",
+      "text": "Terms on the rota",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.terms"
+    },
+    "community_campaign.first_watch_board.vacant.label": {
+      "source": "Open",
+      "text": "Open",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.vacant"
+    },
+    "community_campaign.first_watch_board.withdraw.description": {
+      "source": "Mark this shift open.",
+      "text": "Mark this shift open.",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.withdraw"
+    },
+    "community_campaign.first_watch_board.withdraw.label": {
+      "source": "Hear what the keeper needs to give back",
+      "text": "Hear what the keeper needs to give back",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.withdraw"
+    },
+    "community_campaign.first_watch_board.withdraw.result": {
+      "source": "The shift is open again.",
+      "text": "The shift is open again.",
+      "speaker": "",
+      "context": "community_campaign.first_watch_board.withdraw"
+    },
+    "community_campaign.first_watch_scene.board.care.label": {
+      "source": "Care",
+      "text": "Care",
+      "speaker": "",
+      "context": "community_campaign.first_watch_scene.board.care"
+    },
+    "community_campaign.first_watch_scene.board.heading.label": {
+      "source": "Offered shifts",
+      "text": "Offered shifts",
+      "speaker": "",
+      "context": "community_campaign.first_watch_scene.board.heading"
+    },
+    "community_campaign.first_watch_scene.board.logistics.label": {
+      "source": "Road and stores",
+      "text": "Road and stores",
+      "speaker": "",
+      "context": "community_campaign.first_watch_scene.board.logistics"
+    },
+    "community_campaign.first_watch_scene.board.records.label": {
+      "source": "Records",
+      "text": "Records",
+      "speaker": "",
+      "context": "community_campaign.first_watch_scene.board.records"
+    },
+    "community_campaign.first_watch_scene.board.vacant.label": {
+      "source": "Open",
+      "text": "Open",
+      "speaker": "",
+      "context": "community_campaign.first_watch_scene.board.vacant"
+    },
+    "community_campaign.first_watch_scene.board.withdrawal.label": {
+      "source": "Keepers can take their names down.",
+      "text": "Keepers can take their names down.",
+      "speaker": "",
+      "context": "community_campaign.first_watch_scene.board.withdrawal"
+    },
+    "community_campaign.first_watch_scene.covered.text": {
+      "source": "Each peg holds an offered name. The slips lift off when a keeper gives back a shift.",
+      "text": "Each peg holds an offered name. The slips lift off when a keeper gives back a shift.",
+      "speaker": "",
+      "context": "community_campaign.first_watch_scene.covered"
+    },
+    "community_campaign.first_watch_scene.mixed.text": {
+      "source": "Name slips hang beside bare pegs. A keeper can take their own slip down.",
+      "text": "Name slips hang beside bare pegs. A keeper can take their own slip down.",
+      "speaker": "",
+      "context": "community_campaign.first_watch_scene.mixed"
+    },
+    "community_campaign.first_watch_scene.notch.text": {
+      "source": "One notch in the upright marks the watch Kael kept.",
+      "text": "One notch in the upright marks the watch Kael kept.",
+      "speaker": "",
+      "context": "community_campaign.first_watch_scene.notch"
+    },
+    "community_campaign.first_watch_scene.open.text": {
+      "source": "All six pegs are bare. The shifts are still open.",
+      "text": "All six pegs are bare. The shifts are still open.",
+      "speaker": "",
+      "context": "community_campaign.first_watch_scene.open"
+    },
+    "community_campaign.first_watch_scene.title": {
+      "source": "The first watch at Hearthward",
+      "text": "The first watch at Hearthward",
+      "speaker": "",
+      "context": "community_campaign.first_watch_scene"
+    },
     "community_campaign.participant_lines.anwen.name": {
       "source": "Sister Anwen",
       "text": "Sister Anwen",
@@ -981,6 +1461,42 @@
       "text": "Edric",
       "speaker": "",
       "context": "community_campaign.participant_lines.edric"
+    },
+    "community_campaign.participant_lines.elna.kitchen.prepared.text": {
+      "source": "Go on. You have the expression you get before a careful question.",
+      "text": "Go on. You have the expression you get before a careful question.",
+      "speaker": "Elna",
+      "context": "community_campaign.participant_lines.elna.kitchen.prepared"
+    },
+    "community_campaign.participant_lines.elna.kitchen.served.text": {
+      "source": "Ask an ordinary question sometimes. What I ate. Whether the roof kept the rain out.",
+      "text": "Ask an ordinary question sometimes. What I ate. Whether the roof kept the rain out.",
+      "speaker": "Elna",
+      "context": "community_campaign.participant_lines.elna.kitchen.served"
+    },
+    "community_campaign.participant_lines.elna.kitchen.served_record.text": {
+      "source": "The first meal has been served at Lantern Reach.",
+      "text": "The first meal has been served at Lantern Reach.",
+      "speaker": "",
+      "context": "community_campaign.participant_lines.elna.kitchen.served_record"
+    },
+    "community_campaign.participant_lines.elna.kitchen.visitor.label": {
+      "source": "Ask Elna what makes a good visitor",
+      "text": "Ask Elna what makes a good visitor",
+      "speaker": "",
+      "context": "community_campaign.participant_lines.elna.kitchen.visitor"
+    },
+    "community_campaign.participant_lines.elna.kitchen.visitor.pages.0.text": {
+      "source": "What makes a good visitor?",
+      "text": "What makes a good visitor?",
+      "speaker": "Kael",
+      "context": "community_campaign.participant_lines.elna.kitchen.visitor.pages.0"
+    },
+    "community_campaign.participant_lines.elna.kitchen.visitor.pages.1.text": {
+      "source": "One who moves the basket before sitting down. You are improving.",
+      "text": "One who moves the basket before sitting down. You are improving.",
+      "speaker": "Elna",
+      "context": "community_campaign.participant_lines.elna.kitchen.visitor.pages.1"
     },
     "community_campaign.participant_lines.elna.name": {
       "source": "Elna",

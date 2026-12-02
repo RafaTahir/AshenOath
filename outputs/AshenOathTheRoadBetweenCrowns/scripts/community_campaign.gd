@@ -52,19 +52,25 @@ static func actor_available(id: String, state, quests) -> bool:
 		return _true(state,"escort_abandonment_acknowledged") and (quests == null or not quests.is_active("side_escort_04"))
 	return true
 
+const MORNING_SHIFT := 420
+const EVENING_SHIFT := 1080
+
+static func shift_starts(shift: String) -> String:
+	var minutes := MORNING_SHIFT if shift == "morning" else EVENING_SHIFT
+	return "%02d:%02d" % [floori(minutes / 60.0), minutes % 60]
+
 static func presence_shift(minutes: float) -> String:
 	var time := fposmod(minutes,1440.0)
-	return "morning" if time >= 420.0 and time < 1080.0 else "evening"
+	return "morning" if time >= MORNING_SHIFT and time < EVENING_SHIFT else "evening"
+
+static func presence_schedule(zone: String, state) -> Dictionary:
+	var section := "relocated_presence_shifts" if zone == "hearthward" and _true(state, "open_road_route_delivered") else "presence_shifts"
+	return data().get(section, {}).get(zone, {})
 
 static func actor_present(id: String, zone: String, minutes: float, state, quests) -> bool:
 	if not actor_available(id,state,quests) or id not in REGIONAL_ACTORS.get(zone,[]): return false
-	var shifts: Dictionary = data().get("presence_shifts",{}).get(zone,{})
-	var present: Array=shifts.get(presence_shift(minutes),[]).duplicate()
-	# Two relocated household representatives share the scene with at most six
-	# canonical NPCs, preserving the ten visible skeleton limit with companions.
-	if zone=="hearthward" and _true(state,"open_road_route_delivered"):
-		present=data().get("relocated_presence_shifts",{}).get(zone,{}).get(presence_shift(minutes),[])
-	return shifts.is_empty() or id in present
+	var shifts := presence_schedule(zone, state)
+	return shifts.is_empty() or id in shifts.get(presence_shift(minutes), [])
 
 static func work_ids(quest: String, state) -> Array:
 	var row := chapter(quest)
@@ -163,6 +169,7 @@ static func finish_aftermath(quest: String, zone: String, state, quests, deliver
 			if _true(state,"community_route_load_carried"): return false
 			state.set_flag("community_route_load_carried",true)
 			state.set_flag("community_route_load_crossed",false)
+			state.set_flag("community_first_load_on_bridge",false)
 			return true
 		if not _true(state,"community_route_load_carried"): return false
 		if not _true(state,"community_route_load_crossed"): return false

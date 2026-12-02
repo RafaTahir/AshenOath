@@ -1,38 +1,94 @@
 extends "res://scripts/hud/hud_component.gd"
 
-var _recovery_preview: Label
-var _wide_death_message := ""
+const ReturnRecords = preload("res://scripts/models/save_selection_model.gd")
 
-func add_recovery_preview(box: VBoxContainer, body: String) -> void:
-	_wide_death_message = body if body != "" else "Your story and supplies return to the moment recorded in this save."
+var _recovery_preview: Label
+var _return_buttons: Array[Button] = []
+var _return_choices: Array[Dictionary] = []
+var _inspected_selection: Dictionary = {}
+var _return_scenes: Dictionary = {}
+var _fall_account := ""
+
+func add_recovery_preview(box: VBoxContainer, body: String, returning_to_fall: bool = false) -> void:
+	if not returning_to_fall:
+		_fall_account = body.strip_edges()
 	_recovery_preview = _add_menu_text(box, "")
 	_recovery_preview.name = "RecoveryPreview"
 	_journey_card.visibility_changed.connect(_refresh_recovery_preview)
 	_refresh_recovery_preview()
 
 func _refresh_recovery_preview() -> void:
-	if active_menu != "death" or not is_instance_valid(_recovery_preview) or not is_instance_valid(_journey_card):
+	if active_menu != "death" or not is_instance_valid(_recovery_preview) or not _recovery_preview.is_inside_tree() or not is_instance_valid(_journey_card):
 		return
-	if _journey_card.is_visible_in_tree():
-		_recovery_preview.text = _wide_death_message
-	else:
-		_recovery_preview.text = preload("res://scripts/models/save_selection_model.gd").recovery_preview(_journey_models.get("recovery", {}), _journey_models.get("continue", {}))
+	var checkpoint: Dictionary = _journey_models.get("recovery", {})
+	var selected := displayed_recovery()
+	var resume: Dictionary = _journey_models.get("continue", {}) if selected == checkpoint else {}
+	var fell_at := str(_journey_models.get("current", {}).get("place", ""))
+	var compact := not _journey_card.is_visible_in_tree()
+	var message := ReturnRecords.recovery_preview(selected, resume, fell_at, compact)
+	if compact:
+		var scene := _scene_at_return(selected)
+		if not scene.is_empty():
+			message += "\n" + scene
+	_recovery_preview.text = message if _fall_account.is_empty() else _fall_account + "\n" + message
+	preload("res://scripts/views/recovery_backdrop.gd").show_for(menu_layer, selected)
 
-func set_journey_models(models: Dictionary) -> void:
-	for key: Variant in models.keys():
-		_journey_models[str(key)] = models[key]
+func displayed_recovery() -> Dictionary:
+	if not _inspected_selection.is_empty():
+		for choice: Dictionary in _return_choices:
+			if choice.get("selection", {}) == _inspected_selection:
+				return choice
+	return _journey_models.get("recovery", {})
+
+func _scene_at_return(model: Dictionary) -> String:
+	var selection: Dictionary = model.get("selection", {})
+	var token := str(selection.get("token", ""))
+	if token.is_empty() or not bool(model.get("available", false)):
+		return ""
+	var key := "%s/%s/%s" % [str(selection.get("slot_id", "")), str(selection.get("source", "")), token]
+	if not _return_scenes.has(key):
+		var service = _save_service()
+		if service == null:
+			return ""
+		if _return_scenes.size() >= 6:
+			_return_scenes.erase(_return_scenes.keys()[0])
+		_return_scenes[key] = service.selected_scene_text(selection)
+	return str(_return_scenes[key])
+
+func _focus_return_button(button: Button) -> void:
+	var selection: Dictionary = read_tag(button, "journey_selection", {})
+	_inspected_selection = selection.duplicate() if button != _journey_primary_button else {}
 	_refresh_journey_card()
 	_refresh_recovery_preview()
+
+func set_journey_models(models: Dictionary) -> void:
+	var focused := view.get_viewport().gui_get_focus_owner() as Button if active_menu == "death" else null
+	var focused_selection: Dictionary = {}
+	if is_instance_valid(focused):
+		focused_selection = Dictionary(read_tag(focused, "journey_selection", {})).duplicate()
+	for key: Variant in models.keys():
+		_journey_models[str(key)] = models[key]
 	if is_instance_valid(_journey_primary_button):
 		var kind: String = str(read_tag(_journey_primary_button, "journey_model_kind", ""))
 		if kind in ["continue", "recovery"]:
 			var model: Dictionary = _journey_models.get(kind, {})
 			_update_journey_load_button(_journey_primary_button, model, JourneyMenuPanel.load_label(model, kind == "recovery"))
+			if kind == "recovery" and active_menu == "death":
+				_refresh_return_choices(model)
+	if is_instance_valid(focused) and not focused_selection.is_empty() and menu_layer.is_visible_in_tree():
+		if focused.disabled or not focused.is_visible_in_tree() or focused_selection != read_tag(focused, "journey_selection", {}):
+			_inspected_selection = {}
+			view.menu_panel.focus_death_recovery()
+	_refresh_journey_card()
+	_refresh_recovery_preview()
 
 func _refresh_journey_card() -> void:
 	if not is_instance_valid(_journey_card) or _journey_card_kind == "":
 		return
-	var model: Dictionary = _journey_models.get(_journey_card_kind, {})
+	var model: Dictionary = displayed_recovery() if _journey_card_kind == "recovery" else _journey_models.get(_journey_card_kind, {})
+	if _journey_card_kind == "recovery":
+		model = model.duplicate()
+		model["last_scene_text"] = _scene_at_return(model)
 	_set_journey_card_text(JourneyMenuPanel.card(model, _journey_card_kind == "current"))
 
 func _set_journey_card_text(text: String) -> void:
@@ -47,12 +103,19 @@ func _set_journey_card_text(text: String) -> void:
 
 func _show_journey_card(kind: String) -> void:
 	_journey_card_kind = kind
+	if kind == "recovery":
+		_inspected_selection = {}
+		_return_buttons.clear()
+		_return_choices.clear()
+		_return_scenes.clear()
 	_refresh_journey_card()
 
 func _add_journey_load_button(box: VBoxContainer, label: String, model: Dictionary, key: String) -> Button:
 	var button: Button = _add_menu_button(box, label, func() -> void: _request_journey_selection(key), not bool(model.get("available", false)), key)
 	button.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
 	write_tag(button, "journey_selection", Dictionary(model.get("selection", {})).duplicate(true))
+	if active_menu == "death":
+		button.focus_entered.connect(_focus_return_button.bind(button))
 	return button
 
 func _request_journey_selection(key: String) -> void:
@@ -78,6 +141,13 @@ func _update_journey_load_button(button: Button, model: Dictionary, label: Strin
 		row.add_theme_color_override("font_color", Color(0.62, 0.60, 0.55) if button.disabled else (Color.WHITE if high_contrast else Color(0.91, 0.85, 0.72)))
 
 func _add_journey_recovery_options(box: VBoxContainer, model: Dictionary) -> void:
+	if active_menu == "death":
+		for index in 2:
+			var button := _add_journey_load_button(box, "Recorded journey", {}, "recovery_option:%d" % index)
+			button.hide()
+			_return_buttons.append(button)
+		_refresh_return_choices(model)
+		return
 	if bool(model.get("available", false)):
 		return
 	var recovery: Array = model.get("recovery", [])
@@ -88,6 +158,27 @@ func _add_journey_recovery_options(box: VBoxContainer, model: Dictionary) -> voi
 		var summary: Dictionary = option.get("summary", {})
 		var label: Variant = "Recovery: %s\n%s | %s\n%s" % [str(option.get("source_label", summary.get("title", "Recorded journey"))), str(summary.get("place", "Location not recorded")), str(summary.get("chapter", "")), str(summary.get("time_label", "Time not recorded"))]
 		_add_journey_load_button(box, label, option, "recovery_option:%d" % index)
+
+func _refresh_return_choices(checkpoint: Dictionary) -> void:
+	_return_choices.clear()
+	if bool(checkpoint.get("available", false)):
+		var manual := ReturnRecords.manual_return(checkpoint, _journey_models.get("continue", {}))
+		if not manual.is_empty():
+			_return_choices.append(manual)
+	else:
+		for option: Dictionary in checkpoint.get("recovery", []):
+			if bool(option.get("available", false)) and not Dictionary(option.get("selection", {})).is_empty():
+				_return_choices.append(option)
+				if _return_choices.size() == 2:
+					break
+	for index in _return_buttons.size():
+		var button := _return_buttons[index]
+		if not is_instance_valid(button):
+			continue
+		var choice: Dictionary = _return_choices[index] if index < _return_choices.size() else {}
+		var label := ReturnRecords.return_option_label(choice) if not choice.is_empty() else "Recorded journey"
+		_update_journey_load_button(button, choice, label)
+		button.visible = not choice.is_empty()
 
 func begin_journey_load(model: Dictionary) -> void:
 	if not _journey_load_active:

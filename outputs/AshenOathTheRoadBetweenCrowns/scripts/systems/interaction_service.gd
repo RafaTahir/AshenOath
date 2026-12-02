@@ -230,12 +230,24 @@ func _handle_interaction(area) -> void:
 		hud.set_prompt("")
 		area.queue_free()
 	elif area.interaction_type == "herb":
-		var gain = {}
-		gain[area.interaction_id] = 1
-		inventory.add_ingredients(gain)
-		hud.toast("Gathered %s." % area.interaction_id.capitalize())
+		var ingredient := str(area.interaction_id)
+		if not is_instance_valid(zone_root) or not zone_root.is_ancestor_of(area) or area.is_queued_for_deletion() or not area.is_interaction_enabled() or _is_interaction_removed(ingredient):
+			return
+		var quantity := maxi(1, int(area.get_meta("ingredient_yield", 1)))
+		var needed := preload("res://scripts/models/field_recipe_note.gd").needed_at_plant(inventory, ingredient)
 		_mark_interaction_removed(area)
 		area.queue_free()
+		inventory.add_ingredients({ingredient: quantity})
+		if is_instance_valid(audio) and is_instance_valid(player):
+			audio.play_spatial_event("foliage_contact", area.global_position, player.global_position, 8.0, 0.15, 0.025)
+		var message := "Gathered %s." % ingredient.capitalize() if quantity == 1 else "Gathered %d %s." % [quantity, ingredient.replace("_", " ")]
+		if needed > 0:
+			var note := preload("res://scripts/models/field_recipe_note.gd").describe(inventory, crafting)
+			if not note.is_empty():
+				message += "\n" + str(note.name) + " · " + str(note.summary)
+		hud.toast(message, 5.0 if needed > 0 else 2.15)
+		story_save_pending = true
+		_host.call_deferred("_persist_story_action")
 	elif area.interaction_type == "zone":
 		if bool(area.get_meta("interactive_road_entrance", false)) and seamless_world != null:
 			seamless_world.request_road_travel(str(area.zone_target), area.get_meta("spawn_pos", Vector3.ZERO))

@@ -2,12 +2,17 @@ extends "res://scripts/systems/game_bindings.gd"
 ## Owns hud operations; configure() injects dependencies.
 signal tracker_refreshed()
 
+const RemedyModel = preload("res://scripts/preparation_view_model.gd")
+var _displayed_touch_remedy := ""
+var _displayed_touch_stock := {}
+var _stock_refresh_pending := false
+
 func route_notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and input_router != null:
 		input_router.reset_transient_input("focus_lost")
 		if is_instance_valid(player) and player.has_method("cancel_buffered_input"):
 			player.cancel_buffered_input("focus_lost")
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and game_started and settings != null and (input_router == null or input_router.get_context() != "cinematic"):
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and game_started and settings != null and (input_router == null or input_router.get_context() not in ["cinematic", "field_work"]):
 		if bool(settings.settings.get("pause_on_focus_loss", true)) and not _host.get_tree().paused:
 			_pause_game()
 
@@ -50,24 +55,114 @@ func _show_companion_commands() -> void:
 	preload("res://scripts/companion_controller.gd").capture(_host)
 	var travel: Dictionary = preload("res://scripts/companion_controller.gd").saved_travel(_host)
 	var companion := zone_root.get_node_or_null("Bracken") as Node3D
-	travel["present"] = companion != null and companion.is_visible_in_tree()
+	var present := companion != null and not companion.is_queued_for_deletion() and companion.is_visible_in_tree() and not bool(companion.placement_pending) and str(companion.zone_id) == current_zone_id
+	travel["present"] = present
+	travel["wait_in_current_zone"] = str(travel.zone) == current_zone_id
+	if present:
+		travel["command"] = str(companion.command)
+		travel["sheltering"] = bool(companion.sheltering)
+		if is_instance_valid(player):
+			var separation: Vector3 = companion.global_position - player.global_position
+			travel["nearby"] = Vector2(separation.x, separation.z).length_squared() <= 3.5 * 3.5
+	travel["repeat_scent"] = companion != null and companion.scent_repeat.offer(companion)
 	hud.show_companion_commands(travel)
 
-func _show_touch_actions() -> void:
+func _touch_remedy() -> Dictionary:
+	var slot: String = inventory.quick_item("use_potion") if is_instance_valid(inventory) else ""
+	var vitals := RemedyModel.remedy_vitals(player)
+	var remedy := RemedyModel.remedy_preview(slot, inventory, progression, vitals)
+	if remedy.valid_remedy and remedy.count == 0:
+		if is_instance_valid(crafting) and bool(inventory.recipe_status(slot).get("has_recipe", false)):
+			remedy["recipe_id"] = slot
+		var other := "bitterleaf_tonic" if slot == "redroot_potion" else "redroot_potion"
+		var spare := RemedyModel.remedy_preview(other, inventory, progression, vitals)
+		if spare.valid_remedy and spare.count > 0 and inventory.can_consume(other):
+			remedy["spare"] = spare
+	return remedy
+
+func _show_touch_actions(focus_heading: bool = false, focus_key: String = "") -> void:
 	if not is_instance_valid(player):
 		return
 	audio.set_game_paused(true)
 	_host.get_tree().paused = true
 	paused_by_menu = true
 	input_router.set_context("pause")
-	hud.show_touch_actions(player.get_selected_weapon_name(), not player.sword_sheathed if player.weapon_mode == "sword" else player.equipment_loadout.is_drawn())
+	var remedy := _touch_remedy()
+	_displayed_touch_remedy = str(remedy.item_id)
+	_displayed_touch_stock = remedy.duplicate(true)
+	if is_instance_valid(inventory) and not inventory.changed.is_connected(_more_stock_changed):
+		inventory.changed.connect(_more_stock_changed)
+	remedy["focus_heading"] = focus_heading
+	remedy["focus_key"] = focus_key
+	hud.show_touch_actions(player.get_selected_weapon_name(), not player.sword_sheathed if player.weapon_mode == "sword" else player.equipment_loadout.is_drawn(), remedy)
+
+func _more_stock_changed() -> void:
+	if hud.active_menu == "touch_actions" and not _stock_refresh_pending:
+		_stock_refresh_pending = true
+		_refresh_more_stock.call_deferred()
+
+func _refresh_more_stock() -> void:
+	_stock_refresh_pending = false
+	if hud.active_menu != "touch_actions" or not hud.menu_layer.is_visible_in_tree() or not _host.get_tree().paused: return
+	var current := _touch_remedy()
+	if current == _displayed_touch_stock: return
+	var focus: Control = _host.get_viewport().gui_get_focus_owner()
+	var key := str(focus.get_meta("navigation_key", "")) if focus != null else ""
+	if key.begins_with("touch:recipe:") or key == "touch:equip_remedy" or key == "touch:use_potion":
+		_return_to_remedy_row(current)
+	else:
+		_show_touch_actions()
+
+func _return_to_remedy_row(current: Dictionary) -> void:
+	var recipe := str(current.get("recipe_id", ""))
+	if not recipe.is_empty():
+		_show_touch_actions(false, "touch:recipe:" + recipe)
+	elif bool(current.get("available", false)):
+		_show_touch_actions(false, "touch:use_potion")
+	else:
+		_show_touch_actions(true)
 
 func _on_touch_quick_action(action: String) -> void:
-	if hud.active_menu != "touch_actions" or not _host.get_tree().paused:
+	if not _host.get_tree().paused:
+		return
+	if action.begins_with("recipe_back:"):
+		if hud.active_menu == "recipe_detail" and game_started and not resource_shutdown_prepared and not _journey_load_pending() and not zone_transition_pending and not zone_load_request_pending:
+			_return_to_remedy_row(_touch_remedy())
+		return
+	if action == "return_to_more":
+		if hud.active_menu == "companion" and game_started and not _journey_load_pending() and not zone_transition_pending and not zone_load_request_pending:
+			_show_touch_actions()
+		return
+	if hud.active_menu != "touch_actions":
 		return
 	if action == "companion_command":
 		_show_companion_commands()
 		return
+	if action == "use_potion" or action.begins_with("equip_remedy:") or action.begins_with("view_recipe:"):
+		if not game_started or resource_shutdown_prepared or _journey_load_pending() or zone_transition_pending or zone_load_request_pending:
+			return
+		var current := _touch_remedy()
+		if current.item_id != _displayed_touch_remedy:
+			_show_touch_actions(true)
+			return
+		if action.begins_with("view_recipe:"):
+			var item := action.trim_prefix("view_recipe:")
+			if item == current.get("recipe_id", "") and not item.is_empty():
+				_update_preparation_context()
+				var context := {"inventory":inventory, "quests":quests, "state":story_state, "progression":progression}
+				if hud.inventory_panel.open_recipe_detail(item, "touch_actions", "touch:recipe:" + item, context): return
+			_return_to_remedy_row(current)
+			return
+		if action.begins_with("equip_remedy:"):
+			var selected := action.trim_prefix("equip_remedy:")
+			var spare: Dictionary = current.get("spare", {})
+			if not spare.is_empty() and spare.item_id == selected:
+				_set_inventory_preference("quick:use_potion", selected)
+			_show_touch_actions(true)
+			return
+		if not current.available:
+			_show_touch_actions(true)
+			return
 	var allowed := ["weapon_sword", "weapon_oathblade", "weapon_bow", "weapon_sheath", "use_potion", "throw_bomb", "target_lock", "target_next", "target_previous", "cycle_arrow", "camera_zoom_in", "camera_zoom_out"]
 	if action not in allowed:
 		return
@@ -164,7 +259,7 @@ func _apply_runtime_settings(current_settings: Dictionary) -> void:
 			_systems["startup"]._restart_menu_opening()
 	if performance_budget_monitor != null:
 		performance_budget_monitor.quality = str(current_settings.get("quality_preset", "balanced"))
-	if SettingsDelta.changed(_applied_setting_groups, "audio", audio, current_settings, ["master_volume", "music_volume", "sfx_volume", "voice_volume", "quality_preset"]):
+	if SettingsDelta.changed(_applied_setting_groups, "audio", audio, current_settings, ["master_volume", "music_volume", "sfx_volume", "voice_volume", "quality_preset", "pause_on_focus_loss"]):
 		audio.set_master_volume(float(current_settings.get("master_volume", 0.85)))
 		audio.apply_mix_settings(current_settings)
 		audio.set_ambient_accents_enabled(str(current_settings.get("quality_preset", "balanced")) == "quality")
@@ -238,13 +333,10 @@ func _reconcile_preparation_objective() -> void:
 			quests.complete_objective("main_teeth_in_rain", "craft_moon_oil")
 
 func _guard_tutorial_hint() -> String:
-	var guard: Dictionary = input_router.describe_action("block") if input_router != null else {}
-	var guarded := bool(story_state.get_flag("greyfen_lesson:block", false))
-	return ("Begin guarding as the lunge lands to parry. " if guarded else "Hold your guard through an incoming strike to block. ") + str(guard.get("instruction", "Use your guard control")).trim_suffix(".")
+	return preload("res://scripts/views/wychwood_defense_hint.gd").incoming_strike(player, input_router, bool(story_state.get_flag("greyfen_lesson:block", false)))
 
 func _update_tutorial_prompts() -> void:
-	if player == null:
-		return
+	if not is_instance_valid(player): return
 	if active_interactable != null and not bool(tutorial_flags.get("interact", false)):
 		tutorial_flags["interact"] = true
 	if current_zone_id == "greyfen" and not bool(tutorial_flags.get("route", false)) and player.global_position.z < -8.0 and player.velocity.z < -0.05:
@@ -259,28 +351,31 @@ func _update_tutorial_prompts() -> void:
 		audio.play_event("shrine_hum", 0.005)
 		audio.play_event("shrine_candle", 0.02)
 		audio.play_event("shrine_bell", 0.01)
-	if current_zone_id == "wychwood" and not bool(tutorial_flags.get("clearing_tension", false)) and player.global_position.z < 1.0:
+	if current_zone_id != "wychwood" or not quests.is_active("main_road_of_crows") or quests.is_objective_done("main_road_of_crows", "fight_ghoulkin") or story_state.get_flag("wychwood_pack_cleared", false):
+		return
+	if not bool(tutorial_flags.get("clearing_tension", false)) and player.global_position.z < 1.0:
 		tutorial_flags["clearing_tension"] = true
 		audio.set_music_state("wychwood_tension")
 		audio.play_event("wychwood_drop", 0.01)
 		audio.play_event("wychwood_tension", 0.02)
-	if current_zone_id == "wychwood" and (wychwood_encounter_started or player.global_position.z < 1.0):
+	if wychwood_encounter_started or player.global_position.z < 1.0:
 		_ensure_wychwood_wave()
-	if current_zone_id == "wychwood" and not bool(tutorial_flags.get("near_clearing_audio", false)) and player.global_position.z < -4.0:
+	if wychwood_pack_kills < 2 and player.global_position.z < -4.0 and not tutorial_flags.get("near_clearing_audio", false):
 		tutorial_flags["near_clearing_audio"] = true
 		audio.play_event("ghoulkin_idle", 0.03)
-	if current_zone_id == "wychwood" \
-			and not bool(story_state.get_flag("wychwood_pack_cleared", false)) \
-			and player.global_position.z < 1.0 \
-			and _has_active_encounter_enemy() \
-			and not bool(tutorial_flags.get("combat", false)):
-		tutorial_flags["combat"] = true
-		audio.set_music_state("ghoulkin_combat")
-		audio.play_event("wychwood_tension", 0.01)
-		hud.toast("Survive the Ghoulkin.")
-		var strike_binding: String = input_router.action_label("light_attack") if input_router != null else "Attack"
-		var dodge_binding: String = input_router.action_label("dodge") if input_router != null else "Dodge"
-		hud.set_guidance_hint("%s strike | %s dodge\n%s" % [strike_binding, dodge_binding, _guard_tutorial_hint()], 6.0)
+	if player.global_position.z >= 1.0 or tutorial_flags.get("combat", false): return
+	var cue := preload("res://scripts/views/wychwood_pack_encounter.gd").arrival_cue(_host)
+	if cue.is_empty(): return
+	hud.toast(cue.notice)
+	if cue.has("peaceful_hint"):
+		audio.set_music_state("wychwood_tension")
+		hud.set_guidance_hint(cue.peaceful_hint, 6.0)
+		return
+	audio.set_music_state("ghoulkin_combat")
+	audio.play_event("wychwood_tension", 0.01)
+	var strike_binding: String = input_router.action_label("light_attack") if input_router != null else "Attack"
+	var dodge_binding: String = input_router.action_label("dodge") if input_router != null else "Dodge"
+	hud.set_guidance_hint("%s strike | %s dodge\n%s" % [strike_binding, dodge_binding, _guard_tutorial_hint()], 6.0)
 
 func _update_compass() -> void:
 	quest_hud_coordinator.update_compass(hud, player, current_zone_id, interaction_area_cache if zone_root != null else [], _zone_display_name(current_zone_id))

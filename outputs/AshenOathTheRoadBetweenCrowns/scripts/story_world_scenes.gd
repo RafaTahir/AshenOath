@@ -100,15 +100,20 @@ static func dialogue_callbacks(id: String, pages: Array, state, quests) -> Array
 
 static func reflections(state) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
+	if state == null: return result
 	var heard: Variant = state.get_flag("world_scenes_heard", {})
 	if not heard is Dictionary: return result
 	for reflection: Dictionary in data().get("reflections", []):
 		if not bool(heard.get(str(reflection.scene), false)): continue
 		if reflection.has("flag") and not bool(state.get_flag(str(reflection.flag), false)): continue
 		var body := str(reflection.text)
-		var choice := str(state.get_flag("everyday_reflection:reflection:" + str(reflection.id), ""))
-		if choice != "" and choice != "Leave unwritten": body += "\n\nKael chose to write: " + choice
 		if str(reflection.id) == "hartlands":
-			body += " The recorded covenant is " + str(state.get_flag("final_covenant", "unresolved")) + ". That outcome stands; no unchosen feeling is recorded for Kael."
-		result.append({"id":"reflection:" + str(reflection.id), "title":str(reflection.title), "body":body})
+			var covenant := str(state.get_flag("final_covenant", ""))
+			if not covenant.is_empty():
+				body += " The recorded covenant is " + covenant + "."
+		var entry_id := "reflection:" + str(reflection.id)
+		var saved: Variant = state.get_flag("everyday_reflection:" + entry_id, "")
+		var written := str(saved) if saved is String and saved != "Leave unwritten" else ""
+		result.append({"id": entry_id, "scene": str(reflection.scene), "title": str(reflection.title), "observed": body, "written": written,
+			"sentences": reflection.get("sentences", []), "body": body if written.is_empty() else body + "\n\nIn my own hand\n" + written})
 	return result

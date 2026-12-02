@@ -14,7 +14,8 @@ class DrawLayer extends Control:
 			painter.call(self)
 
 func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	accessibility_name = "Navigation dial"
+	_describe_destinations()
 	focus_mode = Control.FOCUS_NONE
 	_background = DrawLayer.new()
 	_background.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -42,11 +43,42 @@ func set_snapshot(snapshot: Dictionary) -> void:
 		or snapshot.get("radius_m") != _snapshot.get("radius_m") \
 		or snapshot.get("spatial_revision") != _snapshot.get("spatial_revision") \
 		or snapshot.get("terrain") != _snapshot.get("terrain")
-	_snapshot = snapshot.duplicate(true)
-	tooltip_text = str(snapshot.get("zone_label", ""))
+	if snapshot.get("terrain") is Array and snapshot.terrain.is_read_only():
+		_snapshot = snapshot.duplicate()
+		_snapshot["markers"] = snapshot.get("markers", []).duplicate(true)
+	else:
+		_snapshot = snapshot.duplicate(true)
+	_describe_destinations()
 	if background_changed and is_instance_valid(_background):
 		_background.queue_redraw()
 	queue_redraw()
+
+func _describe_destinations() -> void:
+	var lines := PackedStringArray()
+	var zone := str(_snapshot.get("zone_label", "")).strip_edges()
+	if not zone.is_empty(): lines.append(zone)
+	if _snapshot.get("player_xz") is Vector2:
+		for item: Variant in _snapshot.get("markers", []):
+			if not item is Dictionary or not item.get("position") is Vector2 or not (item.position as Vector2).is_finite(): continue
+			var label := str(item.get("label", "")).strip_edges()
+			if label.is_empty(): continue
+			if bool(item.get("also_pinned", false)):
+				var visit := str(item.get("pinned_label", "")).strip_edges()
+				if visit.is_empty() or visit == label:
+					lines.append("Tracked and pinned · " + label)
+				else:
+					lines.append("Tracked · " + label)
+					var shared := "same passage" if item.get("kind", "") == "passage" else "same place"
+					lines.append("Pinned visit · %s (%s)" % [visit, shared])
+			elif bool(item.get("pinned", false)):
+				lines.append("Pinned visit · " + label)
+			else:
+				lines.append("Tracked · " + label)
+	var description := "\n".join(lines)
+	if tooltip_text != description: tooltip_text = description
+	if accessibility_description != description: accessibility_description = description
+	# Permit a desktop hover without taking focus or consuming play input.
+	mouse_filter = Control.MOUSE_FILTER_IGNORE if description.is_empty() else Control.MOUSE_FILTER_PASS
 
 func set_high_contrast(enabled: bool) -> void:
 	if _high_contrast == enabled:
@@ -72,9 +104,13 @@ func _draw_background(canvas: Control) -> void:
 		var player: Vector2 = _snapshot.get("player_xz", Vector2.ZERO)
 		var metres: float = maxf(float(_snapshot.get("radius_m", 22.0)), 1.0)
 		var factor: float = radius / metres
+		var extent := Vector2.ONE * metres
+		var visible_ground := Rect2(player - extent, extent * 2.0)
 		for raw_shape: Variant in _snapshot.get("terrain", []):
 			if not raw_shape is Dictionary:
 				continue
+			var bounds: Variant = raw_shape.get("bounds_xz")
+			if bounds is Rect2 and not visible_ground.intersects(bounds, true): continue
 			var raw_points: Variant = raw_shape.get("points", PackedVector2Array())
 			if not raw_points is PackedVector2Array or raw_points.size() < 3:
 				continue
@@ -127,9 +163,15 @@ func _draw() -> void:
 	if not _snapshot.is_empty() and _snapshot.get("player_xz") is Vector2:
 		var player: Vector2 = _snapshot.player_xz
 		var factor: float = radius / maxf(float(_snapshot.get("radius_m", 22.0)), 1.0)
-		for raw_marker: Variant in _snapshot.get("markers", []):
-			if raw_marker is Dictionary and raw_marker.get("position") is Vector2:
-				_draw_marker(raw_marker, center, radius, player, factor, scale, brass)
+		var primary := Vector2.INF
+		var pin := {}
+		for marker: Variant in _snapshot.get("markers", []):
+			if not marker is Dictionary or not marker.get("position") is Vector2 or not (marker.position as Vector2).is_finite(): continue
+			if bool(marker.get("pinned", false)) and not bool(marker.get("also_pinned", false)):
+				pin = marker
+			else:
+				primary = _draw_marker(marker, center, radius, player, factor, scale, brass)
+		if not pin.is_empty(): _draw_marker(pin, center, radius, player, factor, scale, brass, primary)
 		var forward: Vector2 = _snapshot.get("player_forward", Vector2.UP)
 		if forward.length_squared() < 0.001:
 			forward = Vector2.UP
@@ -159,20 +201,77 @@ func _circle_polygon(center: Vector2, radius: float) -> PackedVector2Array:
 		points.append(center + Vector2(cos(angle), sin(angle)) * radius)
 	return points
 
-func _draw_marker(marker: Dictionary, center: Vector2, radius: float, player: Vector2, factor: float, scale: float, brass: Color) -> void:
-	var position: Vector2 = marker.get("position", player)
-	var offset: Vector2 = (position - player) * factor
-	var rim: float = maxf(radius - 9.0 * scale, 1.0)
-	var off_map: bool = offset.length() > rim
-	var shown: Vector2 = center + offset.limit_length(rim)
-	var points: PackedVector2Array
+func _draw_marker(marker: Dictionary, center: Vector2, radius: float, player: Vector2, factor: float, scale: float, brass: Color, primary: Vector2 = Vector2.INF) -> Vector2:
+	var position: Vector2 = marker.position
+	var offset := (position - player) * factor
+	var rim := maxf(radius - 9.0 * scale, 1.0)
+	var off_map := offset.length() > rim
+	var anchor := center + offset.limit_length(rim)
+	var bearing := offset.normalized() if not offset.is_zero_approx() else Vector2.UP
+	var up := bearing if off_map else Vector2.UP
+	var right := Vector2(-up.y, up.x)
+	var shared := bool(marker.get("also_pinned", false))
+	var pin := bool(marker.get("pinned", false)) or shared
+	var shown := _clear_marker_point(anchor, center, rim, bearing, primary, scale)
+	var backing := Color("#121713")
+	if not shown.is_equal_approx(anchor):
+		# Both symbols retain their true locations or outward bearings even
+		# when they need space around Kael or another destination at the rim.
+		var start := anchor
+		if primary.is_finite() and primary.distance_to(anchor) < 7.0 * scale:
+			start = anchor.move_toward(shown, 9.0 * scale)
+		draw_line(start, shown, backing, maxf(2.0, 3.0 * scale), true)
+		draw_line(start, shown, Color("#c5c9ae"), maxf(1.0, 1.15 * scale), true)
+	draw_circle(shown, (8.2 if shared else 7.1) * scale, backing)
+	var passage := str(marker.get("kind", "")) == "passage"
+	if pin:
+		var ink := Color("#f0ffff") if _high_contrast else Color("#98d9ce")
+		var ribbon_scale := scale * (1.16 if shared else 1.0)
+		var outline := PackedVector2Array()
+		if off_map:
+			# Hollow arrow with a notched tail. The tracked route keeps its
+			# filled triangular point, even when both use the same passage.
+			outline.append(shown + up * 6.8 * ribbon_scale)
+			outline.append(shown + (right * 5.8 - up * 4.8) * ribbon_scale)
+			outline.append(shown - up * 2.1 * ribbon_scale)
+			outline.append(shown + (-right * 5.8 - up * 4.8) * ribbon_scale)
+		else:
+			outline.append(shown + (-right * 4.8 + up * 5.9) * ribbon_scale)
+			outline.append(shown + (right * 4.8 + up * 5.9) * ribbon_scale)
+			outline.append(shown + (right * 4.8 - up * 5.8) * ribbon_scale)
+			outline.append(shown - up * 2.8 * ribbon_scale)
+			outline.append(shown + (-right * 4.8 - up * 5.8) * ribbon_scale)
+		outline.append(outline[0])
+		draw_polyline(outline, ink, maxf(1.35, 1.7 * scale), true)
+		if not shared:
+			if passage and not off_map: draw_circle(shown, 1.45 * scale, ink)
+			return shown
+	var glyph_scale := (0.59 if shared else 1.0) * scale
+	var middle := shown + up * (1.2 * scale if shared else 0.0)
+	var points := PackedVector2Array()
 	if off_map:
-		var direction: Vector2 = offset.normalized()
-		var side: Vector2 = Vector2(-direction.y, direction.x)
-		points = PackedVector2Array([shown + direction * 6.0 * scale, shown - direction * 4.0 * scale + side * 4.0 * scale, shown - direction * 4.0 * scale - side * 4.0 * scale])
+		points.append(middle + up * 6.0 * glyph_scale)
+		points.append(middle + (right * 4.0 - up * 4.0) * glyph_scale)
+		points.append(middle + (-right * 4.0 - up * 4.0) * glyph_scale)
 	else:
-		points = PackedVector2Array([shown + Vector2(0, -5) * scale, shown + Vector2(5, 0) * scale, shown + Vector2(0, 5) * scale, shown + Vector2(-5, 0) * scale])
-	draw_circle(shown, 7.0 * scale, Color(0.03, 0.026, 0.019, 0.88))
+		points = PackedVector2Array([middle + up * 5.0 * glyph_scale, middle + right * 5.0 * glyph_scale, middle - up * 5.0 * glyph_scale, middle - right * 5.0 * glyph_scale])
 	draw_colored_polygon(points, brass.lightened(0.2))
-	if str(marker.get("kind", "")) == "passage" and not off_map:
-		draw_circle(shown, 1.8 * scale, Color(0.075, 0.067, 0.047))
+	if passage and not off_map: draw_circle(middle, 1.8 * glyph_scale, backing)
+	return shown
+
+func _clear_marker_point(anchor: Vector2, center: Vector2, rim: float, bearing: Vector2, primary: Vector2, scale: float) -> Vector2:
+	var clearance := 18.0 * scale
+	if anchor.distance_to(center) < clearance:
+		var outside_player := center + bearing * clearance
+		if not primary.is_finite() or outside_player.distance_to(primary) >= clearance: return outside_player
+	elif not primary.is_finite() or anchor.distance_to(primary) >= clearance:
+		return anchor
+	# Prefer a shift along the same bearing. Only nearby, separate markers
+	# need the side alternatives. The leader stays attached to the true point.
+	var radial := -bearing if anchor.distance_to(center) > rim * 0.65 else bearing
+	var side := Vector2(-radial.y, radial.x)
+	for direction: Vector2 in [radial, -radial, side, -side]:
+		var point := center + (anchor - center + direction * (clearance + 1.0 * scale)).limit_length(rim)
+		if point.distance_to(center) >= clearance and (not primary.is_finite() or point.distance_to(primary) >= clearance):
+			return point
+	return anchor

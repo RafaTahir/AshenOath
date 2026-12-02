@@ -32,14 +32,18 @@ func select(item_id: String) -> bool:
 	selected_family = item_id
 	return true
 
-func cycle() -> String:
-	var start: int = FAMILY_IDS.find(selected_family)
+static func next_carried_family(current: String, items: Dictionary) -> String:
+	var start: int = FAMILY_IDS.find(current)
 	for offset: int in range(1, FAMILY_IDS.size() + 1):
-		var candidate: String = FAMILY_IDS[(maxi(start, 0) + offset) % FAMILY_IDS.size()]
-		if count(candidate) > 0:
-			selected_family = candidate
+		var candidate: String = FAMILY_IDS[(start + offset) % FAMILY_IDS.size()]
+		if quantity(items.get(candidate, 0)) > 0:
 			return candidate
-	selected_family = "standard_arrow"
+	return ""
+
+func cycle() -> String:
+	var current: String = selected_family if selected_family in FAMILY_IDS else FAMILY_IDS[0]
+	var next: String = next_carried_family(current, counts)
+	selected_family = next if not next.is_empty() else FAMILY_IDS[0]
 	return selected_family
 
 func consume(item_id: String, amount: int = 1) -> bool:

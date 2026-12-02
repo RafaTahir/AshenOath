@@ -3,6 +3,7 @@ extends Node3D
 ## An optional human moment. StoryState owns progress; these objects only
 ## present it, including after a cached Greyfen tree is reactivated.
 const Interactable = preload("res://scripts/interactable.gd")
+const CareGuidance = preload("res://scripts/models/opening_care_guidance.gd")
 # Elna's one opening-owned body is borrowed from the regional cast registry.
 # Parsing this coordinator must not load or duplicate it.
 const LAYER := "OpeningCareScene"
@@ -16,6 +17,8 @@ var coat_area
 var waiting_cup: Node3D
 var delivered_cup: Node3D
 var coat: Node3D
+var mended_cuff: MeshInstance3D
+var coat_button: MeshInstance3D
 var carried_cup: Node3D
 var carrier: Node3D
 var hand_skeleton: Skeleton3D
@@ -39,9 +42,19 @@ static func install(game, root: Node3D) -> void:
 		scene.host = game
 		root.add_child(scene)
 		scene.build()
+		game.story_state.state_changed.connect(scene._on_story_changed)
 	scene.refresh()
 
+func _on_story_changed(changes: Dictionary) -> void:
+	if not is_inside_tree() or get_parent() != host.zone_root or not is_instance_valid(coat): return
+	if not changes.has("*") and not changes.get("flags", {}).has("novel_oren_buried"): return
+	var should_show := not flag("novel_oren_buried")
+	if coat.visible != should_show:
+		refresh()
+
 static func introduce(game, actor: Node3D) -> bool:
+	if game.current_zone_id != "greyfen" or CareGuidance.chapter_closed(game.story_state, game.quests):
+		return false
 	if not bool(game.story_state.get_flag("opening_care_enabled", false)) or bool(game.story_state.get_flag("opening_care_introduced", false)):
 		return false
 	if game.quests.is_objective_done("main_road_of_crows", "speak_anwen"):
@@ -64,12 +77,14 @@ func build() -> void:
 	cup_area = point("opening_cup_pickup", "Take the waiting cup", Vector3(-0.85, 0, 1.4))
 	box(cup_area, "StoneStep", Vector3(0, 0.10, 0), Vector3(0.60, 0.20, 0.48), Color(0.40, 0.39, 0.34))
 	waiting_cup = make_cup(cup_area, Vector3(0, 0.205, 0))
+	cup_area.set_meta("interaction_anchor", waiting_cup.position + Vector3.UP * 0.13)
 	tray_area = point("opening_cup_deliver", "Set the water within reach", Vector3(-0.85, 0, -1.1))
 	box(tray_area, "BedsideShelf", Vector3(0, 0.67, 0), Vector3(0.72, 0.065, 0.40), TIMBER)
 	for x: float in [-0.27, 0.27]:
 		box(tray_area, "ShelfLeg", Vector3(x, 0.33, 0), Vector3(0.065, 0.66, 0.065), TIMBER)
 	box(tray_area, "CleanLinen", Vector3(0, 0.711, 0), Vector3(0.58, 0.015, 0.30), LINEN)
 	delivered_cup = make_cup(tray_area, Vector3(-0.12, 0.72, 0))
+	tray_area.set_meta("interaction_anchor", delivered_cup.position)
 	# The screen and supported bench give Elna's care a clear location.
 	for x: float in [-0.60, 0.60]:
 		box(tray_area, "ScreenPost", Vector3(x, 0.91, -0.54), Vector3(0.055, 1.82, 0.055), TIMBER)
@@ -107,24 +122,32 @@ func build() -> void:
 	right.rotation.y = 0.45
 	box(coat, "TurnedCollar", Vector3(0, 0.025, -0.205), Vector3(0.14, 0.025, 0.075), LINEN)
 	for z: float in [-0.12, -0.03, 0.06]:
-		box(coat, "HornButton", Vector3(0, 0.025, z), Vector3(0.024, 0.012, 0.024), Color(0.60, 0.49, 0.29))
-	for z: float in [-0.10, -0.075, -0.05]:
-		box(coat, "RedMending", Vector3(-0.23, 0.023, z), Vector3(0.085, 0.008, 0.008), Color(0.53, 0.20, 0.14))
+		coat_button = box(coat, "HornButton", Vector3(0, 0.025, z), Vector3(0.024, 0.012, 0.024), Color(0.60, 0.49, 0.29))
+	# Place the three stitches on the sleeve itself, across its outer cuff.
+	for i in 3:
+		var stitch := box(left, "RedMending", Vector3(0.0, 0.019, 0.078 + i * 0.022), Vector3(0.079, 0.008, 0.007), Color(0.53, 0.20, 0.14))
+		stitch.rotation.y = [0.14, -0.11, 0.18][i]
+		if i == 1: mended_cuff = stitch
 
 func refresh() -> void:
-	var early: bool = not host.quests.is_completed("main_road_of_crows")
-	_sync_patient(early and not flag("opening_cup_delivered"))
-	var carrying: bool = flag("opening_cup_carried") and not flag("opening_cup_delivered")
-	set_available(cup_area, early and not carrying and not flag("opening_cup_delivered"))
+	var early := not CareGuidance.chapter_closed(host.story_state, host.quests)
+	var on_tray := flag("opening_cup_delivered") or flag("opening_cup_returned")
+	var carrying := CareGuidance.carries_cup(host.story_state)
+	_sync_patient(early and not on_tray)
+	tray_area.prompt = "Set the water within reach" if early else "Set the cup back on the shrine tray"
+	tray_area.display_name = tray_area.prompt
+	set_available(cup_area, early and not carrying and not on_tray)
 	set_available(tray_area, carrying)
 	set_available(coat_area, early and not flag("opening_coat_sheltered"))
-	waiting_cup.visible = not carrying and not flag("opening_cup_delivered")
-	delivered_cup.visible = flag("opening_cup_delivered")
+	waiting_cup.visible = early and not carrying and not on_tray
+	delivered_cup.visible = on_tray
+	coat.visible = not flag("novel_oren_buried")
 	if not carrying:
 		clear_carried_cup()
 	coat.position = Vector3(0.28, 0.59, -0.04) if flag("opening_coat_sheltered") else Vector3(-0.24, 0.59, 0.12)
 	coat.rotation.y = 0.0 if flag("opening_coat_sheltered") else -0.22
 	coat.scale = Vector3(0.72, 1.7, 0.65) if flag("opening_coat_sheltered") else Vector3.ONE
+	coat_area.set_meta("interaction_anchor", coat.position + Vector3.UP * 0.025)
 	host.interaction_focus_dirty = true
 
 func _sync_patient(needed: bool) -> void:
@@ -157,15 +180,22 @@ func _release_patient() -> void:
 	injured_driver = null
 
 func activate(id: String) -> void:
+	if host.current_zone_id != "greyfen" or get_parent() != host.zone_root or not flag("opening_care_enabled"):
+		return
+	var early := not CareGuidance.chapter_closed(host.story_state, host.quests)
 	match id:
 		"opening_cup_pickup":
-			if not cup_area.is_interaction_enabled(): return
+			if not early or not cup_area.is_interaction_enabled(): return
 			commit({"opening_cup_carried": true})
 			if host.player.animation_driver != null:
 				host.player.animation_driver.play_story_gesture("offer", 0.85)
 			host.hud.set_guidance_hint("Leave the water on the linen-covered tray beside the privacy screen.", 9.0)
 		"opening_cup_deliver":
-			if not tray_area.is_interaction_enabled(): return
+			if not tray_area.is_interaction_enabled() or not CareGuidance.carries_cup(host.story_state): return
+			if not early:
+				commit({"opening_cup_carried": false, "opening_cup_returned": true})
+				host.hud.set_guidance_hint("You set the cup back on the shrine tray.", 4.0)
+				return
 			commit({"opening_cup_carried": false, "opening_cup_delivered": true})
 			show_scene("opening_care_water")
 			var traveler_driver: Node = injured_actor.find_child("CharacterAnimationDriver", true, false) if is_instance_valid(injured_actor) else null
@@ -174,7 +204,7 @@ func activate(id: String) -> void:
 				# a standing, full-body offer animation during paused dialogue.
 				traveler_driver.set_life_activity("sit")
 		"opening_coat_shelter":
-			if not coat_area.is_interaction_enabled(): return
+			if not early or not coat_area.is_interaction_enabled(): return
 			commit({"opening_coat_sheltered": true})
 			show_scene("opening_care_coat")
 
@@ -193,6 +223,8 @@ func show_scene(id: String, actor: Node3D = null) -> void:
 	var content: Dictionary = host.dialogue.get_dialogue(id)
 	if actor != null and actor.global_position.distance_to(global_position) < 5.0:
 		host._stage_dialogue_moment(actor)
+		if id == "opening_care_coat" and flag("opening_coat_sheltered"):
+			preload("res://scripts/views/opening_coat_insert.gd").bind_pages(content, host, coat, mended_cuff, coat_button)
 		preload("res://scripts/story_performance.gd").begin(actor, host.player, content, host.story_state)
 	host.audio.set_dialogue_active(true)
 	host.audio.set_game_paused(true)
@@ -202,14 +234,13 @@ func show_scene(id: String, actor: Node3D = null) -> void:
 	preload("res://scripts/story_cast_profile.gd").remember_introduction(host, introduction_key)
 
 func _process(_delta: float) -> void:
-	if host == null or host.current_zone_id != "greyfen" or host.player == null:
+	if host == null or host.current_zone_id != "greyfen" or get_parent() != host.zone_root or host.player == null:
 		return
 	if is_instance_valid(injured_driver): injured_driver.set_life_activity("sit")
-	if not hinted and str(host.story_state.get_flag("greyfen_guide", "")) != "active" and host.player.global_position.distance_to(global_position) < 4.0 and not flag("opening_care_introduced") and not flag("opening_cup_delivered"):
+	if not hinted and cup_area.is_interaction_enabled() and not flag("opening_care_introduced") and not flag("opening_coat_sheltered") and str(host.story_state.get_flag("greyfen_guide", "")) != "active" and host.player.global_position.distance_to(global_position) < 4.0 and not CareGuidance.chapter_closed(host.story_state, host.quests):
 		hinted = true
 		host.hud.set_guidance_hint("Anwen keeps water by the step. A small coat lies on the bench beside her.", 7.0)
-	var carrying: bool = flag("opening_cup_carried") and not flag("opening_cup_delivered")
-	if not carrying:
+	if not CareGuidance.carries_cup(host.story_state):
 		clear_carried_cup()
 		return
 	if not is_instance_valid(carried_cup) or carrier != host.player:

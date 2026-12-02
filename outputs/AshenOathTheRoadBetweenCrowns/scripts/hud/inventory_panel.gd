@@ -1,6 +1,11 @@
 extends "res://scripts/hud/hud_component.gd"
 ## Inventory panel: explicit view operations; requests leave through typed signals.
 
+var recipe_detail := preload("res://scripts/views/kit_recipe_detail.gd").new()
+
+func open_recipe_detail(item_id: String, origin: String, source_key: String, context: Dictionary) -> bool:
+	return recipe_detail.open(self, item_id, origin, source_key, context)
+
 func set_preparation_context(snapshot: Dictionary) -> void:
 	_preparation_context = snapshot.duplicate(true)
 
@@ -8,10 +13,12 @@ func set_preparation_services(crafting) -> void:
 	_preparation_services = crafting
 
 func preparation_screen_key() -> String:
-	return _inventory_screen if inventory_layer != null and inventory_layer.visible else ""
+	if inventory_layer == null or not inventory_layer.visible: return ""
+	return recipe_detail.receipt_key() if active_menu == "recipe_detail" and not recipe_detail.origin.is_empty() else _inventory_screen
 
 func show_preparation_result(result: Dictionary) -> bool:
-	if preparation_screen_key() != "journal:preparation" and not preparation_screen_key().begins_with("vendor:"):
+	var screen := preparation_screen_key()
+	if screen != "journal:preparation" and not screen.begins_with("recipe:") and not screen.begins_with("vendor:"):
 		return false
 	_preparation_results[_inventory_screen] = result.duplicate(true)
 	_present_preparation_notice()
@@ -70,7 +77,7 @@ func _recycle_journal_buttons(parent: Node) -> void:
 		_journal_buttons.erase(key)
 
 func _handle_compact_journal_direction(event: InputEvent) -> bool:
-	if not bool(_layout_policy.get("compact", false)) or not inventory_layer.visible:
+	if active_menu == "recipe_detail" or not bool(_layout_policy.get("compact", false)) or not inventory_layer.visible:
 		return false
 	var direction: int = 0
 	if event is InputEventKey:
@@ -120,10 +127,13 @@ func _build_growth_content(progression) -> void:
 		inventory_text.text += "\n\nREDISTRIBUTION\n" + reason
 
 func _build_preparation_content(inventory, progression, story_state, quests, notes: String) -> void:
-	var category: String = str(inventory.kit_category)
+	var recipe_id: String = recipe_detail.item_id if active_menu == "recipe_detail" else ""
+	var category: String = str(inventory.kit_category) if recipe_id.is_empty() else "supplies"
 	var entry_kind: String = {"equipment":"equipment", "supplies":"item", "ingredients":"ingredient"}.get(category, "item")
-	var ids: Array = ["steel", "oathblade", "bow"] if category == "equipment" else (inventory.ordered_ingredient_ids() if category == "ingredients" else inventory.ordered_item_ids())
-	if category == "supplies":
+	var ids: Array = [recipe_id]
+	if recipe_id.is_empty():
+		ids = ["steel", "oathblade", "bow"] if category == "equipment" else (inventory.ordered_ingredient_ids() if category == "ingredients" else inventory.ordered_item_ids())
+	if category == "supplies" and recipe_id.is_empty():
 		ids = ids.filter(func(id: String) -> bool: return inventory.get_item_type(id) not in ["blade_upgrade", "keepsake"])
 	if category == "equipment" and inventory.sort_mode == "name":
 		ids = ["bow", "oathblade", "steel"]
@@ -131,7 +141,7 @@ func _build_preparation_content(inventory, progression, story_state, quests, not
 		for id: String in inventory.ordered_item_ids():
 			if inventory.get_item_type(id) == "keepsake" and inventory.owned_count(id) > 0:
 				ids.append(id)
-	var selection: Dictionary = _preparation_selection.get(_inventory_screen, {})
+	var selection: Dictionary = _preparation_selection.get(_inventory_screen, {}) if recipe_id.is_empty() else {"kind":"item", "id":recipe_id}
 	if str(selection.get("kind", "")) not in [entry_kind, "notes", "upgrade", "service"] or (str(selection.get("kind", "")) == entry_kind and str(selection.get("id", "")) not in ids):
 		selection = {}
 	if selection.is_empty() and not ids.is_empty():
@@ -139,11 +149,11 @@ func _build_preparation_content(inventory, progression, story_state, quests, not
 	_preparation_selection[_inventory_screen] = selection
 	var kind: String = str(selection.get("kind", "notes"))
 	var selected_id: String = str(selection.get("id", ""))
-	_build_kit_controls(inventory)
+	if recipe_id.is_empty(): _build_kit_controls(inventory)
 	var heading: String = "%s\nCoin: %d\nRemedy: %s | Field tool: %s\n\n" % [category.to_upper(), int(inventory.coin), inventory.get_item_name(inventory.quick_item("use_potion")), inventory.get_item_name(inventory.quick_item("throw_bomb"))]
 	if kind == "item" and inventory.item_defs.has(selected_id):
 		var detail: Dictionary = _journal_model("item:" + selected_id + ":" + JSON.stringify(_preparation_context), [inventory, progression, story_state, quests], func(): return PreparationViewModel.item_detail(selected_id, inventory, progression, _preparation_context, story_state, quests))
-		inventory_text.text = heading + PreparationPanel.item_text(detail)
+		inventory_text.text = (heading if recipe_id.is_empty() else "") + PreparationPanel.item_text(detail)
 		var actions: Array = detail.get("actions", [])
 		for raw: Variant in actions:
 			if not raw is Dictionary:
@@ -163,9 +173,25 @@ func _build_preparation_content(inventory, progression, story_state, quests, not
 		var requirements: Dictionary = recipe.get("required", {})
 		if not requirements.is_empty() and _preparation_services != null:
 			var quote: Dictionary = _preparation_services.call("quote", selected_id)
-			inventory_text.text += "\n" + PreparationPanel.craft_text(quote)
+			var recipe_text := PreparationPanel.craft_text(quote)
+			if recipe_id.is_empty():
+				inventory_text.text += "\n" + recipe_text
+			else:
+				var title := str(detail.get("title", "Supplies")).to_upper() + "\n"
+				inventory_text.text = title + recipe_text.strip_edges() + "\n\n" + inventory_text.text.trim_prefix(title)
 			var craft_button: Button = _preparation_button("Craft %d" % int(quote.get("output_quantity", 1)), "action:craft:" + selected_id, _preparation_actions, bool(quote.get("ok", false)))
 			craft_button.pressed.connect(func(item_id: String = selected_id): craft_requested.emit(item_id))
+			var note := preload("res://scripts/models/field_recipe_note.gd").describe(inventory, _preparation_services, selected_id)
+			if not note.is_empty():
+				var pin_label := "Unpin recipe" if note.pinned else "Pin recipe"
+				if not note.pinned and inventory.field_recipe_id != "":
+					pin_label = "Pin instead of " + inventory.get_item_name(inventory.field_recipe_id)
+				var pin := _preparation_button(pin_label, "action:recipe_note:" + selected_id, _preparation_actions)
+				pin.pressed.connect(inventory_preference_requested.emit.bind("unpin_recipe" if note.pinned else "pin_recipe", selected_id))
+				inventory_text.text += "\n" + str(note.summary)
+				if is_instance_valid(_game_owner):
+					var places := preload("res://scripts/models/field_herb_directions.gd").known_lines(inventory, story_state, _game_owner.removed_interactions, selected_id)
+					if not places.is_empty(): inventory_text.text += "\n" + places
 	elif kind == "equipment":
 		inventory_text.text = heading + PreparationViewModel.equipment_text(selected_id, inventory, _preparation_context)
 	elif kind == "ingredient":
@@ -181,6 +207,13 @@ func _build_preparation_content(inventory, progression, story_state, quests, not
 		learn.pressed.connect(func(upgrade_id: String = selected_id): upgrade_requested.emit(upgrade_id))
 	else:
 		inventory_text.text = PreparationViewModel.knowledge_summary(inventory, quests, story_state, _preparation_context) + "\n\n" + notes
+		const FlourLodging = preload("res://scripts/models/flour_store_lodging.gd")
+		if FlourLodging.offered(story_state):
+			var retained := preload("res://scripts/models/seen_scene_history.gd").visit_links(text_history.entries)
+			var visit := str(retained.get("visit:" + FlourLodging.SCENE, ""))
+			if not visit.is_empty():
+				var lodging := _preparation_button("Read the flour-store visit", "action:loft_visit", _preparation_actions)
+				lodging.pressed.connect(show_text_history.bind("journal:preparation", visit))
 		var objective: Button = _preparation_button("Current objective", "preparation:objective", _preparation_actions)
 		objective.pressed.connect(func(): _open_journal_section("return"))
 		var knowledge: Button = _preparation_button("Known creatures", "preparation:creatures", _preparation_actions)
@@ -188,6 +221,7 @@ func _build_preparation_content(inventory, progression, story_state, quests, not
 		for vendor_id: String in ["tor_forge", "mira_apothecary"]:
 			var service: Button = _preparation_button("Tor's Forge" if vendor_id == "tor_forge" else "Mira's Apothecary", "preparation:service:" + vendor_id, _preparation_actions)
 			service.pressed.connect(func(id_value: String = vendor_id): _select_preparation_entry("service", id_value))
+	if not recipe_id.is_empty(): return
 	_add_preparation_heading(category.to_upper())
 	var equipment: Dictionary = _preparation_context.get("equipment", {})
 	var active_weapon: String = "bow" if str(equipment.get("active_weapon", "sword")) == "bow" else str(equipment.get("selected_blade_id", "steel"))
@@ -420,17 +454,20 @@ func _restore_inventory_state(key: String, generation: int) -> void:
 				inventory_text.focus_neighbor_right = inventory_text.get_path_to(control)
 		if desired.begins_with("action:") and not desired_available:
 			var selection: Dictionary = _preparation_selection.get(key, {})
-			state["focus"] = str(selection.get("kind", "item")) + ":" + str(selection.get("id", ""))
+			state["focus"] = "journal_text" if active_menu == "recipe_detail" else str(selection.get("kind", "item")) + ":" + str(selection.get("id", ""))
 			navigation.screens[key] = state
 		for index: int in range(controls.size()):
 			var control: Control = controls[index]
 			control.focus_next = control.get_path_to(controls[(index + 1) % controls.size()])
 			control.focus_previous = control.get_path_to(controls[posmod(index - 1, controls.size())])
-			if control != inventory_text:
+			if control != inventory_text and not control.has_meta("spatial_focus"):
 				control.focus_neighbor_top = control.focus_previous
 				control.focus_neighbor_bottom = control.focus_next
 				control.focus_neighbor_left = control.get_path_to(inventory_text)
-		navigation.restore(key, inventory_layer)
+		if key == "journal:atlas" and state.is_empty() and is_instance_valid(_world_atlas) and _world_atlas.is_visible_in_tree():
+			_world_atlas.focus_current()
+		else:
+			navigation.restore(key, inventory_layer)
 
 func _collect_inventory_focus(node: Node, controls: Array[Control]) -> void:
 	for child in node.get_children():

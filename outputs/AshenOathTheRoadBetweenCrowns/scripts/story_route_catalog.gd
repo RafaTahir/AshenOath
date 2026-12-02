@@ -2,6 +2,7 @@ extends RefCounted
 
 ## Read-only directions for an already active story step. This catalog never
 ## discovers a place, chooses a quest, or changes progression.
+const SennCheckpoint = preload("res://scripts/models/senn_checkpoint.gd")
 const ZONE_NAMES := {
 	"greyfen":"Greyfen", "wychwood":"Wychwood", "deep_wood":"Deep Wychwood",
 	"old_mill":"Old Mill", "burned_farmstead":"Burned Farmstead", "marsh_crossing":"Marsh Crossing",
@@ -76,7 +77,7 @@ const ROUTES := {
 	},
 	"main_soldier_without_banner": {
 		"reach_bandit_road":["bandit_road", ["captain_senn"], "The old checkpoint lies beyond the marsh crossing.", "Find the soldier who kept control of the road."],
-		"senn_confrontation":["bandit_road", [], "Face the checkpoint soldiers; a known account may earn their surrender.", "Secure the road without mistaking obedience for testimony."],
+		"senn_confrontation":["bandit_road", [SennCheckpoint.GUARDS, SennCheckpoint.DUEL], "Speak to the soldiers at the road marker. The challenge at the command table starts a duel with Senn.", "The guards can stand down. Senn must answer for his own orders."],
 		"senn_choice":["bandit_road", ["captain_senn"], "Return to Senn at the checkpoint.", "Decide his accountability and hear his own answer."]
 	},
 	"main_blood_under_stone": {
@@ -179,6 +180,13 @@ static func for_objective(quest_id: String, objective_id: String, state = null, 
 	for id in entry[1]:
 		ids.append(str(id))
 	var result := {"destination_zone":str(entry[0]), "destination_name":zone_name(str(entry[0])), "target_ids":ids, "route_hint":str(entry[2]), "purpose":str(entry[3]), "pinpoint":not ids.is_empty()}
+	if quest_id == "main_ash_at_the_mill" and objective_id == "escort_mill_workers":
+		var mill := preload("res://scripts/models/mill_escape_route.gd")
+		if mill.underway(state):
+			result.next_action = mill.directions(state)
+			result.route_hint = "The bearing follows the two workers along the channel. If they stop, come back alongside them."
+	if quest_id == SennCheckpoint.QUEST and objective_id == SennCheckpoint.STEP:
+		return SennCheckpoint.route(state, quests, result)
 	preload("res://scripts/core/community_route_details.gd").apply_progress(result, quest_id, objective_id, state)
 	if quest_id == "main_road_of_crows" and objective_id == "evidence_ready":
 		result["next_action"] = "Take the north road into Wychwood" if current_zone == "greyfen" else "Investigate the broken cart and roadside"

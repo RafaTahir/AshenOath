@@ -182,6 +182,15 @@ func _publish_interaction_prompt() -> void:
 		hud.set_interaction_prompt({"available": false})
 		return
 	var prompt_model: Dictionary = active_interactable.get_prompt_model() if active_interactable.has_method("get_prompt_model") else {"text": active_interactable.get_context_prompt()}
+	if active_interactable.interaction_type == "herb":
+		var quantity := maxi(1, int(active_interactable.get_meta("ingredient_yield", 1)))
+		var subject := str(prompt_model.get("subject", active_interactable.display_name))
+		if quantity > 1:
+			subject = "%d %s" % [quantity, subject.to_lower()]
+		var needed := preload("res://scripts/models/field_recipe_note.gd").needed_at_plant(inventory, active_interactable.interaction_id)
+		if needed > 0:
+			subject += " · %d needed for recipe" % needed
+		prompt_model["subject"] = subject
 	prompt_model["target_id"] = str(active_interactable.interaction_id)
 	prompt_model["target_instance_id"] = active_interactable.get_instance_id()
 	prompt_model["binding"] = input_router.action_label("interact")
@@ -298,7 +307,7 @@ func tick_session(delta: float) -> void:
 	navigation_dial_refresh_cooldown -= delta
 	if navigation_dial_refresh_cooldown <= 0.0:
 		navigation_dial_refresh_cooldown = 0.10
-		quest_hud_coordinator.update_navigation_dial(hud, player, current_zone_id, interaction_area_cache if zone_root != null else [], spatial_service, zone_root)
+		quest_hud_coordinator.update_navigation_dial(hud, player, current_zone_id, interaction_area_cache if zone_root != null else [], spatial_service, zone_root, _host)
 	autosave_cooldown = max(autosave_cooldown - delta, 0.0)
 	if autosave_cooldown <= 0.0:
 		autosave_cooldown = 180.0

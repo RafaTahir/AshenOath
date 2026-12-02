@@ -18,13 +18,20 @@ static func mark(root: Node3D, id: String, point: Vector3) -> Node3D:
 
 static func stage(layer: Node, scene: String, beat: int, _phase: String, shot: int, root: Node3D) -> void:
 	match scene:
+		"bracken_brick":
+			if beat == 1: preload("res://scripts/views/novel/cinematic_bracken_basket.gd").stage(root)
+		"graves_in_spring": _spring_graves(layer, root, beat, shot)
 		"two_doors":
 			var middle := mark(root, "BurialDoors", Vector3(0.12, 0.18, 0))
 			_door(middle, -1.12)
 			_door(middle, 0)
 			mark(middle, "DoorLatch", Vector3(-1.43, 0.095, 0.16))
 		"loaned_bell": _bell(layer, root, shot)
+		"bell_return": _returned_bell(layer, root, shot)
 		"tally_house": Paper.receipt(root)
+		"freight_sill":
+			var saved := str(layer.game.story_state.get_flag("novel_freight_saved", ""))
+			preload("res://scripts/views/novel/cinematic_freight_sill.gd").dress(root, saved, shot, _still(layer))
 		"rook_schedule":
 			if beat == 1: _ladle(layer, root)
 			else:
@@ -118,6 +125,26 @@ static func _bell(layer: Node, root: Node3D, shot: int) -> void:
 	if shot == 0 and not _still(layer):
 		var motion := wadding.create_tween()
 		motion.tween_property(wadding, "position:z", 0.060, 1.0).set_trans(Tween.TRANS_SINE)
+
+static func _returned_bell(layer: Node, root: Node3D, shot: int) -> void:
+	var home := layer.get_node_or_null("WorkAftermath/bell_home") as Node3D
+	if shot == 1:
+		var board := Paper.desk(root)
+		if home != null: board.global_position = home.to_global(Vector3(0.78, 0.68, 0.12))
+		Paper.cemetery_rubbing(board)
+		return
+	var hanger := layer.get_node_or_null("WorkAftermath/bell_home/ReturnedBellHanger") as Node3D
+	if hanger == null or _still(layer): return
+	# The real keepsake settles on its peg. Keep it silent: Harl lost the clapper.
+	hanger.rotation.z = -0.10
+	var sway := root.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	sway.tween_property(hanger, "rotation:z", 0.055, 0.40)
+	sway.tween_property(hanger, "rotation:z", -0.022, 0.36)
+	sway.tween_property(hanger, "rotation:z", 0.0, 0.34)
+	root.tree_exiting.connect(_rest_bell.bind(hanger), CONNECT_ONE_SHOT)
+
+static func _rest_bell(hanger: Node3D) -> void:
+	if is_instance_valid(hanger): hanger.rotation.z = 0.0
 
 static func _still(layer: Node) -> bool:
 	var router = layer.game.input_router
@@ -306,3 +333,49 @@ static func _spring(layer: Node, root: Node3D, scene: String) -> void:
 			peg.bottom_radius = 0.018
 			peg.height = 0.018
 			Woodwork.part(joint, peg, Vector3.ZERO, LIGHT_WOOD.lightened(0.18)).rotation.z = PI / 2
+
+## Reuse Oren's painted face and Sella's actual knot; the spring light falls
+## across those same marks. The two close-ups share one resting position.
+static func _spring_graves(layer: Node, root: Node3D, beat: int, shot: int) -> void:
+	if beat == 0:
+		var cloth_scene := Woodwork.keepsake("oren_crow", "wrapped")
+		if cloth_scene == null: return
+		var cloth := cloth_scene.instantiate() as Node3D
+		root.add_child(cloth)
+		cloth.rotation.x = -PI / 2.0
+		var wrapping := cloth.get_node("FoldedGreyCloth") as MeshInstance3D
+		var folded := cloth.transform * wrapping.transform * wrapping.get_aabb()
+		cloth.position.y = -folded.position.y + 0.008
+		var crow_scene := load("res://assets/narrative_props/crow/OrenShrineCrow.tscn") as PackedScene
+		if crow_scene == null: return
+		var crow := crow_scene.instantiate() as Node3D
+		root.add_child(crow)
+		crow.rotation = Vector3(-1.05, 0.06, -0.13)
+		var token := crow.get_node("Token") as MeshInstance3D
+		var brass := crow.transform * token.transform * token.get_aabb()
+		crow.position.y = cloth.position.y + folded.end.y - brass.position.y
+		var faded := StandardMaterial3D.new()
+		faded.albedo_color = Color("#a26859")
+		faded.roughness = 0.94
+		(crow.get_node("RedCord") as MeshInstance3D).material_override = faded
+		mark(crow, "SpringCordKnot", (crow.get_node("CordAnchor") as Node3D).position)
+		mark(crow, "SpringCrowLetters", Vector3(0, -0.015, 0.002))
+		return
+	var graves := layer.get_node_or_null("WorkAftermath/family_graves") as Node3D
+	if graves == null: return
+	var flowers := mark(root, "SpringGraveCourt", Vector3.ZERO)
+	flowers.global_transform = graves.global_transform
+	# WorkingPlaces planted these three stems at the family graves on burial.
+	# The camera returns to the actual flowers. Only their light changes.
+	mark(flowers, "SpringFamilyFlowers", Vector3(0.39, 0.13, 0.02))
+	mark(flowers, "SpringLastFlower", Vector3(0.78, 0.12, 0.0))
+	for index in 3:
+		var sunlight := SpotLight3D.new()
+		root.add_child(sunlight)
+		var target := flowers.to_global(Vector3(index * 0.39, 0.04, 0.04 * (index % 2)))
+		sunlight.global_position = target + Vector3(0.32, 0.70, 0.26)
+		sunlight.look_at(target, Vector3.UP)
+		sunlight.spot_range = 1.45
+		sunlight.spot_angle = 19.0 + 2.0 * index
+		sunlight.light_color = Color("#ffedc9")
+		sunlight.light_energy = [0.65, 0.44, 0.57 if shot == 1 else 0.06][index]

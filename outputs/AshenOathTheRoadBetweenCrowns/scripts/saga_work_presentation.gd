@@ -1,5 +1,6 @@
 extends RefCounted
 
+const RoadHandover = preload("res://scripts/builders/road_handover.gd")
 const Records = preload("res://scripts/campaign_record_presentation.gd")
 const Craft = preload("res://scripts/prop_craft_geometry.gd")
 const WOOD := Color(0.27,0.17,0.09)
@@ -155,11 +156,7 @@ static func build(game, parent: Node3D, id: String, completed: bool, outcome: St
 				if outcome == "hooded_lamps":
 					_rod(game,post,Vector3(0,1.1,0),0.07,0.12,IRON)
 		"saga_roa_q05":
-			for x in [-0.50,0.50]:
-				_plank(game,assembly,Vector3(x,0.55,0),Vector3(0.08,1.1,0.08))
-			var beam := _plank(game,assembly,Vector3(0,0.75,0),Vector3(1.25,0.08,0.08))
-			beam.name = "RetiredTollBeam"
-			_record(assembly,Vector3(0.4,0.5,0.22))
+			RoadHandover.build(game, assembly)
 		"saga_wyc_q04", "saga_dep_q03":
 			var hinge := Node3D.new()
 			hinge.name = "ScreenHinge"
@@ -322,6 +319,12 @@ static func _progress(game, id: String, objective: String) -> float:
 static func sync_progress(assembly: Node3D, game, id: String) -> void:
 	if not is_instance_valid(assembly):
 		return
+	if id == "saga_roa_q05":
+		var escort_leg: Variant = game.story_state.get_flag(id + ":escort_leg", 0)
+		var tray_set: bool = (escort_leg is int or escort_leg is float) and int(escort_leg) >= 1
+		var handed_over: bool = game.quests.is_objective_done(id, "make_handover") or game.quests.is_completed(id)
+		RoadHandover.sync(assembly, _progress(game, id, "open_lane"), str(game.story_state.get_flag(id + "_outcome", "")), tray_set, handed_over)
+		return
 	if id == "saga_wyc_q05":
 		_sync_watercourse(assembly,game)
 	var complete: bool = game.quests.is_completed(id)
@@ -364,10 +367,6 @@ static func sync_progress(assembly: Node3D, game, id: String) -> void:
 			var local_site: Vector3 = preload("res://scripts/saga_catalog.gd").SITES["marsh_crossing"][str(sites[index])]
 			post.position = assembly.to_local(game.zone_root.to_global(local_site))
 			post.rotation.z = 0.0 if _progress(game,id,"set_markers") >= float(index+1)/3.0 else 0.28
-	var toll := assembly.get_node_or_null("RetiredTollBeam") as Node3D
-	if toll != null and _progress(game,id,"open_lane") > 0.0:
-		toll.position = Vector3(0.65,0.06,-0.3)
-		toll.rotation.y = PI*0.5
 	var cover := assembly.get_node_or_null("WorkCover") as Node3D
 	if cover != null and id == "saga_dep_q05":
 		cover.scale.x = maxf(0.15, _progress(game,id,"fit_cover"))
@@ -376,6 +375,9 @@ static func animate_work(assembly: Node3D, mode: String, part: int, amount: floa
 	if not is_instance_valid(assembly):
 		return
 	var quest := str(assembly.get_meta("quest", ""))
+	if quest == "saga_roa_q05" and step_id == "open_lane":
+		RoadHandover.move_part(assembly, part, smoothstep(0.0, 1.0, amount))
+		return
 	if quest == "saga_wyc_q02" and step_id == "release_line":
 		var snare := assembly.get_node_or_null("SnareLoop" + str(part)) as Node3D
 		if snare != null: snare.rotation.z = lerpf(PI * 0.35, 0.0, smoothstep(0.0, 1.0, amount))

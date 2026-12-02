@@ -29,6 +29,7 @@ static func describe(data: Dictionary, recorded: Dictionary, quest_defs: Diction
 	return {
 		"title": str(data.get("slot_name", "Saved journey")),
 		"place": place,
+		"zone_id": zone_id if bool(recorded.get("place_known", false)) else "",
 		"chapter": str(recap.get("heading", "The road ahead")) if known_story else "Chapter not recorded",
 		"promise": str(recap.get("promise", "")) if known_story else "This save did not record a current promise.",
 		"last_commitment": str(recap.get("last_commitment", "")) if known_story else "The order of earlier commitments is unknown.",
@@ -36,6 +37,7 @@ static func describe(data: Dictionary, recorded: Dictionary, quest_defs: Diction
 		"saved_at": saved_at if known_time else "",
 		"saved_at_known": known_time,
 		"resource_lines": resources,
+		"carried_goods": str(recap.get("carried_goods", "")) if bool(recorded.get("story_known", false)) else "",
 		"time_label": "Saved %s UTC" % saved_at.replace("T", " ").trim_suffix("Z") if known_time else "Save time not recorded",
 		"world_clock_label": _world_clock(recorded.get("day_night", {})),
 		"replay": bool(data.get("replay_session", false)),

@@ -165,6 +165,12 @@ func _make_prop_box(name: String, pos: Vector3, size: Vector3, color: Color, ren
 		if not _scope.prop_batch_data.has(batch_key):
 			_scope.prop_batch_data[batch_key] = {"material": material, "transforms": []}
 		_scope.prop_batch_data[batch_key].transforms.append(prepared if not prepared.is_empty() and pos == prepared.position else Transform3D(Basis.IDENTITY.scaled(size), pos))
+		if name == "BrokenCartBed" and _scope.zone_id == "hearthward" and not _scope.zone_root.has_node("HearthwardCartDeck"):
+			# The bed is batched. Retain its placed top only after its timber was accepted.
+			var deck := Marker3D.new()
+			deck.name = "HearthwardCartDeck"
+			deck.position = pos + Vector3.UP * size.y * 0.5
+			_scope.zone_root.add_child(deck)
 func _make_visual_box(name: String, pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
 	var preserve_interior_position: bool = _scope.zone_id in ["record_hall", "undercroft"]
 	if not preserve_interior_position:

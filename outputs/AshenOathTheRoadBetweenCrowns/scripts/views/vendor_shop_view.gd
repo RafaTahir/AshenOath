@@ -28,12 +28,22 @@ func show_vendor(vendor_id: String, vendor_service: Variant, inventory: Variant,
 		var buy: Button = _preparation_button(str(display.purchase_label), "action:buy:" + selected_id, _preparation_actions, bool(quote.get("ok", false)))
 		buy.pressed.connect(func(id_value: String = selected_id) -> void: vendor_purchase_requested.emit(vendor_id, id_value, 1))
 		if bool(display.bundle):
-			var bundle: Button = _preparation_button("Buy 5 · %d coin" % int(display.bundle_price), "action:buy5:" + selected_id, _preparation_actions)
-			bundle.pressed.connect(func(id_value: String = selected_id) -> void: vendor_purchase_requested.emit(vendor_id, id_value, 5))
+			var amount := int(display.bundle_quantity)
+			var bundle_label := "Buy %d · %d coin" % [amount, int(display.bundle_price)]
+			var bundle := _preparation_button(bundle_label, "action:buy5:" + selected_id, _preparation_actions)
+			bundle.pressed.connect(func(): vendor_purchase_requested.emit(vendor_id, selected_id, amount))
+		if vendor_id == "mira_apothecary" and selected_id == received_id and is_instance_valid(_game_owner):
+			var directions := preload("res://scripts/models/field_herb_directions.gd")
+			if directions.has_new_directions(inventory, story_state, received_id):
+				var notes := _preparation_button("Copy Mira’s gathering directions", "action:field_notes:" + selected_id, _preparation_actions)
+				notes.pressed.connect(func(): action_selected.emit({"type": "mira_field_directions", "item_id": received_id}))
+			var places: String = directions.known_lines(inventory, story_state, _game_owner.removed_interactions, received_id)
+			if not places.is_empty():
+				inventory_text.text += "\n\nField notes\n" + places
 	_add_preparation_heading("SUPPLIES AND SERVICES")
 	for entry: Dictionary in display.entries:
 		var request_id: String = str(entry.id)
-		var title: String = str(entry.title)
+		var title := "%s · %s" % [str(entry.title), str(entry.terms)]
 		var entry_button: Button = _preparation_button(title, "item:" + request_id, craft_buttons)
 		entry_button.toggle_mode = true
 		entry_button.button_pressed = selected_id == request_id
@@ -43,7 +53,8 @@ func show_vendor(vendor_id: String, vendor_service: Variant, inventory: Variant,
 		_add_preparation_heading("SELL SURPLUS · ROAD RESERVES RETAINED")
 		for offer: Dictionary in surplus:
 			var item_id: String = str(offer.item_id)
-			var sale: Variant = _preparation_button("Sell 1 %s · +%d coin" % [inventory.get_item_name(item_id),int(offer.unit_price)],"action:sell:"+item_id,craft_buttons)
+			var sale_label := "Sell 1 %s\n+%d coin · Keep %d" % [inventory.get_item_name(item_id), int(offer.total_price), int(offer.after)]
+			var sale := _preparation_button(sale_label, "action:sell:" + item_id, craft_buttons)
 			sale.tooltip_text = str(offer.message)
 			sale.pressed.connect(func(id_value: String = item_id) -> void: vendor_sale_requested.emit(vendor_id,id_value,1))
 	_add_preparation_close()

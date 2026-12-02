@@ -2,6 +2,7 @@ extends Node3D
 
 ## Greyfen's finite prop/staging extension, installed by StoryActivityDirector.
 ## Cosmetic state is isolated; quest work and secret claims keep their owners.
+const CartPattern = preload("res://scripts/builders/novel/tor_cart_pattern.gd")
 const Guidance = preload("res://scripts/greyfen_guidance.gd")
 const Interactable = preload("res://scripts/interactable.gd")
 const Prop = preload("res://scripts/interactive_world_prop.gd")
@@ -47,6 +48,13 @@ static func choose(host, action: Dictionary) -> void:
 		Guidance.set_mode(host, str(action.get("mode", "paused")))
 		return
 	var details := current(host)
+	if details != null and action.get("operation") == "read_cart_pattern":
+		host._resume_game()
+		var marks := details.props.get("forge_marks") as Node3D
+		if not is_instance_valid(marks) or marks.get_instance_id() != int(action.get("source", 0)) or not host._interaction_target_valid(marks): return
+		if not CartPattern.present(details, host, details.props.get("forge_tools")) and CartPattern.Repair.returned_pin(host.story_state):
+			details._read("Tor’s cart pattern", "Tor kept the bent pin beside the repair hammer.")
+		return
 	if details != null and str(action.get("operation", "")) == "table_invite":
 		var table_id := str(action.get("table", ""))
 		var person := str(action.get("person", ""))
@@ -378,7 +386,13 @@ func activate(id: String) -> void:
 		return
 	var kind := str(area.get_meta("detail_kind"))
 	if kind == "record" or kind == "dummy":
-		_read(str(area.display_name),str(area.get_meta("detail_text")))
+		var words := str(area.get_meta("detail_text"))
+		if key == "herb_jars" and preload("res://scripts/views/mira_preserved_fragment.gd").visible_at_counter(game):
+			words += "\n\nBehind the remedy bottles, the fragment is still folded in grey cloth."
+		if key == "forge_marks" and CartPattern.Repair.returned_pin(game.story_state):
+			_read(str(area.display_name), words, [{"type":"greyfen_detail_action", "operation":"read_cart_pattern", "label":"Look at the bent pin Tor kept", "source":area.get_instance_id(), "record_in_history":false}, {"type":"close", "label":"Step away", "record_in_history":false}])
+			return
+		_read(str(area.display_name), words)
 	elif kind == "seat":
 		if _seat == area: _stand()
 		elif game.player.velocity.length() < 0.1 and game.player.sword_sheathed and not game.player.bow_aiming and game.player.global_position.distance_to(area.global_position) < 0.35 and Presence.claim(game.player,"work",get_instance_id()):
@@ -466,6 +480,7 @@ func _pulse(node: Node3D, property: String, amount: float, seconds: float) -> vo
 
 func _refresh() -> void:
 	if not is_inside_tree(): return
+	CartPattern.project(props.get("forge_tools"), game.story_state)
 	var memorial: Node3D = props.get("cemetery_return")
 	if is_instance_valid(memorial):
 		var resolved := bool(game.story_state.get_flag("bell_eater_defeated",false)) or bool(game.story_state.get_flag("bell_eater_legacy_retired",false))

@@ -95,7 +95,10 @@ func show_save_slot(slot_id: String) -> void:
 		return
 	var box: VBoxContainer = _menu_box(str(slot.get("title", "Journey")), JourneyMenuPanel.status_text(str(slot.get("status", "empty"))), "recorded journey")
 	box.set_meta("compact_buttons", true)
-	_set_journey_card_text(JourneyMenuPanel.card(slot))
+	if bool(slot.get("available", false)):
+		slot["last_scene_text"] = service.selected_scene_text(slot.selection)
+	_journey_models["selected_slot"] = slot
+	_show_journey_card("selected_slot")
 	var title: LineEdit = LineEdit.new()
 	if not bool(slot.get("protected", false)):
 		title.text = str(slot.get("title", "Journey"))

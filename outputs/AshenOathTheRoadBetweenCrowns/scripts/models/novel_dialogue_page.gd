@@ -1,0 +1,81 @@
+extends RefCounted
+
+const Visit = preload("res://scripts/models/novel_visit_history.gd")
+const History = preload("res://scripts/dialogue_history.gd")
+
+## A station can describe something, quote somebody off screen, or address
+## Kael directly. Only the actor the interaction actually reached can perform.
+static func build(scene: Dictionary, index: int, beat: Dictionary, interaction_id: String) -> Dictionary:
+	var name := str(beat.get("speaker", "")).strip_edges()
+	var words := str(beat.get("line", "")).strip_edges()
+	var kind := str(beat.get("line_kind", "narration" if name.is_empty() else "speech"))
+	var heading := str(scene.title)
+	var page := {"speaker":heading, "speaker_id":"", "text":words, "read_only":true}
+	if words.is_empty() or kind == "instruction":
+		page.text = beat.get("prompt", "") if words.is_empty() else words
+		page["record_in_history"] = false
+		return page
+	page["text_id"] = Visit.source(scene, index, "line")
+	page["novel_line_kind"] = kind
+	if kind == "thought":
+		page.speaker = "Kael’s recollection"
+	elif kind == "speech" and not name.is_empty():
+		page.speaker = name
+		if name.to_lower() == "kael":
+			page.speaker_id = "player"
+		elif beat.get("actor", "") == interaction_id and not interaction_id.is_empty():
+			page.speaker_id = interaction_id
+	# A quoted line is identified by its author, never by another nearby
+	# character. Preserve the single visible paragraph and its reply controls.
+	var voices: Array = beat.get("quote_speakers", [])
+	if not voices.is_empty():
+		page["quote_speakers"] = voices
+		page["quote_kind"] = beat.get("quote_kind", "speech")
+		page["novel_line_kind"] = "thought" if kind == "thought" else "narration"
+		if voices.any(func(voice: Variant) -> bool: return voice != name):
+			if kind != "thought": page.speaker = heading
+		var parts := _quoted_parts(words, voices.size())
+		if voices.size() == 1 and voices[0] == name and page.quote_kind == "speech" and not parts.is_empty():
+			page["spoken_excerpt"] = str(parts[1]).substr(1, str(parts[1]).length() - 2)
+		else:
+			page.speaker_id = ""
+	page.read_only = str(page.speaker_id).is_empty()
+	return page
+
+## Record only the text on the actual rendered page. If a translation uses
+## unfamiliar punctuation, keep the whole observation under its neutral byline.
+static func record(history: History, page: Dictionary, displayed: String) -> void:
+	var kind := str(page.novel_line_kind)
+	var speaker := "Narration" if kind == "narration" else str(page.speaker)
+	var source_id := str(page.text_id)
+	var voices: Array = page.get("quote_speakers", [])
+	if voices.is_empty():
+		history.record(speaker, displayed, kind, source_id)
+		return
+	var parts := _quoted_parts(displayed, voices.size())
+	if parts.is_empty():
+		history.record(speaker, displayed, kind, source_id)
+		return
+	for index in parts.size():
+		var segment := str(parts[index]).strip_edges()
+		if segment.is_empty(): continue
+		var quoted := index % 2 == 1
+		var byline := str(voices[index >> 1]) if quoted else speaker
+		var segment_kind := str(page.quote_kind) if quoted else kind
+		history.record(byline, segment, segment_kind, source_id.replace(":line:", ":line.%d:" % index))
+
+static func _quoted_parts(words: String, count: int) -> PackedStringArray:
+	for marks: Array in [["“","”"], ["«","»"], ["„","“"], ["「","」"], ['"','"']]:
+		var parts := PackedStringArray()
+		var at := 0
+		for i in count:
+			var start := words.find(str(marks[0]), at)
+			var end := words.find(str(marks[1]), start + 1) if start >= 0 else -1
+			if end <= start + 1: break
+			parts.append(words.substr(at, start - at))
+			parts.append(words.substr(start, end - start + 1))
+			at = end + 1
+		if parts.size() == count * 2 and words.find(str(marks[0]), at) < 0:
+			parts.append(words.substr(at))
+			return parts
+	return PackedStringArray()

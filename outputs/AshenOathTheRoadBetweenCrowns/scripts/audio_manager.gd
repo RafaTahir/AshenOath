@@ -79,6 +79,7 @@ var retiring_voice_players: Dictionary = {}
 var idle_nearby_voice_player: AudioStreamPlayer3D
 var nearby_voice_player: AudioStreamPlayer3D
 var nearby_voice_actor: WeakRef
+var nearby_reply_owner := 0
 var nearby_voice_face: Node
 var nearby_voice_entry: Dictionary = {}
 var browser_voice_fallback_enabled := false
@@ -135,6 +136,7 @@ var runtime_file_assets_available := true
 var owned_timers: Array[Timer] = []
 var dialogue_active := false
 var dialogue_review_paused := false
+var dialogue_focus := preload("res://scripts/core/dialogue_voice_focus.gd").new()
 var dialogue_duck := 0.0
 var ambient_conversation := false
 var revised_voice_entries: Dictionary = {}
@@ -148,7 +150,7 @@ const STORY_SCORE_PATH := "res://assets_external/audio/story_score/"
 const STORY_SCORE_STATES := ["story_road", "story_names", "story_renewal", "ending_witness", "ending_mercy", "ending_duty", "ending_ash", "ending_concord", "ending_open_road"]
 
 func _process(delta: float) -> void:
-	if pending_dialogue_voice != "" and dialogue_active and not dialogue_review_paused:
+	if pending_dialogue_voice != "" and dialogue_active and not _voice_playback_paused():
 		pending_dialogue_delay -= delta
 		if pending_dialogue_delay <= 0.0:
 			var voice_id := pending_dialogue_voice
@@ -455,6 +457,8 @@ func _create_mix_bus(label: String) -> String:
 	return name
 
 func apply_mix_settings(current: Dictionary) -> void:
+	dialogue_focus.enabled = bool(current.get("pause_on_focus_loss", dialogue_focus.enabled))
+	_sync_voice_pause()
 	for channel in ["music", "sfx", "voice"]:
 		mix_levels[channel] = clampf(float(current.get(channel + "_volume", mix_levels[channel])), 0.0, 1.0)
 		var target_bus := str({"music":music_bus_name, "sfx":cue_bus_name, "voice":voice_bus_name}[channel])
@@ -490,7 +494,10 @@ func set_dialogue_review_paused(review_open: bool) -> void:
 	_sync_voice_pause()
 
 func _voice_playback_paused() -> bool:
-	return dialogue_review_paused or (game_paused and not dialogue_active)
+	return dialogue_review_paused or (dialogue_focus.held if dialogue_active else game_paused)
+
+func _notification(what: int) -> void:
+	if dialogue_focus != null and dialogue_focus.observe(what): _sync_voice_pause()
 
 func _sync_voice_pause() -> void:
 	if is_instance_valid(voice_player):
@@ -578,13 +585,20 @@ func _request_deferred_voice(path: String) -> void:
 	# page, and a failed optional download is left to the existing Retry owner.
 	if str(voice_pack_owner.get_state(pack)).is_empty(): voice_pack_owner.request_pack(pack, 30)
 
-func play_nearby_speech(speaker: String, text: String, actor: Node3D) -> float:
+func play_nearby_speech(speaker: String, text: String, actor: Node3D, scene: String = "", reply_owner: int = 0) -> float:
 	if dialogue_active or game_paused or is_instance_valid(nearby_voice_player) or (is_instance_valid(voice_player) and voice_player.playing) or not is_instance_valid(actor):
 		return 0.0
 	_build_voice_library()
-	var id := _find_voice_take(speaker, text.strip_edges(), "")
+	var words := text.strip_edges()
+	var id := _find_voice_take(speaker, words, scene)
+	if id.is_empty() or not _load_voice_entry(id): return 0.0
+	var entry: Dictionary = revised_voice_entries[id]
+	if str(entry.get("text", "")).strip_edges() != words or not _same_voice_speaker(str(entry.get("speaker_id", "")), speaker): return 0.0
 	if not _prepare_revised_voice(id): return 0.0
-	nearby_voice_entry = revised_voice_entries[id]
+	var stream := voices[id] as AudioStream
+	if stream == null or stream.get_meta("development_voice_stub", false) or stream.get_meta("scratch_voice", false): return 0.0
+	nearby_voice_entry = entry
+	nearby_reply_owner = reply_owner
 	nearby_voice_actor = weakref(actor)
 	nearby_voice_face = actor.find_child("CharacterFaceDriver", true, false)
 	nearby_voice_player = idle_nearby_voice_player
@@ -597,13 +611,13 @@ func play_nearby_speech(speaker: String, text: String, actor: Node3D) -> float:
 	nearby_voice_player.stream_paused = false
 	nearby_voice_player.pitch_scale = 1.0
 	nearby_voice_player.bus = voice_bus_name if voice_bus_name != "" else bus_name
-	nearby_voice_player.stream = voices[id]
+	nearby_voice_player.stream = stream
 	nearby_voice_player.volume_db = _volume_for("voice") - 3.0
 	nearby_voice_player.unit_size = 3.0
 	nearby_voice_player.max_distance = 11.0
 	nearby_voice_player.global_position = actor.global_position + Vector3.UP * 1.5
 	nearby_voice_player.play()
-	return float(nearby_voice_entry.get("duration_seconds", 0.0))
+	return maxf(stream.get_length(), float(entry.get("duration_seconds", 0.0)))
 
 func set_ambient_conversation(active: bool) -> void:
 	ambient_conversation = active
@@ -623,10 +637,15 @@ func stop_nearby_speech(actor: Node3D, reset_face: bool = true) -> void:
 	if nearby_voice_actor != null and nearby_voice_actor.get_ref() == actor:
 		_stop_nearby_voice(reset_face)
 
+func stop_world_reply(owner_id: int, reset_face: bool) -> void:
+	if owner_id != 0 and nearby_reply_owner == owner_id:
+		_stop_nearby_voice(reset_face)
+
 func _stop_nearby_voice(reset_face: bool = true) -> void:
 	# A new presentation owner may already be driving the actor's mouth.
 	if reset_face and is_instance_valid(nearby_voice_face): nearby_voice_face.set_speech_amount(0.0)
 	nearby_voice_face = null
+	nearby_reply_owner = 0
 	nearby_voice_actor = null
 	nearby_voice_entry = {}
 	if is_instance_valid(nearby_voice_player):
@@ -791,8 +810,12 @@ func set_runtime_file_assets_available(available: bool) -> void:
 func play_event(event_name: String, pitch_variation: float = 0.06) -> void:
 	_play_event_internal(event_name, pitch_variation, 1.0)
 
-func _play_event_internal(event_name: String, pitch_variation: float, volume_scale: float) -> void:
-	if game_paused and event_name in WORLD_AUDIO_EVENTS:
+func play_fall_cue() -> void:
+	# The defeat screen opens after the world has stopped its transient cues.
+	_play_event_internal("hurt", 0.0, 0.78, true)
+
+func _play_event_internal(event_name: String, pitch_variation: float, volume_scale: float, menu_owned: bool = false) -> void:
+	if game_paused and not menu_owned and event_name in WORLD_AUDIO_EVENTS:
 		return
 	_prepare_event(event_name)
 	if not sounds.has(event_name) and not recorded_variants.has(event_name):
@@ -816,7 +839,7 @@ func play_event_limited(event_name: String, cooldown_seconds: float, pitch_varia
 const WychwoodSounds := preload("res://scripts/core/wychwood_sounds.gd")
 
 func play_wychwood_dialogue_knock(id: String, point: Vector3, listener: Vector3) -> void:
-	if dialogue_active and not dialogue_review_paused and id in WychwoodSounds.ROAD_KNOCKS:
+	if dialogue_active and not _voice_playback_paused() and id in WychwoodSounds.ROAD_KNOCKS:
 		play_spatial_event(id, point, listener, 24.0, 0.0, 0.0)
 		# A 3D player's playback starts on its next physics update. History can
 		# open before that first tick, while there is no playback to pause yet.
@@ -847,6 +870,27 @@ func play_spatial_event(event_name: String, source_position: Vector3, listener_p
 	_track_cue(player)
 	if event_name in ["enemy_windup", "ghoulkin_lunge", "heavy_hit", "light_hit", "shrine_bell", "wychwood_drop"] or WychwoodSounds.WINDUPS.find_key(event_name) != null or WychwoodSounds.CONTACT_STREAMS.has(event_name):
 		perception_cue.emit(source_position, minf(max_distance, 9.0), event_name in ["ghoulkin_lunge", "heavy_hit", "light_hit"] or WychwoodSounds.CONTACT_STREAMS.has(event_name))
+
+func play_cinematic_detail(stage: Node3D, event_name: String, source_position: Vector3, max_distance: float = 24.0) -> void:
+	if not is_instance_valid(stage) or not stage.is_inside_tree():
+		return
+	var stream := _event_stream(event_name)
+	if stream == null:
+		return
+	# The active camera listens from the shot. Pausing or removing the stage
+	# also pauses or stops this sound, including authored looping ambience.
+	var detail := AudioStreamPlayer3D.new()
+	detail.bus = cue_bus_name
+	detail.stream = stream
+	detail.volume_db = _volume_for(event_name)
+	detail.unit_size = 3.5
+	detail.max_db = 0.0
+	detail.max_distance = max_distance
+	detail.attenuation_filter_cutoff_hz = 20500.0
+	stage.add_child(detail)
+	detail.global_position = source_position
+	detail.finished.connect(detail.queue_free)
+	detail.play()
 
 func enemy_event_name(enemy_id: String, phase: String) -> String:
 	if WychwoodSounds.WINDUPS.has(enemy_id):
@@ -962,6 +1006,9 @@ func _prepare_event(event_name: String) -> void:
 	_prepare_recorded_event(event_name)
 
 func _event_stream(event_name: String) -> AudioStream:
+	if event_name == "mira_bowl_set_down": return preload("res://scripts/core/mira_bowl_sound.gd").on_sill()
+	if event_name == "household_pan_rehearsal": return preload("res://scripts/core/household_pan_sound.gd").rehearsal()
+	if event_name == "household_pan_strike": return preload("res://scripts/core/household_pan_sound.gd").stream()
 	event_name = str(WychwoodSounds.CONTACT_STREAMS.get(event_name, event_name))
 	_prepare_event(event_name)
 	if has_recorded_event(event_name):
@@ -1630,7 +1677,7 @@ func _volume_for(event_name: String) -> float:
 		return -21.0
 	if event_name in ["river_current", "forge_hammer", "portal_ash"]:
 		return -19.5
-	if event_name == "record_page":
+	if event_name in ["record_page", "mira_bowl_set_down"]:
 		return -21.0
 	if event_name == "shrine_bell":
 		return -18.0

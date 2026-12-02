@@ -10,6 +10,7 @@ var web_pointer_bridge = preload("res://scripts/views/web_pointer_bridge.gd").ne
 var input_touch_view = preload("res://scripts/views/input_touch_view.gd").new(self)
 var input_gamepad_view = preload("res://scripts/views/input_gamepad_view.gd").new(self)
 var input_binding_adapter_view = preload("res://scripts/views/input_binding_adapter_view.gd").new(self)
+var combat_look = preload("res://scripts/core/combat_look_input.gd").new(self)
 var input_hardware_view = preload("res://scripts/views/input_hardware_view.gd").new(self)
 const GamepadProfile = preload("res://scripts/gamepad_profile.gd")
 signal device_changed(device: String)
@@ -221,8 +222,7 @@ func set_gameplay_context() -> void:
 func set_ui_context(context: String = CONTEXT_MENU) -> void:
 	set_context(context)
 
-func get_context() -> String:
-	return input_context
+func get_context() -> String: return input_context
 
 func is_gameplay_context() -> bool:
 	return input_context == CONTEXT_GAMEPLAY
@@ -308,7 +308,7 @@ func _ensure_action_snapshot() -> void:
 		var allowed := binding_model.allows_action(action)
 		var guarded := _awaiting_release.has(action) or (_suppressed_frame == frame and not action.begins_with("ui_"))
 		var held := _physical_action_held(raw_action) and allowed and not guarded
-		var singleton_edges: bool = active_device != DEVICE_TOUCH
+		var singleton_edges: bool = active_device != DEVICE_TOUCH and not (active_device == DEVICE_GAMEPAD and action in combat_look.CYCLE_ACTIONS)
 		var pressed: bool = ((singleton_edges and Input.is_action_just_pressed(raw_action)) or now - int(_pending_pressed.get(action, -1000)) <= 500) and allowed and not guarded
 		var released: bool = ((singleton_edges and Input.is_action_just_released(raw_action)) or now - int(_pending_released.get(action, -1000)) <= 500) and allowed and not guarded
 		if _action_mode(action) == "toggle" and is_gameplay_context():
