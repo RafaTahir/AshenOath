@@ -1,6 +1,37 @@
 extends RefCounted
 
 const LENGTH := 0.76
+# Surface order belongs to the retained Kael hunting arrow GLB.
+const FLIGHTS := 2
+const FEATHER_COLORS := {
+	"standard_arrow": Color("#b9afa0"),
+	"bodkin_arrow": Color("#72808b"),
+	"ashfire_arrow": Color("#a5543e"),
+}
+static var _dyed_feathers := {}
+
+static func flight_color(family: String) -> Color:
+	return FEATHER_COLORS.get(family, FEATHER_COLORS.standard_arrow)
+
+static func shaft_mesh(root: Node3D) -> MeshInstance3D:
+	if root is MeshInstance3D:
+		return root as MeshInstance3D
+	var meshes := root.find_children("*", "MeshInstance3D", true, false)
+	return meshes[0] as MeshInstance3D if not meshes.is_empty() else null
+
+static func dye_flights(model: Node3D, family: String) -> void:
+	var shaft := shaft_mesh(model)
+	if shaft == null or shaft.mesh == null or shaft.mesh.get_surface_count() <= FLIGHTS:
+		return
+	if not _dyed_feathers.has(family):
+		var feather := shaft.mesh.surface_get_material(FLIGHTS) as StandardMaterial3D
+		if feather == null:
+			return
+		var dyed := feather.duplicate(false) as StandardMaterial3D
+		dyed.albedo_color = flight_color(family)
+		_dyed_feathers[family] = dyed
+	shaft.set_surface_override_material(FLIGHTS, _dyed_feathers[family])
+
 
 static func attach(parent: Node3D, model: Node3D, at_tip: bool = false) -> Node3D:
 	var anchor := Node3D.new()

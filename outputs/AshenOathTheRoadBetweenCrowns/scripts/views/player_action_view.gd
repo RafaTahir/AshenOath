@@ -52,6 +52,7 @@ func cancel_buffered_input(reason: String = "context") -> void:
 func bind_inventory(value: Variant, story: Node = null) -> void:
 	if story != null: preload("res://scripts/views/novel/bow_custody.gd").bind(_actor,story)
 	_actor.inventory_ref = value
+	_actor.player_equipment_view.bind_quiver_stock(value)
 	if _actor.inventory_ref != null and int(_actor.inventory_ref.items.get(_actor.selected_arrow_id, 0)) <= 0:
 		_actor._cycle_arrow_type()
 

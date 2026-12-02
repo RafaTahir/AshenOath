@@ -666,6 +666,8 @@ func _finish() -> void:
 	game.story_save_pending = true
 	game.call_deferred("_persist_story_action")
 	refresh()
+	if request.key == "boots_and_supper" and int(request.index) == 0:
+		preload("res://scripts/views/novel/rook_boot_polish.gd").present(game, request.area.get_ref())
 	if request.key == "mira_basin" and int(request.index) == 0 and is_instance_valid(game.audio):
 		var bowl := MiraWindowWash.settled_bowl(game)
 		if is_instance_valid(bowl): game.audio.play_cinematic_detail(bowl, "mira_bowl_set_down", bowl.global_position)

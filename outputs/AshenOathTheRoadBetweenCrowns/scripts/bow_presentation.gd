@@ -4,6 +4,7 @@ extends "res://scripts/character_life_modifier.gd"
 var player: CharacterBody3D
 var bow: Node3D
 var arrow: Node3D
+var _feather_family := ""
 var strings: Array[MeshInstance3D] = []
 var first_person_arms: Array[MeshInstance3D] = []
 var limbs: Array[MeshInstance3D] = []
@@ -240,6 +241,11 @@ func _process_modification() -> void:
 	for limb in limbs: limb.set_blend_shape_value(0, draw)
 	arrow_ready = aim_weight > 0.1 and release_time <= 0.0 and player.bow_has_arrow()
 	if arrow != null:
+		if arrow_ready:
+			var family := "standard_arrow" if player.is_bow_training_active() else str(player.selected_arrow_id)
+			if family != _feather_family:
+				preload("res://scripts/arrow_visual.gd").dye_flights(arrow, family)
+				_feather_family = family
 		arrow.visible = arrow_ready
 		arrow.position = local_nock
 

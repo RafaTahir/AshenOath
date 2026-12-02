@@ -1,7 +1,11 @@
 extends RefCounted
 ## player equipment view: scene-only responsibilities.
 
+const QuiverStock = preload("res://scripts/views/player_quiver_stock.gd")
+const QUIVER := "res://assets/characters/kael_field_quiver.res"
+
 var _actor: CharacterBody3D
+var _quiver_stock: QuiverStock
 
 func _init(actor: CharacterBody3D) -> void:
 	_actor = actor
@@ -77,25 +81,28 @@ func _build_bow_visual() -> void:
 		_actor.equipment_left_arm_ik = _actor._make_arm_pose_ik(skeleton, "BowEquipmentReach", &"upperarm_l", &"hand_l")
 	_actor.bow_quiver_visual = Node3D.new()
 	_actor.bow_quiver_visual.name = "KaelQuiverBackEquipment"
-	_actor.bow_quiver_visual.position = Vector3(-0.22, -0.12, 0.16) if quiver_parent != _actor.visual_root else Vector3(-0.22, 1.05, 0.28)
-	_actor.bow_quiver_visual.rotation_degrees = Vector3(12.0, 0.0, -18.0)
+	# P01 faces +Z in bind space. The spine's backward tilt and the winter coat
+	# give the leather toe more clearance than the mouth at his shoulder.
+	if quiver_parent != _actor.visual_root:
+		_actor.bow_quiver_visual.position = Vector3(-0.148, -0.06, -0.24)
+		_actor.bow_quiver_visual.rotation_degrees = Vector3(19.0, 0.0, 14.0)
+	else:
+		_actor.bow_quiver_visual.position = Vector3(-0.22, 1.05, 0.28)
+		_actor.bow_quiver_visual.rotation_degrees = Vector3(12.0, 0.0, -18.0)
 	quiver_parent.add_child(_actor.bow_quiver_visual)
-	var quiver: Variant = MeshInstance3D.new()
+	var quiver := MeshInstance3D.new()
 	quiver.name = "KaelArrowQuiver"
-	quiver.mesh = _actor.HeldPropGeometry.vessel(.08,.06,.60,.008,16)
-	quiver.material_override = _actor._mat(Color(0.12, 0.07, 0.035))
+	quiver.mesh = load(QUIVER) as Mesh
 	_actor.bow_quiver_visual.add_child(quiver)
-	var modeled_arrow: Variant = _actor._instantiate_modeled_prop(_actor.MODELED_ARROW_PATH)
+	var modeled_arrow: Node3D = _actor._instantiate_modeled_prop(_actor.MODELED_ARROW_PATH)
 	if modeled_arrow != null:
-		modeled_arrow.name = "KaelQuiverArrow"
-		modeled_arrow.scale = Vector3.ONE * 0.30
-		# Seat the point toward the closed base and expose the fletching at the
-		# open rim. Nocked/projectile orientation remains owned by ArrowVisual.
-		modeled_arrow.rotation_degrees.x = 180.0
-		modeled_arrow.position = Vector3(0.0, 0.10, 0.0)
-		_actor._prepare_modeled_prop(modeled_arrow, Color(0.58, 0.42, 0.24))
-		_actor.write_presentation_tag(modeled_arrow, "equipment_visual_source", _actor.MODELED_ARROW_PATH)
-		_actor.bow_quiver_visual.add_child(modeled_arrow)
+		_quiver_stock = QuiverStock.new()
+		_quiver_stock.name = "KaelQuiverArrow"
+		_quiver_stock.fit(modeled_arrow)
+		modeled_arrow.free()
+		_actor.write_presentation_tag(_quiver_stock, "equipment_visual_source", _actor.MODELED_ARROW_PATH)
+		_actor.bow_quiver_visual.add_child(_quiver_stock)
+		bind_quiver_stock(_actor.inventory_ref)
 	else:
 		_actor.write_presentation_tag(_actor.bow_quiver_visual, "equipment_visual_failure", _actor.MODELED_ARROW_PATH)
 		push_error("Modeled arrow source could not be loaded: %s" % _actor.MODELED_ARROW_PATH)
@@ -106,6 +113,10 @@ func _build_bow_visual() -> void:
 		var nocked_arrow: Variant = _actor._instantiate_modeled_prop(_actor.MODELED_ARROW_PATH)
 		if nocked_arrow != null: _actor._prepare_modeled_prop(nocked_arrow, Color(0.58, 0.42, 0.24))
 		_actor.bow_presentation.setup(_actor, _actor.bow_visual, modeled_bow, nocked_arrow)
+
+func bind_quiver_stock(inventory: Node) -> void:
+	if is_instance_valid(_quiver_stock):
+		_quiver_stock.observe(inventory)
 
 func _instantiate_modeled_prop(path: String) -> Node3D:
 	if path.is_empty() or not ResourceLoader.exists(path):

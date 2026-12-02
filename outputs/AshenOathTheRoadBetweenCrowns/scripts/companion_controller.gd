@@ -191,6 +191,7 @@ func _ready() -> void:
 	visual.rotation.y = PI
 	visual.scale = Vector3.ONE * 0.62
 	add_child(visual)
+	preload("res://scripts/bracken_warmstone_scales.gd").attach(visual)
 	animation_player = visual.find_child("AnimationPlayer", true, false)
 	if animation_player == null:
 		push_error("Bracken's Hearthscale animation player is unavailable")
@@ -766,6 +767,7 @@ static func apply_choice(host: Node, action: Dictionary) -> bool:
 		state.set_flag("bracken_rescued", true)
 		state.remember_companion_event("rescue", "greyfen")
 		host.quests.complete_objective(QUEST, "release_strap")
+		CompanionPose.after_release(instance_from_id(int(action.get("companion_actor_instance", 0))), host.player)
 		host.hud.toast("The strap falls away. The young Hearthscale steps clear and waits.")
 	else:
 		state.set_flag("bracken_home", "adopted" if step == "adopt" else "safe")

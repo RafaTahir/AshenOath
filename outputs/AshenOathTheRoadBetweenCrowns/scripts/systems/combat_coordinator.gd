@@ -81,6 +81,7 @@ func _on_player_arrow(request: Dictionary) -> void:
 	var arrow_targets: Array = active_enemies.duplicate()
 	arrow_targets.append_array(_civilian_contact_candidates(origin, float(request.get("range",24.0)) + 2.0))
 	combat_vfx_coordinator.launch_arrow(zone_root, origin, direction, float(request.get("range", 24.0)), arrow_targets, combat, arrow_exclusions, {
+		"arrow_id": arrow_id,
 		"width": float(request.get("width", 0.34)),
 		"damage": damage,
 		"velocity": preload("res://scripts/arrow_flight.gd").speed(effect, float(request.get("draw_ratio", 0.0))),

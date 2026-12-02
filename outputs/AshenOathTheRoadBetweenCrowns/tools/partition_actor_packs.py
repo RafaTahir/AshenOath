@@ -97,11 +97,21 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     # The knight equips the scythe and its sword-free body after its actor pack mounts.
     for name in ("grave_tithe_scythe.scn", "gravebound_reaped_armour.res"):
         resources.setdefault("res://assets/characters/" + name, set()).add("actor_m04")
+    # The companion and enemy share a pack, while only the companion binds this material.
+    resources.setdefault("res://assets/companions/bracken_warmstone_scales.res", set()).add("actor_m13")
+    resources.setdefault("res://assets/characters/kael_field_quiver.res", set()).add("actor_p01")
+    resources.setdefault("res://assets/characters/rook_boot_polish.tres", set()).add("actor_c02")
     # These garments are fitted to their named actors after the prepared body loads.
     for owner, path in (
+        ("actor_p01", "res://assets_external/characters_prepared/opening/kael_hunter_cuff.res"),
         ("actor_c01", "res://assets_external/characters_prepared/opening/anwen_shawl_mend.res"),
         ("actor_c02", "res://assets/characters/rook_cart_coat.res"),
         ("actor_c03", "res://assets/characters/mira_stillroom_apron.res"),
+        ("actor_c04", "res://assets_external/characters_prepared/opening/tor_forge_apron.res"),
+        ("actor_c05", "res://assets_external/characters_prepared/opening/elna_linen_band.res"),
+        ("actor_c06", "res://assets/characters/toma_field_complexion.res"),
+        ("actor_c07", "res://assets_external/characters_prepared/characters/senn_cut_oath_ribbon.res"),
+        ("actor_c11", "res://assets/characters/nessa_flour_canvas.res"),
     ):
         resources.setdefault(path, set()).add(owner)
     for owner, wardrobe, motion in (

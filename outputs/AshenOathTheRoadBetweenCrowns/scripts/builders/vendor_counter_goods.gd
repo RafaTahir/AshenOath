@@ -28,9 +28,7 @@ func show_supply(entry: Dictionary) -> void:
 func _make_goods() -> void:
 	if item_id.ends_with("_arrow"):
 		_batch(Craft.box(Vector3(0.010, 0.010, 0.31)), Color("#765635"), ARROWS, Vector3(0, 0.009, 0))
-		var flight := Color("#b9afa0")
-		if item_id == "bodkin_arrow": flight = Color("#72808b")
-		if item_id == "ashfire_arrow": flight = Color("#a5543e")
+		var flight := preload("res://scripts/arrow_visual.gd").flight_color(item_id)
 		_batch(Craft.box(Vector3(0.022, 0.018, 0.045)), flight, ARROWS, Vector3(0, 0.012, 0.12))
 	elif item_id == "travel_bread":
 		var bread := SphereMesh.new()

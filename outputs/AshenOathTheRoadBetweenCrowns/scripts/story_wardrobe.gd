@@ -5,8 +5,20 @@ const CastProfile = preload("res://scripts/story_cast_profile.gd")
 static func attach(owner: Node3D, role: String, seed: String = "") -> void:
 	var profile := CastProfile.get_profile(role, seed)
 	match role:
+		"player_kael":
+			preload("res://scripts/views/kael_hunter_cuff.gd").attach(owner)
 		"anwen", "anwen_campaign", "sister_anwen", "sister_anwen_human":
 			preload("res://scripts/views/anwen_shawl_mend.gd").attach(owner)
+		"tor", "blacksmith_tor", "blacksmith_tor_human", "tor_campaign":
+			preload("res://scripts/views/tor_forge_apron.gd").attach(owner)
+		"toma", "farmer_toma":
+			preload("res://scripts/views/toma_field_complexion.gd").attach(owner)
+		"senn", "captain_senn":
+			preload("res://scripts/views/senn_cut_oath_ribbon.gd").attach(owner)
+		"elna", "widow_elna":
+			preload("res://scripts/views/elna_linen_band.gd").attach(owner)
+		"nessa", "saga_nessa":
+			preload("res://scripts/nessa_flour_canvas.gd").attach(owner)
 		"rook", "rook_campaign", "rook_human", "rook_smuggler":
 			preload("res://scripts/rook_cart_coat.gd").attach(owner)
 		"mira", "mira_fen", "mira_campaign", "mira_human", "mira_herbalist":
