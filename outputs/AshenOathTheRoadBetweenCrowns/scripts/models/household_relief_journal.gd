@@ -31,7 +31,7 @@ static func records(state) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if state == null: return result
 	var shares := Relief.describe(state)
-	var guards := state.get_flag("senn_guards_stood_down", false) == true
+	var guards: bool = state.get_flag("senn_guards_stood_down", false) == true
 	var basis := str(state.get_flag("senn_stand_down_basis", "")) if guards else ""
 	if int(shares.delivered) > 0:
 		var rows := PackedStringArray()
