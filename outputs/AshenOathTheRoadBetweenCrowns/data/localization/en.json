@@ -5032,6 +5032,216 @@
       "speaker": "",
       "context": "decision_contexts.contexts.main_teeth_in_rain:bog_core_choice"
     },
+    "decision_contexts.contexts.novel:elna_paragraph:0.options.0.commitment": {
+      "source": "Accept Elna’s paragraph about Harl at the gate. His letter stays with her.",
+      "text": "Accept Elna’s paragraph about Harl at the gate. His letter stays with her.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:elna_paragraph:0.options.0"
+    },
+    "decision_contexts.contexts.novel:elna_paragraph:0.options.1.commitment": {
+      "source": "Leave both pages in Elna’s hands. You take no copy of the paragraph.",
+      "text": "Leave both pages in Elna’s hands. You take no copy of the paragraph.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:elna_paragraph:0.options.1"
+    },
+    "decision_contexts.contexts.novel:elna_paragraph:0.title": {
+      "source": "Elna’s two pages",
+      "text": "Elna’s two pages",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:elna_paragraph:0"
+    },
+    "decision_contexts.contexts.novel:first_night:1.options.0.commitment": {
+      "source": "Stretch the patched sailcloth over the leaking roof.",
+      "text": "Stretch the patched sailcloth over the leaking roof.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:first_night:1.options.0"
+    },
+    "decision_contexts.contexts.novel:first_night:1.options.0.cost": {
+      "source": "The sleepers will rely on the borrowed screen for privacy.",
+      "text": "The sleepers will rely on the borrowed screen for privacy.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:first_night:1.options.0"
+    },
+    "decision_contexts.contexts.novel:first_night:1.options.1.commitment": {
+      "source": "Hang the sailcloth between the beds.",
+      "text": "Hang the sailcloth between the beds.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:first_night:1.options.1"
+    },
+    "decision_contexts.contexts.novel:first_night:1.options.1.cost": {
+      "source": "The roof will still leak. The records need the dry washroom.",
+      "text": "The roof will still leak. The records need the dry washroom.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:first_night:1.options.1"
+    },
+    "decision_contexts.contexts.novel:first_night:1.title": {
+      "source": "One length of sailcloth",
+      "text": "One length of sailcloth",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:first_night:1"
+    },
+    "decision_contexts.contexts.novel:freight_sill:1.options.0.commitment": {
+      "source": "Steady the medicine chest on the sill.",
+      "text": "Steady the medicine chest on the sill.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:freight_sill:1.options.0"
+    },
+    "decision_contexts.contexts.novel:freight_sill:1.options.0.cost": {
+      "source": "The tool chest will go into the water.",
+      "text": "The tool chest will go into the water.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:freight_sill:1.options.0"
+    },
+    "decision_contexts.contexts.novel:freight_sill:1.options.1.commitment": {
+      "source": "Steady the tool chest on the sill.",
+      "text": "Steady the tool chest on the sill.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:freight_sill:1.options.1"
+    },
+    "decision_contexts.contexts.novel:freight_sill:1.options.1.cost": {
+      "source": "The medicine chest will go into the water.",
+      "text": "The medicine chest will go into the water.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:freight_sill:1.options.1"
+    },
+    "decision_contexts.contexts.novel:freight_sill:1.title": {
+      "source": "One chest on the sill",
+      "text": "One chest on the sill",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:freight_sill:1"
+    },
+    "decision_contexts.contexts.novel:loaned_bell:0.options.0.commitment": {
+      "source": "Carry Harl’s bell with you to examine the marks.",
+      "text": "Carry Harl’s bell with you to examine the marks.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:loaned_bell:0.options.0"
+    },
+    "decision_contexts.contexts.novel:loaned_bell:0.options.0.cost": {
+      "source": "You owe Elna this same bell back.",
+      "text": "You owe Elna this same bell back.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:loaned_bell:0.options.0"
+    },
+    "decision_contexts.contexts.novel:loaned_bell:0.options.1.commitment": {
+      "source": "Leave Harl’s bell in Elna’s hands.",
+      "text": "Leave Harl’s bell in Elna’s hands.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:loaned_bell:0.options.1"
+    },
+    "decision_contexts.contexts.novel:loaned_bell:0.options.1.cost": {
+      "source": "You’ll examine the marks without the bell to compare them against.",
+      "text": "You’ll examine the marks without the bell to compare them against.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:loaned_bell:0.options.1"
+    },
+    "decision_contexts.contexts.novel:loaned_bell:0.title": {
+      "source": "Harl’s cart bell",
+      "text": "Harl’s cart bell",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:loaned_bell:0"
+    },
+    "decision_contexts.contexts.novel:omitted_return:1.options.0.commitment": {
+      "source": "Add that you chose to stay away after the retreat.",
+      "text": "Add that you chose to stay away after the retreat.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:omitted_return:1.options.0"
+    },
+    "decision_contexts.contexts.novel:omitted_return:1.options.0.cost": {
+      "source": "Your name goes on the correction.",
+      "text": "Your name goes on the correction.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:omitted_return:1.options.0"
+    },
+    "decision_contexts.contexts.novel:omitted_return:1.options.1.commitment": {
+      "source": "Write down your decision to stay away for the relief crew.",
+      "text": "Write down your decision to stay away for the relief crew.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:omitted_return:1.options.1"
+    },
+    "decision_contexts.contexts.novel:omitted_return:1.options.1.cost": {
+      "source": "The exact wording stays in the crew’s sealed account.",
+      "text": "The exact wording stays in the crew’s sealed account.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:omitted_return:1.options.1"
+    },
+    "decision_contexts.contexts.novel:omitted_return:1.options.2.commitment": {
+      "source": "Leave your correction sheet blank for now.",
+      "text": "Leave your correction sheet blank for now.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:omitted_return:1.options.2"
+    },
+    "decision_contexts.contexts.novel:omitted_return:1.title": {
+      "source": "Kael’s correction",
+      "text": "Kael’s correction",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:omitted_return:1"
+    },
+    "decision_contexts.contexts.novel:receipt_without_a_name:1.options.0.commitment": {
+      "source": "Record how much grain the family receives. Leave the statement column blank.",
+      "text": "Record how much grain the family receives. Leave the statement column blank.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:receipt_without_a_name:1.options.0"
+    },
+    "decision_contexts.contexts.novel:receipt_without_a_name:1.options.1.commitment": {
+      "source": "Offer the woman a separate sheet. She can take the grain whether she writes on it or leaves it blank.",
+      "text": "Offer the woman a separate sheet. She can take the grain whether she writes on it or leaves it blank.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:receipt_without_a_name:1.options.1"
+    },
+    "decision_contexts.contexts.novel:receipt_without_a_name:1.title": {
+      "source": "The grain receipt",
+      "text": "The grain receipt",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:receipt_without_a_name:1"
+    },
+    "decision_contexts.contexts.novel:twenty_nine:0.options.0.commitment": {
+      "source": "Offer Nera a closed sleeve. She decides whether to put her account inside.",
+      "text": "Offer Nera a closed sleeve. She decides whether to put her account inside.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:twenty_nine:0.options.0"
+    },
+    "decision_contexts.contexts.novel:twenty_nine:0.options.0.cost": {
+      "source": "Offering the sleeve gives you no permission to share her words.",
+      "text": "Offering the sleeve gives you no permission to share her words.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:twenty_nine:0.options.0"
+    },
+    "decision_contexts.contexts.novel:twenty_nine:0.options.1.commitment": {
+      "source": "Set the pen down and hear Nera out. You’ll leave no written copy.",
+      "text": "Set the pen down and hear Nera out. You’ll leave no written copy.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:twenty_nine:0.options.1"
+    },
+    "decision_contexts.contexts.novel:twenty_nine:0.title": {
+      "source": "Nera’s own account",
+      "text": "Nera’s own account",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:twenty_nine:0"
+    },
+    "decision_contexts.contexts.novel:weather_paragraph:1.options.0.commitment": {
+      "source": "Keep the rain in the copy. Mark which details Senn saw for himself.",
+      "text": "Keep the rain in the copy. Mark which details Senn saw for himself.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:weather_paragraph:1.options.0"
+    },
+    "decision_contexts.contexts.novel:weather_paragraph:1.options.1.commitment": {
+      "source": "Keep Senn’s signed account under seal.",
+      "text": "Keep Senn’s signed account under seal.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:weather_paragraph:1.options.1"
+    },
+    "decision_contexts.contexts.novel:weather_paragraph:1.options.1.cost": {
+      "source": "His account will be closed to public reading.",
+      "text": "His account will be closed to public reading.",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:weather_paragraph:1.options.1"
+    },
+    "decision_contexts.contexts.novel:weather_paragraph:1.title": {
+      "source": "Senn’s account",
+      "text": "Senn’s account",
+      "speaker": "",
+      "context": "decision_contexts.contexts.novel:weather_paragraph:1"
+    },
     "decision_contexts.contexts.side_bitter_roots:mira_choice.title": {
       "source": "A treatment people can choose",
       "text": "A treatment people can choose",
@@ -10402,6 +10612,252 @@
       "speaker": "",
       "context": "journal_evidence_details.details.mill_worker_account"
     },
+    "journal_evidence_details.details.nera_released_dates.sections.custody.body": {
+      "source": "Nera released these dates. She took the page with her family’s story back.",
+      "text": "Nera released these dates. She took the page with her family’s story back.",
+      "speaker": "",
+      "context": "journal_evidence_details.details.nera_released_dates.sections.custody"
+    },
+    "journal_evidence_details.details.nera_released_dates.sections.custody.title": {
+      "source": "In Kael’s keeping",
+      "text": "In Kael’s keeping",
+      "speaker": "",
+      "context": "journal_evidence_details.details.nera_released_dates.sections.custody"
+    },
+    "journal_evidence_details.details.nera_released_dates.sections.dates.body": {
+      "source": "The first death came before dawn on the fourth day. The second came two days later.",
+      "text": "The first death came before dawn on the fourth day. The second came two days later.",
+      "speaker": "",
+      "context": "journal_evidence_details.details.nera_released_dates.sections.dates"
+    },
+    "journal_evidence_details.details.nera_released_dates.sections.dates.title": {
+      "source": "The two dates",
+      "text": "The two dates",
+      "speaker": "",
+      "context": "journal_evidence_details.details.nera_released_dates.sections.dates"
+    },
+    "journal_evidence_details.details.nera_released_dates.source": {
+      "source": "Nera’s account at Hearthward",
+      "text": "Nera’s account at Hearthward",
+      "speaker": "",
+      "context": "journal_evidence_details.details.nera_released_dates"
+    },
+    "journal_evidence_details.details.novel_duplicate_refusal.sections.earlier.body": {
+      "source": "Kael had already seen this book under the coin tray when Merrow opened the box for the weekly count.",
+      "text": "Kael had already seen this book under the coin tray when Merrow opened the box for the weekly count.",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_duplicate_refusal.sections.earlier"
+    },
+    "journal_evidence_details.details.novel_duplicate_refusal.sections.earlier.title": {
+      "source": "At the earlier count",
+      "text": "At the earlier count",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_duplicate_refusal.sections.earlier"
+    },
+    "journal_evidence_details.details.novel_duplicate_refusal.sections.hinge.body": {
+      "source": "The clerk’s key opened the outer lock. The inner lock held as the old hinge gave way.",
+      "text": "The clerk’s key opened the outer lock. The inner lock held as the old hinge gave way.",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_duplicate_refusal.sections.hinge"
+    },
+    "journal_evidence_details.details.novel_duplicate_refusal.sections.hinge.title": {
+      "source": "The old chopping bench",
+      "text": "The old chopping bench",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_duplicate_refusal.sections.hinge"
+    },
+    "journal_evidence_details.details.novel_duplicate_refusal.source": {
+      "source": "The faded volume from the north kitchen",
+      "text": "The faded volume from the north kitchen",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_duplicate_refusal"
+    },
+    "journal_evidence_details.details.novel_halvern_limit.sections.copy.body": {
+      "source": "The copy covers the promise of sanctuary, the closure and Halvern’s refusal. Kael set the newer instruction aside before wrapping this account.",
+      "text": "The copy covers the promise of sanctuary, the closure and Halvern’s refusal. Kael set the newer instruction aside before wrapping this account.",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_halvern_limit.sections.copy"
+    },
+    "journal_evidence_details.details.novel_halvern_limit.sections.copy.title": {
+      "source": "Inside the wrapper",
+      "text": "Inside the wrapper",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_halvern_limit.sections.copy"
+    },
+    "journal_evidence_details.details.novel_halvern_limit.source": {
+      "source": "Kael’s wrapped copy of the gate account",
+      "text": "Kael’s wrapped copy of the gate account",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_halvern_limit"
+    },
+    "journal_evidence_details.details.novel_halvern_limit.title": {
+      "source": "Where the gate account ends",
+      "text": "Where the gate account ends",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_halvern_limit"
+    },
+    "journal_evidence_details.details.novel_helm_star.sections.rim.body": {
+      "source": "Kael sketched the dented rim where the helm lay. The star has five uneven arms.",
+      "text": "Kael sketched the dented rim where the helm lay. The star has five uneven arms.",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_helm_star.sections.rim"
+    },
+    "journal_evidence_details.details.novel_helm_star.sections.rim.title": {
+      "source": "At the bracket",
+      "text": "At the bracket",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_helm_star.sections.rim"
+    },
+    "journal_evidence_details.details.novel_helm_star.source": {
+      "source": "Kael’s sketch at the lamp bracket",
+      "text": "Kael’s sketch at the lamp bracket",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_helm_star"
+    },
+    "journal_evidence_details.details.novel_helm_star.title": {
+      "source": "Star cut into the rim",
+      "text": "Star cut into the rim",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_helm_star"
+    },
+    "journal_evidence_details.details.novel_merrow_warrant.sections.paper.body": {
+      "source": "Kael also kept the office counterpart. The empty field can still be read above the signature.",
+      "text": "Kael also kept the office counterpart. The empty field can still be read above the signature.",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_merrow_warrant.sections.paper"
+    },
+    "journal_evidence_details.details.novel_merrow_warrant.sections.paper.title": {
+      "source": "In Kael’s keeping",
+      "text": "In Kael’s keeping",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_merrow_warrant.sections.paper"
+    },
+    "journal_evidence_details.details.novel_merrow_warrant.sections.signature.body": {
+      "source": "Merrow acknowledged signing the inspection and leaving the space for expected persons blank. He asked Kael to keep that space visible in the copy.",
+      "text": "Merrow acknowledged signing the inspection and leaving the space for expected persons blank. He asked Kael to keep that space visible in the copy.",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_merrow_warrant.sections.signature"
+    },
+    "journal_evidence_details.details.novel_merrow_warrant.sections.signature.title": {
+      "source": "The empty space",
+      "text": "The empty space",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_merrow_warrant.sections.signature"
+    },
+    "journal_evidence_details.details.novel_merrow_warrant.source": {
+      "source": "Merrow’s account of his signature",
+      "text": "Merrow’s account of his signature",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_merrow_warrant"
+    },
+    "journal_evidence_details.details.novel_refusal_glimpse.sections.later.body": {
+      "source": "Kael later saw the dates and amounts alongside an entry in Merrow’s hand about refusing assent.",
+      "text": "Kael later saw the dates and amounts alongside an entry in Merrow’s hand about refusing assent.",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_refusal_glimpse.sections.later"
+    },
+    "journal_evidence_details.details.novel_refusal_glimpse.sections.later.title": {
+      "source": "On the later reading",
+      "text": "On the later reading",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_refusal_glimpse.sections.later"
+    },
+    "journal_evidence_details.details.novel_refusal_glimpse.sections.tray.body": {
+      "source": "Merrow lifted the lid. The last column gave reasons a household had gone short. Kael left the duplicate with him.",
+      "text": "Merrow lifted the lid. The last column gave reasons a household had gone short. Kael left the duplicate with him.",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_refusal_glimpse.sections.tray"
+    },
+    "journal_evidence_details.details.novel_refusal_glimpse.sections.tray.title": {
+      "source": "Beneath the coins",
+      "text": "Beneath the coins",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_refusal_glimpse.sections.tray"
+    },
+    "journal_evidence_details.details.novel_refusal_glimpse.source": {
+      "source": "Kael at the weekly cash count",
+      "text": "Kael at the weekly cash count",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_refusal_glimpse"
+    },
+    "journal_evidence_details.details.novel_seven_out.sections.bench.body": {
+      "source": "Six workers took the cup. The seventh held a strip of cloth against someone’s head.",
+      "text": "Six workers took the cup. The seventh held a strip of cloth against someone’s head.",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_seven_out.sections.bench"
+    },
+    "journal_evidence_details.details.novel_seven_out.sections.bench.title": {
+      "source": "The drinking cup",
+      "text": "The drinking cup",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_seven_out.sections.bench"
+    },
+    "journal_evidence_details.details.novel_seven_out.sections.due.body": {
+      "source": "At the time of the count, wages were still owed to all seven workers.",
+      "text": "At the time of the count, wages were still owed to all seven workers.",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_seven_out.sections.due"
+    },
+    "journal_evidence_details.details.novel_seven_out.sections.due.title": {
+      "source": "The wage marks",
+      "text": "The wage marks",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_seven_out.sections.due"
+    },
+    "journal_evidence_details.details.novel_seven_out.source": {
+      "source": "Kael at the south-yard wage table",
+      "text": "Kael at the south-yard wage table",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_seven_out"
+    },
+    "journal_evidence_details.details.novel_seven_out.title": {
+      "source": "Seven out of the gallery",
+      "text": "Seven out of the gallery",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_seven_out"
+    },
+    "journal_evidence_details.details.novel_suppression.source": {
+      "source": "The instruction in red office thread and the old closure order",
+      "text": "The instruction in red office thread and the old closure order",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_suppression"
+    },
+    "journal_evidence_details.details.novel_suppression.title": {
+      "source": "The dated instruction",
+      "text": "The dated instruction",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_suppression"
+    },
+    "journal_evidence_details.details.novel_warrant_counterpart.sections.blank.body": {
+      "source": "The order gives a time and a place for inspection. The space for expected persons is empty.",
+      "text": "The order gives a time and a place for inspection. The space for expected persons is empty.",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_warrant_counterpart.sections.blank"
+    },
+    "journal_evidence_details.details.novel_warrant_counterpart.sections.blank.title": {
+      "source": "Above the signature",
+      "text": "Above the signature",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_warrant_counterpart.sections.blank"
+    },
+    "journal_evidence_details.details.novel_warrant_counterpart.sections.delay.body": {
+      "source": "Merrow told Rook there might be a delay. He told Kael he knew the load could be seized.",
+      "text": "Merrow told Rook there might be a delay. He told Kael he knew the load could be seized.",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_warrant_counterpart.sections.delay"
+    },
+    "journal_evidence_details.details.novel_warrant_counterpart.sections.delay.title": {
+      "source": "What Rook was told",
+      "text": "What Rook was told",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_warrant_counterpart.sections.delay"
+    },
+    "journal_evidence_details.details.novel_warrant_counterpart.source": {
+      "source": "The folded office copy Kael kept",
+      "text": "The folded office copy Kael kept",
+      "speaker": "",
+      "context": "journal_evidence_details.details.novel_warrant_counterpart"
+    },
     "journal_evidence_details.details.oren.sections.limits.body": {
       "source": "The token cannot supply the whole account of Oren's death. It also cannot, by itself, give a name to another unnamed burial.",
       "text": "The token cannot supply the whole account of Oren's death. It also cannot, by itself, give a name to another unnamed burial.",
@@ -11285,8 +11741,8 @@
       "context": "journal_work.work.opening_coat"
     },
     "journal_work.work.opening_coat.stages.0.body": {
-      "source": "Kael folded Oren's coat beneath the shelf. The child mended its torn cuff himself after Anwen threaded the needle. The coat remains on her bench, waiting for him.",
-      "text": "Kael folded Oren's coat beneath the shelf. The child mended its torn cuff himself after Anwen threaded the needle. The coat remains on her bench, waiting for him.",
+      "source": "Kael folded Oren’s coat beneath the shelf. Anwen threaded the needle. Oren sewed the three crooked red stitches in the cuff himself.",
+      "text": "Kael folded Oren’s coat beneath the shelf. Anwen threaded the needle. Oren sewed the three crooked red stitches in the cuff himself.",
       "speaker": "",
       "context": "journal_work.work.opening_coat.stages.0"
     },
@@ -11309,10 +11765,16 @@
       "context": "journal_work.work.opening_water.stages.0"
     },
     "journal_work.work.opening_water.stages.1.body": {
-      "source": "Leave the cup on the linen-covered tray beside Anwen's privacy screen in Greyfen.",
-      "text": "Leave the cup on the linen-covered tray beside Anwen's privacy screen in Greyfen.",
+      "source": "Kael returned the cup to the linen-covered tray at Greyfen’s north shrine.",
+      "text": "Kael returned the cup to the linen-covered tray at Greyfen’s north shrine.",
       "speaker": "",
       "context": "journal_work.work.opening_water.stages.1"
+    },
+    "journal_work.work.opening_water.stages.2.body": {
+      "source": "The cup goes on the linen-covered tray at Greyfen’s north shrine.",
+      "text": "The cup goes on the linen-covered tray at Greyfen’s north shrine.",
+      "speaker": "",
+      "context": "journal_work.work.opening_water.stages.2"
     },
     "journal_work.work.opening_water.title": {
       "source": "A cup within reach",
@@ -13317,6 +13779,24 @@
       "text": "The workers at the Old Mill",
       "speaker": "",
       "context": "story_campaign.evidence.mill_worker_account"
+    },
+    "story_campaign.evidence.nera_released_dates.source": {
+      "source": "Nera’s account at Hearthward",
+      "text": "Nera’s account at Hearthward",
+      "speaker": "",
+      "context": "story_campaign.evidence.nera_released_dates"
+    },
+    "story_campaign.evidence.nera_released_dates.text": {
+      "source": "The first death came before dawn on the fourth day. The second came two days later.",
+      "text": "The first death came before dawn on the fourth day. The second came two days later.",
+      "speaker": "",
+      "context": "story_campaign.evidence.nera_released_dates"
+    },
+    "story_campaign.evidence.nera_released_dates.title": {
+      "source": "The dates Nera released",
+      "text": "The dates Nera released",
+      "speaker": "",
+      "context": "story_campaign.evidence.nera_released_dates"
     },
     "story_campaign.evidence.oren.source": {
       "source": "Child's token",
