@@ -2548,6 +2548,48 @@
       "speaker": "Edric",
       "context": "conversation_topics.topics.edric_seal_in_hand.variants.exposed.lines.3"
     },
+    "conversation_topics.topics.elna_harls_boot_laces.lines.0.text": {
+      "source": "I saw the boot laces on Harl’s stone.",
+      "text": "I saw the boot laces on Harl’s stone.",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.elna_harls_boot_laces.lines.0"
+    },
+    "conversation_topics.topics.elna_harls_boot_laces.lines.1.text": {
+      "source": "He used to put my shoes by the hearth before I got up. Burned right through the left heel once.",
+      "text": "He used to put my shoes by the hearth before I got up. Burned right through the left heel once.",
+      "speaker": "Elna",
+      "context": "conversation_topics.topics.elna_harls_boot_laces.lines.1"
+    },
+    "conversation_topics.topics.elna_harls_boot_laces.lines.2.text": {
+      "source": "Just the left?",
+      "text": "Just the left?",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.elna_harls_boot_laces.lines.2"
+    },
+    "conversation_topics.topics.elna_harls_boot_laces.lines.3.text": {
+      "source": "He spent a week telling me my feet were different temperatures. That’s the first thing I think of when somebody asks about him.",
+      "text": "He spent a week telling me my feet were different temperatures. That’s the first thing I think of when somebody asks about him.",
+      "speaker": "Elna",
+      "context": "conversation_topics.topics.elna_harls_boot_laces.lines.3"
+    },
+    "conversation_topics.topics.elna_harls_boot_laces.name": {
+      "source": "Elna",
+      "text": "Elna",
+      "speaker": "",
+      "context": "conversation_topics.topics.elna_harls_boot_laces"
+    },
+    "conversation_topics.topics.elna_harls_boot_laces.summary": {
+      "source": "Ask Elna about the pair of boot laces on the stone.",
+      "text": "Ask Elna about the pair of boot laces on the stone.",
+      "speaker": "",
+      "context": "conversation_topics.topics.elna_harls_boot_laces"
+    },
+    "conversation_topics.topics.elna_harls_boot_laces.title": {
+      "source": "The laces on Harl’s grave",
+      "text": "The laces on Harl’s grave",
+      "speaker": "",
+      "context": "conversation_topics.topics.elna_harls_boot_laces"
+    },
     "conversation_topics.topics.halvern_preserved_words.lines.0.text": {
       "source": "The sanctuary order is copied. You don't have to give it again.",
       "text": "The sanctuary order is copied. You don't have to give it again.",
@@ -4023,6 +4065,48 @@
       "text": "What Bram charged",
       "speaker": "",
       "context": "conversation_topics.topics.rook_bram_axle"
+    },
+    "conversation_topics.topics.rook_brams_mare.lines.0.text": {
+      "source": "You found Bram’s mare on the road?",
+      "text": "You found Bram’s mare on the road?",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.rook_brams_mare.lines.0"
+    },
+    "conversation_topics.topics.rook_brams_mare.lines.1.text": {
+      "source": "Tor had her by the head. She’d go south with us. Try to turn her north, she planted all four feet.",
+      "text": "Tor had her by the head. She’d go south with us. Try to turn her north, she planted all four feet.",
+      "speaker": "Rook",
+      "context": "conversation_topics.topics.rook_brams_mare.lines.1"
+    },
+    "conversation_topics.topics.rook_brams_mare.lines.2.text": {
+      "source": "Where is she now?",
+      "text": "Where is she now?",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.rook_brams_mare.lines.2"
+    },
+    "conversation_topics.topics.rook_brams_mare.lines.3.text": {
+      "source": "Toma’s fold, up by the north fence. Bram swore she was his father’s mare before she was his. By his reckoning she’s older than the gate.",
+      "text": "Toma’s fold, up by the north fence. Bram swore she was his father’s mare before she was his. By his reckoning she’s older than the gate.",
+      "speaker": "Rook",
+      "context": "conversation_topics.topics.rook_brams_mare.lines.3"
+    },
+    "conversation_topics.topics.rook_brams_mare.name": {
+      "source": "Rook",
+      "text": "Rook",
+      "speaker": "",
+      "context": "conversation_topics.topics.rook_brams_mare"
+    },
+    "conversation_topics.topics.rook_brams_mare.summary": {
+      "source": "Ask Rook where he and Tor took the cart mare.",
+      "text": "Ask Rook where he and Tor took the cart mare.",
+      "speaker": "",
+      "context": "conversation_topics.topics.rook_brams_mare"
+    },
+    "conversation_topics.topics.rook_brams_mare.title": {
+      "source": "Where is Bram’s mare?",
+      "text": "Where is Bram’s mare?",
+      "speaker": "",
+      "context": "conversation_topics.topics.rook_brams_mare"
     },
     "conversation_topics.topics.rook_road_questions.name": {
       "source": "Rook",
