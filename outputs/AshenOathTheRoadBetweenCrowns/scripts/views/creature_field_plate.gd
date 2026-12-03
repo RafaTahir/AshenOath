@@ -13,6 +13,10 @@ const PLATES := {
 		"path":"res://assets/characters/wychwood_hunters/stalker_foreleg_study.png",
 		"description":"Two graphite studies of the Wychwood Stalker. Its relaxed outline stands beside Bram’s wheel. The larger drawing follows the raised plates of its right shoulder down to a backward-bent wrist and long hanging fingers.",
 	},
+	"raider_bound_foot": {
+		"path":"res://assets/characters/wychwood_hunters/raider_bound_foot_study.png",
+		"description":"A graphite drawing of the Wychwood Raider turned aside, with freight boards strapped across its chest and face. A larger view shows two ochre hide strips winding around its left ankle and a third crossing the instep.",
+	},
 	"fallen_fork": {
 		"path":"res://assets/characters/bog_wretch/fallen_fork_study.png",
 		"description":"An olive-green impression of the Bog Wretch’s fallen weed and the silt beneath it. A larger study to the right shows the fork splitting into two unequal ends.",

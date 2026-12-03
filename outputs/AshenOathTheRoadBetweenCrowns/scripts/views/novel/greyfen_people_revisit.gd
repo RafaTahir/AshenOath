@@ -2,11 +2,12 @@ extends "res://scripts/views/novel/broken_cart_inspection.gd"
 
 ## Journal inspections already handle touch, controller focus and the paused HUD.
 ## These pages reuse the performed world scenes and the same actor poses.
+const Release = preload("res://scripts/views/novel/tor_lets_go_of_the_chain.gd")
 const Smith = preload("res://scripts/views/novel/tor_feeds_the_chain.gd")
 const Passenger = preload("res://scripts/views/novel/passenger_keeps_his_pot.gd")
 const Ground = preload("res://scripts/world_material_library.gd")
 const MOMENTS := {
-	"chain_wedge":{"title":"Tor at the yew", "button":"Revisit Tor at the yew", "source":Smith, "next":["Watch his hands"]},
+	"chain_wedge":{"title":"Tor at the yew", "button":"Revisit Tor at the yew", "source":Smith, "next":["Watch his hands", "After the last stroke"]},
 	"blanket_count":{"title":"The man with the pot", "button":"Revisit the man with the pot", "source":Passenger, "next":["Look at his hands", "Look up at him"]}
 }
 const READER := "GreyfenPeopleRevisit"
@@ -37,7 +38,9 @@ static func from_journal(game: Node, button: Button, id: String) -> void:
 	reader._router = game.input_router
 	reader._return_focus = button
 	reader._clue = id
-	reader.shots = entry.shots
+	reader.shots = entry.shots.duplicate()
+	if id == "chain_wedge" and Release.earned(game.story_state):
+		reader.shots.append_array(Release.passage().get("shots", []))
 	game.hud.add_child(reader)
 	reader._open()
 	button.tree_exiting.connect(reader._close,CONNECT_ONE_SHOT)
@@ -91,6 +94,15 @@ func _build_stage() -> void:
 	_viewport.audio_listener_enable_3d = true
 	is_still = bool(_setting("reduced_motion",false))
 
+func _advance() -> void:
+	# These independent native scenes do not have the Broken Cart knife stage.
+	if _closed or not _advance_button.visible or _step + 1 >= shots.size(): return
+	_step += 1
+	_show_step()
+
+func _after_stroke() -> bool:
+	return _clue == "chain_wedge" and _step == 2
+
 func _show_step() -> void:
 	var info: Dictionary = MOMENTS[_clue]
 	var shot: Dictionary = shots[_step]
@@ -101,17 +113,20 @@ func _show_step() -> void:
 	_return_button.text = "Back to the journal"
 	(_advance_button if _advance_button.visible else _return_button).grab_focus()
 	# A still reader keeps the same held pose and framing as captions advance.
-	if is_still and is_instance_valid(scene): return
+	if is_still and is_instance_valid(scene) and not _after_stroke(): return
 	if is_instance_valid(scene):
 		_viewport.remove_child(scene)
 		scene.queue_free()
-	var packed := load(Smith.SCENE if _clue == "chain_wedge" else Passenger.SCENE) as PackedScene
+	var path: String = Smith.SCENE if _clue == "chain_wedge" else Passenger.SCENE
+	if _after_stroke(): path = Release.SCENE
+	var packed := load(path) as PackedScene
 	if packed == null:
 		_close()
 		return
 	scene = packed.instantiate() as Node3D
 	_viewport.add_child(scene)
-	if _clue == "chain_wedge": scene.call("show_action",_step,is_still,host.audio)
+	if _after_stroke(): scene.show_release(is_still)
+	elif _clue == "chain_wedge": scene.call("show_action",_step,is_still,host.audio)
 	else: scene.call("show_action",_step,is_still)
 	_frame()
 	draw_remaining = 0. if is_still else float(shot.seconds)+.15
@@ -119,13 +134,13 @@ func _show_step() -> void:
 
 func _frame() -> void:
 	if not is_instance_valid(scene): return
-	var shot: Dictionary = shots[0 if is_still else _step]
+	var shot: Dictionary = shots[0 if is_still and not _after_stroke() else _step]
 	var focus := scene.find_child(str(shot.subject).trim_prefix("node:"),true,false) as Node3D
 	if focus == null: return
 	var point := focus.global_position
 	var distance := float(shot.distance)
 	var framing := str(shot.framing)
-	if is_still and _clue == "chain_wedge":
+	if is_still and _clue == "chain_wedge" and not _after_stroke():
 		var chain := scene.get_node_or_null("ChainThroughStone") as Node3D
 		if chain != null: point = point.lerp(chain.global_position,.40)
 		distance = 1.62

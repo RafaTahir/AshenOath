@@ -24,6 +24,7 @@ static func stage(layer: Node, scene: String, beat: int, _phase: String, shot: i
 		"graves_in_spring": _spring_graves(layer, root, beat, shot)
 		"chain_wedge":
 			if beat == 0: preload("res://scripts/views/novel/tor_feeds_the_chain.gd").stage(layer, root, shot, _still(layer))
+			elif beat == 1: preload("res://scripts/views/novel/tor_lets_go_of_the_chain.gd").stage(root, _still(layer))
 			elif beat == 2: preload("res://scripts/views/novel/tor_sets_out_evins_plant.gd").stage(layer, root, shot, _still(layer))
 		"blanket_count":
 			preload("res://scripts/views/novel/passenger_keeps_his_pot.gd").stage(root, shot, _still(layer))

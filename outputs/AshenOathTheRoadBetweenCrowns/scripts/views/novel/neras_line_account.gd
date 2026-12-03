@@ -15,7 +15,7 @@ static func can_ask(activities: Node, id: String) -> bool:
 	if id not in ["saga_maren", "saga_nera"] or not activities.host.quests.is_objective_done("side_escort_03", "hear_lift_plan"): return false
 	return Hemp.marker(Recognition.resident(activities, id)) != null
 
-static func bind_page(activities: Node, id: String, pages: Array, index: int) -> void:
+static func bind_page(activities: Node, id: String, pages: Array, index: int, show_sleeve := false) -> void:
 	if index >= pages.size() or not activities.CastProfile.same_person(str(pages[index].get("speaker_id", "")), "nera"): return
 	var nera := Recognition.resident(activities, id)
 	if nera == null or Hemp.marker(nera) == null: return
@@ -24,3 +24,4 @@ static func bind_page(activities: Node, id: String, pages: Array, index: int) ->
 			page["speaker_actor_id"] = nera.get_instance_id()
 	var host: Node = activities.host
 	pages[index]["nera_lift_line"] = weakref(host.coordinator if host is ZoneConstructionApi else host)
+	if show_sleeve: pages[index]["nera_mended_sleeve"] = true

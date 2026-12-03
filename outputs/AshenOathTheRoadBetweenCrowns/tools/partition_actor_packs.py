@@ -114,7 +114,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     resources.setdefault("res://assets/characters/cairn_mother_travelling_foot.res", set()).add("actor_m17")
     resources.setdefault("res://assets/characters/shroud_swimmer_fin_folds.res", set()).add("actor_m18")
     resources.setdefault("res://assets/characters/wychwood_hunters/roadside_crow.scn", set()).add("actor_m20")
-    for piece in ("wychwood_brute_root_body", "wychwood_brute_root_grip", "wychwood_broken_shaft"):
+    for piece in ("wychwood_brute_root_body", "wychwood_brute_root_grip", "wychwood_broken_shaft", "wychwood_brute_oathfire_grain"):
         resources.setdefault("res://assets/characters/" + piece + ".res", set()).add("actor_m20")
     resources.setdefault("res://assets/characters/glassmoth_wing_windows.res", set()).add("actor_m11")
     resources.setdefault("res://assets/characters/gallows_weaver/old_frame_and_root.res", set()).add("actor_m14")
@@ -187,6 +187,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_m01", "res://assets/characters/wychwood_hunters/m01_ditch_bone.res"),
         ("actor_m01", "res://assets/characters/wychwood_hunters/m01_split_ring_nail.res"),
         ("actor_m19", "res://assets/characters/wychwood_raider_freight_boards.res"),
+        ("actor_m19", "res://assets/characters/wychwood_raider_bound_foot.res"),
         ("actor_m19", "res://assets/characters/wychwood_raider_shadowed_cheek.res"),
         ("actor_m19", "res://assets/characters/wychwood_raider_road_answer.res"),
         ("actor_m03", "res://assets/characters/bog_wretch/bog_wretch_marsh_arm.res"),
@@ -208,6 +209,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c12", "res://assets/characters/nera_crossing_scarf.res"),
         ("actor_c12", "res://assets/characters/nera_blue_belt_strip.res"),
         ("actor_c12", "res://assets/characters/neras_spare_line.res"),
+        ("actor_c12", "res://assets/characters/neras_mended_coat.res"),
         ("actor_c12", "res://assets/characters/nera_drawn_back_hair.res"),
         ("actor_c12", "res://assets/characters/nera_lower_lip_scar.res"),
     ):

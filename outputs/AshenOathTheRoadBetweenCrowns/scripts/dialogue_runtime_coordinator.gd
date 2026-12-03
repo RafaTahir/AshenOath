@@ -217,7 +217,7 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		if is_instance_valid(host) and is_instance_valid(host.zone_root) and host.zone_root.is_ancestor_of(actor):
 			_nera_line = NeraLine.begin(actor, settings)
 			if is_instance_valid(_nera_line):
-				page["dialogue_insert"] = _nera_line.compose.bind(host)
+				page["dialogue_insert"] = _nera_line.compose.bind(host, bool(page.get("nera_mended_sleeve",false)))
 				framing = "authored_close"
 	if page.has(SennWatch.TAG) and actor == get_focus_actor():
 		_senn_watch = SennWatch.for_page(page, actor, player, settings, _senn_watch)

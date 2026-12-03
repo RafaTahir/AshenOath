@@ -36,7 +36,6 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var source := atlas.surface_get_arrays(slot)
-	actor.free()
 	var curls := load(CURLS) as ArrayMesh
 	if curls == null:
 		push_error("Cook Rook's travel curls before their bakehouse flour")
@@ -66,6 +65,11 @@ func _initialize() -> void:
 	mesh.resource_name = "Rook after carrying flour for Nessa"
 	mesh.surface_set_name(0, "FlourOnTravelCurls")
 	mesh.set_meta(&"flour_mark", {"point": pin, "normal": pin_out, "bone": &"Head", "bind": head})
+	if not _fingertips(mesh, body):
+		actor.free()
+		quit(1)
+		return
+	actor.free()
 	var error := ResourceSaver.save(mesh, TARGET, ResourceSaver.FLAG_COMPRESS | ResourceSaver.FLAG_BUNDLE_RESOURCES)
 	print("Flour retained on ", seeded_locks, " original locks with ", crumbs, " small deposits. Head pin ", pin, " outward ", pin_out, ". ", error_string(error))
 	quit(error)
@@ -219,3 +223,120 @@ func _clot(p: Vector3, n: Vector3) -> void:
 		_vertex(p+b, (n+b.normalized()*.29).normalized(), .42, .63)
 		_vertex(p+a, (n+a.normalized()*.29).normalized(), .42, .63)
 	crumbs += 1
+
+## Transfer from the sack: a broad broken pad on the index and a shorter
+## diagonal smear on the middle finger. The shaped overlays are cut from
+## original skin triangles, preserving their bends right up to the bare nail.
+func _fingertips(mesh: ArrayMesh, body: MeshInstance3D) -> bool:
+	var surface := (body.mesh as ArrayMesh).surface_find_by_name("Rook_MI_Regular_Male")
+	if surface < 0: return false
+	var a := body.mesh.surface_get_arrays(surface)
+	var indices: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var positions: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var binds: PackedInt32Array = a[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+	var stride := binds.size() / positions.size()
+	var skin_flour := SurfaceTool.new()
+	skin_flour.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var material := StandardMaterial3D.new()
+	material.resource_name = "Flour worked into the two finger pads"
+	material.vertex_color_use_as_albedo = true
+	material.vertex_color_is_srgb = true
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.roughness = .97
+	material.metallic_specular = .12
+	skin_flour.set_material(material)
+	var marks := []
+	for finger in 2:
+		var name_ := "index_03_l" if finger == 0 else "middle_03_l"
+		var slot := -1
+		for i in body.skin.get_bind_count():
+			if String(body.skin.get_bind_name(i)) == name_: slot = i
+		if slot < 0: return false
+		var mark := {"score":0.0, "bone":name_, "bind":slot}
+		var center_z := -.035 if finger == 0 else -.061
+		for i in range(0, indices.size(), 3):
+			var ids := Vector3i(indices[i], indices[i+1], indices[i+2])
+			var center := (positions[ids.x] + positions[ids.y] + positions[ids.z]) / 3.
+			if center.x < .837 or absf(center.z - center_z) > .012 or absf(center.y - 1.446) > .016: continue
+			var surf_p := PackedVector3Array([positions[ids.x], positions[ids.y], positions[ids.z]])
+			var surf_n := PackedVector3Array([normals[ids.x], normals[ids.y], normals[ids.z]])
+			var bone_weights: Array[Dictionary] = []
+			for corner in 3:
+				var influence := {}
+				for j in stride:
+					var k := ids[corner] * stride + j
+					if weights[k] > 0.: influence[binds[k]] = weights[k]
+				bone_weights.append(influence)
+			_pad_triangle(skin_flour, finger, surf_p, surf_n, bone_weights, Vector3.RIGHT, Vector3.UP, Vector3.BACK, mark, 0)
+		if float(mark.score) <= .2:
+			push_error("Missing fitted flour pad on C02's " + name_)
+			return false
+		mark.erase("score")
+		marks.append(mark)
+	skin_flour.index()
+	var output := skin_flour.commit(mesh)
+	output.surface_set_name(output.get_surface_count()-1, "FlourOnTwoFingertips")
+	output.set_meta("finger_flour", marks)
+	print("C02 native flour pads ", marks)
+	return true
+
+func _pad_triangle(tool: SurfaceTool, finger: int, points: PackedVector3Array, normals: PackedVector3Array,
+		bones: Array[Dictionary], a: Vector3, b: Vector3, c: Vector3, mark: Dictionary, depth: int) -> void:
+	var tri := PackedVector3Array([a,b,c])
+	var p := PackedVector3Array()
+	var n := PackedVector3Array()
+	for v in tri:
+		p.append(points[0]*v.x + points[1]*v.y + points[2]*v.z)
+		n.append((normals[0]*v.x + normals[1]*v.y + normals[2]*v.z).normalized())
+	if depth < 3 and maxf(p[0].distance_to(p[1]), maxf(p[1].distance_to(p[2]), p[2].distance_to(p[0]))) > .0032:
+		var ab := (a+b)*.5
+		var bc := (b+c)*.5
+		var ca := (c+a)*.5
+		_pad_triangle(tool, finger, points, normals, bones, a, ab, ca, mark, depth+1)
+		_pad_triangle(tool, finger, points, normals, bones, ab, b, bc, mark, depth+1)
+		_pad_triangle(tool, finger, points, normals, bones, ca, bc, c, mark, depth+1)
+		_pad_triangle(tool, finger, points, normals, bones, ab, bc, ca, mark, depth+1)
+		return
+	var alpha := PackedFloat32Array()
+	for i in 3:
+		var pos := p[i]
+		var normal := n[i]
+		var along := pos.x + (.22 if finger else -.35)*(pos.z + (.061 if finger else .035))
+		var ends := smoothstep(.856 if finger else .848, .875 if finger else .865, along)
+		var pad := smoothstep(-.32, .83, normal.dot(Vector3(.32, -.82, -.44 if finger else .46).normalized()))
+		var fleck := noise.get_noise_3dv(pos*1078. + Vector3.ONE*float(finger)*17.)
+		var valleys := smoothstep(-.58,.68,sin((pos.x + .30*pos.y - .52*pos.z)*2120. + fleck*2.4))
+		var trace := ends*pad*(.40 + .41*valleys + fleck*.31)
+		alpha.append(clampf(trace, 0., .96))
+	if maxf(alpha[0], maxf(alpha[1], alpha[2])) < .055: return
+	for i in 3:
+		var v := tri[i]
+		var influences := {}
+		for k in 3:
+			for id: int in bones[k]:
+				influences[id] = float(influences.get(id, 0.)) + v[k]*float(bones[k][id])
+		var keys := influences.keys()
+		keys.sort_custom(func(x, y): return float(influences[x]) > float(influences[y]))
+		var ids := PackedInt32Array([0,0,0,0])
+		var w := PackedFloat32Array([0.,0.,0.,0.])
+		var total := 0.
+		for k in mini(keys.size(),4):
+			ids[k] = int(keys[k])
+			w[k] = float(influences[keys[k]])
+			total += w[k]
+		if total <= 0.: return
+		for k in 4: w[k] /= total
+		var color := Color("#c2b295").lerp(Color("#eee0c7"), clampf(.15+alpha[i]*.88,0.,1.))
+		color.a = alpha[i]
+		tool.set_color(color)
+		tool.set_normal(n[i])
+		tool.set_bones(ids)
+		tool.set_weights(w)
+		var point := p[i]+n[i]*.00012
+		tool.add_vertex(point)
+		if alpha[i] > float(mark.score) and ids[0] == int(mark.bind) and w[0] > .998:
+			mark.score = alpha[i]
+			mark.point = point
+			mark.normal = n[i]

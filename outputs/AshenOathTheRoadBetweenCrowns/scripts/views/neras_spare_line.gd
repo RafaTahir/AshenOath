@@ -1,8 +1,10 @@
 extends RefCounted
 
 const LINE := "res://assets/characters/neras_spare_line.res"
+const DARN := "res://assets/characters/neras_mended_coat.res"
 const BODY := &"C12_MotionFittedAssembly"
 const HANK := ^"NerasSpareLine"
+const SLEEVE := ^"DarnInNerasLeftSleeve"
 
 ## These optional contacts use the same four influences as the real rope.
 ## +Z is the outward face of the strand; +X follows it toward the second pin.
@@ -70,41 +72,51 @@ class Contact extends Marker3D:
 ## Call from the role's own current load/work state. Her other appearances
 ## need neither the additional mesh nor a different version of her animation.
 static func set_carried(owner: Node3D,enabled: bool) -> void:
+	_fit(owner,HANK,LINE,enabled)
+
+static func wear_mended_coat(owner: Node3D) -> void:
+	_fit(owner,SLEEVE,DARN,true)
+
+static func _fit(owner: Node3D,path: NodePath,art: String,enabled: bool) -> void:
 	var body:=_body(owner)
 	if body==null or body.skin==null: return
-	var hank:=body.get_node_or_null(HANK) as MeshInstance3D
-	if hank!=null:
-		hank.visible=enabled
+	var piece:=body.get_node_or_null(path) as MeshInstance3D
+	if piece!=null:
+		piece.visible=enabled
 		return
-	if not enabled or not ResourceLoader.exists(LINE,"ArrayMesh"): return
+	if not enabled or not ResourceLoader.exists(art,"ArrayMesh"): return
 	var rig:=body.get_node_or_null(body.skeleton) as Skeleton3D
 	if rig==null: return
-	var lay:=load(LINE) as ArrayMesh
+	var lay:=load(art) as ArrayMesh
 	if lay==null: return
-	hank=MeshInstance3D.new()
-	hank.name=HANK.get_name(0)
-	hank.mesh=lay
-	hank.skin=body.skin
-	hank.layers=body.layers
-	hank.lod_bias=body.lod_bias
-	hank.cast_shadow=body.cast_shadow
-	hank.visibility_range_begin=body.visibility_range_begin
-	hank.visibility_range_end=body.visibility_range_end
-	hank.visibility_range_begin_margin=body.visibility_range_begin_margin
-	hank.visibility_range_end_margin=body.visibility_range_end_margin
-	hank.visibility_range_fade_mode=body.visibility_range_fade_mode
+	piece=MeshInstance3D.new()
+	piece.name=path.get_name(0)
+	piece.mesh=lay
+	piece.skin=body.skin
+	piece.layers=body.layers
+	piece.lod_bias=body.lod_bias
+	piece.cast_shadow=body.cast_shadow
+	piece.visibility_range_begin=body.visibility_range_begin
+	piece.visibility_range_end=body.visibility_range_end
+	piece.visibility_range_begin_margin=body.visibility_range_begin_margin
+	piece.visibility_range_end_margin=body.visibility_range_end_margin
+	piece.visibility_range_fade_mode=body.visibility_range_fade_mode
 	var bounds:=body.custom_aabb if body.custom_aabb.has_volume() else body.get_aabb()
-	hank.custom_aabb=bounds.merge(lay.get_aabb())
-	body.add_child(hank)
-	hank.skeleton=hank.get_path_to(rig)
+	piece.custom_aabb=bounds.merge(lay.get_aabb())
+	body.add_child(piece)
+	piece.skeleton=piece.get_path_to(rig)
 
 static func marker(owner: Node3D,second: bool=false) -> Marker3D:
+	return _marker(owner,HANK,&"coil_next" if second else &"coil_face",^"AlongHempTurn" if second else ^"FaceOfHempTurn")
+
+static func sleeve_marker(owner: Node3D) -> Marker3D:
+	return _marker(owner,SLEEVE,&"darn",^"MendedWoolContact")
+
+static func _marker(owner: Node3D,piece: NodePath,key: StringName,path: NodePath) -> Marker3D:
 	var body:=_body(owner)
 	if body==null or body.layers==0: return null
-	var hank:=body.get_node_or_null(HANK) as MeshInstance3D
+	var hank:=body.get_node_or_null(piece) as MeshInstance3D
 	if hank==null or not hank.is_visible_in_tree(): return null
-	var key:=&"coil_next" if second else &"coil_face"
-	var path:=^"AlongHempTurn" if second else ^"FaceOfHempTurn"
 	var result:=hank.get_node_or_null(path) as Contact
 	if result!=null:
 		result._follow()

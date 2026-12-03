@@ -29,6 +29,7 @@ PERSISTENT_CHARACTER_ART = {
     "assets/characters/wychwood_hunters/ditch_hand_study.png",
     "assets/characters/wychwood_hunters/stalker_field_sketch.png",
     "assets/characters/wychwood_hunters/stalker_foreleg_study.png",
+    "assets/characters/wychwood_hunters/raider_bound_foot_study.png",
     "assets/characters/bog_wretch/shed_marsh_weed.res",
     "assets/characters/bog_wretch/fallen_fork_study.png",
 }

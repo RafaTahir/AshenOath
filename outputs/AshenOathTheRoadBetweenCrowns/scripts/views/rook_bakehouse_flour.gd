@@ -29,7 +29,9 @@ static func set_dusted(owner: Node3D, enabled: bool) -> void:
 		part.visibility_range_end_margin = curls.visibility_range_end_margin
 		part.visibility_range_fade_mode = curls.visibility_range_fade_mode
 		part.lod_bias = curls.lod_bias
-		part.custom_aabb = curls.custom_aabb if curls.custom_aabb.has_volume() else curls.get_aabb()
+		# The same skin now reaches all the way to the left fingers.
+		var person := curls.get_parent() as MeshInstance3D
+		part.custom_aabb = person.custom_aabb if person.custom_aabb.has_volume() else person.get_aabb().grow(.14)
 		curls.add_child(part)
 		part.skeleton = part.get_path_to(rig)
 	part.visible = enabled

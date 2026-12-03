@@ -189,11 +189,26 @@ func _process_modification() -> void:
 		contact = middle.distance_squared_to(aim.first as Vector3) < .000018 and ring.distance_squared_to(aim.second as Vector3) < .000018
 
 
-func compose(camera: Node, person: Node3D, host: Node) -> Dictionary:
+func compose(camera: Node, person: Node3D, host: Node, show_sleeve := false) -> Dictionary:
 	if not _available() or person != nera or not is_instance_valid(host) or not host.zone_root.is_ancestor_of(nera): return {}
 	var aim := _goal()
 	if aim.is_empty(): return {}
 	var coil := ((aim.first as Vector3) + (aim.second as Vector3)) * .5
+	var clearance := {}
+	if is_instance_valid(host.player): clearance[host.player] = .23
+	if show_sleeve:
+		var darn := Line.sleeve_marker(nera)
+		if is_instance_valid(darn):
+			# The page starts while the hand is still coming up. Include the
+			# repaired forearm and the rope together from that first frame.
+			var mend := Line.sample(darn)
+			var center := mend.origin.lerp(coil,.46)
+			var facing: Vector3 = driver.get_visible_forward().slide(Vector3.UP).normalized()
+			var view := (facing*.72+mend.basis.z*.54).normalized()
+			var reach := (coil-mend.origin).slide(Vector3.UP).length()
+			var size := Vector2(maxf(.13,reach*.56+.065),maxf(.095,absf(coil.y-mend.origin.y)*.57+.07))
+			var framed := DetailFrame.compose(host,camera,center,view,size,.49,"nera_coat_%d"%nera.get_instance_id(),clearance)
+			if not framed.is_empty(): return framed
 	var lip := Lip.marker(nera)
 	var jaw := rig.find_bone(&"Face_Jaw")
 	if lip == null and jaw < 0: return {}
@@ -204,8 +219,6 @@ func compose(camera: Node, person: Node3D, host: Node) -> Dictionary:
 	var focus := coil.lerp(mouth, .50) + left * .032
 	var half_height := maxf(.20, absf(mouth.y - coil.y) * .50 + .105)
 	var half_width := maxf(.255, absf((shoulder - focus).dot(left)) + .085)
-	var clearance := {}
-	if is_instance_valid(host.player): clearance[host.player] = .23
 	return DetailFrame.compose(host, camera, focus, (front + left * .22).normalized(),
 			Vector2(half_width, half_height), .78, "nera_hemp_%d" % nera.get_instance_id(), clearance, left)
 

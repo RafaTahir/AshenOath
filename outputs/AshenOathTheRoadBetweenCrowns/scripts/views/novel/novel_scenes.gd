@@ -35,6 +35,7 @@ const NorthCupboard = preload("res://scripts/builders/novel/vargan_north_cupboar
 const NorthDrainClearance = preload("res://scripts/views/novel/north_drain_clearance.gd")
 const BramsPurse = preload("res://scripts/views/novel/brams_purse_work.gd")
 # These fittings all follow the station's original timer and release on cancel.
+const BerasQuestion = preload("res://scripts/views/novel/bera_asks_about_rats.gd")
 const RookLoaf = preload("res://scripts/views/novel/rook_offers_the_loaf.gd")
 const BrackenParcel = preload("res://scripts/views/novel/bracken_brick_parcel.gd")
 const TIMED_STATIONS := {
@@ -235,6 +236,10 @@ func refresh() -> void:
 				var step := int(game.story_state.get_flag("novel_step_" + visit_id, 0))
 				if not game.story_state.get_flag("novel_done_" + visit_id, false):
 					pinned_entry = _visit_entry(scene, step, game.story_state, game.quests, zone, game.zone_root)
+			if zone == "greyfen" and scene.id == "boots_and_supper" and BerasQuestion.waiting(game):
+				var pot := _station("boots_and_supper", 1, scene.beats[1], str(scene.title))
+				if BerasQuestion.with_her_things(pot): active[pot] = true
+				continue
 			if zone == "greyfen" and scene.id == FlourLodging.SCENE and FlourLodging.offered(game.story_state):
 				var shutter := resolve_beat(scene.beats[1], game.story_state, game.quests, FlourLodging.SCENE, zone)
 				var door := _station(FlourLodging.SCENE, 1, shutter, str(scene.title))
@@ -446,6 +451,9 @@ func _valid(key: String, index: int, area: Node3D) -> bool:
 static func use_station(host: Node, area: Node3D) -> void:
 	var layer := current(host)
 	if layer == null: return
+	if area.get("interaction_id") == BerasQuestion.STATION and host.story_state.get_flag("novel_done_boots_and_supper", false) == true:
+		BerasQuestion.listen(layer, area)
+		return
 	if area.get("interaction_id") == FlourLodging.STATION:
 		if not FlourLodging.offered(host.story_state) or layer.stations.get(FlourLodging.STATION) != area or not area.is_interaction_enabled(): return
 		if not layer.pending.is_empty() or layer.get_node_or_null("CinematicDirection") != null or not is_instance_valid(host.player) or not host.player.can_control or host.player.transition_locked: return
@@ -810,6 +818,10 @@ func _show_result(receipt: Dictionary, words: String) -> void:
 	if game.hud.raw_hint != "" and game.hud.raw_hint != receipt.hint: return
 	var next: Dictionary = turns.get(receipt.key, {})
 	var prompt := str(next.beat.prompt).trim_suffix(".") + "." if next.get("index", -1) == receipt.step else ""
+	if prompt.is_empty() and receipt.key == "boots_and_supper" and int(receipt.step) == 2:
+		var pot := stations.get(BerasQuestion.STATION) as Node3D
+		if pot != null and pot.is_interaction_enabled() and BerasQuestion.waiting(game):
+			prompt = "Bera has her bread and broom. You can speak to her before she goes."
 	if prompt.is_empty() and receipt.get("palm_offer",false):
 		prompt="Speak to Mira again to show her your right palm."
 	if prompt.is_empty():

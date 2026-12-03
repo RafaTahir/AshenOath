@@ -1,13 +1,16 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/bera_at_nessas.res" id="1"]
 [ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/bera_street_broom.res" id="2"]
 [ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/bera_bread_bundle.res" id="3"]
 
+[ext_resource type="Script" path="res://scripts/views/novel/bera_asks_about_rats.gd" id="4"]
+
 [node name="BeraAtThePot" type="Node3D"]
 
 [node name="StreetSweeper" type="MeshInstance3D" parent="."]
 mesh = ExtResource("1")
+script = ExtResource("4")
 
 [node name="StreetBroom" type="MeshInstance3D" parent="."]
 position = Vector3(-0.54, 0.833, -0.09)

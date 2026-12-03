@@ -236,6 +236,7 @@ def strand(surf,arm,anchors,contact_dirs,radii,width,seed,steps=43,panels=14):
             p=rock_point(d)+outward*radius*.22
         return p,outward,radius
     previous=[]
+    rings=[]
     for i in range(steps):
         t=i/(steps-1)
         p,normal,radius=sample(t)
@@ -262,24 +263,26 @@ def strand(surf,arm,anchors,contact_dirs,radii,width,seed,steps=43,panels=14):
             col=mix(col,color("685645"),.31*smooth((t-.85)/.15))
             row.append(surf.point(pos,n,col,[j/panels*2,t*2.3+.07*math.sin(a*2)],weight))
         if previous:surf.bridge(previous,row)
+        rings.append(row)
         previous=row
     # End inside the stone so the bearing tip cannot read as a free spike.
     end,normal,r=sample(1.)
     tip=surf.point(end-normal*r*.37,normal,color("67543e"),[0.,1.],arm.held())
     for i in range(len(previous)):surf.face(tip,previous[i],previous[(i+1)%len(previous)])
+    return rings
 
 
 def roots(surf,arm):
     knot(arm,surf)
-    strand(surf,arm,
+    upper=strand(surf,arm,
            [[.752,1.664,-.119],[.796,1.677,-.116],[.836,1.686,-.108]],
            [[-.68,.76,-.25],[-.31,.92,-.035],[.15,.90,.37],[.53,.68,.57],[.76,.36,.57],[.79,.02,.61]],
            [.003,.019,.022,.018,.016,.0105,.0048],1.18,1.7)
-    strand(surf,arm,
+    back=strand(surf,arm,
            [[.759,1.602,-.125],[.801,1.593,-.133],[.842,1.584,-.141]],
            [[-.71,-.29,-.66],[-.38,-.44,-.81],[.03,-.53,-.84],[.43,-.52,-.73],[.76,-.47,-.46],[.87,-.43,-.20]],
            [.0028,.020,.024,.021,.017,.011,.0058],1.24,4.8)
-    strand(surf,arm,
+    front=strand(surf,arm,
            [[.755,1.611,-.049],[.799,1.600,-.035],[.841,1.591,-.026]],
            [[-.70,-.43,.57],[-.49,-.55,.65],[-.22,-.72,.67],[.04,-.72,.69],[.29,-.53,.80],[.37,-.32,.87]],
            [.0033,.018,.020,.019,.017,.012,.0054],1.23,.3)
@@ -289,6 +292,7 @@ def roots(surf,arm):
            [[.806,1.672,-.115],[.842,1.684,-.118],[.855,1.686,-.122]],
            [[-.56,.66,-.51],[-.17,.74,-.66],[.19,.69,-.68],[.42,.50,-.76]],
            [.006,.010,.011,.009,.005,.0025],1.10,2.9,33,10)
+    return {"upper":upper,"back":back,"front":front}
 
 
 def main():

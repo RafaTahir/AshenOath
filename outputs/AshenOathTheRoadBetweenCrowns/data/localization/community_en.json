@@ -910,6 +910,30 @@
       "speaker": "vargan_record_keeper",
       "context": "community_campaign.departure_offers.vale"
     },
+    "community_campaign.elna_bowls.fallback_text": {
+      "source": "The bowls are here. Elna is busy just now.",
+      "text": "The bowls are here. Elna is busy just now.",
+      "speaker": "",
+      "context": "community_campaign.elna_bowls"
+    },
+    "community_campaign.elna_bowls.label": {
+      "source": "Watch how Elna sorts the bowls",
+      "text": "Watch how Elna sorts the bowls",
+      "speaker": "",
+      "context": "community_campaign.elna_bowls"
+    },
+    "community_campaign.elna_bowls.text": {
+      "source": "Elna runs a fingertip along the rim. At the sharp chip she lifts her finger, turns the bowl face down, and draws a sound one into place.",
+      "text": "Elna runs a fingertip along the rim. At the sharp chip she lifts her finger, turns the bowl face down, and draws a sound one into place.",
+      "speaker": "",
+      "context": "community_campaign.elna_bowls"
+    },
+    "community_campaign.elna_bowls.title": {
+      "source": "The rims of the bowls",
+      "text": "The rims of the bowls",
+      "speaker": "",
+      "context": "community_campaign.elna_bowls"
+    },
     "community_campaign.ending_ambient.concord.text": {
       "source": "The rota shows what is covered and what is vacant. We ask before we put a name in either place.",
       "text": "The rota shows what is covered and what is vacant. We ask before we put a name in either place.",

@@ -262,7 +262,7 @@ func choose(action: Dictionary) -> void:
 		var person_id := str(area.get("interaction_id"))
 		if NeraLineAccount.can_ask(_activities, person_id):
 			var pages: Array = _activities.host.dialogue._build_pages({"name":"Nera", "lines":NeraLineAccount.LINES})
-			NeraLineAccount.bind_page(_activities, person_id, pages, 3)
+			NeraLineAccount.bind_page(_activities, person_id, pages, 3, true)
 			_activities._open(area, "The spare line", "", [], person_id, "", pages)
 		else:
 			_activities.host._resume_game()

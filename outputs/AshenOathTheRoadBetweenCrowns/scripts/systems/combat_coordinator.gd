@@ -171,6 +171,10 @@ func _on_player_beam(charge_ratio: float, direction: Vector3) -> void:
 	CombatFeedback.impact_burst(zone_root, origin, false, Color(0.62, 0.95, 1.0))
 	CombatFeedback.impact_burst(zone_root, endpoint, true, Color(0.26, 0.82, 1.0))
 	for enemy in hits:
+		if is_instance_valid(enemy) and str(enemy.get("enemy_id")) == "wychwood_brute":
+			var steady := settings != null and bool(settings.settings.get("reduced_motion", false))
+			var dimmed := steady or CombatFeedback.reduce_flashes
+			preload("res://scripts/views/wychwood_brute_root_hand.gd").catch_oathfire(enemy, steady, dimmed)
 		if is_instance_valid(enemy) and enemy.has_method("interrupt_boss_windup") and str(enemy.get("enemy_id")) == "ashwing":
 			if enemy.interrupt_boss_windup("oathfire"):
 				hud.toast("Oathfire breaks Ashwing's breath.")

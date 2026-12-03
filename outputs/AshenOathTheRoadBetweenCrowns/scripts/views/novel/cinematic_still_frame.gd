@@ -32,6 +32,9 @@ func _init(scene_id: String, beat: int, shots: Array) -> void:
 		_tableau(1, 0, 0.09, maxf(2.38, float(shots[1].get("distance", 2.38))))
 		return
 	match "%s/%d" % [scene_id, beat]:
+		"bera_and_the_sword/0":
+			# Stay on Bera with her two parcels of work visible from the brow down.
+			_tableau(1, -1, 0., 1.05)
 		"willow_frame/4":
 			if shots.size() == 3 and shots[1].get("subject") == "node:MirasFingersAtTheGraves":
 				# Hold their hands, the real folded coat and the graves in one view.

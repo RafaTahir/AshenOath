@@ -10,6 +10,7 @@ const Watch = preload("res://scripts/models/hearthward_first_watch.gd")
 const WatchScene = preload("res://scripts/views/hearthward_first_watch.gd")
 const Refuge = preload("res://scripts/models/hearthward_refuge.gd")
 const WelcomeScene = preload("res://scripts/views/hearthward_first_welcome.gd")
+const BowlSort = preload("res://scripts/views/novel/elna_sorts_the_meal_bowls.gd")
 const FirstMeal = preload("res://scripts/views/lantern_first_meal_scene.gd")
 const Meal = preload("res://scripts/models/lantern_first_meal.gd")
 const Text = preload("res://scripts/source_text.gd")
@@ -270,7 +271,10 @@ func _open_board(area: Node3D) -> void:
 
 func _open_actor(actor: Node3D, reply: String = "") -> void:
 	var conversation := Conversation.participant(game,zone,str(actor.get_meta("community_actor_id","")),reply)
-	if not conversation.is_empty(): _show(actor,conversation.title,conversation.pages,conversation.actions)
+	if conversation.is_empty(): return
+	if reply.is_empty() and BowlSort.available(game, actor):
+		conversation.actions.append({"operation":BowlSort.ACTION, "label":BowlSort.words("label"), "record_in_history":false})
+	_show(actor,conversation.title,conversation.pages,conversation.actions)
 
 func _show(source: Node3D, title: String, pages: Array, actions: Array[Dictionary]) -> void:
 	cancel(false)
@@ -316,6 +320,9 @@ func choose(action: Dictionary) -> void:
 			_open_board(source)
 		else:
 			_show(source, Conversation.watch_words("terms", "title"), pages, [{"operation":"rota_board", "label":Conversation.watch_words("back", "label"), "record_in_history":false}])
+		return
+	if operation == BowlSort.ACTION:
+		if _source_valid(source) and not BowlSort.present(director, source): game.hud.toast(BowlSort.words("fallback_text"))
 		return
 	if operation == "elna_visitor":
 		if not _source_valid(source) or str(source.get("interaction_id")) != str(Rules.ACTORS.elna): return
@@ -517,6 +524,7 @@ func tick(delta: float) -> void:
 		game.hud.toast(result)
 		game.hud.set_guidance_hint(result,8.0)
 		refresh()
+		if completed.operation == "work" and completed.id == "kitchen_places": BowlSort.present(director)
 		if first_serving: FirstMeal.present(director, area)
 		if first_welcome: WelcomeScene.present(director, area)
 		if first_watch: WatchScene.present(director, area)

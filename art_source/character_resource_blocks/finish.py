@@ -23,6 +23,10 @@ GREYFEN = ("elna_tends_harls_herbs", "tor_sets_out_evins_plant", "tor_at_the_yew
 PROLOGUE = ("oren_under_the_wagon", "bram_breakfast_figure", "oren_waves_from_the_wagon",
             "sella_gate_figure", "sella_at_the_porch", "oren_at_the_porch", "sella_asks_anwen",
             "sella_on_the_tailboard", "oren_under_anwens_shawl", "sella_holds_oren", "hands_at_the_shawl")
+GREYFEN_CAST = ("pell_kitchen_pallet.scn", "toma_beside_pell.scn", "pell_fever_pallet.scn",
+                "pell_feed_bill.res", "pell_shows_the_window.res", "harl_warms_elnas_shoes_left.res",
+                "harl_warms_elnas_shoes_right.res", "harls_boot_laces.res", "carter_lifts_his_cap.res",
+                "passengers_chair_and_pot.scn", "brams_cart_mare.scn", "fold_ewe.scn")
 MAGIC = b"RSCC"
 ZSTD = 2
 BLOCK_BYTES = 65536
@@ -111,8 +115,12 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("paths", nargs="*", type=Path)
     args = cli.parse_args()
-    paths = args.paths or [ART/region/(name+".res") for region, names in
-                           (("greyfen", GREYFEN), ("prologue", PROLOGUE)) for name in names]
+    if args.paths:
+        paths = args.paths
+    else:
+        paths = [ART/region/(name+".res") for region, names in
+                 (("greyfen", GREYFEN), ("prologue", PROLOGUE)) for name in names]
+        paths.extend(ART/"greyfen"/name for name in GREYFEN_CAST)
     frames = Frames()
     saved = sum(finish(path,frames) for path in paths)
     print(f"Character resource envelope savings: {saved:,} bytes")

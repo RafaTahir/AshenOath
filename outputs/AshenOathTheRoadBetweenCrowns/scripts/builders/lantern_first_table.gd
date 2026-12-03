@@ -96,6 +96,8 @@ static func _prepare_kitchen(work: Node3D, state) -> void:
 		var bowl := dishes.get_child(index) as Node3D
 		bowl.position = Vector3((index - 1) * 0.43, 0, 0.05 if index == 1 else -0.015) if laid else Vector3(-0.40, index * 0.030, -0.06)
 
+	preload("res://scripts/builders/lantern_chipped_bowl.gd").project(places, laid)
+
 static func _bowl(parent: Node3D, id: String, at: Vector3) -> Node3D:
 	var bowl := _group(parent, id, at)
 	_mesh(bowl, "Earthenware", Held.vessel(0.147, 0.091, 0.102, 0.009), Vector3.UP * 0.051, CLAY)

@@ -160,6 +160,8 @@ static func resolve(scene_id: String, beat_index: int, phase: String, state: Nod
 			return {"shots":[latch, carter, space]}
 		"chain_wedge/0":
 			return preload("res://scripts/views/novel/tor_feeds_the_chain.gd").passage()
+		"chain_wedge/1":
+			return preload("res://scripts/views/novel/tor_lets_go_of_the_chain.gd").passage() if preload("res://scripts/views/novel/tor_lets_go_of_the_chain.gd").earned(state) else {}
 		"chain_wedge/2":
 			if not state.get_flag("novel_done_chain_wedge",false): return {}
 			return preload("res://scripts/views/novel/tor_sets_out_evins_plant.gd").passage()

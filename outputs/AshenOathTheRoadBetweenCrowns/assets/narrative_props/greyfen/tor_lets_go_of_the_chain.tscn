@@ -1,0 +1,17 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/views/novel/tor_lets_go_of_the_chain.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/narrative_props/greyfen/tor_after_the_last_stroke.scn" id="2"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/tor_at_the_yew.res" id="3"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/tors_clean_shirt_sleeves.res" id="4"]
+
+[node name="TorAfterTheLastStroke" type="Node3D"]
+script = ExtResource("1")
+yew_costume = ExtResource("3")
+original_shirt = ExtResource("4")
+
+[node name="Tor" parent="." instance=ExtResource("2")]
+
+[node name="FallenLength" type="Node3D" parent="."]
+
+[node name="TorLooksAtHisOwnHand" type="Marker3D" parent="."]

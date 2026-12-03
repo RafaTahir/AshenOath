@@ -688,6 +688,13 @@ static func _has_seen_cart_stalker(quests, state) -> bool:
 	if _flag_bool(state,"wychwood_stalker_held_step"): return true
 	return _flag_bool(state, "wychwood_cart_stalker_seen") or _flag_bool(state, "wychwood_pack_cleared") or _gate({"quest":"main_road_of_crows", "objective":"fight_ghoulkin", "include_saved_receipt":true}, quests, state)
 
+static func _raider_gave_way(state) -> bool:
+	# A restored wave cursor or a bestiary combat observation cannot establish
+	# how Kael got past this particular Raider.
+	var spared: Variant = state.get_flag("wychwood_raider_spared", false) if state != null else false
+	return spared is bool and spared
+
+
 static func _known_creatures(quests, state) -> Dictionary:
 	if _enemy_data.is_empty():
 		_enemy_data = _catalog(ENEMIES_PATH)
@@ -701,6 +708,7 @@ static func _known_creatures(quests, state) -> Dictionary:
 			known[id] = true
 	if _has_seen_cart_stalker(quests, state):
 		known["wychwood_stalker"] = true
+	if _raider_gave_way(state): known["wychwood_raider"] = true
 	if state != null and (state.get_flag("bog_core_exposed", false) == true or state.get_flag("bog_memory_core_revealed", false) == true):
 		known["bog_wretch"] = true
 	var graves: int = 0
@@ -752,6 +760,7 @@ static func creature_entries(campaign: Dictionary, quests, state) -> Array[Dicti
 		var field_plate := "stalker" if cart_study else ""
 		if id == "ghoulkin" and (_flag_bool(state, "wychwood_ditch_hand_seen") or _has_seen_cart_stalker(quests, state)):
 			field_plate = "ditch_hand"
+		if id == "wychwood_raider" and _raider_gave_way(state): field_plate = "raider_bound_foot"
 		if id == "bog_wretch" and memory.get("fallen", false) == true: field_plate = "fallen_fork"
 		var observed: bool = not field_plate.is_empty() or _has_evidence(state, "creature:" + id)
 		var body: String = "Observed: Kael has faced this creature." if observed else "Known from a recovered account or a recorded encounter outcome."
@@ -763,6 +772,8 @@ static func creature_entries(campaign: Dictionary, quests, state) -> Array[Dicti
 			body = "The first Ghoulkin at the ditch wore a rusted band on its right wrist. I counted five fingers. The forefinger and the middle finger each bent once more than mine."
 			body += " Below its ribs I could see the worn end of an animal bone. It sat crosswise under the shroud."
 			body += " The ring fingernail on that hand had split. One side still stood up from the pad."
+		elif field_plate == "raider_bound_foot":
+			body = "I saw the left foot through the spokes. Two strips of hide wound round the ankle. A third crossed the instep. When I showed my empty hands, the Raider turned and left me room."
 		elif field_plate == "fallen_fork":
 			body = "Silt darkened the ground beneath the weed. The weed held together all the way to the fork, where one end had torn shorter than the other."
 		if not observed and _has_evidence(state, "saga_approach:" + id):

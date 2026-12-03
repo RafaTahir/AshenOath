@@ -1,6 +1,7 @@
 extends Timer
 
 const Flour = preload("res://scripts/views/rook_bakehouse_flour.gd")
+const Fingers = preload("res://scripts/views/novel/rook_holds_his_fingers_clear.gd")
 const Cast = preload("res://scripts/story_cast_profile.gd")
 const SCENE := "bakery_copy"
 const WATCH := ^"RookAtTheBakehouse"
@@ -17,6 +18,7 @@ static func project(layer: Node) -> void:
 		return
 	var station := layer.stations.get("novel_bakery_copy_%d" % int(turn.index)) as Node3D
 	if not is_instance_valid(station): return
+	if int(turn.index) == 0: Fingers.fit_table(station)
 	if watch == null:
 		watch = new()
 		watch.name = "RookAtTheBakehouse"
@@ -64,6 +66,8 @@ func _exit_tree() -> void:
 
 class CopyingScene extends RefCounted:
 	var dust: Marker3D
+	var fingers: Fingers
+	var reduced := false
 
 	func bind_site(host: Node, site: Node3D, shot: Dictionary) -> bool:
 		if host.current_zone_id != "greyfen" or site.get("interaction_id") != "novel_bakery_copy_0": return false
@@ -79,6 +83,21 @@ class CopyingScene extends RefCounted:
 		var outward := dust.global_basis.z.slide(Vector3.UP).normalized()
 		var forward: Vector3 = driver.get_visible_forward().slide(Vector3.UP).normalized()
 		shot.axis = (forward + outward * .7).normalized()
+		var part := rook.find_child("BakehouseFlour", true, false) as MeshInstance3D
+		if part == null or not part.mesh is ArrayMesh: return true
+		fingers = Fingers.fit_hand(rook, driver, site, part.mesh)
+		if fingers != null:
+			var prefs: Node = host.input_router.settings_manager
+			reduced = is_instance_valid(prefs) and bool(prefs.settings.get("reduced_motion", false))
+			var sweep := dust.global_position.distance_to(fingers.target)
+			shot.distance = clampf(sweep * 1.75 + .24, 1.06, 1.88)
+			# The nearer left hand stays in front of his shirt, the darker
+			# background to the flour; his crown stays in the same frame.
+			shot.axis = (forward * .88 - fingers.across * .57).normalized()
+			if fingers.above_paper:
+				shot.caption = "Rook holds two floury fingers clear of the pages. “You look honest,” Kael says. “That’s the flour. It wears off.”"
+			else:
+				shot.caption = "Rook lifts two floury fingers. “You look honest,” Kael says. “That’s the flour. It wears off.”"
 		return true
 
 	func dress(stage: Node3D) -> void:
@@ -87,6 +106,10 @@ class CopyingScene extends RefCounted:
 		mark.name = "FlourInRooksCurls"
 		stage.add_child(mark)
 		mark.global_position = dust.global_position - Vector3.UP * .064
+		if is_instance_valid(fingers):
+			var hand := fingers.target
+			if fingers.start(stage, reduced):
+				mark.global_position = dust.global_position.lerp(hand, .48)
 
 static func passage() -> Dictionary:
 	return {"shots":[{"site_arrangement":CopyingScene.new(), "subject":"node:FlourInRooksCurls",

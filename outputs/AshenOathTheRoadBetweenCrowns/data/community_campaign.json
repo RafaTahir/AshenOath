@@ -191,6 +191,12 @@
       "completed_flag": "campaign_what_we_promise_completed"
     }
   },
+  "elna_bowls": {
+    "title": "The rims of the bowls",
+    "label": "Watch how Elna sorts the bowls",
+    "text": "Elna runs a fingertip along the rim. At the sharp chip she lifts her finger, turns the bowl face down, and draws a sound one into place.",
+    "fallback_text": "The bowls are here. Elna is busy just now."
+  },
   "first_meal": {
     "central": {
       "title": "The first bowl at Lantern Reach",

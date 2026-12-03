@@ -21,6 +21,11 @@ var toe_axis := Vector3.RIGHT
 var shell := ArrayMesh.new()
 var images := {}
 var facing := Basis.IDENTITY
+# Re-express the original C05 neck, head and facial weights in the posed
+# breakfast mesh. The lower rig stays baked, including the two prop grips.
+const FACE_BONES := ["Fixed", "neck_01", "Head", "Face_Eye_L", "Face_Eye_R", "Face_Brow_L", "Face_Brow_R", "Face_Jaw",
+	"Face_LidUpper_L", "Face_LidUpper_R", "Face_LidLower_L", "Face_LidLower_R"]
+var slot_map := PackedInt32Array()
 
 func _initialize() -> void:
 	call_deferred("_bake")
@@ -68,6 +73,22 @@ func _bake() -> void:
 	var face := (joint("Face_Eye_L")+joint("Face_Eye_R"))*.5
 	var front := (still_head.basis*rig.get_bone_global_rest(rig.find_bone("Head")).basis.inverse()*Vector3.BACK).slide(Vector3.UP).normalized()
 	facing=Basis(Vector3.UP,-atan2(front.x,front.z))
+	var centers := PackedVector3Array([Vector3.ZERO])
+	for i in range(1, FACE_BONES.size()):
+		centers.append(joint(FACE_BONES[i]) - origin)
+	shell.set_meta("breakfast_face_bones", PackedStringArray(FACE_BONES))
+	shell.set_meta("breakfast_face_centers", centers)
+	for bind in body.skin.get_bind_count():
+		var bone := rig.find_bone(body.skin.get_bind_name(bind))
+		if bone < 0: bone = body.skin.get_bind_bone(bind)
+		var driving := 0
+		while bone >= 0:
+			var named := FACE_BONES.find(String(rig.get_bone_name(bone)))
+			if named >= 1:
+				driving = named
+				break
+			bone = rig.get_bone_parent(bone)
+		slot_map.append(driving)
 	var idle_pose: Array[Transform3D] = []
 	for i in rig.get_bone_count(): idle_pose.append(rig.get_bone_pose(i))
 	_raise_heel()
@@ -89,10 +110,10 @@ func _bake() -> void:
 	shell.add_blend_shape("TakeTheBreadAndBroom")
 	shell.add_blend_shape("ReadyForTheRoad")
 	for i in base.size():
-		_add_pose(rest[i],shown[i],body.mesh.surface_get_name(i),_fabric(body.get_active_material(i)),collecting[i],leaving[i])
+		_add_pose(rest[i],shown[i],body.mesh.surface_get_name(i),_fabric(body.get_active_material(i)),collecting[i],leaving[i],base[i])
 	for i in cloth.get_surface_count():
 		var square := cloth.surface_get_arrays(i)
-		_add_pose(_placed(square,still_head),_placed(square,tipped_head),"Bera's knotted linen",cloth.surface_get_material(i))
+		_add_pose(_placed(square,still_head),_placed(square,tipped_head),"Bera's knotted linen",cloth.surface_get_material(i),[],[],[],true)
 	_outsole()
 	shell.set_meta("eyes",face-origin)
 	shell.set_meta("forward",front)
@@ -221,13 +242,14 @@ func _placed(surface: Array, at: Transform3D) -> Array:
 	out[Mesh.ARRAY_TANGENT]=null
 	return out
 
-func _add_pose(source: Array, target: Array, title: String, material: Material, reach: Array=[], leave: Array=[]) -> void:
+func _add_pose(source: Array, target: Array, title: String, material: Material, reach: Array=[], leave: Array=[], donor: Array=[], headcloth := false) -> void:
 	var main := source.duplicate()
 	var p: PackedVector3Array = source[Mesh.ARRAY_VERTEX].duplicate()
 	for i in p.size():
 		p[i]-=origin
 	main[Mesh.ARRAY_VERTEX]=p
 	main[Mesh.ARRAY_TANGENT]=null
+	_face_weights(main, donor, headcloth)
 	var shapes: Array[Array] = []
 	for pose: Array in [target,source if reach.is_empty() else reach,source if leave.is_empty() else leave]:
 		var q: PackedVector3Array=pose[Mesh.ARRAY_VERTEX].duplicate()
@@ -246,6 +268,43 @@ func _add_pose(source: Array, target: Array, title: String, material: Material, 
 	var id := shell.get_surface_count()-1
 	shell.surface_set_name(id,title)
 	shell.surface_set_material(id,material)
+
+func _face_weights(main: Array, donor: Array, headcloth: bool) -> void:
+	var vertices: PackedVector3Array = main[Mesh.ARRAY_VERTEX]
+	var ids := PackedInt32Array()
+	var weights := PackedFloat32Array()
+	ids.resize(vertices.size() * 4)
+	weights.resize(ids.size())
+	if donor.is_empty():
+		for i in vertices.size():
+			ids[i * 4] = 2 if headcloth else 0
+			weights[i * 4] = 1.0
+	else:
+		var native_ids: PackedInt32Array = donor[Mesh.ARRAY_BONES]
+		var native_weights: PackedFloat32Array = donor[Mesh.ARRAY_WEIGHTS]
+		var stride := native_ids.size() / vertices.size()
+		for i in vertices.size():
+			var total := 0.0
+			var influences := {}
+			for j in stride:
+				var index := i * stride + j
+				var amount := native_weights[index]
+				if amount <= 0.0: continue
+				var slot := slot_map[native_ids[index]]
+				influences[slot] = float(influences.get(slot, 0.0)) + amount
+			var keys := influences.keys()
+			keys.sort_custom(func(a, b): return influences[a] > influences[b])
+			for j in mini(keys.size(), 4):
+				var amount := float(influences[keys[j]])
+				ids[i * 4 + j] = int(keys[j])
+				weights[i * 4 + j] = amount
+				total += amount
+			if total > 0.0:
+				for j in mini(keys.size(), 4): weights[i * 4 + j] /= total
+			else:
+				weights[i * 4] = 1.0
+	main[Mesh.ARRAY_BONES] = ids
+	main[Mesh.ARRAY_WEIGHTS] = weights
 
 func _fabric(source: StandardMaterial3D) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()

@@ -321,7 +321,7 @@
           "id": "passage",
           "kind": "observation",
           "title": "Face to face",
-          "body": "In the clearing I sheathed my weapon and returned the call. The Raider made room. We both walked on.",
+          "body": "In the clearing I sheathed my weapon and returned the call. Strips of hide crossed the Raider’s left foot. It turned sideways and made room. We both walked on.",
           "gate": {
             "flag": "wychwood_raider_spared",
             "value": true
