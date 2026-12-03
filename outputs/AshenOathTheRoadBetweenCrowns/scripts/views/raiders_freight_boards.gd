@@ -4,7 +4,7 @@ extends RefCounted
 const ART := "res://assets/characters/wychwood_raider_freight_boards.res"
 const NAME := &"RaidersBrokenFreightBoards"
 
-static func install(enemy: CharacterBody3D) -> void:
+static func install(enemy: CharacterBody3D, settings: Node = null) -> void:
 	if not is_instance_valid(enemy) or enemy.get("enemy_id") != "wychwood_raider" or enemy.get_meta("wychwood_wave",-1) != 3: return
 	var body:=enemy.find_child("M19_Connected_Anatomy_SkinnedAssembly",true,false) as MeshInstance3D
 	if body==null or body.mesh==null or body.skin==null or body.has_node(NodePath(NAME)): return
@@ -27,3 +27,4 @@ static func install(enemy: CharacterBody3D) -> void:
 	gear.visibility_range_fade_mode=body.visibility_range_fade_mode
 	body.add_child(gear)
 	gear.skeleton=gear.get_path_to(rig)
+	preload("res://scripts/views/raider_shadowed_cheek.gd").install(gear,rig,enemy,settings)

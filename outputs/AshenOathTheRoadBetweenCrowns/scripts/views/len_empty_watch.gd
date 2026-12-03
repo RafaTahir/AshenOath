@@ -3,6 +3,7 @@ extends "res://scripts/views/mira_hand_fit.gd"
 ## Fit the hands against the retained M04 wrist and finger frames.
 const UNARMED_PLATE := "res://assets/characters/gravebound_reaped_armour.res"
 const Interactable = preload("res://scripts/interactable.gd")
+const Arrival = preload("res://scripts/views/len_appears_at_the_grave.gd")
 const UnfinishedProfile = preload("res://scripts/views/len_unfinished_profile.gd")
 
 var state: Node
@@ -15,7 +16,9 @@ var name_pause := 0.0
 var last_delivery := -1.0
 var pelvis := -1
 var spine := -1
+var native_plate: MeshInstance3D
 var profile: MeshInstance3D
+var arrival: Arrival
 
 
 static func bind_named_actor(animation: Node, story: Node, screen: Node) -> void:
@@ -41,6 +44,7 @@ static func bind_named_actor(animation: Node, story: Node, screen: Node) -> void
 	watch.driver = animation
 	watch.state = story
 	watch.hud = screen
+	watch.native_plate = plate
 	watch.profile = UnfinishedProfile.install(plate, skeleton)
 	skeleton.add_child(watch)
 
@@ -57,6 +61,7 @@ func _ready() -> void:
 		set_process(false)
 		return
 	_sync_fate()
+	arrival = Arrival.install(native_plate,profile,rig,state,is_instance_valid(hud) and bool(hud.reduced_motion))
 	lowered = 1.0 if settled else 0.0
 	state.state_changed.connect(_story_changed)
 	if is_instance_valid(hud):
@@ -86,6 +91,10 @@ func _story_changed(changes: Dictionary) -> void:
 
 func _page_changed(_speaker: String, speaker_id: String, _page: int, _total: int) -> void:
 	var entry: Dictionary = hud.get_current_dialogue_page()
+	if arrival != null and entry.get("scene_id","") == "returned_soldier":
+		arrival.advance(0.,true,false,settled)
+		arrival = null
+		set_physics_process(false)
 	if entry.get("scene_id", "") == "returned_soldier" and speaker_id == "returned_soldier" and str(entry.get("text", "")).begins_with("Len."):
 		name_pause = 1.45
 
@@ -93,6 +102,16 @@ func _page_changed(_speaker: String, speaker_id: String, _page: int, _total: int
 func _conversation_ended() -> void:
 	name_pause = 0.0
 	last_delivery = -1.0
+
+
+func _physics_process(delta: float) -> void:
+	if arrival == null:
+		set_physics_process(false)
+		return
+	if driver.dead or driver.distance_suspended or not rig.is_visible_in_tree() or get_tree().paused: return
+	if arrival.advance(delta, driver.story_dialogue_active, is_instance_valid(hud) and bool(hud.reduced_motion), settled):
+		arrival = null
+		set_physics_process(false)
 
 
 func _process(delta: float) -> void:

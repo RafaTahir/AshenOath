@@ -1584,6 +1584,7 @@
       },
       {
         "text": "Kael: Oren's wooden crow had his name scraped away.",
+        "line_id": "report.oren_crow",
         "conditions": {
           "objectives_done": [
             {

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const CrowMoment = preload("res://scripts/models/painted_crow_moment.gd")
 const History = preload("res://scripts/dialogue_history.gd")
 const Visit = preload("res://scripts/models/novel_visit_history.gd")
 
@@ -40,6 +41,7 @@ static func collect(rows: Array[Dictionary]) -> Array[Dictionary]:
 		var section := ""
 		var repeat_key := ""
 		var card := false
+		var crow := CrowMoment.identity(row)
 		if coat_line:
 			key = COAT_SCENE_ID
 			words = title + "\n" + words
@@ -50,13 +52,14 @@ static func collect(rows: Array[Dictionary]) -> Array[Dictionary]:
 			section = visit.section
 			repeat_key = visit.repeat_key
 			if not str(visit.byline).is_empty(): words = str(visit.byline) + "\n" + words
-		elif id.size() == 3 and id[0] == "scene" and id[1] == "painted_crow" and _index(id[2]):
+		elif not crow.is_empty() or (id.size() == 3 and id[0] == "scene" and id[1] == "painted_crow" and _index(id[2])):
 			# Each prologue card stores both the memory title and its own heading.
 			var divider := title.find(" · ")
 			if divider > 0 and divider + 3 < title.length():
 				section = title.substr(divider + 3)
 				title = title.left(divider)
 				key = "memory:painted_crow:" + title
+				if not crow.is_empty(): repeat_key = str(row.source_id)
 				card = true
 		if key.is_empty():
 			var fingerprint := JSON.stringify([row.get("source_id", ""), title, words]).sha256_text()
@@ -67,6 +70,7 @@ static func collect(rows: Array[Dictionary]) -> Array[Dictionary]:
 			groups[key] = {"id":key, "title":title, "visit_entry_id":str(visit.get("entry", "")), "passages":[], "sections":{}, "repeats":{}, "card":card, "has_dialogue":false, "last_cinematic_index":-1}
 		var group: Dictionary = groups[key]
 		group["last_passage_index"] = _passage_index(group, section, words, repeat_key)
+		if not crow.is_empty(): group.passages[int(group.last_passage_index)]["crow_moment"] = crow
 		if row.get("kind") == "scene":
 			group.last_cinematic_index = group.last_passage_index
 		elif not visit.is_empty():
@@ -79,12 +83,14 @@ static func collect(rows: Array[Dictionary]) -> Array[Dictionary]:
 		var next_paragraph := str(group.title).count("\n") + 2
 		var last_passage_paragraph := 0
 		var last_cinematic_paragraph := 0
+		var moments: Array[Dictionary] = []
 		for page in group.passages.size():
 			var passage: Dictionary = group.passages[page]
 			var section := str(passage.section)
 			var block := str(passage.words)
 			if (bool(group.card) or group.sections.size() > 1) and section != previous:
 				block = section + "\n" + block
+			if passage.has("crow_moment"): moments.append({"key":passage.crow_moment,"paragraph":next_paragraph})
 			if page == int(group.last_passage_index): last_passage_paragraph = next_paragraph
 			if page == int(group.last_cinematic_index): last_cinematic_paragraph = next_paragraph
 			next_paragraph += block.count("\n") + 2
@@ -92,7 +98,7 @@ static func collect(rows: Array[Dictionary]) -> Array[Dictionary]:
 			previous = section
 		result.append({"id":group.id, "title":group.title, "visit_entry_id":group.visit_entry_id, "text":"\n\n".join(lines), "last_seen":group.last_seen,
 			"last_passage_paragraph":last_passage_paragraph, "last_cinematic_paragraph":last_cinematic_paragraph,
-			"has_visit_dialogue":group.has_dialogue})
+			"has_visit_dialogue":group.has_dialogue,"crow_moments":moments})
 	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.last_seen) < int(b.last_seen))
 	return result
 

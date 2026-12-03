@@ -3,6 +3,7 @@ extends "res://scripts/interactable.gd"
 ## Pell holds the drawing at the existing lower lights of the street-facing
 ## kitchen window. Each light retains its original surrounding timber.
 const Director = preload("res://scripts/views/novel/cinematic_direction.gd")
+const Keeps = preload("res://scripts/views/novel/pell_keeps_her_drawing.gd")
 const Casement = preload("res://scripts/views/novel/pell_kitchen_casement.gd")
 const Text = preload("res://scripts/source_text.gd")
 const SCENE := "res://assets/narrative_props/greyfen/pell_at_the_fold_window.tscn"
@@ -21,6 +22,7 @@ var window: Node3D
 var films: Array[WeakRef] = []
 var glazing: Casement
 var observing: WeakRef
+var bedside := false
 
 static func project(game: Node):
 	if not is_instance_valid(game) or game.current_zone_id!="greyfen" or not is_instance_valid(game.zone_root): return null
@@ -57,7 +59,7 @@ static func earned(state: Node,quests: Node) -> bool:
 		and not quests.is_objective_done(QUEST,"fight_bog_wretch")
 
 func get_context_prompt() -> String:
-	return Text.localize(LABEL)
+	return Text.localize(Keeps.LABEL if bedside else LABEL)
 
 func _enter_tree() -> void:
 	if not get_tree().node_added.is_connected(_film_entered): get_tree().node_added.connect(_film_entered)
@@ -96,11 +98,19 @@ func refresh() -> void:
 	if not is_inside_tree() or not is_instance_valid(host) or not is_instance_valid(house): return
 	var active_zone: bool = host.current_zone_id=="greyfen" and is_instance_valid(host.zone_root) and host.zone_root.is_ancestor_of(self)
 	var show_child: bool = active_zone and films.is_empty() and earned(host.story_state,host.quests)
-	if show_child and not is_instance_valid(window):
+	var return_to_pell: bool = show_child and Keeps.after_rail(host.story_state)
+	if observing != null and bedside != return_to_pell:
+		var previous := observing.get_ref() as Director
+		observing = null
+		if previous != null: previous.skip()
+	bedside = return_to_pell
+	prompt = Keeps.LABEL if bedside else LABEL
+	display_name = Text.localize("Pell in the fold kitchen" if bedside else "The drawing in the kitchen window")
+	if show_child and not bedside and not is_instance_valid(window):
 		if ResourceLoader.exists(SCENE,"PackedScene"):
 			var packed := load(SCENE) as PackedScene
 			if packed!=null: _fit_window(packed)
-	_set_present(show_child and is_instance_valid(window))
+	_set_present(show_child and (bedside or is_instance_valid(window)))
 
 func _fit_window(packed: PackedScene) -> void:
 	glazing=Casement.fit(house)
@@ -124,8 +134,8 @@ func _fit_window(packed: PackedScene) -> void:
 	add_child(window)
 
 func _set_present(value: bool) -> void:
-	if glazing!=null: glazing.show_child(value)
-	if is_instance_valid(window): window.visible=value
+	if glazing!=null: glazing.show_child(value and not bedside)
+	if is_instance_valid(window): window.visible=value and not bedside
 	if not value and observing!=null:
 		var current:=observing.get_ref() as Director
 		observing=null
@@ -135,14 +145,21 @@ func _set_present(value: bool) -> void:
 
 func look(game: Node) -> void:
 	if game!=host or not is_interaction_enabled() or not earned(game.story_state,game.quests): return
-	if not is_instance_valid(window) or not window.is_visible_in_tree() or game.current_zone_id!="greyfen" or not game.zone_root.is_ancestor_of(self): return
+	if game.current_zone_id!="greyfen" or not game.zone_root.is_ancestor_of(self): return
 	if not is_instance_valid(game.player) or game.player.global_position.distance_squared_to(global_position)>6.25: return
-	var viewpoint := window.to_local(game.player.global_position)
+	var viewpoint: Vector3 = Basis(Vector3.UP, PI).inverse() * (house.to_local(game.player.global_position) - PLACE)
 	if viewpoint.z < 0.14 or absf(viewpoint.x) > 1.48: return
 	if game.story_action_in_progress or not str(game.pending_ending).is_empty() or game._story_has_active_combat(): return
 	if game.get_tree().paused or not game.input_router.is_gameplay_context() or game.hud._gameplay_surface_blocked(): return
 	var novel: Node = game.zone_root.get_node_or_null("StoryActivities/NovelScenes")
 	if novel==null or not novel.pending.is_empty(): return
+	if bedside and Keeps.after_rail(game.story_state):
+		if Director.play_landmark_sequence(novel,game,STATION,1,self,[Keeps.shot()],Text.localize(Keeps.TITLE)):
+			observing = weakref(novel.get_node("CinematicDirection"))
+		else:
+			game.hud.toast(Text.localize(Keeps.CAPTION),5.)
+		return
+	if not is_instance_valid(window) or not window.is_visible_in_tree(): return
 	var axis := (window.global_basis.z + window.global_basis.x*.09).slide(Vector3.UP).normalized()
 	var shot := {"subject":"part:DrawingAndEyes","framing":"insert","axis":axis,"distance":.59,"interior_eye":^"FoldLaneEye",
 		"elevation_degrees":2.0,"include_player":false,"seconds":4.2,"target_height":0.0,"caption":Text.localize(CAPTION)}

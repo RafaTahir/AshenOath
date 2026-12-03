@@ -62,7 +62,9 @@ static func _stage_site(context: ZoneBuildContext, id: String, anchor: Node3D, t
 			var evidence := target.get_node_or_null("WychwoodInvestigationEvidence")
 			if evidence != null:
 				evidence.reparent(anchor, false)
-		preload("res://scripts/views/novel/brams_purse_work.gd").dress_body(anchor.get_node_or_null("WychwoodInvestigationEvidence") as MeshInstance3D, context.story_state)
+		var bram := anchor.get_node_or_null("WychwoodInvestigationEvidence") as MeshInstance3D
+		preload("res://scripts/views/novel/brams_purse_work.gd").dress_body(bram, context.story_state)
+		preload("res://scripts/views/novel/a_stone_beside_bram.gd").install(context, bram)
 		return
 	if id == "tracks":
 		# The old footprints described a walker. Kael now sees drag marks which part around a stone.

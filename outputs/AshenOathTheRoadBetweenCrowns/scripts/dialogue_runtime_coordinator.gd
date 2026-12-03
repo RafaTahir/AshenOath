@@ -8,6 +8,7 @@ const NessaHands = preload("res://scripts/views/nessa_short_measure.gd")
 const RookSign = preload("res://scripts/views/novel/rook_carters_sign.gd")
 const RookLedger = preload("res://scripts/views/novel/rook_reaches_for_brams_ledger.gd")
 const TomaLatch = preload("res://scripts/views/novel/toma_at_the_latch.gd")
+const AnwenReport = preload("res://scripts/views/novel/anwen_hears_the_report.gd")
 const AnwenThread = preload("res://scripts/views/novel/anwen_caught_thread.gd")
 const ElnaEyeline = preload("res://scripts/views/novel/elna_meets_kaels_eyes.gd")
 const NeraLine = preload("res://scripts/views/novel/nera_steadies_her_line.gd")
@@ -34,6 +35,7 @@ var _shortfall: NessaHands
 var _carters_sign: RookSign
 var _ledger_reaction: RookLedger
 var _fold_gesture: TomaLatch
+var _report_reaction: AnwenReport
 var _keeper_hand: AnwenThread
 var _hearth_eyeline: ElnaEyeline
 var _recognition: NeraRecognition
@@ -129,6 +131,7 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		_release_ledger_reaction()
 		_release_fold_gesture()
 		_release_keeper_hand()
+		_release_report_reaction()
 		return
 	if actor != previous_actor:
 		_face_pair(actor, player)
@@ -147,6 +150,11 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		_fold_gesture = TomaLatch.apply_page(actor, settings, page, _fold_gesture)
 	else:
 		_release_fold_gesture()
+	if page.has(AnwenReport.TAG) and actor == get_focus_actor():
+		_report_reaction = AnwenReport.for_page(page, actor, player, settings, _report_reaction)
+		if is_instance_valid(_report_reaction): framing = "authored_close"
+	else:
+		_release_report_reaction()
 	if page.get("topic_id") == "anwen_caught_thread" and actor == get_focus_actor() and _topic_context.get("zone_id") == "greyfen" and _topic_context.get("actor_id") == "sister_anwen":
 		_keeper_hand = AnwenThread.apply_page(actor, settings, page, _keeper_hand)
 	else:
@@ -267,6 +275,10 @@ func _release_ledger_reaction() -> void:
 	if is_instance_valid(_ledger_reaction): _ledger_reaction.retire()
 	_ledger_reaction = null
 
+func _release_report_reaction() -> void:
+	if is_instance_valid(_report_reaction): _report_reaction.retire()
+	_report_reaction = null
+
 func _release_keeper_hand() -> void:
 	if is_instance_valid(_keeper_hand): _keeper_hand.retire()
 	_keeper_hand = null
@@ -296,6 +308,7 @@ func face_actor(actor: Node3D, player: Node3D) -> void:
 		actor.global_rotation.y = atan2(-to_player.x, -to_player.z) + (PI if bool(actor.get_meta("source_forward_positive_z", false)) else 0.0)
 
 func release(player: Node3D) -> void:
+	_release_report_reaction()
 	_release_merrow_warrant()
 	_release_hart_road()
 	_release_senn_account()

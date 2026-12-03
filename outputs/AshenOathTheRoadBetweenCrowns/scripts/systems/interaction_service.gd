@@ -10,7 +10,7 @@ signal interaction_focus_updated(target: Node)
 func _handle_interaction(area) -> void:
 	if is_instance_valid(area) and area.interaction_id=="sister_anwen":
 		if preload("res://scripts/views/novel/anwens_first_patient.gd").before_greeting(_host,area): return
-	if area is SellaInTheBracken or area is PellWindow or area is HenAndChildren or area is BramsReturnedPurse or (is_instance_valid(area) and area.get("interaction_id") in ["halverns_lantern_star", "oren_in_the_water"]):
+	if area is SellaInTheBracken or area is PellWindow or area is HenAndChildren or area is BramsReturnedPurse or (is_instance_valid(area) and area.get("interaction_id") in ["halverns_lantern_star", "oren_in_the_water", "brams_roadside_stone"]):
 		area.look(_host)
 		return
 	if area != null and area.interaction_type == "road_status":

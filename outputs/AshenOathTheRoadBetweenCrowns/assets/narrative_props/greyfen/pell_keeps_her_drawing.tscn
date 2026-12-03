@@ -1,0 +1,10 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/narrative_props/greyfen/pell_kitchen_pallet.scn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/narrative_props/greyfen/pell_feed_bill.tscn" id="2"]
+[ext_resource type="Resource" path="res://assets/narrative_props/greyfen/pell_under_pillow.res" id="3"]
+
+[node name="PellKeepsHerDrawing" instance=ExtResource("1")]
+metadata/tuck = ExtResource("3")
+
+[node name="HerDrawing" parent="." instance=ExtResource("2")]

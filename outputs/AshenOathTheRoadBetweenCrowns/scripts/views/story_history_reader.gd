@@ -4,8 +4,15 @@ signal page_changed
 
 const History = preload("res://scripts/dialogue_history.gd")
 
+const CrowMoment = preload("res://scripts/models/painted_crow_moment.gd")
+const Revisit = preload("res://scripts/views/novel/painted_crow_revisit.gd")
 const SeenScenes = preload("res://scripts/models/seen_scene_history.gd")
 
+var _watch: Button
+var _game: Node
+var _moment_picker: OptionButton
+var _moments: Array[Dictionary] = []
+var _choosing_moment := false
 var _scene_picker: OptionButton
 var _visit_button: Button
 var _visit_lookup: Callable
@@ -64,6 +71,105 @@ func set_visit_control(button: Button, lookup: Callable) -> void:
 	_visit_lookup = lookup
 	button.hide()
 
+func set_watch_control(button: Button, host: Node) -> void:
+	_watch = button
+	_game = host
+	_watch.hide()
+	_moment_picker = OptionButton.new()
+	_moment_picker.name = "RecordedMemoryPassage"
+	_moment_picker.set_meta("navigation_key","history_memory_passage")
+	_moment_picker.accessibility_name = "Choose a recorded Painted Crow passage"
+	_moment_picker.tooltip_text = _moment_picker.accessibility_name
+	_moment_picker.fit_to_longest_item = false
+	_moment_picker.clip_text = true
+	_moment_picker.focus_mode = Control.FOCUS_ALL
+	_moment_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.add_sibling(_moment_picker)
+	button.get_parent().move_child(_moment_picker,button.get_index())
+	_moment_picker.item_selected.connect(_choose_memory_passage)
+	_moment_picker.get_popup().theme = Theme.new()
+	_moment_picker.get_popup().about_to_popup.connect(func():
+		_moment_picker.get_popup().theme.set_font_size("font_size","PopupMenu",_moment_picker.get_theme_font_size("font_size")))
+	_moment_picker.hide()
+	get_v_scroll_bar().value_changed.connect(_follow_memory_passage)
+
+
+func _page_memories(page: Dictionary) -> Array:
+	var result := []
+	if _choices_only or int(page.total)==0: return result
+	var paragraph := 0
+	for i in range(int(page.first)-1,int(page.last)):
+		var row: Dictionary = _history.entries[i]
+		var key := CrowMoment.identity(row)
+		if not key.is_empty(): result.append({"key":key,"paragraph":paragraph})
+		paragraph += str(row.get("speaker","")).count("\n")+str(row.get("text","")).count("\n")+3
+	return result
+
+
+func _offer_memories(candidates: Array) -> void:
+	if not is_instance_valid(_watch): return
+	_moments.clear()
+	_moment_picker.clear()
+	for item: Dictionary in candidates:
+		var key := str(item.key)
+		if not is_instance_valid(_game) or not Revisit.can_watch(_game.story_state,key): continue
+		_moments.append(item)
+		_moment_picker.add_item(str(CrowMoment.SHOTS[key][1]))
+	_watch.visible = not _moments.is_empty()
+	_moment_picker.visible = _moments.size()>1
+	if _watch.visible: _select_moment(0)
+
+
+func _select_moment(index: int) -> void:
+	if index<0 or index>=_moments.size(): return
+	_moment_picker.select(index)
+	var description := "Watch this moment · "+str(CrowMoment.SHOTS[_moments[index].key][1])
+	_watch.accessibility_name = description
+	_watch.tooltip_text = description
+
+
+func _choose_memory_passage(index: int) -> void:
+	if index<0 or index>=_moments.size(): return
+	_select_moment(index)
+	_choosing_moment = true
+	scroll_to_paragraph(int(_moments[index].paragraph))
+	_choosing_moment = false
+
+
+func _follow_memory_passage(scroll_top: float) -> void:
+	if _choosing_moment or _moments.size()<2 or _moment_picker.has_focus() or _watch.has_focus(): return
+	var selected := 0
+	for i in range(1,_moments.size()):
+		var paragraph := int(_moments[i].paragraph)
+		if paragraph>=get_paragraph_count() or get_paragraph_offset(paragraph)>scroll_top+1.: break
+		selected = i
+	_select_moment(selected)
+
+
+func watch_moment() -> void:
+	if not is_instance_valid(_watch) or not _watch.is_visible_in_tree(): return
+	var index := _moment_picker.selected
+	if index<0 or index>=_moments.size(): return
+	var restore := _return_from_moment.bind(_generation,index,get_v_scroll_bar().value,_outer_scroll.scroll_vertical)
+	Revisit.from_history(_game,_watch,str(_moments[index].key),restore)
+
+
+func _return_from_moment(generation: int, index: int, scroll: float, outer: int) -> void:
+	if generation!=_generation or not is_visible_in_tree() or not _watch.is_visible_in_tree(): return
+	_choosing_moment = true
+	_select_moment(index)
+	_watch.grab_focus()
+	get_v_scroll_bar().value = scroll
+	_outer_scroll.scroll_vertical = outer
+	_choosing_moment = false
+	# ScrollContainer may automatically reveal the newly focused button on the
+	# next layout. Restore the reading position after that reveal has settled.
+	await get_tree().process_frame
+	if generation==_generation and is_visible_in_tree() and _watch.has_focus():
+		get_v_scroll_bar().value = scroll
+		_outer_scroll.scroll_vertical = outer
+
+
 func open_visit_stop() -> void:
 	if _visit_stop_open: return
 	var stop := _visit_stop(true)
@@ -73,6 +179,7 @@ func open_visit_stop() -> void:
 		return
 	_generation += 1
 	_visit_stop_open = true
+	_offer_memories([])
 	_visit_scroll = int(get_v_scroll_bar().value)
 	_visit_outer_scroll = _outer_scroll.scroll_vertical
 	_visit_back_label = _footer_back.text
@@ -179,6 +286,7 @@ func _show_page(page: Dictionary) -> void:
 		_range.text = "%s %d–%d of %d" % ["Choices" if _choices_only else "Entries", page.first, page.last, total]
 	accessibility_description = _range.text
 	text = str(page.text)
+	_offer_memories(_page_memories(page))
 	var focused := get_viewport().gui_get_focus_owner()
 	_earlier.visible = total > History.PAGE_SIZE
 	_newer.visible = _earlier.visible
@@ -233,6 +341,8 @@ func _open_at_passage(paragraph: int, generation: int) -> void:
 	await get_tree().process_frame
 	if generation == _generation and _scenes_open and is_visible_in_tree():
 		scroll_to_paragraph(paragraph)
+		for i in _moments.size():
+			if int(_moments[i].paragraph)==paragraph: _select_moment(i)
 
 func _size_scene_titles() -> void:
 	_scene_picker.get_popup().theme.set_font_size("font_size", "PopupMenu", _scene_picker.get_theme_font_size("font_size"))
@@ -254,6 +364,7 @@ func _show_scene(index: int) -> void:
 		else:
 			_range.text = "Seen Scenes · %d of %d" % [index + 1, _scenes.size()]
 		text = str(_scenes[index].text)
+	_offer_memories(_scenes[index].get("crow_moments",[]) if index>=0 else [])
 	accessibility_description = _range.text
 	_earlier.disabled = index <= 0
 	_newer.disabled = index >= _scenes.size() - 1
@@ -272,6 +383,10 @@ func _show_scene(index: int) -> void:
 func back_to_history() -> bool:
 	if _visit_stop_open:
 		_restore_recorded_visit()
+		return true
+	if is_instance_valid(_moment_picker) and _moment_picker.get_popup().visible:
+		_moment_picker.get_popup().hide()
+		_moment_picker.grab_focus()
 		return true
 	if not _scenes_open: return false
 	if _scene_picker.get_popup().visible:
@@ -342,7 +457,9 @@ func _gui_input(event: InputEvent) -> void:
 		if _scene_picker.visible: _scene_picker.grab_focus()
 		else: _footer_back.grab_focus()
 	elif direction > 0 and bar.value >= bottom - 1.0:
-		if not _earlier.disabled: _earlier.grab_focus()
+		if is_instance_valid(_moment_picker) and _moment_picker.visible: _moment_picker.grab_focus()
+		elif is_instance_valid(_watch) and _watch.visible: _watch.grab_focus()
+		elif not _earlier.disabled: _earlier.grab_focus()
 		elif not _newer.disabled: _newer.grab_focus()
 		else: _footer_back.grab_focus()
 	else:

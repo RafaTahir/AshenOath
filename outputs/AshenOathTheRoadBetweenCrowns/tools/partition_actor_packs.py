@@ -96,7 +96,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
                 resources.setdefault(path, set()).add("actor_" + asset.lower())
     # The knight equips the scythe and its sword-free body after its actor pack mounts.
     for name in ("grave_tithe_scythe.scn", "gravebound_reaped_armour.res",
-                 "len_empty_watch_plate.res", "len_unfinished_profile.scn"):
+                 "len_empty_watch_plate.res", "len_unfinished_profile.scn", "len_arriving_at_the_grave.scn"):
         resources.setdefault("res://assets/characters/" + name, set()).add("actor_m04")
     resources.setdefault("res://assets/characters/roadbound_retainer.res", set()).add("actor_m04")
     resources.setdefault("res://assets/characters/halvern_unhelmed/halverns_face_and_coat.res", set()).add("actor_m04")
@@ -164,6 +164,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_m01", "res://assets/characters/wychwood_hunters/m01_extra_knuckles.res"),
         ("actor_m01", "res://assets/characters/wychwood_hunters/m01_ditch_stones.res"),
         ("actor_m19", "res://assets/characters/wychwood_raider_freight_boards.res"),
+        ("actor_m19", "res://assets/characters/wychwood_raider_shadowed_cheek.res"),
         ("actor_m03", "res://assets/characters/bog_wretch/bog_wretch_marsh_arm.res"),
         ("actor_m05", "res://assets/characters/bell_eaters_swinging_clapper.res"),
         ("actor_m07", "res://assets/characters/ashwings_breath_pouch.res"),

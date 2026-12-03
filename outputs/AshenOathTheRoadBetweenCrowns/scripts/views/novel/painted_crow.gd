@@ -27,6 +27,7 @@ const CAPTIONS := [
 	["At the gate", "Oren’s damp coat stays by the shrine fire. In its place he has Anwen’s shawl. At the wagon, Sella checks the knot once more."],
 	["A mile into Wychwood", "The mare stops. Bram clicks his tongue. Her ears flatten. Beside Sella, Oren lifts the shawl just far enough to see the crow’s eye."]
 ]
+const BRAM_CAPTION := "“Bram’s eating,” says Oren. Across the yard, Bram raises the heel of his loaf. There are crumbs in his beard."
 const VERBS := ["Turn the crow to the light","Tie Sella’s red cord","Wrap the crow for the road","Lift the latch","Keep the crow covered"]
 
 var game
@@ -433,7 +434,7 @@ func _show_frame(keep_angle: bool = false) -> void:
 	elif looking_across_yard:
 		title.text = "1/%d · Across the yard" % CAPTIONS.size()
 		title.accessibility_name = "Card 1 of %d. Across the yard." % CAPTIONS.size()
-		subtitle.text = "“Bram’s eating,” says Oren. Across the yard, Bram raises the heel of his loaf. There are crumbs in his beard."
+		subtitle.text = BRAM_CAPTION
 	var previous_held_focus := earlier.has_focus()
 	var next_held_focus := next.has_focus()
 	var detail_held_focus := closer.has_focus()
@@ -538,7 +539,12 @@ func _record_current_card() -> void:
 	if cursor == 0 and setting is Paintboard and (setting as Paintboard).portrait:
 		_record_caption("scene:painted_crow:oren_beneath_the_wagon",caption_title,Paintboard.CAPTION)
 		return
-	if on_porch: _record_caption("scene:painted_crow:porch",caption_title,Porch.CAPTION)
+	if looking_across_yard:
+		_record_caption("scene:painted_crow:brams_breakfast","Sella’s memory · Across the yard",BRAM_CAPTION)
+		return
+	if on_porch:
+		_record_caption("scene:painted_crow:porch",caption_title,Porch.CAPTION)
+		return
 	_record_caption("scene:painted_crow:%d" % cursor,caption_title,str(CAPTIONS[cursor][1]))
 
 func _record_caption(source_id: String, caption_title: String, caption: String) -> void:
@@ -575,7 +581,10 @@ func _previous_or_yard() -> void:
 		looking_across_yard = not looking_across_yard
 		if not looking_across_yard: hold_crow = true
 		_show_frame(true)
-		if not looking_across_yard and reread_card < 0 and game.input_router.get_context() == "dialogue": _record_current_card()
+		if game.input_router.get_context() == "dialogue":
+			if looking_across_yard:
+				_record_caption("scene:painted_crow:brams_breakfast","Sella’s memory · Across the yard",BRAM_CAPTION)
+			elif reread_card < 0: _record_current_card()
 		return
 	_read_earlier()
 
@@ -617,6 +626,8 @@ func _next_view_or_card() -> void:
 	elif on_porch:
 		looking_at_knot=true
 		_show_frame(true)
+		if game.input_router.get_context() == "dialogue":
+			_record_caption("scene:painted_crow:2","Sella’s memory · "+str(CAPTIONS[2][0]),str(CAPTIONS[2][1]))
 	else:
 		_advance()
 

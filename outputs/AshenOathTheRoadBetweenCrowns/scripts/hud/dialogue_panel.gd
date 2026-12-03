@@ -635,6 +635,8 @@ func show_text_history(back_target: String = "pause", scene_id: String = "", lat
 	box.add_child(reader)
 	var stop := _add_menu_button(box, "Open journal stop", reader.open_visit_stop, false, "history_visit_stop")
 	reader.set_visit_control(stop, view.journal_reader_view.history_visit_stop)
+	var watch := _add_menu_button(box, "Watch this moment", reader.watch_moment, false, "history_watch_moment")
+	reader.set_watch_control(watch,_game_owner)
 	var earlier := _add_menu_button(box, "Earlier", reader.turn_page.bind(1), false, "history_earlier")
 	var newer := _add_menu_button(box, "Newer", reader.turn_page.bind(-1), false, "history_newer")
 	var filter_button := _add_menu_button(box, "Show Choices", reader.toggle_choices, false, "history_filter")
