@@ -22,15 +22,22 @@ static func stage(layer: Node, scene: String, beat: int, _phase: String, shot: i
 		"bracken_brick":
 			if beat == 1: preload("res://scripts/views/novel/cinematic_bracken_basket.gd").stage(root)
 		"graves_in_spring": _spring_graves(layer, root, beat, shot)
+		"chain_wedge":
+			preload("res://scripts/views/novel/tor_feeds_the_chain.gd").stage(layer, root, shot, _still(layer))
+		"blanket_count":
+			preload("res://scripts/views/novel/passenger_keeps_his_pot.gd").stage(root, shot, _still(layer))
 		"two_doors":
 			var middle := mark(root, "BurialDoors", Vector3(0.12, 0.18, 0))
 			_door(middle, -1.12)
 			_door(middle, 0)
 			mark(middle, "DoorLatch", Vector3(-1.43, 0.095, 0.16))
-			if shot == 1 and ResourceLoader.exists(CARTER_AT_THE_DOORS):
+			if shot >= 1 and ResourceLoader.exists(CARTER_AT_THE_DOORS):
 				var carter := load(CARTER_AT_THE_DOORS) as PackedScene
 				if carter != null:
-					root.add_child(carter.instantiate())
+					var figure := carter.instantiate() as MeshInstance3D
+					root.add_child(figure)
+					if figure.has_method("place_in_shot"):
+						figure.call("place_in_shot", shot == 1 and not _still(layer))
 		"loaned_bell": _bell(layer, root, shot)
 		"bell_return": _returned_bell(layer, root, shot)
 		"tally_house": Paper.receipt(root)

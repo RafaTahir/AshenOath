@@ -71,8 +71,13 @@ func _init(scene_id: String, beat: int, shots: Array) -> void:
 		"freight_sill/1":
 			# Leave the empty end of the yielding timber in the shot.
 			_tableau(0, 1, 0.18, 2.05)
+		"chain_wedge/0":
+			_tableau(0, 1, .40, 1.62)
+		"blanket_count/0":
+			_tableau(0, 2, .12, 2.55)
 		"two_doors/1":
-			_tableau(1, 0, 0.27, 2.72)
+			if shots.size() >= 3: _tableau(2, 1, 0.26, 3.05)
+			else: _tableau(1, 0, 0.27, 2.72)
 		"tally_house/1":
 			_tableau(0, 1, 0.50, 0.88)
 		"seals/0", "seals/2":

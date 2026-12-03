@@ -146,7 +146,20 @@ static func resolve(scene_id: String, beat_index: int, phase: String, state: Nod
 			care.distance = 1.62
 			return {"shots":[care]}
 		"two_doors/1":
-			return {"shots":[_shot("node:DoorLatch", "insert", 2.4, "Bram’s latch has left a print in the soil."), _shot("node:BurialDoors", "wide", 4.0, "Beside Sella’s door, the ground stays bare.")]}
+			var latch := _shot("node:DoorLatch", "insert", 2.4, "Bram’s latch has left a print in the soil.")
+			var space := _shot("node:BurialDoors", "wide", 4.0, "Beside Sella’s door, the ground stays bare.")
+			if not ResourceLoader.exists("res://assets/narrative_props/greyfen/carter_lifts_his_cap.res", "ArrayMesh"):
+				return {"shots":[latch, space]}
+			var carter := _shot("node:TheCartersCap", "reaction", 3.35, "The carter from the gate takes off his cap. For a moment he holds it out. Then he presses it against his stomach.")
+			carter.axis = Vector3(.45, 0., 1.)
+			carter.distance = 1.30
+			carter.target_height = 0.
+			carter.include_player = false
+			return {"shots":[latch, carter, space]}
+		"chain_wedge/0":
+			return preload("res://scripts/views/novel/tor_feeds_the_chain.gd").passage()
+		"blanket_count/0":
+			return preload("res://scripts/views/novel/passenger_keeps_his_pot.gd").passage()
 		"loaned_bell/0":
 			var custody: String = str(state.get_flag("novel_bell_custody", ""))
 			if custody not in ["loan", "declined"]: return {}

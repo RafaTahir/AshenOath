@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/views/novel/passenger_keeps_his_pot.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/narrative_props/greyfen/passengers_chair_and_pot.scn" id="2"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/passenger_with_his_pot.res" id="3"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/the_two_chair_bearers.res" id="4"]
+
+[node name="BlanketCount" type="Node3D"]
+script = ExtResource("1")
+
+[node name="ChairAndPassenger" type="Node3D" parent="."]
+
+[node name="Furniture" parent="ChairAndPassenger" instance=ExtResource("2")]
+
+[node name="Passenger" type="MeshInstance3D" parent="ChairAndPassenger"]
+mesh = ExtResource("3")
+
+[node name="Bearers" type="MeshInstance3D" parent="."]
+mesh = ExtResource("4")
+
+[node name="ChairInTheSquare" type="Marker3D" parent="."]
+
+[node name="GuardedCookingPot" type="Marker3D" parent="."]
+
+[node name="PassengerLooksUp" type="Marker3D" parent="."]

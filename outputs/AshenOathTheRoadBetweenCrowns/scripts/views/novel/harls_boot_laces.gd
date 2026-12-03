@@ -50,6 +50,7 @@ func look(game: Node) -> void:
 	if game.hud._gameplay_surface_blocked() or game.story_action_in_progress: return
 	var layer:=game.zone_root.get_node_or_null("StoryActivities/NovelScenes")
 	if layer==null or not layer.pending.is_empty(): return
+	if preload("res://scripts/views/novel/elna_tends_harls_herbs.gd").remember(layer,game,laces): return
 	var shot:={"subject":"part:LacedStone","framing":"insert","target_height":0.,
 		"axis":Vector3(.33,0,1.),"include_player":false,"elevation_degrees":48.,
 		"distance":.65,"seconds":3.6,

@@ -6,6 +6,7 @@ const SCENERY := "res://assets/narrative_props/prologue/"
 const CROW := "res://assets/narrative_props/crow/"
 const Layout = preload("res://scripts/hud_layout_policy.gd")
 const Style = preload("res://scripts/hud_visual_style.gd")
+const Paintboard = preload("res://scripts/views/novel/oren_under_the_wagon.gd")
 const Breakfast = preload("res://scripts/views/novel/bram_breakfast.gd")
 const Departure = preload("res://scripts/views/novel/oren_waves_goodbye.gd")
 const Porch = preload("res://scripts/views/novel/oren_on_the_porch.gd")
@@ -51,6 +52,7 @@ var cursor := 0
 # A negative index displays the journey’s furthest reached card.
 var reread_card := -1
 var looking_across_yard := false
+var hold_crow := false
 var looking_at_knot := false
 var shrine_detail := SellaAtShrine.KNOT
 var on_porch := false
@@ -124,6 +126,7 @@ func _build_cards() -> void:
 	closer = Button.new()
 	closer.visible = false
 	closer.pressed.connect(_look_closer)
+	closer.button_down.connect(_hold_paintboard)
 	next = Button.new()
 	next.pressed.connect(_next_view_or_card)
 	skip = Button.new()
@@ -167,6 +170,9 @@ func _process(_delta: float) -> void:
 func _reflow() -> void:
 	if not is_instance_valid(skip) or done: return
 	var settings: Dictionary = game.input_router.settings_manager.settings if game.input_router.settings_manager != null else {}
+	if setting is Paintboard:
+		(setting as Paintboard).prefer_still(bool(settings.get("reduced_motion",false)))
+		if bool(settings.get("advance_cinematic_captions_manually",false)): (setting as Paintboard).hold_view()
 	var display: Dictionary = game.hud.state._display_metrics
 	display_revision = int(display.get("revision", 0))
 	window_size = get_window().size
@@ -309,7 +315,9 @@ func _make_stage() -> void:
 	stage.add_child(daylight)
 
 func _redraw() -> void:
-	if leaving_yard and is_instance_valid(setting):
+	if setting is Paintboard:
+		(setting as Paintboard).reframe()
+	elif leaving_yard and is_instance_valid(setting):
 		(setting as Departure).reframe()
 	elif shrine_detail != SellaAtShrine.KNOT and is_instance_valid(setting):
 		SellaAtShrine.frame(setting, shrine_detail)
@@ -323,6 +331,7 @@ func _redraw() -> void:
 
 func _show_frame(keep_angle: bool = false) -> void:
 	if not keep_angle:
+		hold_crow = false
 		looking_across_yard = false
 		leaving_yard = false
 		looking_at_cuff = false
@@ -332,6 +341,7 @@ func _show_frame(keep_angle: bool = false) -> void:
 	if is_instance_valid(setting) and not same_wagon:
 		stage.remove_child(setting)
 		setting.queue_free()
+		setting = null
 	token = null
 	var card := cursor if reread_card < 0 else reread_card
 	var shot: Dictionary = SHOTS[0 if leaving_yard else card]
@@ -341,6 +351,7 @@ func _show_frame(keep_angle: bool = false) -> void:
 	elif shrine_detail != SellaAtShrine.KNOT: scene_path = SellaAtShrine.scene_path(shrine_detail)
 	elif on_porch: scene_path=Porch.SCENE
 	elif looking_across_yard: scene_path=Breakfast.SCENE
+	elif card == 0 and Paintboard.available(): scene_path = Paintboard.SCENE
 	var scene := load(scene_path) as PackedScene if not same_wagon else null
 	if same_wagon:
 		(setting as Departure).show_sleeve(looking_at_cuff)
@@ -385,7 +396,15 @@ func _show_frame(keep_angle: bool = false) -> void:
 			var seat: Marker3D = setting.get_node("TokenSeat")
 			daylight.directional_shadow_max_distance = maxf(0.55, 2.5 * camera.global_position.distance_to(seat.global_position))
 			_place_token(seat, shot.form, card)
-			if card == 0 and is_instance_valid(token):
+			if setting is Paintboard and is_instance_valid(token):
+				var preferences: Node = game.input_router.settings_manager
+				var reduced: bool = preferences != null and preferences.settings.get("reduced_motion",false)
+				var manual: bool = preferences != null and preferences.settings.get("advance_cinematic_captions_manually",false)
+				var automatic: bool = not manual and reread_card < 0 and game.input_router.get_context() == "dialogue"
+				var board := setting as Paintboard
+				board.begin(view,token,daylight,reduced,hold_crow,automatic)
+				board.subject_changed.connect(_paintboard_changed)
+			elif card == 0 and is_instance_valid(token):
 				preload("res://scripts/views/novel/crow_eye_composition.gd").frame(camera, token.global_transform)
 	else:
 		push_error("Missing prologue setting: " + shot.setting)
@@ -410,7 +429,10 @@ func _show_frame(keep_angle: bool = false) -> void:
 	var detail_held_focus := closer.has_focus()
 	_set_card_actions(card)
 	closer.visible = card == 2 and looking_at_knot and SellaAtShrine.available(SellaAtShrine.HAND)
-	if leaving_yard:
+	if setting is Paintboard:
+		closer.visible = true
+		_paintboard_copy()
+	elif leaving_yard:
 		closer.visible = not looking_at_cuff
 		closer.text = "Look at his sleeve"
 		closer.accessibility_name = "Look at Sella’s hand on Oren’s sleeve"
@@ -458,6 +480,24 @@ func _show_frame(keep_angle: bool = false) -> void:
 	_reflow()
 	_redraw()
 
+func _hold_paintboard() -> void:
+	if setting is Paintboard: (setting as Paintboard).hold_view()
+
+func _paintboard_copy() -> void:
+	var board := setting as Paintboard
+	subtitle.text = Paintboard.CAPTION if board.portrait else str(CAPTIONS[0][1])
+	closer.text = "Look at the crow" if board.portrait else "Look at Oren"
+	closer.accessibility_name = closer.text
+	closer.tooltip_text = closer.text
+
+func _paintboard_changed() -> void:
+	if done or not setting is Paintboard: return
+	_paintboard_copy()
+	# Reframing the same live card keeps its buttons and current focus intact.
+	_reflow()
+	_redraw()
+	if reread_card < 0 and game.input_router.get_context() == "dialogue": _record_current_card()
+
 func _set_card_actions(card: int) -> void:
 	earlier.text = "Earlier"
 	earlier.accessibility_name = "Read the previous card"
@@ -476,6 +516,9 @@ func _available_actions() -> Array[Button]:
 func _record_current_card() -> void:
 	if not is_instance_valid(game.hud) or not game.hud.has_method("record_scene_caption"): return
 	var caption_title := "Sella’s memory · "+str(CAPTIONS[cursor][0])
+	if cursor == 0 and setting is Paintboard and (setting as Paintboard).portrait:
+		_record_caption("scene:painted_crow:oren_beneath_the_wagon",caption_title,Paintboard.CAPTION)
+		return
 	if on_porch: _record_caption("scene:painted_crow:porch",caption_title,Porch.CAPTION)
 	_record_caption("scene:painted_crow:%d" % cursor,caption_title,str(CAPTIONS[cursor][1]))
 
@@ -511,11 +554,18 @@ func _previous_or_yard() -> void:
 		return
 	if card == 0 and Breakfast.available():
 		looking_across_yard = not looking_across_yard
+		if not looking_across_yard: hold_crow = true
 		_show_frame(true)
+		if not looking_across_yard and reread_card < 0 and game.input_router.get_context() == "dialogue": _record_current_card()
 		return
 	_read_earlier()
 
 func _look_closer() -> void:
+	if not done and setting is Paintboard:
+		var board := setting as Paintboard
+		hold_crow = board.portrait
+		board.set_portrait(not board.portrait)
+		return
 	var card := cursor if reread_card < 0 else reread_card
 	if not done and leaving_yard and not looking_at_cuff:
 		looking_at_cuff = true

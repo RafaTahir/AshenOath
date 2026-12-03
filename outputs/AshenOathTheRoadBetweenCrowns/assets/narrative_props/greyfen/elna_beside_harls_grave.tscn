@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/views/novel/elna_tends_harls_herbs.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/elna_tends_harls_herbs.res" id="2"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/elna_fallen_leaf.res" id="3"]
+
+[node name="ElnaAtHarlsGrave" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Elna" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2")
+
+[node name="FallenLeaf" type="MeshInstance3D" parent="."]
+mesh = ExtResource("3")
+
+[node name="ElnaBesideTheLaces" type="Marker3D" parent="."]
+
+[node name="LeafAmongTheHerbs" type="Marker3D" parent="."]
+

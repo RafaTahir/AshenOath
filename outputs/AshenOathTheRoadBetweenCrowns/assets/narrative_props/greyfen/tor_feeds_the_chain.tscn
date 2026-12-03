@@ -1,0 +1,28 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/views/novel/tor_feeds_the_chain.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/narrative_props/greyfen/yew_chain_gap.scn" id="2"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/tors_repaired_chain.res" id="3"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/tor_at_the_yew.res" id="4"]
+[ext_resource type="AudioStream" path="res://assets_external/audio/rpg/metalClick.ogg" id="5"]
+
+[node name="TorWorksTheChain" type="Node3D"]
+script = ExtResource("1")
+
+[node name="YewWall" parent="." instance=ExtResource("2")]
+
+[node name="Chain" type="MeshInstance3D" parent="."]
+mesh = ExtResource("3")
+
+[node name="Tor" type="MeshInstance3D" parent="."]
+mesh = ExtResource("4")
+
+[node name="LinkContact" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("5")
+volume_db = -13.0
+unit_size = 2.7
+max_distance = 15.0
+
+[node name="TheSmithAtTheWall" type="Marker3D" parent="."]
+
+[node name="ChainThroughStone" type="Marker3D" parent="."]
