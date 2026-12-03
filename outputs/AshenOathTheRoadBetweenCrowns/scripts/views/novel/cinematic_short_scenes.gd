@@ -146,6 +146,7 @@ static func resolve(scene_id: String, beat_index: int, phase: String, state: Nod
 			var care := _shot("node:BasketByTheRut", "insert", 5.0, "There is heat beneath the blanket and no strap to catch a hind foot.")
 			care.axis = Vector3(0.12, 0.0, 1.0)
 			care.distance = 1.62
+			care.site_arrangement = preload("res://scripts/views/novel/bracken_at_the_basket.gd").new()
 			return {"shots":[care]}
 		"two_doors/1":
 			var latch := _shot("node:DoorLatch", "insert", 2.4, "Bram’s latch has left a print in the soil.")

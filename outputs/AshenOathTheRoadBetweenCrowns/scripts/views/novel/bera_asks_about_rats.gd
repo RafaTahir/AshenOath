@@ -179,6 +179,12 @@ func _pose(neck_aim: Vector2, eye_aim: Vector2, brow: float, jaw: float, lid: fl
 		var shift := -.0048 if id < 10 else .0014
 		joints.set_bone_pose_position(id, centers[id] - centers[2] + Vector3.UP * shift * lid)
 
+## The journal can repeat the heard final reply on its own Bera. Resolve the
+## remembered listener in the same native head frame as the original line.
+func remember_last_reply(observer: Vector3, fraction: float, reduced: bool) -> void:
+	kael_angles = _angles(observer)
+	deliver(2, fraction, reduced)
+
 func deliver(page: int, t: float, reduced: bool) -> void:
 	if reduced:
 		_pose(kael_angles * .72, kael_angles, .0018, 0., .13, -.016)

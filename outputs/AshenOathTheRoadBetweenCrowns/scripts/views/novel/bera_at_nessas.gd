@@ -4,6 +4,8 @@ const STATION := "novel_boots_and_supper_1"
 const SCENE := "res://assets/narrative_props/greyfen/bera_at_nessas.tscn"
 const PLACE := ^"BeraAtThePot"
 const Table = preload("res://scripts/builders/novel/tabletop.gd")
+const Baker = preload("res://scripts/views/novel/nessa_slips_a_roll.gd")
+var baker: Baker
 var cast: Node3D
 var bera: MeshInstance3D
 var still := false
@@ -118,6 +120,7 @@ func bind_site(game: Node, site: Node3D, shot: Dictionary) -> bool:
 	if bera==null or bera.mesh==null or bera.mesh.get_blend_shape_count()==0: return false
 	var settings: Node=game.input_router.settings_manager
 	still=settings!=null and bool(settings.settings.get("reduced_motion",false))
+	baker = Baker.borrow(game,cast)
 	shot.axis=cast.global_basis*Vector3(-.52,0,.85)
 	if still:
 		shot.subject="node:LooseHeel"
@@ -126,15 +129,29 @@ func bind_site(game: Node, site: Node3D, shot: Dictionary) -> bool:
 		shot.elevation_degrees=11.
 		shot.seconds=3.1
 		shot.caption="Bera lifts her heel. The sole hangs open. “Ventilation.”"
+		if is_instance_valid(baker):
+			shot.subject = "node:RollAndLooseHeel"
+			shot.axis = baker.packet.global_basis*Vector3(.10,0,.99)
+			shot.distance = 1.83
+			shot.elevation_degrees = 8.
+			shot.seconds = 5.2
+			shot.caption = "Bera lifts her loose heel. “Ventilation.” Nessa looks for string as she slips a small roll into Bera’s bundle."
 	return true
 
 func followup_shots() -> Array:
 	if still: return []
 	var closer := AtTheSeam.new()
 	closer.visit=self
-	return [{"site_arrangement":closer,"subject":"node:LooseHeel","framing":"insert","include_player":false,
+	var extra: Array = [{"site_arrangement":closer,"subject":"node:LooseHeel","framing":"insert","include_player":false,
 		"target_height":0.,"distance":.84,"elevation_degrees":12.,"axis":_heel_axis(),"seconds":2.25,
 		"caption":"A flap opens at the sole. “Ventilation.”"}]
+	if is_instance_valid(baker):
+		var last := AtTheBoard.new()
+		last.visit = self
+		var look := baker.shot()
+		look.site_arrangement = last
+		extra.append(look)
+	return extra
 
 func _heel_axis() -> Vector3:
 	var edge: Vector3=bera.mesh.get_meta("toe")-bera.mesh.get_meta("loose_heel")
@@ -147,9 +164,12 @@ func dress(stage: Node3D) -> void:
 	if not is_instance_valid(bera): return
 	if still:
 		_mark(stage,"LooseHeel",bera.mesh.get_meta("loose_heel"))
+		if is_instance_valid(baker):
+			baker.hold_at_the_parcel(stage,bera.to_global(bera.mesh.get_meta("loose_heel")))
 		bera.set_blend_shape_value(0,1.)
 		stage.tree_exiting.connect(_lower,CONNECT_ONE_SHOT)
 	else:
+		if is_instance_valid(baker): baker.follow(stage)
 		_mark(stage,"StreetSweeperAtBreakfast",Vector3(bera.mesh.get_meta("eyes"))-Vector3.UP*.17)
 
 func _mark(stage: Node3D, id: String, where: Vector3) -> void:
@@ -165,6 +185,7 @@ class AtTheSeam extends RefCounted:
 	var visit: RefCounted
 	func dress(stage: Node3D) -> void:
 		if not is_instance_valid(visit.bera): return
+		if is_instance_valid(visit.baker): visit.baker.follow(stage)
 		visit._mark(stage,"LooseHeel",visit.bera.mesh.get_meta("loose_heel"))
 		var lift := stage.create_tween()
 		lift.tween_interval(.12)
@@ -174,3 +195,17 @@ class AtTheSeam extends RefCounted:
 		stage.tree_exiting.connect(visit._lower,CONNECT_ONE_SHOT)
 	func _hinge(phase: float) -> void:
 		if is_instance_valid(visit.bera): visit.bera.set_blend_shape_value(0,phase)
+
+class AtTheBoard extends RefCounted:
+	var visit: RefCounted
+	func dress(stage: Node3D) -> void:
+		if is_instance_valid(visit.baker) and not visit.baker.finished:
+			visit.baker.dress(stage)
+			return
+		if not is_instance_valid(visit.cast): return
+		var roll := visit.cast.get_node_or_null("BreadForTheHouse/NessasLittleRoll") as MeshInstance3D
+		if roll != null and roll.mesh != null:
+			var point := Marker3D.new()
+			point.name = "NessasExtraRoll"
+			stage.add_child(point)
+			point.global_position = roll.to_global(roll.mesh.get_meta("center"))

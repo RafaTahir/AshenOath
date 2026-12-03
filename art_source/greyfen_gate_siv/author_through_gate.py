@@ -131,6 +131,8 @@ def main():
         subprocess.run(["godot","--headless","--audio-driver","Dummy","--path",str(tmp),
                         "--script","res://bake_gate_departure.gd","--",str(ART)],check=True)
     finish_portraits()
+    from author_departing_steps import bake as bake_steps
+    bake_steps()
     scene = """[gd_scene load_steps=2 format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/siv_through_the_gate.res" id="1_siv"]

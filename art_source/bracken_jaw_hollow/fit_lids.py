@@ -13,6 +13,7 @@ import sys
 import tempfile
 
 import numpy as np
+from hearth_voice import sound
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
@@ -152,5 +153,7 @@ class Pair:
 if __name__=="__main__":
     with tempfile.TemporaryDirectory(prefix="bracken-native-lids-") as folder:
         path=Path(folder)/"lids.json";path.write_text(json.dumps(Pair().output(),separators=(",",":")))
+        voice = Path(folder)/"bracken.pcm"
+        voice.write_bytes(sound())
         subprocess.run([os.environ.get("GODOT","godot"),"--headless","--audio-driver","Dummy","--path",str(GAME),
-                        "--script",str(HERE/"bake_hollow.gd"),"--",str(path)],check=True)
+                        "--script",str(HERE/"bake_hollow.gd"),"--",str(path),str(voice)],check=True)

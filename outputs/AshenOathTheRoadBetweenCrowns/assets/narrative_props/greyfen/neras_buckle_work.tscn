@@ -1,0 +1,5 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/narrative_props/greyfen/neras_buckle_work.scn" id="1_work"]
+
+[node name="NerasYardWork" instance=ExtResource("1_work")]

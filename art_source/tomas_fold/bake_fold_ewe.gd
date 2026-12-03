@@ -6,7 +6,9 @@ func _vec(values: Array, index: int) -> Vector3:
 	return Vector3(values[index], values[index+1], values[index+2])
 
 func _initialize() -> void:
-	var data = JSON.parse_string(FileAccess.get_file_as_string("/tmp/ashenoath_fold_ewe.json"))
+	var args := OS.get_cmdline_user_args()
+	var source := "/tmp/ashenoath_fold_ewe.json" if args.is_empty() else args[0]
+	var data = JSON.parse_string(FileAccess.get_file_as_string(source))
 	if not data is Dictionary:
 		push_error("Author the fold ewe before cooking its native surfaces.")
 		quit(1)
@@ -22,7 +24,7 @@ func _initialize() -> void:
 	var hide := wool.duplicate() as StandardMaterial3D
 	hide.resource_name = "Fine face hair and folded ear skin"
 	hide.roughness = .79
-	for part: String in ["FleeceAndFeet", "ListeningHead", "EarLeft", "EarRight"]:
+	for part: String in ["FleeceAndFeet", "ListeningHead", "EarLeft", "EarRight", "LowerJaw"]:
 		var src: Dictionary = data[part]
 		var points := PackedVector3Array()
 		var normals := PackedVector3Array()
@@ -48,7 +50,7 @@ func _initialize() -> void:
 		node.visibility_range_end = 30.
 		node.visibility_range_end_margin = 2.
 		var pivot := _vec(src.origin, 0)
-		if part.begins_with("Ear"):
+		if part.begins_with("Ear") or part == "LowerJaw":
 			head.add_child(node)
 			node.position = pivot - head.position
 		else:
@@ -56,6 +58,24 @@ func _initialize() -> void:
 			node.position = pivot
 		if part == "ListeningHead": head = node
 		node.owner = figure
+	var pcm := FileAccess.get_file_as_bytes(source.get_basename()+".pcm")
+	if pcm.is_empty():
+		figure.free()
+		quit(ERR_FILE_CANT_READ)
+		return
+	var voice := AudioStreamWAV.new()
+	voice.format = AudioStreamWAV.FORMAT_16_BITS
+	voice.mix_rate = 22050
+	voice.data = pcm
+	var call := AudioStreamPlayer3D.new()
+	call.name = "Bleat"
+	call.stream = voice
+	call.volume_db = -15.
+	call.unit_size = 4.
+	call.max_distance = 19.
+	head.add_child(call)
+	call.position = Vector3(0.,-.01,.34)
+	call.owner = figure
 	var scene := PackedScene.new()
 	var error := scene.pack(figure)
 	if error == OK:

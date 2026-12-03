@@ -15,6 +15,9 @@ var due := false
 var reduced := false
 var clock := 0.
 var sample_in := 0.
+var call_time := -1.
+var called := false
+var jaw: Node3D
 
 static func install(context: ZoneBuildContext) -> void:
 	if context.zone_root.has_node(PAIR): return
@@ -99,6 +102,33 @@ func _mount() -> void:
 		heads.append(head)
 		ears.append(head.get_node("EarLeft") as Node3D)
 		ears.append(head.get_node("EarRight") as Node3D)
+		if i == 0: jaw = head.get_node_or_null("LowerJaw") as Node3D
+
+func hear_the_fence() -> bool:
+	if not due or called or not is_inside_tree() or host.current_zone_id != "greyfen": return false
+	if cast.is_empty(): _mount()
+	if heads.size() != 2 or not is_instance_valid(jaw): return false
+	var bleat := heads[0].get_node_or_null("Bleat") as AudioStreamPlayer3D
+	if bleat == null or bleat.stream == null: return false
+	if is_instance_valid(host.audio): bleat.bus = host.audio.cue_bus_name
+	called = true
+	var voice := create_tween()
+	voice.tween_method(_call_at, 0., 1.60, 1.60)
+	voice.parallel().tween_callback(_sound_from_the_fold.bind(bleat)).set_delay(.26)
+	voice.tween_callback(_settle)
+	return true
+
+func _sound_from_the_fold(bleat: AudioStreamPlayer3D) -> void:
+	if due and is_instance_valid(bleat) and is_inside_tree(): bleat.play()
+
+func _call_at(t: float) -> void:
+	call_time = t
+	if due and is_inside_tree(): _pose()
+
+func _settle() -> void:
+	call_time = -1.
+	if is_instance_valid(jaw): jaw.rotation.x = 0.
+	if due and is_inside_tree(): _pose()
 
 func _process(delta: float) -> void:
 	clock = fmod(clock+delta, 1452.)
@@ -119,3 +149,14 @@ func _pose() -> void:
 		var flick := pow(maxf(0.,sin(TAU*t/(5.5 if i == 0 else 6.) + i*2.3)), 22.)
 		ears[i*2].rotation = Vector3(-.06, -.12*listen, .09 + flick*.19)
 		ears[i*2+1].rotation = Vector3(.04,.19*listen, -.13 + dip*.10)
+		if call_time < 0.: continue
+		var onset := 0. if i == 0 else .35
+		var attention := smoothstep(onset, onset+.22, call_time)*(1.-smoothstep(1.13,1.57,call_time))
+		if reduced: attention = .55
+		heads[i].rotation.x -= (.19 if i == 0 else .09)*attention
+		ears[i*2].rotation.y += (.26 if i == 0 else -.20)*attention
+		ears[i*2+1].rotation.y -= .19*attention
+		if i == 0 and is_instance_valid(jaw):
+			var vowel := smoothstep(.20,.38,call_time)*(1.-smoothstep(.94,1.13,call_time))
+			var tremble := 1.-.09*pow(sin(PI*7.*call_time),2.)
+			jaw.rotation.x = .14 if reduced else .31*vowel*tremble

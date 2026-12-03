@@ -109,7 +109,7 @@ func _mount() -> bool:
 	if crumb != null:
 		crumb_at_hand = crumb.transform
 		var body := hen as MeshInstance3D
-		var marks: PackedVector3Array = body.mesh.get_meta("beak", PackedVector3Array())
+		var marks: PackedVector3Array = body.mesh.get_meta("crumb_grip", body.mesh.get_meta("beak", PackedVector3Array()))
 		var peck := body.find_blend_shape_by_name("Peck")
 		if peck >= 0 and peck+1 < marks.size():
 			landing = CLEAR_OF_LEGS + Basis(Vector3.UP, FACING)*marks[peck+1]
@@ -125,6 +125,7 @@ func _home() -> void:
 	if is_instance_valid(crumb):
 		crumb.top_level = false
 		crumb.transform = crumb_at_hand
+		crumb.show()
 	escaped = false
 	settled = false
 	idle_clock = 0.
@@ -138,8 +139,9 @@ func look(host: Node) -> void:
 	var direction := Exchange.new()
 	direction.site = self
 	direction.later = later
-	var text := "One child holds out a crumb. The other crouches at the edge of the bench. The hen takes a long look at the bargain."
-	if later: text = "Two children, one crumb. The hen slips past the outstretched hands. “She’s got away again!”"
+	var text := "One child holds out a crumb. The hen takes it, tips her beak up and swallows. Both children are still waiting."
+	if reduced: text = "The hen has the bread in her beak. Both children are still waiting."
+	if later: text = "The hen gets the crumb and slips past the outstretched hands. “She’s got away again!”"
 	var shot := {"site_arrangement":direction,"subject":"node:UnderTheBench","framing":"pair","include_player":false,
 		"axis":get_parent_node_3d().global_basis * Vector3(.22,0,1.).normalized(),"distance":2.92,"target_height":0.,
 		"elevation_degrees":7.,"seconds":OFFER_SECONDS+1.75,"caption":text}
@@ -149,6 +151,8 @@ class Exchange extends RefCounted:
 	var site: Node3D
 	var later := false
 	var dropped := false
+	var taken := false
+	var swallowed := false
 	var from_hand := Vector3.ZERO
 	var got_away := false
 	var last_footfall := Vector3.INF
@@ -171,8 +175,9 @@ class Exchange extends RefCounted:
 			if later:
 				var toward:Vector3=site.FAR_SIDE-_corner()
 				site.hen.rotation.y=atan2(toward.x,toward.z)
-			site.hen.set_progress(.76, true)
+			site.hen.set_progress(.76, true, true)
 			_drop(.99)
+			_take_bread(0.)
 			got_away = later
 			return
 		var movement := stage.create_tween()
@@ -181,7 +186,7 @@ class Exchange extends RefCounted:
 		if later: movement.tween_method(_run, 0., 1., 1.36)
 
 	func _drop(t: float) -> void:
-		if not is_instance_valid(site.crumb) or t < .44: return
+		if not is_instance_valid(site.crumb) or t < .44 or taken: return
 		if not dropped:
 			from_hand = site.cast.to_local(site.crumb.global_position)
 			site.crumb.top_level = true
@@ -202,9 +207,22 @@ class Exchange extends RefCounted:
 		elif t >= .54:
 			# Reach the fallen bread with the real peck pose, after both
 			# planted feet have come out from the underside of the bench.
-			site.hen.set_progress(remap(t,.54,1.,.26,1.), false)
+			var peck := remap(t,.54,1.,.26,1.)
+			site.hen.set_progress(peck, false, true)
+			if peck >= .495: _take_bread(smoothstep(.78,.85,peck))
 		else:
 			site.hen.set_progress(t, false)
+
+	func _take_bread(inward: float) -> void:
+		if not dropped or swallowed or not is_instance_valid(site.crumb): return
+		taken = true
+		var grip: Vector3 = site.hen.crumb_grip
+		var inside: Vector3 = site.hen.mouth
+		var center: Vector3 = site.crumb.get_aabb().get_center()
+		site.crumb.global_position = site.hen.to_global(grip.lerp(inside,inward)) - site.crumb.global_basis*center
+		if inward >= .999:
+			swallowed = true
+			site.crumb.hide()
 
 	func _run(t: float) -> void:
 		# Leave along the direction her toes already point, then round the
@@ -234,11 +252,12 @@ class Exchange extends RefCounted:
 		if dropped: _drop(1.)
 		if got_away:
 			site.escaped = true
-			site.hen.set_progress(.90, site.reduced)
+			site.hen.set_progress(.90, site.reduced, taken and not swallowed)
 			site.set_interaction_enabled(false)
 		elif dropped or site.reduced:
 			site.settled = true
 			site.children.set_progress(.78,site.reduced)
-			site.hen.set_progress(.85, site.reduced)
+			site.hen.set_progress(.85, site.reduced, taken and not swallowed)
 		else:
 			site._home()
+		if taken and not swallowed: _take_bread(0.)

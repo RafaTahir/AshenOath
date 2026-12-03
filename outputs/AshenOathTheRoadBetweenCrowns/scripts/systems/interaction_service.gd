@@ -2,6 +2,7 @@ extends "res://scripts/systems/game_bindings.gd"
 ## Owns interaction operations; configure() injects dependencies.
 const SellaInTheBracken = preload("res://scripts/views/novel/sella_in_the_bracken.gd")
 const PellWindow = preload("res://scripts/views/novel/pell_at_the_fold_window.gd")
+const FoldSheep = preload("res://scripts/views/tomas_fold_sheep.gd")
 const BramsReturnedPurse = preload("res://scripts/views/novel/brams_purse_at_the_shrine.gd")
 const HenAndChildren = preload("res://scripts/views/novel/greyfen_bench_hen.gd")
 const Greyfen = preload("res://scripts/views/novel/greyfen_interactions.gd")
@@ -214,7 +215,9 @@ func _handle_interaction(area) -> void:
 		elif area.interaction_id == "bandit_camp":
 			hud.toast("Boot prints. Rope. A child's torn ribbon. Not a dog's work.")
 		elif area.interaction_id == "sheepfold":
-			hud.toast("Human boot prints leave the fold beside smaller paw marks. Follow both into Wychwood.")
+			var fold := zone_root.get_node_or_null("TomasFoldSheep") as FoldSheep
+			var sound := "A ewe bleats behind the rail. " if fold != null and fold.hear_the_fence() else ""
+			hud.toast(sound + "Human boot prints leave the fold beside smaller paw marks. Follow both into Wychwood.")
 		elif area.interaction_id == "bitter_roots":
 			quests.complete_objective("side_bitter_roots", "collect_roots")
 			story_state.set_flag("bitter_roots_collected", true)

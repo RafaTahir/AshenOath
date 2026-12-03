@@ -4,6 +4,7 @@ extends RefCounted
 const StoryPerformance = preload("res://scripts/story_performance.gd")
 const DialoguePage = preload("res://scripts/views/dialogue_page_performance.gd")
 const MiraHands = preload("res://scripts/views/mira_salve_hands.gd")
+const YardBuckle = preload("res://scripts/views/novel/neras_yard_buckle.gd")
 const NessaCup = preload("res://scripts/views/novel/nessas_cold_cup.gd")
 const NessaHands = preload("res://scripts/views/nessa_short_measure.gd")
 const RookSign = preload("res://scripts/views/novel/rook_carters_sign.gd")
@@ -35,6 +36,7 @@ var _camera: WeakRef
 var _page_actor: WeakRef
 var _supporting_actors: Array[WeakRef] = []
 var _salve: MiraHands
+var _yard_buckle: YardBuckle
 var _cold_cup: NessaCup
 var _shortfall: NessaHands
 var _carters_sign: RookSign
@@ -132,6 +134,7 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 			StoryPerformance.begin(actor, player)
 	_page_actor = weakref(actor) if is_instance_valid(actor) else null
 	if not is_instance_valid(player) or not is_instance_valid(actor):
+		_release_yard_buckle()
 		_release_tor_wire()
 		_release_edric_admission()
 		_release_senn_watch()
@@ -172,6 +175,10 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		_fold_gesture = TomaLatch.apply_page(actor, settings, page, _fold_gesture)
 	else:
 		_release_fold_gesture()
+	if page.has(YardBuckle.TOPIC) and actor == get_focus_actor():
+		_yard_buckle = YardBuckle.for_page(actor,page,settings,_yard_buckle)
+	else:
+		_release_yard_buckle()
 	if page.has(NessaCup.TOPIC) and actor == get_focus_actor():
 		_cold_cup = NessaCup.for_page(actor, page, settings, _cold_cup)
 		if is_instance_valid(_cold_cup): framing = "authored_close"
@@ -248,7 +255,7 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		_frame_camera(camera_rig, actor)
 
 func present_page(player: Node3D, page: Dictionary, audio: Node) -> void:
-	var holds_detail := is_instance_valid(_freight_bill) or is_instance_valid(_cold_cup) or is_instance_valid(_nera_line) or is_instance_valid(_tor_wire) or (is_instance_valid(_merrow_warrant) and is_instance_valid(_merrow_warrant.fingers))
+	var holds_detail := is_instance_valid(_yard_buckle) or is_instance_valid(_freight_bill) or is_instance_valid(_cold_cup) or is_instance_valid(_nera_line) or is_instance_valid(_tor_wire) or (is_instance_valid(_merrow_warrant) and is_instance_valid(_merrow_warrant.fingers))
 	if holds_detail or (is_instance_valid(_halvern_yard) and is_instance_valid(_halvern_yard.gesture)) or (is_instance_valid(_senn_account) and is_instance_valid(_senn_account.gesture)):
 		page = page.duplicate(true)
 		page.performance.gesture = ""
@@ -307,6 +314,10 @@ func _release_ledger_reaction() -> void:
 	if is_instance_valid(_ledger_reaction): _ledger_reaction.retire()
 	_ledger_reaction = null
 
+func _release_yard_buckle() -> void:
+	if is_instance_valid(_yard_buckle): _yard_buckle.retire()
+	_yard_buckle = null
+
 func _release_cold_cup() -> void:
 	if is_instance_valid(_cold_cup): _cold_cup.retire()
 	_cold_cup = null
@@ -356,6 +367,7 @@ func face_actor(actor: Node3D, player: Node3D) -> void:
 		actor.global_rotation.y = atan2(-to_player.x, -to_player.z) + (PI if bool(actor.get_meta("source_forward_positive_z", false)) else 0.0)
 
 func release(player: Node3D) -> void:
+	_release_yard_buckle()
 	_release_woods_look()
 	_release_freight_bill()
 	_release_toma_greeting()

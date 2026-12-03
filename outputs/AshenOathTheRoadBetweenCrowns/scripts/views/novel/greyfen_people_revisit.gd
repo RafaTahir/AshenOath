@@ -4,9 +4,11 @@ extends "res://scripts/views/novel/broken_cart_inspection.gd"
 ## These pages reuse the performed world scenes and the same actor poses.
 const Release = preload("res://scripts/views/novel/tor_lets_go_of_the_chain.gd")
 const Smith = preload("res://scripts/views/novel/tor_feeds_the_chain.gd")
+const Breakfast = preload("res://scripts/views/novel/bera_breakfast_revisit.gd")
 const Passenger = preload("res://scripts/views/novel/passenger_keeps_his_pot.gd")
 const Ground = preload("res://scripts/world_material_library.gd")
 const MOMENTS := {
+	"boots_and_supper":{"title":"Bera at the soup pot", "button":"Revisit Bera at the soup pot", "source":Breakfast, "next":["Watch her take the bread and broom", "Remember Bera’s reply"]},
 	"chain_wedge":{"title":"Tor at the yew", "button":"Revisit Tor at the yew", "source":Smith, "next":["Watch his hands", "After the last stroke"]},
 	"blanket_count":{"title":"The man with the pot", "button":"Revisit the man with the pot", "source":Passenger, "next":["Look at his hands", "Look up at him"]}
 }
@@ -19,6 +21,7 @@ var draw_remaining := 0.
 var is_still := false
 
 static func earned(state: Node, id: String) -> bool:
+	if id == Breakfast.ID: return Breakfast.earned(state)
 	if not is_instance_valid(state) or state.get_flag("novel_edition",0) != 1 or not MOMENTS.has(id): return false
 	return int(state.get_flag("novel_step_"+id,0)) >= 1 or bool(state.get_flag("novel_done_"+id,false))
 
@@ -27,7 +30,7 @@ static func from_journal(game: Node, button: Button, id: String) -> void:
 	if not game.get_tree().paused or game.input_router.get_context() != "journal" or not earned(game.story_state,id): return
 	if game.hud.has_node(READER): return
 	var source: GDScript = MOMENTS[id].source
-	var entry: Dictionary = source.passage()
+	var entry: Dictionary = Breakfast.passage(game.hud.text_history.entries) if id == Breakfast.ID else source.passage()
 	if entry.get("shots",[]).is_empty(): return
 	var reader := new()
 	reader.name = READER
@@ -112,6 +115,9 @@ func _show_step() -> void:
 	if _advance_button.visible: _advance_button.text = info.next[_step]
 	_return_button.text = "Back to the journal"
 	(_advance_button if _advance_button.visible else _return_button).grab_focus()
+	if _clue == Breakfast.ID:
+		_show_breakfast(shot)
+		return
 	# A still reader keeps the same held pose and framing as captions advance.
 	if is_still and is_instance_valid(scene) and not _after_stroke(): return
 	if is_instance_valid(scene):
@@ -132,8 +138,24 @@ func _show_step() -> void:
 	draw_remaining = 0. if is_still else float(shot.seconds)+.15
 	_redraw()
 
+func _show_breakfast(shot: Dictionary) -> void:
+	var breakfast := scene as Breakfast
+	if breakfast == null:
+		breakfast = Breakfast.new()
+		scene = breakfast
+		_viewport.add_child(breakfast)
+		if not breakfast.mount(host):
+			_close()
+			return
+	breakfast.show_action(_step, is_still)
+	draw_remaining = 0. if is_still else float(shot.seconds) + .15
+	_redraw()
+
 func _frame() -> void:
 	if not is_instance_valid(scene): return
+	if scene is Breakfast:
+		(scene as Breakfast).frame(lens, _shot_container.size)
+		return
 	var shot: Dictionary = shots[0 if is_still and not _after_stroke() else _step]
 	var focus := scene.find_child(str(shot.subject).trim_prefix("node:"),true,false) as Node3D
 	if focus == null: return

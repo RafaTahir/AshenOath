@@ -16,6 +16,9 @@ var _tracking := false
 var _lids: MeshInstance3D
 var _touch_lids: ArrayMesh
 var _settle := 0.0
+var _voice: AudioStreamWAV
+var _vibration: AudioStreamPlayer3D
+var _voice_start := -1.
 
 static func attach(visual: Node3D) -> void:
 	if not is_instance_valid(visual) or not visual.has_meta("companion_contract"): return
@@ -30,6 +33,7 @@ static func attach(visual: Node3D) -> void:
 	detail._body=body
 	detail._rig=rig
 	detail.mesh=piece
+	detail._voice = piece.get_meta("hearth_voice", null) as AudioStreamWAV
 	detail.skin=body.skin
 	detail.layers=body.layers
 	detail.lod_bias=body.lod_bias
@@ -139,11 +143,49 @@ func set_lid_settle(amount: float) -> void:
 		_lids.set_blend_shape_value(i,maxf(0.,1.-absf(step-float(i+1))))
 	_lids.visible=value>.0001
 
+func resonate(companion: Node3D, touching: bool, gain: float, quiet: bool) -> void:
+	if not is_inside_tree() or not is_visible_in_tree() or _body.layers == 0 or _voice == null: return
+	var clock := float(companion.care_elapsed)
+	if _voice_start < 0.:
+		if not touching or gain <= .02: return
+		_voice_start = clock
+		if _vibration == null:
+			_vibration = AudioStreamPlayer3D.new()
+			_vibration.name = "BrackensLowVoice"
+			_vibration.stream = _voice
+			_vibration.unit_size = 1.6
+			_vibration.max_distance = 5.
+			_pins[0].add_child(_vibration)
+		_tracking = true
+		_follow()
+		_watch()
+		if is_instance_valid(companion.game.audio): _vibration.bus = companion.game.audio.cue_bus_name
+		_vibration.volume_db = -10. + linear_to_db(maxf(.0001, gain))
+		_vibration.play()
+		if companion.care_watching:
+			companion.game.hud.toast("A low sound vibrates against Kael’s palm.")
+	var t := clock - _voice_start
+	var inhale := smoothstep(.015,.37,t)*(1.-smoothstep(.44,.8,t))
+	var exhale := smoothstep(.82,1.18,t)*(1.-smoothstep(1.27,1.74,t))
+	var finish := get_surface_override_material(0) as ShaderMaterial if mesh != null else null
+	if finish != null:
+		finish.set_shader_parameter("gular_tension", 0. if quiet else gain*(inhale+.76*exhale))
+	if _vibration.playing:
+		_vibration.volume_db = -10. + linear_to_db(maxf(.0001, gain))
+
+func hush() -> void:
+	_voice_start = -1.
+	if is_instance_valid(_vibration): _vibration.stop()
+	if mesh != null:
+		var finish := get_surface_override_material(0) as ShaderMaterial
+		if finish != null: finish.set_shader_parameter("gular_tension",0.)
+
 static func rest(companion: Node3D) -> void:
 	if not is_instance_valid(companion): return
 	var detail = companion.find_child(str(NAME),true,false)
 	if detail!=null:
 		detail.set_lid_settle(0.)
+		detail.hush()
 		detail._tracking=false
 		detail._watch()
 
@@ -181,9 +223,11 @@ func _notification(what: int) -> void:
 		if not is_visible_in_tree():
 			_tracking=false
 			set_lid_settle(0.)
+			hush()
 		_watch()
 
 func _exit_tree() -> void:
 	set_lid_settle(0.)
+	hush()
 	_tracking=false
 	if is_instance_valid(_rig) and _rig.skeleton_updated.is_connected(_follow): _rig.skeleton_updated.disconnect(_follow)

@@ -17,9 +17,12 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE.parents[1] / "outputs/AshenOathTheRoadBetweenCrowns/assets/narrative_props/greyfen/greyfen_square_hen.res"
 TAU = math.tau
 V = np.asarray
-POSES = ["Judge", "Reach", "Peck", "Snub", "LeftStep", "RightStep", "LeftLifts", "RightLifts", "BalanceAtTheTurn"]
+POSES = ["Judge", "Reach", "Peck", "Snub", "LeftStep", "RightStep", "LeftLifts", "RightLifts", "BalanceAtTheTurn", "Swallow"]
 EYE = V([.0357,.3012,.1368])
 BILL = V([0,.280,.195])
+GAPE = V([0,.286,.144])
+GRIP = V([0,.2808,.189])
+MOUTH = V([0,.285,.163])
 SKULL = V([0,.294,.122])
 BELLY = V([0,.167,-.008])
 BLACK = (37,33,28)
@@ -269,7 +272,7 @@ def head():
         for y,z,w,h in [(.255,.145,.0008,.001),(.257,.145,.0026,.0038),(.263,.146,.0041,.0070),
                         (.270,.148,.0048,.0087),(.279,.149,.0039,.0092),(.284,.153,.0015,.0050)]:
             rr.append([V([sign*.0098+w*math.cos(a),y,z+h*math.sin(a)]) for a in np.arange(12)*TAU/12])
-        skin.grid(rr,lambda i,j,p:blend((133,62,55),(167,75,63),i/6),"head",
+        skin.grid(rr,lambda i,j,p:blend((133,62,55),(167,75,63),i/6),"wattle",
                   lambda i,j,p:V([p[0]-sign*.0098,0,p[2]-.147]),True)
     # Tapered, scalloped single comb. Thick at the rooted base and at
     # the fleshy roots of each point; uneven lobes, all one piece of skin.
@@ -308,7 +311,7 @@ def head():
             tone=blend((161,124,75),(205,167,106),.2+.8*i/5)
             if (upper and j>7) or (not upper and j<7): tone*=.60
             return tone
-        skin.grid(rr,horn,"head",lambda i,j,p:V([p[0],(p[1]-(.291-(p[2]-.148)/.047*.011))*1.6,0]),True)
+        skin.grid(rr,horn,"head" if upper else "mandible",lambda i,j,p:V([p[0],(p[1]-(.291-(p[2]-.148)/.047*.011))*1.6,0]),True)
     for sign in [-1,1]:
         ellipsoid(skin,[sign*.0120,.2935,.1607],[.00125,.00175,.00325],(86,62,42),"head",6,12)
 
@@ -382,6 +385,7 @@ def transform(p,kinds,pose):
         "Reach":(.19,.48,-.045,[.020,-.046,.045],.115,-.014),
         "Peck":(.16,1.23,0,[0,0,0],.28,-.042),
         "Snub":(-.87,-.12,.080,[-.009,-.008,-.023],-.026,-.003),
+        "Swallow":(-.28,-.52,.055,[-.004,.007,-.008],-.035,0),
         "LeftStep":(0,.112,.018,[.002,-.012,.018],.082,-.002),
         "RightStep":(0,.112,-.018,[-.002,-.012,.018],.082,-.002),
         "LeftLifts":(0,0,0,[0,0,0],0,0),
@@ -390,12 +394,26 @@ def transform(p,kinds,pose):
     headrot=rotation(yaw,pitch,cock)
     if pose=="Peck": shift=V([.045,.005,.202])-SKULL-headrot@(BILL-SKULL)
     head=(p-SKULL)@headrot.T+SKULL+shift
+    # Rotate the lower bill at its own hinge before the skull pitches down.
+    # The crumb is held between its tip and the hooked upper bill.
+    gape={"Reach":.22, "Peck":.105, "Snub":.008, "Swallow":.16}.get(pose,0.)
     body=(p-BELLY)@rotation(x=body_pitch).T+BELLY+[0,body_down,0]
     for kind in np.unique(kinds):
         ix=kinds==kind; src=p[ix]
         if kind in ("head","lid"):
             q[ix]=head[ix]
             if kind=="lid" and pose=="Snub": q[ix,1]-=.0011
+        elif kind in ("mandible","wattle","grip"):
+            opened=(src-GAPE)@rotation(x=gape).T+GAPE
+            if kind=="wattle":
+                free=soft((.284-src[:,1])/.029)[:,None]
+                opened=src+(opened-src)*(.38+.62*free)
+                if pose=="Swallow":
+                    opened[:,2]+=.006*free[:,0]
+                    opened[:,1]+=.002*free[:,0]
+            elif kind=="grip":
+                opened=blend(src,opened,.5)
+            q[ix]=(opened-SKULL)@headrot.T+SKULL+shift
         elif kind=="neck":
             # Neck shortens in an S between the crouching breast and skull.
             f=soft((src[:,1]-.195)/.082)[:,None]
@@ -431,8 +449,9 @@ def main():
     body_and_wings(); tail(); head(); feet()
     surfaces=[plumes,skin,eyes]
     spec={"parts":[],"poses":POSES,"marks":{},"total":0}
-    for label,point in [("eye",EYE+V([.0055,0,.0011])),("beak",BILL)]:
-        spec["marks"][label]=[transform(point[None,:],V(["head"]),p)[0].tolist() for p in ["Stand"]+POSES]
+    for label,point,kind in [("eye",EYE+V([.0055,0,.0011]),"head"),("beak",BILL,"head"),
+                             ("crumb_grip",GRIP,"grip"),("mouth",MOUTH,"head")]:
+        spec["marks"][label]=[transform(point[None,:],V([kind]),p)[0].tolist() for p in ["Stand"]+POSES]
     buffers=[]
     low=np.full(3,np.inf)
     high=np.full(3,-np.inf)

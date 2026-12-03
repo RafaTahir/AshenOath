@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Cart = preload("res://scripts/builders/novel/greyfen_gate_cart.gd")
+const Departure = preload("res://scripts/views/novel/siv_leads_the_way.gd")
 const Pails = preload("res://scripts/builders/novel/siv_after_the_cart.gd")
 var cart: Cart
 var target := Vector3.ZERO
@@ -33,15 +34,21 @@ func followup_shots() -> Array:
 			"include_player":false, "framing":"reaction", "distance":1.94,
 			"axis":cart.global_basis*Vector3(.72,0,.88), "seconds":2.1,
 			"caption":"The carter watches the pin hold."})
-	if not still:
-		var pair := cart.get_node_or_null(Pails.PLACE) as Pails
-		if pair!=null and is_instance_valid(pair.carry) and not pair.carry.suspended:
+	var pair := cart.get_node_or_null(Pails.PLACE) as Pails
+	if not still and pair != null and is_instance_valid(pair.carrier):
+		# Use the original paired shot whenever the real Rook is within it.
+		var nearby := is_instance_valid(pair.carry) and not pair.carry.suspended and pair.carry.actor.global_position.distance_to(pair.carrier.global_position)<3.25
+		if nearby:
 			var other := TheOtherPail.new()
-			other.pair=pair
-			# Frame both neighbours when Rook's daily route puts them together.
-			# If he is elsewhere in Greyfen the encounter remains in free play.
-			if pair.carry.actor.global_position.distance_to(pair.carrier.global_position)<3.25:
-				shots.append(other.shot())
+			other.pair = pair
+			shots.append(other.shot())
+		elif Departure.fitted(pair.carrier):
+			var alone := SivAhead.new()
+			alone.carrier = pair.carrier
+			shots.append(alone.shot())
+	elif still and Departure.fitted(pair.carrier if pair != null else null):
+		var closing: Dictionary = shots.back() if not shots.is_empty() else {}
+		if not closing.is_empty(): closing.caption = "The carter watches the pin hold. Up the lane, Siv is already waiting with one pail."
 	return shots
 
 func dress(stage: Node3D) -> void:
@@ -53,6 +60,8 @@ func dress(stage: Node3D) -> void:
 		if is_instance_valid(cart.carter) and cart.carter.is_visible_in_tree():
 			CarterCut.mark(stage, cart)
 		return
+	var pair := cart.get_node_or_null(Pails.PLACE) as Pails
+	if pair != null: Departure.prepare(stage.get_parent(),pair.carrier)
 	var work := Settling.new()
 	work.cart = cart
 	stage.add_child(work)
@@ -80,12 +89,15 @@ class TheOtherPail extends RefCounted:
 		var axis := line.cross(Vector3.UP).normalized()
 		if axis.dot(facing)<0.: axis=-axis
 		axis=(axis+facing*.48).normalized()
+		var moving := Departure.fitted(pair.carrier)
 		return {"site_arrangement":self,"subject":"node:OnePailEach","framing":"reaction","include_player":false,
 			"axis":axis,"elevation_degrees":2.5,"target_height":0.,"distance":maxf(2.18,line.length()*.85+1.32),
-			"seconds":2.8,"caption":"“You can carry a pail.” Rook’s smile thins as he takes the weight."}
+			"seconds":3.65 if moving else 2.8,
+			"caption":"“You can carry a pail.” Rook’s smile thins as he takes the weight. Siv walks on. “Bring it.”" if moving else "“You can carry a pail.” Rook’s smile thins as he takes the weight."}
 
 	func dress(stage: Node3D) -> void:
 		if not is_instance_valid(pair) or not is_instance_valid(pair.carrier): return
+		Departure.depart(stage,.64)
 		var mark := Marker3D.new()
 		mark.name="OnePailEach"
 		stage.add_child(mark)
@@ -93,6 +105,21 @@ class TheOtherPail extends RefCounted:
 		if is_instance_valid(pair.carry) and not pair.carry.suspended:
 			pair.carry.elapsed=0.
 			mark.global_position=pair.carry.actor.global_position.lerp(pair.carrier.global_position,.40)+Vector3.UP
+
+class SivAhead extends RefCounted:
+	var carrier: Node3D
+	func shot() -> Dictionary:
+		return {"site_arrangement":self,"subject":"node:SivThroughTheLane","framing":"reaction",
+			"axis":carrier.global_basis*Vector3(.85,0,-.52),"distance":2.30,"target_height":0.,
+			"elevation_degrees":3.,"include_player":false,"seconds":2.80,
+			"caption":"Siv takes her pail up the lane without turning round."}
+	func dress(stage: Node3D) -> void:
+		if not is_instance_valid(carrier): return
+		var mark := Marker3D.new()
+		mark.name = "SivThroughTheLane"
+		stage.add_child(mark)
+		mark.global_position = carrier.to_global(Vector3(.04,.85,.20))
+		Departure.depart(stage,.17)
 
 class Settling extends Node:
 	var cart: Cart

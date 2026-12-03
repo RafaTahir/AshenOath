@@ -2,6 +2,7 @@ extends SceneTree
 ## Chapter 1. A portion stuck to Nessa's tray and the roll she adds to Bera's
 ## parcel. Metres; the palm bears on the underside at zero, torn face to +Z.
 const OUTPUT := "res://assets/narrative_props/greyfen/bera_bread_bundle.res"
+const EXTRA := "res://assets/narrative_props/greyfen/nessas_little_roll.res"
 const FLAX := Color("#93907b")
 const WARP := Color("#c1b8a0")
 const EDGE := Color("#646c61")
@@ -40,8 +41,17 @@ func _initialize() -> void:
 	_grid(baking,_tray_bottom,43,8)
 	_grid(baking,_heel.bind(-1),16,9,-1)
 	_grid(baking,_heel.bind(1),16,9)
-	_grid(baking,_roll,66,35)
-	_commit(parcel,baking,"Tray crust and Nessa's little roll",_material(.88,false))
+	_commit(parcel,baking,"Tray crust",_material(.88,false))
+	var extra := ArrayMesh.new()
+	var crust := _tool()
+	_grid(crust,_roll,66,35)
+	_commit(extra,crust,"Nessa's little roll",_material(.88,false))
+	extra.resource_name = "The extra roll for Bera"
+	extra.set_meta("center",Vector3(.048,.080,-.003))
+	var baked := ResourceSaver.save(extra,EXTRA,ResourceSaver.FLAG_COMPRESS | ResourceSaver.FLAG_BUNDLE_RESOURCES)
+	if baked != OK:
+		quit(baked)
+		return
 	var crumb := _tool()
 	_grid(crumb,_tear,64,26)
 	_commit(parcel,crumb,"Torn crumb and stuck tray edge",_material(.98,false))

@@ -6,6 +6,9 @@ Metres, +Z toward muzzle. Hooves carry weight at y=0; head and ears have real pi
 import json
 import math
 from pathlib import Path
+import subprocess
+import sys
+import tempfile
 
 import numpy as np
 
@@ -13,6 +16,7 @@ rng = np.random.default_rng(1717)
 TAU = math.tau
 UP = np.array([0., 1., 0.])
 HEAD = np.array([0., .746, .340])
+JAW = np.array([0., .754, .522])
 parts = {}
 
 
@@ -182,8 +186,12 @@ def face(head):
                           .012*math.sin(t*7+z*37))
         colors.append(shades)
     head.rings(points,colors,lambda j,i,p:p-np.array([0.,(profile[j,1]+profile[j+1,1])*.5,p[2]]))
-    # Jaw, nose leather and divided upper lip.
-    blob(head,(0.,.725,.614),(.060,.043,.085),(.385,.331,.265),9,16)
+    # The divided upper lip stays on the muzzle when the near ewe calls.
+    jaw=Part("LowerJaw", JAW)
+    blob(jaw,(0.,.720,.614),(.060,.041,.085),(.385,.331,.265),9,18)
+    blob(jaw,(0.,.743,.639),(.043,.012,.050),(.316,.177,.151),8,16)
+    blob(jaw,(0.,.750,.651),(.030,.006,.037),(.467,.280,.255),7,16)
+    blob(head,(0.,.712,.656),(.042,.010,.039),(.226,.146,.132),8,16)
     blob(head,(0.,.741,.685),(.058,.028,.025),(.225,.205,.185),8,18)
     for s in (-1,1):
         blob(head,(s*.030,.748,.703),(.014,.006,.005),(.095,.088,.078),5,10)
@@ -228,5 +236,44 @@ fleece(body)
 head=Part("ListeningHead",HEAD)
 face(head)
 for sign in (-1,1): ear(sign)
-with (Path('/tmp')/"ashenoath_fold_ewe.json").open("w") as out:
-    json.dump({name:p.data() for name,p in parts.items()},out,separators=(",",":"))
+def bleat():
+    # One short nasal call. The throat catches twice on the sustained vowel.
+    rate=22050
+    t=np.arange(int(rate*.88))/rate
+    pitch=np.interp(t,[0.,.10,.27,.54,.74,.88],[153.,185.,198.,183.,158.,144.])
+    pitch+=4.1*np.sin(TAU*(7.0*t+.35*t*t))+1.7*np.sin(TAU*3.2*t)
+    cycle=np.cumsum(pitch)/rate
+    formant=np.interp(t,[0.,.24,.56,.88],[424.,613.,571.,432.])
+    voice=np.zeros_like(t)
+    for k in range(1,22):
+        hz=k*pitch
+        nasal=.95*np.exp(-.5*((hz-formant)/126.)**2)
+        upper=.67*np.exp(-.5*((hz-1290.)/175.)**2)+.37*np.exp(-.5*((hz-2460.)/290.)**2)
+        voice+=(.18+nasal+upper)*np.sin(TAU*k*cycle+.17*k)/k**.86
+    envelope=np.interp(t,[0.,.045,.13,.29,.54,.73,.88],[0.,.10,.79,1.,.83,.51,0.])
+    breaks=1.-.21*np.exp(-((t-.38)/.040)**2)-.24*np.exp(-((t-.59)/.035)**2)
+    breath=np.random.default_rng(1773).normal(0.,.011,len(t))
+    signal=(voice*breaks+breath)*envelope
+    return np.int16(signal*(21800./np.max(np.abs(signal)))).astype("<i2").tobytes()
+
+
+def export(folder):
+    pattern=folder/"ashenoath_fold_ewe.json"
+    with pattern.open("w") as out:
+        json.dump({name:p.data() for name,p in parts.items()},out,separators=(",",":"))
+    pattern.with_suffix(".pcm").write_bytes(bleat())
+    return pattern
+
+
+if __name__ == "__main__":
+    if "--cook" in sys.argv:
+        here=Path(__file__).resolve().parent
+        game=here.parents[1]/"outputs/AshenOathTheRoadBetweenCrowns"
+        with tempfile.TemporaryDirectory(prefix="tomas-fold-") as tmp:
+            pattern=export(Path(tmp))
+            subprocess.run(["godot","--headless","--audio-driver","Dummy","--path",str(game),
+                            "--script",str(here/"bake_fold_ewe.gd"),"--",str(pattern)],check=True)
+        subprocess.run([sys.executable,str(here.parent/"character_resource_blocks/finish.py"),
+                        str(game/"assets/narrative_props/greyfen/fold_ewe.scn")],check=True)
+    else:
+        export(Path("/tmp"))

@@ -15,6 +15,16 @@ uniform sampler2D skin_grain : filter_linear_mipmap,repeat_disable;
 uniform sampler2D tiny_folds : hint_normal,filter_linear_mipmap,repeat_disable;
 uniform vec4 coat_tint : source_color = vec4(1.);
 uniform float coat_roughness=0.91;
+uniform float gular_tension=0.;
+float flank(vec2 p){
+	// Leave the centre of the two physical fingertip contacts planted.
+	float side=abs(p.x-.55);
+	return smoothstep(.08,.20,side)*(1.-smoothstep(.26,.48,side))*
+		smoothstep(.06,.33,p.y)*(1.-smoothstep(.69,.94,p.y));
+}
+void vertex(){
+	VERTEX+=NORMAL*(.0032*gular_tension*flank(UV2));
+}
 void fragment(){
 	vec4 grain=texture(skin_grain,UV2);
 	if(grain.a<.008){discard;}
@@ -24,7 +34,9 @@ void fragment(){
 	ALBEDO=old*(.86+.25*grain.r)+vec3(.018,.010,.004)*grain.g;
 	ROUGHNESS=clamp(coat_roughness+.065,0.,1.);
 	SPECULAR=.16;
-	NORMAL_MAP=texture(tiny_folds,UV2).rgb;
+	vec2 fold_uv=UV2;
+	fold_uv.y+=.012*gular_tension*flank(UV2);
+	NORMAL_MAP=texture(tiny_folds,fold_uv).rgb;
 	NORMAL_MAP_DEPTH=.54;
 	ALPHA=grain.a;
 }
@@ -37,7 +49,7 @@ func _initialize() -> void:
 	var actor := (load(SOURCE) as PackedScene).instantiate()
 	var body := actor.find_child("M13_CompiledPrivateBody",true,false) as MeshInstance3D
 	var args := OS.get_cmdline_user_args()
-	if args.is_empty():
+	if args.size() != 2:
 		push_error("Build the fitted eye and jaw together with art_source/bracken_jaw_hollow/fit_lids.py.")
 		actor.free()
 		quit(1)
@@ -141,6 +153,15 @@ func _initialize() -> void:
 	mesh.surface_set_name(0,"Gular folds between the chin plates")
 	mesh.set_meta("contacts",[pins[0],pins[1],{"point":PackedVector3Array([eye_point]),"normal":PackedVector3Array([eye_normal]),"joints":PackedInt32Array([head_slot]),"weights":PackedFloat32Array([1.])}])
 	mesh.set_meta("lids",lid_mesh)
+	var note := AudioStreamWAV.new()
+	note.resource_name="Bracken resting against Kael"
+	note.format=AudioStreamWAV.FORMAT_16_BITS
+	note.mix_rate=22050
+	note.data=FileAccess.get_file_as_bytes(args[1])
+	if note.data.is_empty():
+		quit(ERR_FILE_CANT_READ)
+		return
+	mesh.set_meta("hearth_voice",note)
 	var err := ResourceSaver.save(mesh,DEST,ResourceSaver.FLAG_COMPRESS|ResourceSaver.FLAG_BUNDLE_RESOURCES)
 	if err==OK: print("Baked Bracken's unplated jaw: ",pins[0].center," / ",pins[0].outward," to ",pins[1].center," / ",pins[1].outward,". Pupil ",eye_point," / ",eye_normal,". Native jaw triangles ",ids.size()/3)
 	else: push_error(error_string(err))

@@ -102,6 +102,7 @@ func welcome_hand(body: Node3D, seconds: float) -> void:
 func clear() -> void:
 	if is_instance_valid(resting_eyes):
 		resting_eyes.set_lid_settle(0.0)
+		resting_eyes.hush()
 		if kind == "rest": resting_eyes.use_sleeping_lids(false)
 	resting_eyes = null
 	kind = ""
@@ -121,6 +122,7 @@ func _process_modification() -> void:
 			# His chin settles first. Both eyes open before his legs untuck.
 			var closed := smoothstep(.32,.54,progress)*(1.-smoothstep(.70,.82,progress))
 			resting_eyes.set_lid_settle(1. if quiet_rest else closed)
+			resting_eyes.resonate(look_body, progress >= .40, 1.-smoothstep(.75,.90,progress), quiet_rest)
 		return
 	elapsed += get_process_delta_time()
 	var blend := minf(clampf(elapsed / 0.3, 0.0, 1.0), clampf((duration - elapsed) / 0.35, 0.0, 1.0))
@@ -172,6 +174,9 @@ func _take_offered_hand(rig: Skeleton3D, hand: Node) -> void:
 			resting_eyes.set_lid_settle(ease)
 	elif is_instance_valid(resting_eyes):
 		resting_eyes.set_lid_settle(0.0)
+	if is_instance_valid(resting_eyes):
+		var pressure := 1.-smoothstep(.71,.83,clock)
+		resting_eyes.resonate(look_body, hand.at_contact(), pressure, quiet_touch)
 	var angle := Vector2.ZERO
 	var pad: Vector3 = hand.contact_point()
 	if pad.is_finite():

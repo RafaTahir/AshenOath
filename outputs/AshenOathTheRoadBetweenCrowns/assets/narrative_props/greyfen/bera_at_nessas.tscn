@@ -1,10 +1,13 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/bera_at_nessas.res" id="1"]
 [ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/bera_street_broom.res" id="2"]
 [ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/bera_bread_bundle.res" id="3"]
 
 [ext_resource type="Script" path="res://scripts/views/novel/bera_asks_about_rats.gd" id="4"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/nessas_little_roll.res" id="5"]
+
+[ext_resource type="Resource" path="res://assets/narrative_props/greyfen/nessas_roll_grip.res" id="6"]
 
 [node name="BeraAtThePot" type="Node3D"]
 
@@ -19,3 +22,7 @@ mesh = ExtResource("2")
 
 [node name="BreadForTheHouse" type="MeshInstance3D" parent="."]
 mesh = ExtResource("3")
+
+[node name="NessasLittleRoll" type="MeshInstance3D" parent="BreadForTheHouse"]
+mesh = ExtResource("5")
+metadata/nessas_roll_grip = ExtResource("6")
