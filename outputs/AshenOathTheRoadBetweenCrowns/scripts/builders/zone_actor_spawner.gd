@@ -361,6 +361,8 @@ func _build_design_pack_ecology(only_index: int = -1) -> void:
 		area.rotation_degrees.y = float(sighting.get("yaw", 0))
 		if sighting.role == "millback":
 			preload("res://scripts/views/millback_wheel_wear.gd").dress(area)
+		elif sighting.role == "shroud_swimmer":
+			preload("res://scripts/views/shroud_swimmer_fins.gd").dress(area)
 		elif sighting.role == "glassmoth":
 			preload("res://scripts/views/glassmoth_wing_windows.gd").dress(area)
 		for child: Node in area.get_children():

@@ -1,6 +1,7 @@
 extends SceneTree
 
 const SHAPES := ["InRut","Braced","Rolled","RaisedAndRolled","WatchTheWheel","CapInHands"]
+const IN_THE_RUT := ["LookDownRoad","LookDownLeft","LookDownRight","LooseRight","MissRight"]
 const FINISH := {
 	"skin":["#f4e0d3","skin",.72], "eyes":["#e6dac9","eyes",.44],
 	"brows":["#453931","",.88], "hair":["#66574a","hair",.84],
@@ -16,7 +17,7 @@ func _initialize() -> void:
 	var mesh := ArrayMesh.new()
 	mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_RELATIVE
 	var captures: Array[Dictionary] = []
-	for shape: String in SHAPES:
+	for shape: String in SHAPES + IN_THE_RUT:
 		mesh.add_blend_shape(shape)
 		captures.append(_read(shape))
 	for surface: String in rest:
@@ -32,12 +33,20 @@ func _initialize() -> void:
 		arrays[Mesh.ARRAY_TEX_UV] = uv
 		arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(part.i)
 		var shapes: Array[Array] = []
-		for recorded in captures:
+		var rut := captures[0]
+		var rut_positions := _xyz(rut[surface].p)
+		var rut_normals := _xyz(rut[surface].n)
+		for index in captures.size():
+			var recorded := captures[index]
 			var offset := _xyz(recorded[surface].p)
 			var turned := _xyz(recorded[surface].n)
+			# The basket is unloaded with the wheel in its rut. Keep the
+			# passive hand on that lower shaft through every reaching pose.
+			var reference_p := positions if index < SHAPES.size() else rut_positions
+			var reference_n := normals if index < SHAPES.size() else rut_normals
 			for j in positions.size():
-				offset[j] -= positions[j]
-				turned[j] -= normals[j]
+				offset[j] -= reference_p[j]
+				turned[j] -= reference_n[j]
 			var shape := []
 			shape.resize(Mesh.ARRAY_MAX)
 			shape[Mesh.ARRAY_VERTEX] = offset
@@ -48,6 +57,8 @@ func _initialize() -> void:
 		mesh.surface_set_name(slot,surface)
 		mesh.surface_set_material(slot,_finish(surface))
 	mesh.resource_name = "The carter at Greyfen's cracked hub"
+	var eyes: Array = JSON.parse_string(FileAccess.get_file_as_string("res://gaze.json"))
+	mesh.set_meta("rut_eyes",Vector3(eyes[0],eyes[1],eyes[2]))
 	var result := ResourceSaver.save(mesh,OS.get_cmdline_user_args()[0],
 			ResourceSaver.FLAG_COMPRESS | ResourceSaver.FLAG_BUNDLE_RESOURCES)
 	print("Baked the Greyfen carter at the gate and beside the two doors: ",error_string(result))

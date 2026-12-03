@@ -2,6 +2,7 @@ extends RefCounted
 
 const Basket = preload("res://scripts/builders/novel/gate_cabbage_basket.gd")
 const GateCart = preload("res://scripts/builders/novel/greyfen_gate_cart.gd")
+const Carter = preload("res://scripts/views/novel/carter_misses_the_cabbage.gd")
 const STATION := "novel_gate_hub_0"
 const SEAT := "GreyfenGateHandcart/Carriage/CabbageSeat"
 const LANDING := "GreyfenGateHandcart/CabbageLanding"
@@ -25,6 +26,7 @@ var excluded: Array[RID] = []
 var has_cart := false
 var reduced := false
 var water_carrier: MeshInstance3D
+var carter: Carter
 
 
 static func dress(layer: Node, station: Node3D) -> Node3D:
@@ -83,6 +85,11 @@ static func begin(layer: Node, area: Node3D):
 	if is_instance_valid(driver): work.rig = driver.get("skeleton") as Skeleton3D
 	work._choose_boot()
 	work._choose_head()
+	var cart := layer.game.zone_root.get_node_or_null(GateCart.CART) as GateCart
+	if work.has_cart and cart != null:
+		work.carter = Carter.at_cart(cart.carter)
+		if work.reduced and work.carter != null:
+			work.carter.follow(work.outside,.64)
 	return work
 
 
@@ -179,6 +186,7 @@ func advance(fraction: float) -> void:
 	previous = pos
 	loose.global_basis = turn * landing.basis * home.basis
 	loose.global_position = pos
+	if carter != null and not reduced: carter.follow(pos,p)
 
 
 func _on_road(point: Vector3) -> Vector3:
@@ -222,12 +230,14 @@ func _set_down_the_pails(p: float) -> void:
 	water_carrier.set_blend_shape_value(0, raised)
 
 func reset() -> void:
+	if carter != null: carter.release()
 	_set_down_the_pails(0.0)
 	if is_instance_valid(piece): piece.basket.global_transform = seat
 	if is_instance_valid(loose): loose.transform = home
 
 
 func leave_at_boot(layer: Node) -> void:
+	if carter != null: carter.release()
 	if not is_instance_valid(piece): return
 	if reduced or not previous.is_finite(): advance(1.0)
 	var zone_root := layer.game.zone_root as Node3D

@@ -1173,6 +1173,7 @@ func _build_workers(root: Node3D) -> void:
 			continue
 		push_error("Required mill worker body is unavailable; refusing proxy anatomy")
 	_label(worker_group, "MILL WORKERS\nStay nearby to lead them to clean air", Vector3(0.35, 2.05, 0))
+	preload("res://scripts/views/mill_worker_braces_the_ladder.gd").install(root,worker_group,host.story_state)
 
 func _worker_motion(world_velocity: Vector3, delta: float = 0.016667) -> void:
 	if _flag("mill_workers_rescued"):

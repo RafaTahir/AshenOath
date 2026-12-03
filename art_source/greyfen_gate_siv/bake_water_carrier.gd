@@ -5,7 +5,7 @@ const FINISH := {
 	"nail":["#b38978","",.72], "nail_edge":["#dfc5ac","",.59],
 	"shift":["#52656d","cloth",.94], "sleeves":["#ab9e83","cloth",.93],
 	"turnback":["#a39981","weave",.96], "boots":["#514331","cloth",.8],
-	"skirt":["#795d4d","weave",.96], "skirt_edge":["#655449","weave",.96],
+	"skirt":["#795d4d","pail_wool",.96], "skirt_edge":["#655449","weave",.96],
 	"waist":["#584b3b","cloth",.90], "waist_edge":["#7f704e","",.92],
 	"hair":["#392e29","",.85], "hair_warm":["#534036","",.86],
 	"ash_stave":["#947c58","staves",.90], "oak_stave":["#796648","staves",.90],
@@ -104,4 +104,8 @@ func _material(key: String) -> StandardMaterial3D:
 			texture.create_from_image(image,PortableCompressedTexture2D.COMPRESSION_MODE_LOSSY,false,.83)
 			textures[file] = texture
 		material.albedo_texture = textures[file]
+		if key == "skirt":
+			material.uv1_scale = Vector3(1.0 / 6.0, 1.0, 1.0)
+			material.roughness_texture = material.albedo_texture
+			material.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_ALPHA
 	return material

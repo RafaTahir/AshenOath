@@ -38,7 +38,7 @@ FIELD_PACK_FILES = {
         "willow_lift_cloth.res", "willow_hands.tscn",
         "willow_kael_at_the_graves.res", "willow_mira_at_the_graves.res",
     },
-    "novel_field_gallery": {"gallery.tscn", "gallery.gd", "gallery_art.scn"},
+    "novel_field_gallery": {"gallery.tscn", "gallery.gd", "gallery_art.scn", "tor_sack_cheek.res"},
     "novel_field_culvert": {
         "culvert.tscn", "culvert_carry.tscn", "culvert_stage.gd",
         "culvert_bank.res", "culvert_cart.res", "culvert_finish.res",

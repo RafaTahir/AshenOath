@@ -260,7 +260,10 @@ func _reconcile_people() -> void:
 		var role := mark.role
 		if carry_key == "willow" and layer.zone == "greyfen" and mark.name == &"RearBearer":
 			role = "sister_anwen_human"
-		if lease.take(game, self, mark, id, role, requested_packs): leases[id] = lease
+		if lease.take(game, self, mark, id, role, requested_packs):
+			leases[id] = lease
+			if ground_key == "tor_wrist" and ground_index == 0 and id == "blacksmith_tor":
+				preload("res://scripts/views/tor_freight_sack_impression.gd").lend(lease.actor, lease.pose)
 
 func _collect(art: Node3D, desired: Dictionary[String, ActorMark]) -> void:
 	var markers := art.get_node_or_null("Actors")

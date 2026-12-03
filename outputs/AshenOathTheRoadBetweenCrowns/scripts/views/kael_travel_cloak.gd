@@ -34,7 +34,7 @@ static func attach(owner: Node3D) -> void:
 	worn.cast_shadow = body.cast_shadow
 	worn.custom_aabb = body.get_aabb().merge(fabric.get_aabb()).grow(.055)
 	worn.traveller = owner.get_parent() as CharacterBody3D
-	if fabric.get_blend_shape_count() == 4:
+	if fabric.get_blend_shape_count() >= 4:
 		worn.armature = rig
 		worn.left_foot = rig.find_bone("foot_l")
 		worn.right_foot = rig.find_bone("foot_r")

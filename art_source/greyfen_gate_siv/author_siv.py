@@ -12,6 +12,7 @@ import tempfile
 
 import numpy as np
 from PIL import Image
+from water_on_wool import paint_skirt
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -497,7 +498,9 @@ def images(folder):
     y,x=np.mgrid[:96,:96]
     rng=np.random.default_rng(635)
     weave=234+2.4*np.cos(TAU*(x+y)/6)+2.8*np.cos(TAU*y/4)+rng.normal(0,1.4,x.shape)
-    Image.fromarray(np.uint8(np.clip(weave,0,255))).save(folder/"weave.png")
+    weave = np.uint8(np.clip(weave, 0, 255))
+    Image.fromarray(weave).save(folder/"weave.png")
+    paint_skirt(weave, folder/"pail_wool.png")
     grain=224+9*np.cos(TAU*(4*x/96+.095*np.sin(TAU*y/96)))+4*np.cos(TAU*(13*x/96+.16*np.cos(TAU*y/96)))+rng.normal(0,2,x.shape)
     Image.fromarray(np.uint8(np.clip(grain,0,255))).save(folder/"staves.png")
 

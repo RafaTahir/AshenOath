@@ -18,7 +18,7 @@ _data = {&"WatchTheHub": SubResource("Watch")}
 position = Vector3(-1.317, 0, 0)
 rotation = Vector3(0, 1.57079633, 0)
 mesh = ExtResource("1")
-custom_aabb = AABB(-0.53, -0.025, -0.36, 1.06, 1.63, 1.27)
+custom_aabb = AABB(-0.65, -0.025, -0.36, 1.18, 1.63, 1.27)
 
 [node name="Attention" type="AnimationPlayer" parent="."]
 libraries = {&"": SubResource("AttentionLibrary")}

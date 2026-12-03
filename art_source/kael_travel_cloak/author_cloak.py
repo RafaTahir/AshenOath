@@ -23,6 +23,35 @@ V=np.asarray
 UP=V([0.,1.,0.])
 TAU=math.tau
 EDGE=.003
+# Mouth of Harl's casting, held under the left edge of the original pattern.
+BELL_MOUTH=V([.227,1.330,.005])
+BELL_AXIS=V([0.,.64,-.76837491])
+BELL_CROSS=V([0.,.76837491,.64])
+
+
+def bell_fold(points):
+    """Gather the left mantle over the bell, rolling the free hem beneath its lip."""
+    x,y,z=points.T
+    # The collar and front toggle carry the pull. The wool between the
+    # lower seam and the unfastened left edge gives to the weight.
+    left=np.clip((x-.085)/.080,0.,1.)
+    below_collar=np.clip((1.452-y)/.095,0.,1.)
+    loose=left*below_collar**1.3
+    along=(points-BELL_MOUTH)@BELL_AXIS
+    across=(points-BELL_MOUTH)@BELL_CROSS
+    loose*=np.exp(-((z+.025)/.123)**4)
+    radius=np.interp(along,[0.,.006,.020,.048,.080,.093],[.070,.069,.057,.042,.034,.006])
+    # A soft continuation just below the mouth gives the iron a small
+    # pocket of cloth. Above it the drape narrows around the forged bail.
+    lip=np.clip(1.+along/.078,0.,1.)
+    crown=np.clip((.148-along)/.055,0.,1.)
+    roll=np.exp(-(.90*across/(radius+.013))**4)*lip*crown
+    edge=np.clip((1.373-y)/.074,0.,1.)
+    pleat=np.sin(53.*z+12.*y)*.0040
+    outward=(BELL_MOUTH[0]-x+.84*radius+.006+pleat)*roll
+    return np.column_stack((np.maximum(0.,outward)*loose,
+                            -.041*loose*edge*np.exp(-((z+.02)/.110)**2),
+                            .028*loose*(.28+.72*edge)*np.exp(-((z+.043)/.115)**2)))
 
 
 def unit(a):
@@ -146,6 +175,9 @@ class Panel:
                                      -fullness * (.014 + crease * .009)))
             result[name] = packed(shift)
             result["n" + name] = packed(normals(pts + shift) - base)
+        tuck=bell_fold(pts)
+        result["bell"]=packed(tuck)
+        result["nbell"]=packed(normals(pts+tuck)-base)
         return result
 
 
@@ -301,7 +333,13 @@ def main():
     coat=Coat()
     pattern=Pattern(coat)
     pattern.build()
-    data={"bones":coat.names,"parts":{name:p.serial() for name,p in pattern.parts.items()}}
+    # Use the neighbouring cloak edge's own torso ties for the casting.
+    # The arm reaches for the bell, so its movement cannot drive the casting back.
+    _,_,ties,weights,_,_=pattern.cut(1.48,.92)
+    chest={coat.names[i]:float(w) for i,w in zip(ties,weights) if coat.names[i].startswith(("spine_","clavicle_")) and w>0}
+    data={"bones":coat.names,"parts":{name:p.serial() for name,p in pattern.parts.items()},
+          "bell_mouth":BELL_MOUTH.tolist(),"bell_axis":BELL_AXIS.tolist(),"bell_cross":BELL_CROSS.tolist(),
+          "bell_ties":{name:w/sum(chest.values()) for name,w in chest.items()}}
     with tempfile.TemporaryDirectory(prefix="kael-cloak-") as work:
         tmp=Path(work)
         (tmp/"cloak.json").write_text(json.dumps(data,separators=(",",":")))

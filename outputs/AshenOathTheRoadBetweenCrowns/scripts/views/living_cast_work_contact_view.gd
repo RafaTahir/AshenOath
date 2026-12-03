@@ -13,6 +13,8 @@ func _on_activity_contact(event: String, point: Vector3, source: WeakRef) -> voi
 	elif event.begins_with("life_work:"):
 		var identity: Variant = event.trim_prefix("life_work:")
 		if not _life._begin_station_contact(actor, identity): return
+		if identity == "nessa" and _life.host.current_zone_id == "greyfen":
+			preload("res://scripts/views/nessa_wipes_her_apron.gd").after_baking(_life, actor)
 		event = "record_page" if identity in ["vale", "merrow", "edric"] else "cloth_wind"
 	if event=="forge_hammer" and is_instance_valid(_life.player) and actor.global_position.distance_squared_to(_life.player.global_position)<=121.0:
 		for entry: Dictionary in _life.actors:

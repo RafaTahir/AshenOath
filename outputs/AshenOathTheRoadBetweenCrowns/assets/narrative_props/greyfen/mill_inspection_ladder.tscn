@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/mill_inspection_ladder.res" id="1"]
+
+[node name="FallenInspectionLadder" type="MeshInstance3D"]
+mesh = ExtResource("1")
+visibility_range_end = 32.0
+
+[node name="RungAtBoot" type="Marker3D" parent="."]
+position = Vector3(0, 0.015, -0.177)

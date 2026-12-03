@@ -124,18 +124,9 @@ static func bell_passage(custody: String, first: Dictionary, closing: Dictionary
 
 static func _bell(layer: Node, root: Node3D, shot: int, performance: Variant=null) -> void:
 	var mouth:=mark(root,"BellMouth",Vector3(.20,1.02,.22))
-	var native:=Woodwork.keepsake("elna_bell")
-	if native==null: return
-	var bell:=native.instantiate() as Node3D
+	var bell:=borrowed_bell()
 	if bell==null: return
 	root.add_child(bell)
-	preload("res://scripts/views/novel/harl_bell_leather.gd").thread_through(bell)
-	# Inside the original iron mouth. Keep a clear edge beside the wadding so
-	# the empty clapper eye reads, even in the stationary composition.
-	var wadding:=_linen(bell,false,Woodwork.LINEN)
-	wadding.position=Vector3(.012,.024,.009)
-	wadding.rotation=Vector3(.08,.16,-.27)
-	wadding.scale=Vector3(.77,.65,.77)
 	if performance!=null and performance.hold(root,bell,mouth,shot): return
 	# The outfit or hand solver can be unavailable on an older streamed visit.
 	# Keep the original bell detail and authored account without moving a body.
@@ -153,6 +144,19 @@ static func _bell(layer: Node, root: Node3D, shot: int, performance: Variant=nul
 		capture.call()
 		rig.skeleton_updated.connect(capture)
 		root.tree_exiting.connect(_stop_bell_follow.bind(rig,capture),CONNECT_ONE_SHOT)
+
+static func borrowed_bell() -> Node3D:
+	var native := Woodwork.keepsake("elna_bell")
+	if native == null: return null
+	var bell := native.instantiate() as Node3D
+	if bell == null: return null
+	preload("res://scripts/views/novel/harl_bell_leather.gd").thread_through(bell)
+	# Elna's wadding travels with the casting. Leave its empty clapper eye visible.
+	var wadding := _linen(bell,false,Woodwork.LINEN)
+	wadding.position = Vector3(.012,.024,.009)
+	wadding.rotation = Vector3(.08,.16,-.27)
+	wadding.scale = Vector3(.77,.65,.77)
+	return bell
 
 static func _stop_bell_follow(rig: Skeleton3D, follow: Callable) -> void:
 	if is_instance_valid(rig) and rig.skeleton_updated.is_connected(follow):

@@ -36,7 +36,7 @@ def fingertip(base, side, digit):
 
 
 class Carter(Pose):
-    def __init__(self, base, lift, travel, watch=0.0):
+    def __init__(self, base, lift, travel, watch=0.0, loose_head=None, reach=None):
         self.base = base
         self.p = base.pivots
         self.at, self.r = {}, {}
@@ -51,13 +51,42 @@ class Carter(Pose):
                 angle += (.155 if bone=="Head" else .045)*watch
             elif bone == "spine_03":
                 angle -= .024*watch
+            if loose_head is not None and bone in ("Head","neck_01"):
+                # First see it tip over the basket, then follow it down the road.
+                # Leave the torso bearing on the other hand and both boots planted.
+                share = 1. if bone == "Head" else .48
+                yaw += (.17 + loose_head*.83)*share
+                angle += (.68 if bone == "Head" else .20)*share
             self.orient(bone, turn(UP,yaw) @ turn(SIDE,angle + shoulder_turn))
         for side, sign in (("r",-1), ("l",1)):
             # The stone threshold is under the boots through the whole roll.
             ankle = [sign*.133, .083, -.145 if side=="r" else .076]
             self.limb("thigh","calf","foot",side,ankle,[sign*.12,.03,1.])
             self.orient("foot_"+side, turn(UP,sign*.10))
-            self.grip(side, sign, lift, travel)
+            if reach is not None and reach[0] == side:
+                self.reach_off_shaft(side,sign,reach[1])
+            else:
+                self.grip(side, sign, lift, travel)
+
+    def reach_off_shaft(self, side, sign, extend):
+        # Peel the thumb over the near edge before moving the arm out and down.
+        # The falling cabbage is beyond the shaft ends and he never catches it.
+        if extend:
+            wrist = [.421*sign,.379,.552]
+            toward = [.52*sign,-.39,.83]
+            dorsal = [.13*sign,.92,.31]
+        else:
+            wrist = [.297*sign,.461,.420]
+            toward = [.81*sign,-.29,.50]
+            dorsal = [.28*sign,.95,.09]
+        self.limb("upperarm","lowerarm","hand",side,wrist,[.62*sign,-.15,-.74])
+        self.orient("hand_"+side,transfer(sign*SIDE,UP,toward,dorsal))
+        # The forefinger unfolds first. Leave the last two fingers turned
+        # slightly back toward the palm, away from the outside of the rail.
+        for digit, bend in (("index",.035),("middle",.085),("ring",.17),("pinky",.24)):
+            for joint, share in enumerate((.85,1.,.65),1):
+                bone=f"{digit}_0{joint}_{side}"
+                self.orient(bone,self.rotation(self.base.parent[bone]) @ turn(FRONT,-sign*bend*share))
 
     def grip(self, side, sign, lift, travel):
         # A square, 70 mm handle. Native fingertips turn under its flat
@@ -230,11 +259,21 @@ def main():
     poses=[("Rest",0.,0.,0.),("InRut",-.028,0.,0.),("Braced",.060,0.,0.),
            ("Rolled",0.,.18,0.),("RaisedAndRolled",.060,.18,0.),("WatchTheWheel",0.,0.,1.),
            ("CapInHands",0.,0.,0.)]
+    loose_looks={"LookDownRoad":0.,"LookDownLeft":1.,"LookDownRight":-1.}
+    # The basket lands on the road side, beside his right-hand shaft.
+    loose_hands={"LooseRight":("r",False),"MissRight":("r",True)}
+    for name in (*loose_looks,*loose_hands):
+        poses.append((name,-.028,0.,0.))
     with tempfile.TemporaryDirectory(prefix="ashen-gate-carter-") as tmp:
         work=Path(tmp)
         (work/"project.godot").write_text("config_version=5\n")
         for name, lift, travel, watch in poses:
-            pose=AtTheDoors(body) if name=="CapInHands" else Carter(body,lift,travel,watch)
+            pose=AtTheDoors(body) if name=="CapInHands" else Carter(
+                body,lift,travel,watch,loose_looks.get(name),loose_hands.get(name))
+            if name=="InRut":
+                eye=body.parts["Eyes"]
+                center=pose.skin(eye,eye["POSITION"]).mean(axis=0)
+                (work/"gaze.json").write_text(json.dumps(center.tolist()))
             parts=cut(pose,body,peasant,hair)
             if name!="Rest":
                 parts={key:{"p":s["p"],"n":s["n"]} for key,s in parts.items()}

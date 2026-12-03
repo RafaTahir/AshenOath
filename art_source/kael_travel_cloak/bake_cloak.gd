@@ -27,6 +27,11 @@ func _initialize() -> void:
 	mesh.add_blend_shape("Turning")
 	mesh.add_blend_shape("LeftFootfall")
 	mesh.add_blend_shape("RightFootfall")
+	mesh.add_blend_shape("AroundHarlsBell")
+	for key: String in ["bell_mouth","bell_axis","bell_cross"]:
+		var v: Array = cloth[key]
+		mesh.set_meta(key,Vector3(v[0],v[1],v[2]))
+	mesh.set_meta("bell_ties",cloth.bell_ties)
 	for key: String in cloth.parts:
 		if not _panel(mesh,cloth.parts[key],key,bindings,texture):
 			push_error("Kael's cloak requires the fitted coat's shoulder and spine bindings.")
@@ -58,7 +63,7 @@ func _panel(mesh: ArrayMesh, part: Dictionary, key: String, bindings: PackedInt3
 	arrays[Mesh.ARRAY_WEIGHTS] = PackedFloat32Array(part.w)
 	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(part.i)
 	var shapes: Array = []
-	for target: String in ["lift","sway","left_step","right_step"]:
+	for target: String in ["lift","sway","left_step","right_step","bell"]:
 		var shape := []
 		shape.resize(Mesh.ARRAY_MAX)
 		shape[Mesh.ARRAY_VERTEX] = _xyz(part[target])

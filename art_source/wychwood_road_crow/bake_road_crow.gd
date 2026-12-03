@@ -28,26 +28,19 @@ func _initialize() -> void:
 		var t := absf(float(j-3))*.003
 		_feather(Vector3(x,.050,-.065),Vector3(x*1.78,.018+t,-.259+t),.0145,Vector3.UP,Color("#383e4c").lightened(t))
 	_finish(body,"OverlappingTailAndBreast",skin)
-	for side in [-1.,1.]:
+	var plumage: Script = load(get_script().resource_path.get_base_dir().path_join("flight_feathers.gd"))
+	for side: float in [-1.,1.]:
 		var wing := _pivot(body,"WingR" if side<0. else "WingL",Vector3(side*.046,.104,.048))
 		_start()
-		# Folded shoulder, layered secondaries and a recognizable row of
-		# long narrow primaries. Swinging the shoulder also opens the tail gap.
-		var n := Vector3(side*.80,.35,.03).normalized()
-		var center := Vector3(side*.010,-.006,-.035)
-		_oval(center,Vector3(.018,.042,.079),Color("#333b48"),14,7)
-		for j in 8:
-			var f := j/7.
-			var start := Vector3(side*(.004+.008*f),.010-.046*f,-.014-.017*f)
-			var end := Vector3(side*(.005+.041*f),-.011-.059*f,-.244+.103*f)
-			_feather(start,end,.014-.003*f,n,Color("#364051").lerp(Color("#424749"),f))
-		for j in 7:
-			var f := j/6.
-			_feather(Vector3(side*.018,.028-.041*f,.010-.019*f),Vector3(side*(.020+.024*f),.005-.064*f,-.147+.048*f),.015,n,Color("#3b424a").lerp(Color("#47494a"),f*.35))
-		for j in 5:
-			var f := j/4.
-			_feather(Vector3(side*.016,.030-.029*f,.018),Vector3(side*(.027+.016*f),.012-.054*f,-.074+.027*f),.015,n,Color("#404752"))
-		_finish(wing,"FoldedFlightFeathers",skin)
+		_oval(Vector3(side*.010,-.006,-.035),Vector3(.018,.042,.079),Color("#333b48"),14,7)
+		st.index()
+		var shoulder := st.commit().surface_get_arrays(0)
+		var wing_mesh := MeshInstance3D.new()
+		wing_mesh.name = "FoldedFlightFeathers"
+		wing_mesh.mesh = plumage.new().cut(side, shoulder, skin)
+		wing.add_child(wing_mesh)
+		wing_mesh.owner = bird
+		count += wing_mesh.mesh.surface_get_array_index_len(0) / 3 - shoulder[Mesh.ARRAY_INDEX].size() / 3
 	var neck := _pivot(body,"Head",Vector3(0,.111,.068))
 	_start()
 	_sections([Vector4(-.045,.014,.031,.034),Vector4(-.021,.032,.048,.047),Vector4(.009,.047,.052,.053),Vector4(.043,.050,.049,.048),Vector4(.070,.042,.038,.036),Vector4(.081,.033,.022,.023)],Color("#353940"),20)

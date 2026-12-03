@@ -170,6 +170,9 @@ static func resolve(scene_id: String, beat_index: int, phase: String, state: Nod
 			if custody not in ["loan", "declined"]: return {}
 			var closing := "Elna lets the worn leather pass into Kael’s hand." if custody == "loan" else "Elna closes her hand around the leather again."
 			return Props.bell_passage(custody, _shot("node:BellMouth", "insert", 3.3, "Cloth lies against the hollow where the clapper hung."), _shot("actor:widow_elna", "reaction", 3.2, closing))
+		"loaned_bell/1":
+			if state.get_flag("novel_bell_custody","") != "loan" or not state.get_flag("novel_done_loaned_bell",false): return {}
+			return preload("res://scripts/views/novel/kael_covers_harls_bell.gd").passage()
 		"bell_return/0":
 			if state.get_flag("novel_bell_custody", "") != "returned": return {}
 			var returned := _shot("node:ReturnedBellHanger", "insert", 3.2, "The worn leather takes the weight. Harl’s bell hangs quiet.")
