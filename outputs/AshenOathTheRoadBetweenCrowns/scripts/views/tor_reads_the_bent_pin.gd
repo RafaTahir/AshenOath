@@ -8,6 +8,8 @@ const Repair = preload("res://scripts/models/greyfen_cart_repair.gd")
 const Cast = preload("res://scripts/views/novel/field_cast.gd")
 const Presence = preload("res://scripts/character_presence.gd")
 const Hand = preload("res://scripts/views/character_arm_ik.gd")
+const Direction = preload("res://scripts/views/novel/cinematic_direction.gd")
+const ACTION := "tor_show_bent_pin"
 
 var game: Node
 var actor: Node3D
@@ -26,9 +28,27 @@ var stop: Callable
 
 static func passage(state: Node) -> Dictionary:
 	if not Repair.returned_pin(state) or state.get_flag("novel_step_gate_hub",0)!=3: return {}
-	return {"shots":[{"site_arrangement":new(),"subject":"node:TorReadsTheIron","framing":"insert",
+	return {"shots":[_shot()]}
+
+static func _shot() -> Dictionary:
+	return {"site_arrangement":new(),"subject":"node:TorReadsTheIron","framing":"insert",
 		"target_height":0.,"include_player":false,"elevation_degrees":6.,"distance":.83,"seconds":3.55,
-		"caption":"Tor turns the iron. The crack catches the light just above the bend."}]}
+		"caption":"Tor turns the iron. The crack catches the light just above the bend."}
+
+static func offered(game: Node, person: Node3D) -> bool:
+	return is_instance_valid(person) and game.current_zone_id == "greyfen" and Repair.returned_pin(game.story_state) \
+		and Cast.resident(game.zone_root, "blacksmith_tor") == person and person.is_visible_in_tree()
+
+static func revisit(layer: Node, game: Node, person: Node3D) -> void:
+	if not is_instance_valid(layer) or not offered(game, person) or not person.is_interaction_enabled(): return
+	if not is_instance_valid(game.player) or person.global_position.distance_squared_to(game.player.global_position) > 3.6 * 3.6: return
+	if not layer.pending.is_empty() or game._story_has_active_combat() or not game.input_router.is_gameplay_context(): return
+	if Direction.play_arrangement(layer, game, ACTION, person, _shot(), "The cracked hub"): return
+	# His injured wrist or a tool in his hand can rule out the demonstration.
+	# The same iron remains within sight on the forge rack.
+	var details := Details.current(game)
+	if is_instance_valid(details) and not Pattern.present(layer, game, details.props.get("forge_tools")):
+		game.hud.toast("Tor nods toward his tools. The bent pin hangs by its eye.", 4.0)
 
 func bind_site(host: Node, site: Node3D, shot: Dictionary) -> bool:
 	if host.current_zone_id!="greyfen" or not Repair.returned_pin(host.story_state) or host._story_has_active_combat(): return false

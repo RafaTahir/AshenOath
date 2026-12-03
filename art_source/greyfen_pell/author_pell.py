@@ -126,10 +126,13 @@ def anatomy(fig, pose, donor):
     p,tri=skin["POSITION"],skin["tri"]
     face=(abs(p[:,0])<.125) & (p[:,1]>1.465)
     fingers=(abs(p[:,0])>.544) & (p[:,1]>1.28)
-    fig.add("Skin",pose.skin(skin,child(p)),tri[np.all((face|fingers)[tri],axis=1)],skin["TEXCOORD_0"])
+    sculpt = getattr(pose,"face_points",None)
+    surface = sculpt(p,"Skin") if sculpt is not None else child(p)
+    fig.add("Skin",pose.skin(skin,surface),tri[np.all((face|fingers)[tri],axis=1)],skin["TEXCOORD_0"])
     for source,mat in (("Eyes","Eyes"),("Eyebrows","Brows")):
         part=donor.parts[source]
-        fig.add(mat,pose.skin(part,child(part["POSITION"])),part["tri"],part["TEXCOORD_0"])
+        surface = sculpt(part["POSITION"],mat) if sculpt is not None else child(part["POSITION"])
+        fig.add(mat,pose.skin(part,surface),part["tri"],part["TEXCOORD_0"])
     # A shoulder-seamed shift with room through the chest. The damp, sliding
     # blanket is outside the shift, leaving one fully dressed shoulder visible.
     levels=[(1.005,.154,.107),(1.110,.145,.111),(1.280,.149,.113),
@@ -173,7 +176,12 @@ def hair(fig,pose,donor):
     ab,ac=b-a,c-a
     origin=V([0.,1.675,-.015]); off=origin-a; qvec=np.cross(off,ab)
     numerator=(ac*qvec).sum(1)
+    # The contact on her original scalp is identical for each facial pose.
+    # Cut that surface once; the same child's head then carries it in each pose.
+    if not hasattr(donor,"pell_scalp"): donor.pell_scalp={}
     def surface(angle,t):
+        key=(float(angle),float(t))
+        if key in donor.pell_scalp: return pose.cloth("Head",donor.pell_scalp[key])
         front,back=max(0.,math.cos(angle)),max(0.,-math.cos(angle))
         length=1.77-.49*front+.53*back+.095*math.sin(angle)
         phi=.012+(length-.012)*t
@@ -184,6 +192,7 @@ def hair(fig,pose,donor):
         hits=depth[(u>=0)&(v>=0)&(u+v<=1)&(depth>0)]
         radius=max(hits) if len(hits) else 1/np.linalg.norm(ray/V([.089,.091,.104]))
         pt=origin+ray*(radius+.0050+.004*back+.0017*math.sin(8*angle+3*t)**2)
+        donor.pell_scalp[key]=pt
         return pose.cloth("Head",pt)
     fig.rings("Hair",[[surface(a,t) for a in ANGLES] for t in np.linspace(1,0,16)],4)
     for i in range(34):
@@ -281,6 +290,8 @@ def main():
             part=fig.surfaces if not aside else {key:{"p":row["p"],"n":row["n"]} for key,row in fig.surfaces.items()}
             (path/(name+".json")).write_text(json.dumps(part,separators=(",",":")))
             marks[name]={"position":pose.sheet.tolist(),"axes":pose.sheet_basis.T.tolist()}
+        from medicine_pell import write_medicine
+        write_medicine(path,source,rig)
         fig=Figure()
         furnishings(fig)
         (path/"Bedding.json").write_text(json.dumps(fig.surfaces,separators=(",",":")))

@@ -1,6 +1,9 @@
 extends SceneTree
 
+const MEDICINE := ["MedicineReady","SmellMedicine","AtTheSmell","RimAtLip","DrinkHalf","FromHerLip","LowerMedicine","TomasLook"]
 const FINISH := {
+	"MedicineClay":["#965f43","",.81], "InsideClay":["#8a5b47","",.68],
+	"ClayFoot":["#754d39","",.89], "Medicine":["#675736","",.28],
 	"Skin":["#f6e4d7","skin",.78], "Eyes":["#e5ded0","eyes",.47],
 	"Brows":["#544137","",.90], "Hair":["#554033","",.85], "HairShade":["#694e3b","",.87],
 	"Shift":["#d0c4a6","weave",.94], "LinenFacing":["#b7ab94","weave",.92],
@@ -13,7 +16,12 @@ var textures := {}
 func _initialize() -> void:
 	var root := Node3D.new()
 	root.name = "PellsKitchenPallet"
-	var figure := _mesh(_read("Looking"), _read("Keeping"))
+	var medicine_poses: Array = []
+	var dose_poses: Array = []
+	for id: String in MEDICINE:
+		medicine_poses.append(_read(id))
+		dose_poses.append(_read("Dose"+id))
+	var figure := _mesh(_read("Looking"), _read("Keeping"), medicine_poses, MEDICINE)
 	figure.name = "Pell"
 	root.add_child(figure)
 	figure.owner = root
@@ -27,6 +35,34 @@ func _initialize() -> void:
 		marker.name = "Paper" + key
 		var axes: Array = hand[key].axes
 		marker.transform = Transform3D(Basis(_v(axes[0]),_v(axes[1]),_v(axes[2])),_v(hand[key].position))
+		root.add_child(marker)
+		marker.owner = root
+	var cup := _mesh(_read("Cup"),{})
+	cup.name = "MedicineCup"
+	cup.visible = false
+	root.add_child(cup)
+	cup.owner = root
+	var liquid := _mesh(dose_poses[0],{},dose_poses.slice(1),MEDICINE.slice(1))
+	liquid.name = "MedicineInCup"
+	cup.add_child(liquid)
+	liquid.owner = root
+	var states := _read("MedicineMarks")
+	var moments := {}
+	for id: String in MEDICINE:
+		var row := {}
+		for key: String in states[id]:
+			var item: Dictionary = states[id][key]
+			row[key] = Transform3D(Basis(_v(item.axes[0]),_v(item.axes[1]),_v(item.axes[2])),_v(item.position))
+		moments[id] = row
+	figure.mesh.set_meta("medicine_poses",moments)
+	var initial: Dictionary = moments[MEDICINE[0]]
+	for key: String in initial:
+		if key == "Cup":
+			cup.transform = initial[key]
+			continue
+		var marker := Marker3D.new()
+		marker.name = key
+		marker.transform = initial[key]
 		root.add_child(marker)
 		marker.owner = root
 	var scene := PackedScene.new()
@@ -49,11 +85,17 @@ func _xyz(a: Array) -> PackedVector3Array:
 	for i in range(0,a.size(),3): out.append(Vector3(a[i],a[i+1],a[i+2]))
 	return out
 
-func _mesh(source: Dictionary, moved: Dictionary) -> MeshInstance3D:
+func _mesh(source: Dictionary, moved: Dictionary, extra: Array = [], names: Array = []) -> MeshInstance3D:
 	var mesh := ArrayMesh.new()
+	var target_poses: Array = []
 	if not moved.is_empty():
-		mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_RELATIVE
+		target_poses.append(moved)
 		mesh.add_blend_shape("KeepTheBill")
+	target_poses.append_array(extra)
+	for id: String in names: mesh.add_blend_shape(id)
+	mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_RELATIVE
+	var extent := AABB()
+	var measured := false
 	for key: String in source:
 		var part: Dictionary = source[key]
 		var points := _xyz(part.p)
@@ -67,9 +109,14 @@ func _mesh(source: Dictionary, moved: Dictionary) -> MeshInstance3D:
 		for i in range(0,part.uv.size(),2): uv.append(Vector2(part.uv[i],part.uv[i+1]))
 		arrays[Mesh.ARRAY_TEX_UV] = uv
 		var shapes: Array[Array] = []
-		if not moved.is_empty():
-			var displaced := _xyz(moved[key].p)
-			var changed := _xyz(moved[key].n)
+		if not measured and not points.is_empty():
+			extent = AABB(points[0],Vector3.ZERO)
+			measured = true
+		for p in points: extent=extent.expand(p)
+		for target: Dictionary in target_poses:
+			var displaced := _xyz(target[key].p)
+			var changed := _xyz(target[key].n)
+			for p in displaced: extent=extent.expand(p)
 			for i in displaced.size():
 				displaced[i] -= points[i]
 				changed[i] -= normals[i]
@@ -82,6 +129,7 @@ func _mesh(source: Dictionary, moved: Dictionary) -> MeshInstance3D:
 		var idx := mesh.get_surface_count()-1
 		mesh.surface_set_name(idx,key)
 		mesh.surface_set_material(idx,_material(key))
+	if measured: mesh.custom_aabb = extent.grow(.001)
 	var visual := MeshInstance3D.new()
 	visual.mesh = mesh
 	return visual

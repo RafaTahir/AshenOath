@@ -31,6 +31,9 @@ func _init(scene_id: String, beat: int, shots: Array) -> void:
 		"gate_hub/1":
 			# Keep the driver and the repaired rim together for both captions.
 			_tableau(0, 1, .48, 2.7)
+		"greyfen_cart_pin/0":
+			# One still close-up includes the polished eye and the crack.
+			_tableau(0, 1, .23, .43)
 		"lantern_first_meal_central/0", "lantern_first_meal_households/0":
 			# Keep both the food and its book or basket in one stationary view.
 			_tableau(0, 1, 0.5, 1.55)

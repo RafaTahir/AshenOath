@@ -68,7 +68,7 @@ static func resolve(scene_id: String, beat_index: int, phase: String, state: Nod
 	if scene_id == "loaded_ground" and beat_index == 0:
 		return preload("res://scripts/views/novel/bracken_at_the_fork.gd").passage()
 	if scene_id == "pell_drawing" and beat_index == 0:
-		return preload("res://scripts/views/novel/pell_bracken_visit.gd").after_listen(state)
+		return preload("res://scripts/views/novel/pell_drinks_half.gd").after_drawing(state)
 	if scene_id == "coast_money" and beat_index == 0:
 		return preload("res://scripts/builders/novel/mira_locum_roster.gd").passage()
 	if scene_id == "wooden_spoon" and beat_index == 0:
@@ -91,6 +91,10 @@ static func resolve(scene_id: String, beat_index: int, phase: String, state: Nod
 		return preload("res://scripts/views/novel/flour_store_window_insert.gd").passage(state)
 	if scene_id == "mira_basin" and beat_index == 1:
 		return preload("res://scripts/views/novel/mira_basin_stitch.gd").passage(state)
+	if scene_id == "mira_fresh_linen" and beat_index == 0:
+		return preload("res://scripts/views/novel/mira_checks_the_dressing.gd").passage(state)
+	if scene_id == "three_marks_after_supper" and beat_index == 0:
+		return preload("res://scripts/views/novel/bera_takes_the_beans.gd").passage(state)
 	if scene_id == "under_the_bracket" and beat_index == 0:
 		return preload("res://scripts/views/novel/helm_sketch_insert.gd").passage(state)
 	if scene_id == "gate_hub" and beat_index == 2:

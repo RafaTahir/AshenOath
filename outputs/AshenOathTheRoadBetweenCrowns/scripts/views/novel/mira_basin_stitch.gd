@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Hands = preload("res://scripts/views/novel/mira_wring_hands.gd")
+const DressingCheck = preload("res://scripts/views/novel/mira_checks_the_dressing.gd")
 const Cast = preload("res://scripts/story_cast_profile.gd")
 const Presence = preload("res://scripts/character_presence.gd")
 
@@ -11,6 +12,7 @@ var aim := Vector3.ZERO
 var reduced := false
 var routine_cloth: MeshInstance3D
 var cloth_layers := 0
+var cuff_shot: Dictionary
 
 
 static func passage(state: Node) -> Dictionary:
@@ -47,7 +49,27 @@ func bind_site(game: Node, site: Node3D, shot: Dictionary) -> bool:
 	shot.distance = clampf(eyes.distance_to(palms) * 2.12, 1.22, 1.76)
 	var settings: Node = game.input_router.settings_manager
 	reduced = settings != null and bool(settings.settings.get("reduced_motion", false))
+	var next := DressingCheck.cuff_followup(game, site)
+	if not next.is_empty():
+		if reduced:
+			# On the steady-camera setting, keep the cloth and the exposed
+			# edge together only if they fit on this side of the two bodies.
+			var cuff = next.site_arrangement
+			var side_view: Vector3 = shot.axis
+			var width := float(shot.distance) * 0.42
+			var size := game.get_viewport().get_visible_rect().size
+			if size.y > 0.0: width *= minf(1.0, size.x / size.y)
+			if cuff.focus_at.distance_to(palms) < minf(width, 0.55) and cuff.knot.global_basis.z.normalized().dot(side_view) > 0.18:
+				aim = palms.lerp(cuff.focus_at, 0.40)
+				shot.include_player = true
+				shot.distance = maxf(shot.distance, 1.4)
+				shot.caption = "Mira wrings the cloth. A fold of linen shows beneath Kael’s left cuff."
+		else:
+			cuff_shot = next
 	return true
+
+func followup_shots() -> Array:
+	return [] if cuff_shot.is_empty() else [cuff_shot]
 
 
 func _available_hands(rig: Skeleton3D) -> bool:

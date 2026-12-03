@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/toma_fold_latch.res" id="1_latch"]
+
+[node name="FoldKitchenLatch" type="MeshInstance3D"]
+mesh = ExtResource("1_latch")
+
+[node name="LoosePaintEdge" type="Marker3D" parent="."]
+position = Vector3(0.020, 0.043, 0.014)
+
+[node name="WornPivot" type="Marker3D" parent="."]
+position = Vector3(0.047, -0.001, 0.029)

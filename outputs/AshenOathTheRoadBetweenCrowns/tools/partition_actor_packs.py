@@ -110,6 +110,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     resources.setdefault("res://assets/characters/kael_field_quiver.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_hunter_hair.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_travel_cloak.res", set()).add("actor_p01")
+    resources.setdefault("res://assets/characters/kael_mira_dressing.res", set()).add("actor_p01")
     for path in ("kael_travel_pack.res", "kael_travel_pack_ground.res"):
         resources.setdefault("res://assets/characters/" + path, set()).add("actor_p01")
     for name in ("kael_hand_exam_body.res", "kael_uncovered_right_hand.res", "kael_oath_scars.res",
@@ -121,6 +122,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_p01", "res://assets_external/characters_prepared/opening/kael_hunter_cuff.res"),
         ("actor_c01", "res://assets_external/characters_prepared/opening/anwen_shawl_mend.res"),
         ("actor_c01", "res://assets_external/characters_prepared/opening/anwen_keeper_groom.res"),
+        ("actor_c01", "res://assets_external/characters_prepared/opening/anwen_working_hands.res"),
         ("actor_c02", "res://assets/characters/rook_cart_coat.res"),
         ("actor_c02", "res://assets/characters/rook_boot_repairs.res"),
         ("actor_c02", "res://assets/characters/rook_travel_curls.res"),

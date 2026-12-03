@@ -49,6 +49,13 @@ var cabbage_unload: CabbageUnload
 const GateCart = preload("res://scripts/builders/novel/greyfen_gate_cart.gd")
 const RestingPack = preload("res://scripts/views/novel/kael_pack_at_work.gd")
 const PalmExamination = preload("res://scripts/views/novel/mira_examines_kael.gd")
+const PinDemonstration = preload("res://scripts/views/tor_reads_the_bent_pin.gd")
+const BerasGame = preload("res://scripts/views/novel/bera_takes_the_beans.gd")
+const PellsCup = preload("res://scripts/views/novel/pell_drinks_half.gd")
+const ShrinePatient = preload("res://scripts/views/novel/anwens_first_patient.gd")
+const Dressing = preload("res://scripts/views/kael_mira_dressing.gd")
+var dressed_player: WeakRef
+var dressing_stage := -1
 var gate_hub_work: GateCart
 var cart_pack: RestingPack
 const HelmSketchWork = preload("res://scripts/views/novel/helm_sketch_work.gd")
@@ -72,7 +79,11 @@ static func current(host: Node) -> Node:
 
 static func install(director: Node) -> void:
 	var host: Node = director.host.coordinator if director.host is ZoneConstructionApi else director.host
-	if director.get_parent() != host.zone_root or host.story_state.get_flag("novel_edition", 0) != 1: return
+	if director.get_parent() != host.zone_root: return
+	if host.story_state.get_flag("novel_edition", 0) != 1:
+		if is_instance_valid(host.player) and is_instance_valid(host.player.visual_root):
+			Dressing.set_stage(host.player.visual_root, 0)
+		return
 	var layer: Node = director.get_node_or_null(LAYER)
 	if layer == null:
 		layer = load("res://scripts/views/novel/novel_scenes.gd").new()
@@ -198,6 +209,12 @@ func refresh() -> void:
 	var visit_id := str(pin.get("id", "")).trim_prefix("visit:")
 	var active: Dictionary = {}
 	_refresh_burden()
+	_refresh_dressing()
+	if zone == "lantern_reach": BerasGame.leave_plank(game)
+	if zone == "greyfen":
+		preload("res://scripts/views/anwen_working_hands.gd").project(game)
+		preload("res://scripts/views/novel/toma_at_the_latch.gd").project(game)
+		preload("res://scripts/views/novel/pell_at_the_fold_window.gd").project(game)
 	for act in range(1, 5):
 		for scene: Dictionary in _book(act):
 			if scene.id == visit_id and visit_id not in Edition.SEPARATE_ROUTES and Edition.owning_quest(visit_id).is_empty():
@@ -372,6 +389,14 @@ func invitations(area: Node3D, content: Dictionary) -> void:
 	content.actions.append_array(fresh)
 	if actor=="mira" and PalmExamination.offered(game,area):
 		content.actions.append({"type":PalmExamination.ACTION,"label":PalmExamination.LABEL,"record_in_history":false,"source":area.get_instance_id()})
+	if actor == "blacksmith_tor" and PinDemonstration.offered(game, area):
+		content.actions.append({"type":PinDemonstration.ACTION,"label":"Show me the crack in the pin again","record_in_history":false,"source":area.get_instance_id()})
+	if actor == "saga_nessa" and zone == "lantern_reach" and BerasGame.can_recall(game.story_state):
+		content.actions.append({"type":BerasGame.ACTION,"label":"Remember Bera’s winning move","record_in_history":false,"source":area.get_instance_id()})
+	if actor == "farmer_toma" and zone == "greyfen" and PellsCup.can_remember(game.story_state):
+		content.actions.append({"type":PellsCup.ACTION,"label":"Remember how Pell took her medicine","record_in_history":false,"source":area.get_instance_id()})
+	if actor == "sister_anwen" and zone == "greyfen" and ShrinePatient.can_remember(game, area):
+		content.actions.append({"type":ShrinePatient.ACTION, "label":ShrinePatient.LABEL, "record_in_history":false, "source":area.get_instance_id()})
 
 func _valid(key: String, index: int, area: Node3D) -> bool:
 	if not is_instance_valid(area) or area.is_queued_for_deletion() or not is_instance_valid(game.player) or not turns.has(key): return false
@@ -415,6 +440,22 @@ static func choose(host: Node, action: Dictionary) -> void:
 		var source := instance_from_id(int(action.source)) as Node3D
 		host._resume_game()
 		PalmExamination.show_palm.call_deferred(layer,host,source)
+	elif str(action.type) == PinDemonstration.ACTION:
+		var source := instance_from_id(int(action.get("source", 0))) as Node3D
+		host._resume_game()
+		PinDemonstration.revisit.call_deferred(layer, host, source)
+	elif str(action.type) == BerasGame.ACTION:
+		var source := instance_from_id(int(action.get("source", 0))) as Node3D
+		host._resume_game()
+		BerasGame.revisit.call_deferred(layer, host, source)
+	elif str(action.type) == PellsCup.ACTION:
+		var source := instance_from_id(int(action.get("source", 0))) as Node3D
+		host._resume_game()
+		PellsCup.remember.call_deferred(layer, host, source)
+	elif str(action.type) == ShrinePatient.ACTION:
+		var source := instance_from_id(int(action.get("source", 0))) as Node3D
+		host._resume_game()
+		ShrinePatient.remember.call_deferred(layer, host, source)
 	elif str(action.type)=="novel_visit":
 		host._resume_game()
 		if layer != null: layer.activate(str(action.id),int(action.index),instance_from_id(int(action.source)) as Node3D)
@@ -478,6 +519,21 @@ func reply(action: Dictionary) -> void:
 	var option: Dictionary = request.options[selected]
 	if _valid(request.key,request.index,area) and _allows(option.get("when",{})):
 		_begin_work(request.key,request.index,area,option)
+
+func _refresh_dressing() -> void:
+	if not is_instance_valid(game.player): return
+	var visual := game.player.visual_root as Node3D
+	if not is_instance_valid(visual): return
+	var stage := 0
+	if game.story_state.get_flag("novel_done_mira_basin", false) and game.story_state.get_flag("novel_season", "") != "spring":
+		stage = 2 if game.story_state.get_flag("novel_done_mira_fresh_linen", false) else 1
+	if dressing_stage == stage and dressed_player != null and dressed_player.get_ref() == visual: return
+	Dressing.set_stage(visual, stage)
+	# A streamed player model can finish attaching after the sector. Let
+	# the next refresh pick up the fitted sleeve if it was still missing.
+	if stage > 0 and not visual.find_child("KaelForearmDressing", true, false): return
+	dressed_player = weakref(visual)
+	dressing_stage = stage
 
 func _refresh_burden() -> void:
 	if not is_instance_valid(game.player): return

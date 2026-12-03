@@ -1,0 +1,60 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/pell_shows_the_window.res" id="1_pell"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/pell_feed_bill.res" id="2_sheet"]
+
+[sub_resource type="StandardMaterial3D" id="Wall"]
+albedo_color = Color(0.25, 0.237, 0.205, 1)
+roughness = 0.96
+
+[sub_resource type="StandardMaterial3D" id="Glass"]
+transparency = 1
+albedo_color = Color(0.58, 0.66, 0.65, 0.055)
+metallic_specular = 0.18
+roughness = 0.48
+cull_mode = 2
+
+[sub_resource type="BoxMesh" id="Back"]
+material = SubResource("Wall")
+size = Vector3(1.98, 1.42, 0.055)
+
+[sub_resource type="QuadMesh" id="Pane"]
+material = SubResource("Glass")
+size = Vector2(0.719, 0.756)
+
+[node name="PellAtTheKitchenGlass" type="Node3D"]
+
+[node name="Pell" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1_pell")
+
+[node name="PellsFeedBill" type="MeshInstance3D" parent="."]
+position = Vector3(-0.018, 1.141, -0.0028)
+rotation = Vector3(0, 0, -0.037)
+mesh = ExtResource("2_sheet")
+
+[node name="InnerKitchenWall" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.25, -0.83)
+mesh = SubResource("Back")
+
+[node name="KitchenPane" type="MeshInstance3D" parent="."]
+position = Vector3(-0.116, 1.366, 0)
+cast_shadow = 0
+mesh = SubResource("Pane")
+
+[node name="ReflectedDaylight" type="OmniLight3D" parent="."]
+position = Vector3(-0.19, 1.59, -0.025)
+light_color = Color(0.91, 0.93, 0.89, 1)
+light_energy = 0.57
+light_specular = 0.24
+omni_range = 1.0
+omni_attenuation = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 8.0
+distance_fade_length = 3.0
+shadow_enabled = false
+
+[node name="DrawingAndEyes" type="Marker3D" parent="."]
+position = Vector3(0, 1.222, -0.068)
+
+[node name="FoldLaneEye" type="Marker3D" parent="."]
+position = Vector3(0.014, 1.266, 0.498)

@@ -6,6 +6,7 @@ const BREAD := "res://assets/narrative_props/greyfen/bera_bread_bundle.res"
 const BROOM := "res://assets/narrative_props/greyfen/bera_street_broom.res"
 const OUT := "res://assets/narrative_props/greyfen/bera_at_nessas.res"
 const SkinPose = preload("res://tools/skin_surface_at_pose.gd")
+const WorkedHands = preload("res://tools/bera_worked_hands.gd")
 const Joints = preload("res://scripts/views/character_arm_ik.gd")
 const Fusion = preload("res://scripts/character_animation_fusion.gd")
 var body: MeshInstance3D
@@ -40,7 +41,7 @@ func _bake() -> void:
 	var shown: Array[Array] = []
 	for i in body.mesh.get_surface_count():
 		var surface := body.mesh.surface_get_arrays(i)
-		if i == 0: _worked_hands(surface)
+		WorkedHands.shape(body, i, surface)
 		base.append(surface)
 		var current := SkinPose.capture(body,rig,surface)
 		rest.append(current)
@@ -157,27 +158,6 @@ func _take_bread(final: bool) -> Transform3D:
 	rig.force_update_all_bone_transforms()
 	parcel.origin=facing*(seat-origin)
 	return parcel
-
-func _worked_hands(surface: Array) -> void:
-	# Bring out the knotted knuckles on Bera's existing skin. The crease
-	# between each pair of joints and the pads of her fingertips stay soft.
-	var points: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
-	var normals: PackedVector3Array = surface[Mesh.ARRAY_NORMAL]
-	var centres := PackedVector3Array()
-	for side in ["l","r"]:
-		for name in ["index","middle","ring","pinky"]:
-			for joint_num in [2,3]:
-				var bone := rig.find_bone("%s_0%d_%s" % [name,joint_num,side])
-				if bone<0: continue
-				centres.append(rig.get_bone_global_rest(bone).origin)
-	for i in points.size():
-		if absf(points[i].x)<.49: continue
-		var swelling := 0.0
-		for knuckle in centres:
-			var d := points[i].distance_to(knuckle)
-			if d<.017: swelling=maxf(swelling,.0028*(1.-smoothstep(.006,.017,d)))
-		points[i]+=normals[i]*swelling
-	surface[Mesh.ARRAY_VERTEX]=points
 
 func _pattern_sole(bind: Array, idle: Array) -> void:
 	var original: PackedVector3Array = bind[Mesh.ARRAY_VERTEX]

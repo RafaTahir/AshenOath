@@ -6,6 +6,8 @@ const DialoguePage = preload("res://scripts/views/dialogue_page_performance.gd")
 const MiraHands = preload("res://scripts/views/mira_salve_hands.gd")
 const NessaHands = preload("res://scripts/views/nessa_short_measure.gd")
 const RookSign = preload("res://scripts/views/novel/rook_carters_sign.gd")
+const TomaLatch = preload("res://scripts/views/novel/toma_at_the_latch.gd")
+const AnwenThread = preload("res://scripts/views/novel/anwen_caught_thread.gd")
 const PLAYER_SPEAKERS = DialoguePage.PLAYER_SPEAKERS
 
 var _focus_actor: WeakRef
@@ -19,6 +21,8 @@ var _supporting_actors: Array[WeakRef] = []
 var _salve: MiraHands
 var _shortfall: NessaHands
 var _carters_sign: RookSign
+var _fold_gesture: TomaLatch
+var _keeper_hand: AnwenThread
 
 func get_focus_actor() -> Node3D:
 	return _focus_actor.get_ref() as Node3D if _focus_actor != null else null
@@ -76,7 +80,7 @@ func _supported_step(player: Node3D, candidate: Vector3) -> Variant:
 	return DialoguePage.supported_step(player, candidate)
 
 func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, settings: Node = null) -> void:
-	var leaving_hands := is_instance_valid(_salve) or is_instance_valid(_shortfall) or is_instance_valid(_carters_sign)
+	var leaving_hands := _has_hand_performance()
 	_release_hands()
 	var previous_actor := get_page_actor()
 	var speaker_id := str(page.get("speaker_id", "")).to_lower()
@@ -91,6 +95,8 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 	_page_actor = weakref(actor) if is_instance_valid(actor) else null
 	if not is_instance_valid(player) or not is_instance_valid(actor):
 		_release_carters_sign()
+		_release_fold_gesture()
+		_release_keeper_hand()
 		return
 	if actor != previous_actor:
 		_face_pair(actor, player)
@@ -101,6 +107,14 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		_carters_sign = RookSign.apply_page(actor, settings, page, _carters_sign)
 	else:
 		_release_carters_sign()
+	if page.get("topic_id") == TomaLatch.TOPIC and actor == get_focus_actor() and _topic_context.get("zone_id") == "greyfen" and _topic_context.get("actor_id") == "farmer_toma":
+		_fold_gesture = TomaLatch.apply_page(actor, settings, page, _fold_gesture)
+	else:
+		_release_fold_gesture()
+	if page.get("topic_id") == "anwen_caught_thread" and actor == get_focus_actor() and _topic_context.get("zone_id") == "greyfen" and _topic_context.get("actor_id") == "sister_anwen":
+		_keeper_hand = AnwenThread.apply_page(actor, settings, page, _keeper_hand)
+	else:
+		_release_keeper_hand()
 	if actor == get_focus_actor() and _topic_context.get("zone_id") == "greyfen" and _topic_context.get("actor_id") == "mira" and MiraHands.matches(page):
 		var hands := MiraHands.new()
 		if hands.begin(actor, settings):
@@ -123,10 +137,21 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		_frame_camera(camera_rig, actor)
 
 func present_page(player: Node3D, page: Dictionary, audio: Node) -> void:
-	if is_instance_valid(_salve) or is_instance_valid(_shortfall) or is_instance_valid(_carters_sign):
+	if _has_hand_performance():
 		page = page.duplicate(true)
 		page.performance.gesture = ""
 	DialoguePage.present(player, get_focus_actor(), get_page_actor(), _supporting_actors, page, audio)
+
+func _has_hand_performance() -> bool:
+	return is_instance_valid(_salve) or is_instance_valid(_shortfall) or is_instance_valid(_carters_sign) or is_instance_valid(_fold_gesture) or is_instance_valid(_keeper_hand)
+
+func _release_keeper_hand() -> void:
+	if is_instance_valid(_keeper_hand): _keeper_hand.retire()
+	_keeper_hand = null
+
+func _release_fold_gesture() -> void:
+	if is_instance_valid(_fold_gesture): _fold_gesture.retire()
+	_fold_gesture = null
 
 func _release_hands() -> void:
 	if is_instance_valid(_salve): _salve.retire()
@@ -149,6 +174,8 @@ func face_actor(actor: Node3D, player: Node3D) -> void:
 func release(player: Node3D) -> void:
 	_release_hands()
 	_release_carters_sign()
+	_release_fold_gesture()
+	_release_keeper_hand()
 	for ref: WeakRef in _supporting_actors:
 		var supporting: Node3D = ref.get_ref() as Node3D
 		if is_instance_valid(supporting):

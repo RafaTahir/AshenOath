@@ -109,6 +109,28 @@
     },
     {
       "chapter": 20,
+      "id": "mira_fresh_linen",
+      "title": "A fresh strip of linen",
+      "when": {
+        "objectives": [["main_soldier_without_banner", "senn_confrontation"]],
+        "flags": {"novel_done_mira_basin": true},
+        "unless": {"novel_season": "spring"},
+        "before_covenant": true
+      },
+      "beats": [
+        {
+          "zone": "greyfen",
+          "actor": "mira",
+          "speaker": "Mira",
+          "prompt": "Let Mira check your left sleeve",
+          "line": "Arm. You’ve torn the edge.",
+          "reply": "Hold still while she ties a fresh strip",
+          "result": "Mira winds clean linen over the old dressing. She tucks the end down where it won’t catch on your cuff."
+        }
+      ]
+    },
+    {
+      "chapter": 20,
       "id": "weather_paragraph",
       "title": "The weather paragraph",
       "when": {

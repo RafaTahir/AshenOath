@@ -18,7 +18,7 @@ static func journal_entry(state, quests) -> Dictionary:
 	var note := ""
 	var status := "completed" if done else ("underway" if available else "recorded")
 	if done:
-		note = "The wheel took the weight. Tor kept the bent pin as a pattern. It hangs with his tools in Greyfen."
+		note = "The wheel took the weight. Tor kept the bent pin as a pattern. Look on his tool rack in Greyfen, or ask him to show you the crack again."
 		target = MARKS
 		action = "Look at the pattern by Tor’s tool rack"
 	elif step == 1:

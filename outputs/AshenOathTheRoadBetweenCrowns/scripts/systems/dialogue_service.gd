@@ -9,7 +9,7 @@ func _handle_dialogue_action(action: Dictionary) -> void:
 	if action.get("type") == "wychwood_road_reply":
 		preload("res://scripts/views/monster_road_signs_view.gd").answer_road_sign(_host, action)
 		return
-	if str(action.get("type", "")) in ["novel_visit", "novel_reply", "mira_examine_palm"]:
+	if str(action.get("type", "")) in ["novel_visit", "novel_reply", "mira_examine_palm", "tor_show_bent_pin", "revisit_beras_winning_move", "remember_pells_half_cup", "remember_anwens_first_patient"]:
 		preload("res://scripts/views/novel/novel_scenes.gd").choose(_host,action)
 		return
 	if str(action.get("type", "")) == "community_action":
@@ -438,6 +438,10 @@ func _on_dialogue_topic_requested(context_id: String, topic_id: String, revision
 		preload("res://scripts/views/novel/rook_at_the_cart.gd").bind_pages(topic, _host)
 	elif topic_id == "rook_carters_sign":
 		preload("res://scripts/views/novel/rook_carters_sign.gd").bind_pages(topic, _host)
+	elif topic_id == "toma_about_the_fold":
+		preload("res://scripts/views/novel/toma_at_the_latch.gd").bind_pages(topic, _host)
+	elif topic_id == "anwen_caught_thread":
+		preload("res://scripts/views/anwen_working_hands.gd").bind_pages(topic, _host)
 	hud.show_dialogue_topic(topic)
 
 func _face_npc_toward_player(npc: Node3D) -> void:

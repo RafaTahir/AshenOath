@@ -1,0 +1,47 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/views/novel/bera_three_marks_board.gd" id="1_sweep"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/bera_three_marks.res" id="2_plank"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/bera_three_marks_bean.res" id="3_seed"]
+
+[node name="BeraThreeMarks" type="Node3D"]
+script = ExtResource("1_sweep")
+
+[node name="PlankPebblesAndStool" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2_plank")
+
+[node name="Bean1" type="MeshInstance3D" parent="."]
+position = Vector3(0.076, 0.0202, -0.078)
+rotation = Vector3(0, -0.38, 0)
+scale = Vector3(1.05, 1, 0.97)
+mesh = ExtResource("3_seed")
+
+[node name="Bean2" type="MeshInstance3D" parent="."]
+position = Vector3(0.079, 0.0202, 0.001)
+rotation = Vector3(0, 0.48, 0)
+scale = Vector3(0.94, 0.97, 1.06)
+mesh = ExtResource("3_seed")
+
+[node name="Bean3" type="MeshInstance3D" parent="."]
+position = Vector3(0.076, 0.0202, 0.078)
+rotation = Vector3(0, -0.92, 0)
+scale = Vector3(0.98, 1.05, 1.02)
+mesh = ExtResource("3_seed")
+
+[node name="BoardCenter" type="Marker3D" parent="."]
+position = Vector3(0, 0.020, 0)
+
+[node name="SweepStart" type="Marker3D" parent="."]
+position = Vector3(0.077, 0.030, -0.101)
+
+[node name="SweepEnd" type="Marker3D" parent="."]
+position = Vector3(0.077, 0.030, 0.141)
+
+[node name="NearRim" type="Marker3D" parent="."]
+position = Vector3(0.077, 0.018, 0.146)
+
+[node name="PalmCatch" type="Marker3D" parent="."]
+position = Vector3(0.077, 0.004, 0.168)
+
+[node name="Seat" type="Marker3D" parent="."]
+position = Vector3(0, -0.34, 0.53)

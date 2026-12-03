@@ -41,13 +41,18 @@ func bind_site(game: Node, site: Node3D, _shot: Dictionary) -> bool:
 	portrait = screen.x < screen.y
 	return true
 
-func dress(stage: Node3D) -> void:
+func _kitchen_interior(stage: Node3D) -> Node3D:
 	var room := Node3D.new()
 	room.name = "FoldKitchen"
 	stage.add_child(room)
 	# The solid authored house nearest the sheepfold. The marks stay in its
 	# room even when Toma's ordinary NPC routine takes him along another path.
 	room.global_transform = kitchen.global_transform * Transform3D(Basis.IDENTITY,Vector3(.19,.065,-.12))
+	_room(room)
+	return room
+
+func dress(stage: Node3D) -> void:
+	var room := _kitchen_interior(stage)
 	var pallet := bedding.instantiate() as Node3D
 	room.add_child(pallet)
 	var child := pallet.get_node("Pell") as MeshInstance3D
@@ -55,13 +60,12 @@ func dress(stage: Node3D) -> void:
 	var aside := pallet.get_node("PaperKeeping") as Marker3D
 	var bill := drawing.instantiate() as Node3D
 	pallet.add_child(bill)
-	_room(room)
 	aim = _mark(FOCUS,room.to_global(Vector3(.063,.780,-.140)))
 	var lens := Vector3(-.105,.934,.68)
 	if portrait: lens.z += .20
 	eye = _mark(EYE,room.to_global(lens))
 	stage.tree_exiting.connect(_release_marks, CONNECT_ONE_SHOT)
-	kitchen.tree_exiting.connect(Callable(stage.get_parent(),"skip"), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+	_skip_if_gone(kitchen, stage)
 	var looking := near.transform
 	var keeping := aside.transform
 	if still:
@@ -83,6 +87,11 @@ func _mark(path: NodePath, world_position: Vector3) -> Marker3D:
 	father.add_child(marker)
 	marker.global_position = world_position
 	return marker
+
+func _skip_if_gone(resident_or_room: Node, stage: Node) -> void:
+	var stop := Callable(stage.get_parent(), "skip")
+	if not resident_or_room.tree_exiting.is_connected(stop):
+		resident_or_room.tree_exiting.connect(stop, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 
 func _release_marks() -> void:
 	for marker: Marker3D in [aim,eye]:

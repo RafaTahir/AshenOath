@@ -2,6 +2,26 @@
   "version": 1,
   "topics": [
     {
+      "id": "anwen_caught_thread",
+      "revision": "1",
+      "actor_ids": ["sister_anwen"],
+      "zones": ["greyfen"],
+      "speaker_id": "sister_anwen",
+      "name": "Anwen",
+      "title": "The gray thread on your sleeve",
+      "summary": "Tell Anwen what she has caught on her cuff.",
+      "conditions": {"novel_edition": 1, "final_choice_completed": false},
+      "known_evidence": [],
+      "require_variant": false,
+      "lines": [
+        {"speaker":"Kael","speaker_id":"player","text":"You’ve got a thread caught there."},
+        {"speaker":"Anwen","speaker_id":"sister_anwen","beat":"yarn","text":"Gray? That’s mine. There’s a whole spool of it by the cupboard."},
+        {"speaker":"Kael","speaker_id":"player","text":"Shall I get it for you?"},
+        {"speaker":"Anwen","speaker_id":"sister_anwen","beat":"knuckle","text":"Leave it. Next time a child brings me a button I’ll know where to find the end."}
+      ],
+      "variants": []
+    },
+    {
       "id": "anwen_orens_coat",
       "revision": "1",
       "actor_ids": [
@@ -1495,6 +1515,29 @@
           "direction": "Quiet, conversational; let the other person finish.",
           "pause_after": 0.2
         }
+      ],
+      "variants": []
+    },
+    {
+      "id": "toma_about_the_fold",
+      "revision": "1",
+      "actor_ids": ["farmer_toma"],
+      "zones": ["greyfen"],
+      "speaker_id": "farmer_toma",
+      "name": "Toma",
+      "title": "Ask what the creature has hurt",
+      "summary": "Ask Toma what he saw at the fold and how Pell came out of the water.",
+      "conditions": {"novel_edition": 1, "novel_heard_farmer_toma_pell_drawing": true},
+      "known_evidence": [],
+      "require_variant": false,
+      "lines": [
+        {"speaker":"Kael","speaker_id":"player","text":"What has it hurt?"},
+        {"speaker":"Toma","speaker_id":"farmer_toma","beat":"paint","text":"Foxes. Something bigger. A ewe went missing. I don't know if that was it."},
+        {"speaker":"Kael","speaker_id":"player","text":"When did Pell meet it?"},
+        {"speaker":"Toma","speaker_id":"farmer_toma","text":"She followed a lamb down to the water. The bank gave way. I heard her calling, but I couldn't get to her from the path. There was something in the reeds. It brought her up."},
+        {"speaker":"Kael","speaker_id":"player","text":"Brought her how?"},
+        {"speaker":"Toma","speaker_id":"farmer_toma","beat":"arms","text":"I didn't ask it."},
+        {"speaker":"Toma","speaker_id":"farmer_toma","text":"I was glad she was alive. That's what I knew. She was coughing water into my coat, and the thing went back where it came from."}
       ],
       "variants": []
     },

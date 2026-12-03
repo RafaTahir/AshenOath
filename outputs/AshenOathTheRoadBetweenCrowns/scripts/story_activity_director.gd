@@ -126,6 +126,10 @@ static func personal_scenes(game, actor_id: String) -> Array[Dictionary]:
 static func add_personal_invitation(game, area: Node3D, content: Dictionary) -> void:
 	var novel: Node = preload("res://scripts/views/novel/novel_scenes.gd").current(game)
 	if novel != null: novel.invitations(area,content)
+	elif area.get("interaction_id") == "sister_anwen":
+		var patient = preload("res://scripts/views/novel/anwens_first_patient.gd")
+		if patient.can_remember(game, area):
+			content.actions.append({"type":patient.ACTION, "label":patient.LABEL, "record_in_history":false, "source":area.get_instance_id()})
 	if str(game.current_zone_id) == "greyfen" and str(area.get("interaction_id")) == "mira":
 		content["actions"].append({"type":"greyfen_detail_action", "operation":"preparation", "label":"What should I understand before preparing?"})
 	var recovery_key := "evidence_report" if str(area.get("interaction_id")) == "notice_board" else ("iron_fate" if str(area.get("interaction_id")) == "blacksmith_tor" else "")
