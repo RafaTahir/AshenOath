@@ -10,6 +10,9 @@ var source: MeshInstance3D
 var bronze := -1
 var covered: StandardMaterial3D
 var original_override: Material
+var clay_surface := -1
+var clay: MeshInstance3D
+var previous_clay: Material
 var limit := 0.
 var returning := false
 var return_length := 0.
@@ -41,7 +44,8 @@ func _mount(actor: CharacterBody3D, body: MeshInstance3D, fitted: ArrayMesh) -> 
 		var title := str(native.surface_get_name(i)).to_lower()
 		if "m05_bronze" in title or (base != null and "m05_bronze" in str(base.resource_name).to_lower()):
 			bronze = i
-			break
+		elif "m05_clayskin" in title or (base != null and "m05_clayskin" in str(base.resource_name).to_lower()):
+			clay_surface = i
 	var native_skeleton := body.get_node_or_null(body.skeleton) as Skeleton3D
 	if bronze < 0 or native_skeleton == null: return false
 	limit = float(fitted.get_meta("strike_radians", 0.))
@@ -66,6 +70,24 @@ func _mount(actor: CharacterBody3D, body: MeshInstance3D, fitted: ArrayMesh) -> 
 	visible = false
 	body.add_child(self)
 	skeleton = get_path_to(native_skeleton)
+	var hollow := fitted.get_meta("rib_hollow", null) as ArrayMesh
+	if clay_surface >= 0 and hollow != null and hollow.get_blend_shape_count() == 1:
+		clay = MeshInstance3D.new()
+		clay.name = "HollowAboveTheBell"
+		clay.mesh = hollow
+		clay.skin = body.skin
+		clay.custom_aabb = custom_aabb.grow(.09)
+		clay.layers = layers
+		clay.lod_bias = lod_bias
+		clay.cast_shadow = cast_shadow
+		clay.visibility_range_begin = visibility_range_begin
+		clay.visibility_range_end = visibility_range_end
+		clay.visibility_range_begin_margin = visibility_range_begin_margin
+		clay.visibility_range_end_margin = visibility_range_end_margin
+		clay.visibility_range_fade_mode = visibility_range_fade_mode
+		clay.hide()
+		add_child(clay)
+		clay.skeleton = clay.get_path_to(native_skeleton)
 	set_process(false)
 	actor.special_attack_resolved.connect(_released)
 	actor.special_attack_interrupted.connect(_interrupted)
@@ -83,6 +105,15 @@ func _lift(settings: Node) -> void:
 	material_overlay = source.material_overlay
 	source.set_surface_override_material(bronze, covered)
 	reduced = is_instance_valid(settings) and bool(settings.settings.get("reduced_motion", false))
+	if clay != null:
+		var coat := source.get_active_material(clay_surface)
+		if coat != null and coat != covered:
+			previous_clay = source.get_surface_override_material(clay_surface)
+			clay.set_surface_override_material(0,coat)
+			clay.material_overlay = source.material_overlay
+			source.set_surface_override_material(clay_surface,covered)
+			clay.set_blend_shape_value(0,.82 if reduced else 0.)
+			clay.show()
 	returning = false
 	_set_angle(limit * .40 if reduced else 0.)
 	show()
@@ -95,6 +126,15 @@ func _process(_delta: float) -> void:
 		_put_back()
 		return
 	material_overlay = source.material_overlay
+	layers = source.layers
+	if clay != null and clay.visible:
+		if source.get_surface_override_material(clay_surface) != covered:
+			# A new appearance took over the original clay. Relinquish this pass.
+			clay.hide()
+			previous_clay = null
+		else:
+			clay.layers = layers
+			clay.material_overlay = material_overlay
 	if returning:
 		var left := float(bearer.attack_recovery_time)
 		if left <= 0. or bearer.stagger_time > 0.:
@@ -107,6 +147,7 @@ func _process(_delta: float) -> void:
 		var rebound := 1. - smoothstep(0., .48, t)
 		rebound -= .115 * sin(PI * smoothstep(.28, .92, t))
 		_set_angle(limit * rebound)
+		if clay != null and clay.visible: clay.set_blend_shape_value(0,1.-smoothstep(.015,.60,t))
 		return
 	if bearer.pending_attack_time <= 0. or bearer.attack_windup_total <= 0. or bearer.stagger_time > 0. or bearer._boss_attack_id() != "bell_shockwave":
 		_put_back()
@@ -116,6 +157,11 @@ func _process(_delta: float) -> void:
 	var gather := -.23 * sin(PI * smoothstep(0., .47, elapsed))
 	var stroke_arc := smoothstep(.29, 1., elapsed)
 	_set_angle(limit * (gather + stroke_arc))
+	if clay != null and clay.visible:
+		# Contract under the two leather straps, then open the central hollow
+		# just ahead of the hammer. The player's existing cue owns the timing.
+		var narrow := .24*sin(PI*smoothstep(.015,.45,elapsed))
+		clay.set_blend_shape_value(0,smoothstep(.36,.88,elapsed) - narrow)
 
 
 func _set_angle(angle: float) -> void:
@@ -126,6 +172,7 @@ func _set_angle(angle: float) -> void:
 func _released(_enemy: Node, move: String, _position: Vector3, _radius: float, _amount: float, _parried: bool) -> void:
 	if not visible or move != "bell_shockwave": return
 	_set_angle(limit)
+	if clay != null and clay.visible and not reduced: clay.set_blend_shape_value(0,1.)
 	return_length = maxf(.001, float(bearer.attack_recovery_time))
 	returning = true
 
@@ -146,6 +193,11 @@ func _put_back() -> void:
 	if is_instance_valid(source) and source.get_surface_override_material(bronze) == covered:
 		source.set_surface_override_material(bronze, original_override)
 	original_override = null
+	if is_instance_valid(clay) and clay.visible:
+		if is_instance_valid(source) and source.get_surface_override_material(clay_surface) == covered:
+			source.set_surface_override_material(clay_surface,previous_clay)
+		clay.hide()
+	previous_clay = null
 	returning = false
 	visible = false
 	set_process(false)

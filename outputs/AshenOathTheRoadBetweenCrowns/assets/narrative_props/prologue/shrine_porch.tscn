@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/oren_at_the_porch.res" id="1"]
 [ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/sella_at_the_porch.res" id="2"]
@@ -6,6 +6,10 @@
 [ext_resource type="PackedScene" path="res://assets/narrative_props/crow/OrenPaintedCrow.tscn" id="4"]
 
 [ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/oren_seeks_the_bell_rope.res" id="5"]
+
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/anwen_braces_the_basin.res" id="6"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/shrine_still_life.res" id="7"]
+[ext_resource type="Script" path="res://scripts/views/novel/anwens_porch_basin.gd" id="8"]
 
 [node name="AtTheShrinePorch" type="Node3D"]
 
@@ -23,6 +27,16 @@ mesh = ExtResource("2")
 mesh = ExtResource("3")
 
 [node name="PaintedCrow" parent="." instance=ExtResource("4")]
+
+[node name="BasinAtThePost" type="Node3D" parent="."]
+visible = false
+script = ExtResource("8")
+metadata/hand_palette = ExtResource("7")
+
+[node name="Vessel" type="Node3D" parent="BasinAtThePost"]
+
+[node name="Hand" type="MeshInstance3D" parent="BasinAtThePost/Vessel"]
+mesh = ExtResource("6")
 
 [node name="Shot" type="Camera3D" parent="."]
 near = 0.035

@@ -16,6 +16,8 @@ var vertices := PackedVector3Array()
 var normals := PackedVector3Array()
 var rain_offsets := PackedVector3Array()
 var rain_normals := PackedVector3Array()
+var turn_offsets := PackedVector3Array()
+var turn_normals := PackedVector3Array()
 var colors := PackedColorArray()
 var texcoords := PackedVector2Array()
 var bones := PackedInt32Array()
@@ -61,11 +63,16 @@ func _initialize() -> void:
 	var mesh := ArrayMesh.new()
 	mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_RELATIVE
 	mesh.add_blend_shape(&"RainOnTheRoad")
+	mesh.add_blend_shape(&"TurnAtTheNape")
 	var rain := []
 	rain.resize(Mesh.ARRAY_MAX)
 	rain[Mesh.ARRAY_VERTEX] = rain_offsets
 	rain[Mesh.ARRAY_NORMAL] = rain_normals
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [rain], {0.009:middle, 0.030:far})
+	var follow := []
+	follow.resize(Mesh.ARRAY_MAX)
+	follow[Mesh.ARRAY_VERTEX] = turn_offsets
+	follow[Mesh.ARRAY_NORMAL] = turn_normals
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [rain,follow], {0.009:middle, 0.030:far})
 	mesh.surface_set_material(0, _fibre())
 	mesh.surface_set_name(0, "KaelsCrownAndNape")
 	mesh.resource_name = "Kael's short, tousled road hair"
@@ -156,6 +163,8 @@ func _rank(rank: int, count: int, start: float, stop: float, width: float, turn:
 func _lock(rank: int, id: int, theta: float, start: float, end: float, width: float, turn: float) -> void:
 	var points := PackedVector3Array()
 	var damp_points := PackedVector3Array()
+	var side_a := PackedVector3Array()
+	var side_b := PackedVector3Array()
 	for j in ROWS:
 		var t := float(j)/(ROWS-1)
 		var rake := turn*(1.0-pow(1.0-t,1.48)) + .054*sin(PI*t)*sin(theta*2.0+rank)
@@ -165,6 +174,12 @@ func _lock(rank: int, id: int, theta: float, start: float, end: float, width: fl
 		# Water brings neighbouring ends into little groups. Each root stays
 		# where it grew, and the groups follow the surface of his own scalp.
 		var ends := smoothstep(.10, 1.0, t)
+		# Let the free length of each cut respond to a turn. The nape has the
+		# longest ends; keep the short hair over his ears against the scalp.
+		var nape := .5 - .5*cos(angle)
+		var sweep := (.018 + .112*nape*nape)*smoothstep(.14,.99,t)*clampf((fraction-.28)/.68,0.,1.)
+		side_a.append(_at(angle+sweep,fraction))
+		side_b.append(_at(angle-sweep,fraction))
 		var gather := -.105 * sin(7.0 * angle + .36 * sin(angle * 3.0))
 		var lower := .020 if rank >= 3 else .008
 		if rank == 4 and cos(angle) > .40:
@@ -182,6 +197,12 @@ func _lock(rank: int, id: int, theta: float, start: float, end: float, width: fl
 		var damp_direction := (damp_points[mini(j+1,ROWS-1)]-damp_points[maxi(j-1,0)]).normalized()
 		var damp_out := (damp_points[j]-ORIGIN).slide(damp_direction).normalized()
 		var damp_across := damp_direction.cross(damp_out).normalized()
+		var direction_a := (side_a[mini(j+1,ROWS-1)]-side_a[maxi(j-1,0)]).normalized()
+		var direction_b := (side_b[mini(j+1,ROWS-1)]-side_b[maxi(j-1,0)]).normalized()
+		var out_a := (side_a[j]-ORIGIN).slide(direction_a).normalized()
+		var out_b := (side_b[j]-ORIGIN).slide(direction_b).normalized()
+		var across_a := direction_a.cross(out_a).normalized()
+		var across_b := direction_b.cross(out_b).normalized()
 		var soaked := smoothstep(.05, .86, t)
 		var spread := maxf(.025, pow(maxf(0,sin(PI*pow(t,.80))),.68))
 		var high := (.0048 + seed*.0025 + (.0015 if rank>2 else 0.0))*spread
@@ -200,6 +221,12 @@ func _lock(rank: int, id: int, theta: float, start: float, end: float, width: fl
 			normals.append(normal)
 			rain_offsets.append(damp_point - dry_point)
 			rain_normals.append(damp_normal - normal)
+			var width_at := w*width*spread
+			var depth_at := embed+h*high+curl-.0017*w*w*spread
+			turn_offsets.append(.5*(side_a[j]-side_b[j]+(across_a-across_b)*width_at+(out_a-out_b)*depth_at))
+			var n_a := (out_a+across_a*w*1.12).normalized() if k!=7 else -out_a
+			var n_b := (out_b+across_b*w*1.12).normalized() if k!=7 else -out_b
+			turn_normals.append(.5*(n_a-n_b))
 			var color := tone.lerp(Color("#302a26"), 0.42 if k in [0,6,7] else 0.05)
 			color = color.lerp(Color("#796c5b"), (0.19 if k==3 else 0.04)*spread)
 			colors.append(color)

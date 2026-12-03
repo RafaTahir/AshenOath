@@ -20,13 +20,18 @@ func _initialize() -> void:
 	for index in body.mesh.get_surface_count():
 		var bronze := body.mesh.surface_get_material(index)
 		if bronze != null and ("m05_bronze" in str(bronze.resource_name).to_lower() or "m05_bronze" in str(body.mesh.surface_get_name(index)).to_lower()):
-			var result := _bake(body.mesh.surface_get_arrays(index))
+			var sculptor: GDScript = load(get_script().resource_path.get_base_dir().path_join("bake_chest_hollow.gd"))
+			var hollow: ArrayMesh = sculptor.new().sculpt(body.mesh) if sculptor != null else null
+			if hollow == null:
+				push_error("M05's front clay skin and load-bearing straps are required for the chest.")
+				actor.free(); quit(1); return
+			var result := _bake(body.mesh.surface_get_arrays(index), hollow)
 			actor.free(); quit(result); return
 	push_error("M05 bronze is absent from its prepared skin.")
 	actor.free(); quit(1)
 
 
-func _bake(arrays: Array) -> int:
+func _bake(arrays: Array, hollow: ArrayMesh) -> int:
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var tangents := PackedFloat32Array()
@@ -92,6 +97,7 @@ func _bake(arrays: Array) -> int:
 	mesh.surface_set_name(0, "M05_Bronze")
 	mesh.set_meta("hinge", pivot)
 	mesh.set_meta("strike_radians", contact)
+	mesh.set_meta("rib_hollow", hollow)
 	mesh.custom_aabb = bounds.grow(.01)
 	print("M05 bronze: native hinge ", pivot, ", contact ", rad_to_deg(contact), " degrees")
 	return ResourceSaver.save(mesh, OUT, ResourceSaver.FLAG_COMPRESS)

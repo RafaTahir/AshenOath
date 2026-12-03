@@ -54,6 +54,30 @@ def bell_fold(points):
                             .028*loose*(.28+.72*edge)*np.exp(-((z+.043)/.115)**2)))
 
 
+def shoulder_gather(points, side):
+    """Shorten the sleeve-side drape while leaving the collar and quiver seat pinned."""
+    x,y,z=points.T
+    outside=x*side
+    def ease(v):
+        v=np.clip(v,0.,1.)
+        return v*v*(3.-2.*v)
+    loose=ease((outside-.055)/.148)*ease((1.505-y)/.102)
+    # At the back the quiver bears on the right panel. The shorter edge can
+    # bunch beside it, while the weight across the blade holds the wool down.
+    if side < 0:
+        loose*=1.-.90*np.exp(-((x+.098)/.050)**2-((z+.133)/.061)**2)
+    # The two arms gather the bias in different directions. A long crease
+    # runs across the forward sleeve; the other compresses at the back seam.
+    crest_y=1.352+(.35 if side>0 else -.28)*(z+.025)
+    offset=y-crest_y
+    ridge=np.exp(-(offset/.023)**2)
+    lower=ease((1.407-y)/.128)
+    toward=-.034*offset/(.052+abs(offset))
+    return np.column_stack((side*loose*(.007+.022*ridge),
+                            loose*(.015+.022*lower+toward),
+                            loose*((.034 if side>0 else -.036)*(.4+.6*lower))))
+
+
 def unit(a):
     return a/np.maximum(np.linalg.norm(a,axis=-1,keepdims=True),1.e-10)
 
@@ -178,6 +202,10 @@ class Panel:
         tuck=bell_fold(pts)
         result["bell"]=packed(tuck)
         result["nbell"]=packed(normals(pts+tuck)-base)
+        for side,name in ((1.,"bow_shoulder"),(-1.,"draw_shoulder")):
+            gather=shoulder_gather(pts,side)
+            result[name]=packed(gather)
+            result["n"+name]=packed(normals(pts+gather)-base)
         return result
 
 

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const ElnaAtTheGate = preload("res://scripts/views/novel/elna_after_the_cemetery_bell.gd")
 const BogCore = preload("res://scripts/views/bog_memory_core.gd")
 ## combat encounter view: scene effects and consequence presentation.
 
@@ -23,10 +24,12 @@ func _on_enemy_died(enemy: Variant) -> void:
 		_actor.CombatFeedback.ground_ring(_actor.zone_root, enemy.global_position, Color(0.12, 0.08, 0.055), 0.9, 0.24)
 	if bool(enemy.get("is_boss")):
 		if enemy.enemy_id == "bell_eater":
+			var witness := ElnaAtTheGate.evacuated(_actor._host)
 			_actor._restore_bell_eater_bystanders()
 			_actor.story_state.set_flag("bell_eater_defeated", true)
 			_actor.story_state.set_flag("cemetery_bell_silent", true)
 			_actor._retire_bell_eater()
+			ElnaAtTheGate.after_silence(_actor._host,witness)
 			_actor._spawn_crow_shrine_choice()
 			_actor.hud.show_status_cue("The Bell-Eater is silent", "victory")
 			_actor.hud.toast("The chapel bell stops. Beneath the silence, the Crow Shrine waits for your answer.")

@@ -191,6 +191,9 @@ func _reflow() -> void:
 		var still := bool(settings.get("reduced_motion",false))
 		if still or bool(settings.get("advance_cinematic_captions_manually",false)): finish_after_hand = false
 		(setting as CoveredHand).prefer_still(still)
+	if on_porch:
+		var keeper := Porch.basin(setting)
+		if keeper != null: keeper.prefer_still(bool(settings.get("reduced_motion",false)),bool(settings.get("advance_cinematic_captions_manually",false)))
 	if is_instance_valid(wash_hand): wash_hand.prefer_still(bool(settings.get("reduced_motion", false)))
 	if is_instance_valid(gate_knot): gate_knot.prefer_still(bool(settings.get("reduced_motion", false)))
 	var display: Dictionary = game.hud.state._display_metrics
@@ -440,7 +443,7 @@ func _show_frame(keep_angle: bool = false) -> void:
 			daylight.directional_shadow_max_distance=5.5
 			if on_porch:
 				Porch.frame(setting)
-				Porch.greet(setting,view,reduced)
+				Porch.greet(setting,view,reduced,preferences != null and bool(preferences.settings.get("advance_cinematic_captions_manually",false)))
 			else:
 				Breakfast.frame(setting)
 				Breakfast.greet(setting,view,reduced)
@@ -505,6 +508,9 @@ func _show_frame(keep_angle: bool = false) -> void:
 	elif setting is Paintboard:
 		closer.visible = true
 		_paintboard_copy()
+	elif on_porch and Porch.basin(setting) != null and Porch.basin(setting).ready_to_show:
+		closer.visible = true
+		_basin_copy()
 	elif is_instance_valid(wash_hand):
 		closer.visible = true
 		_washbasin_copy()
@@ -584,6 +590,12 @@ func _paintboard_copy() -> void:
 	var board := setting as Paintboard
 	subtitle.text = Paintboard.CAPTION if board.portrait else str(CAPTIONS[0][1])
 	closer.text = "Look at the crow" if board.portrait else "Look at Oren"
+	closer.accessibility_name = closer.text
+	closer.tooltip_text = closer.text
+
+func _basin_copy() -> void:
+	var keeper := Porch.basin(setting)
+	closer.text = keeper.action_label()
 	closer.accessibility_name = closer.text
 	closer.tooltip_text = closer.text
 
@@ -692,6 +704,14 @@ func _previous_or_yard() -> void:
 	_read_earlier()
 
 func _look_closer() -> void:
+	if not done and on_porch:
+		var keeper := Porch.basin(setting)
+		if keeper != null and keeper.ready_to_show:
+			keeper.toggle()
+			_basin_copy()
+			_reflow()
+			_redraw()
+		return
 	if not done and is_instance_valid(gate_knot):
 		gate_knot.turn()
 		_gate_copy()

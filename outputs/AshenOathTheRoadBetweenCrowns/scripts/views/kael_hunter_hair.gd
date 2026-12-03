@@ -6,6 +6,13 @@ var fibre: StandardMaterial3D
 var dampness := 0.0
 var last_sample := -1.0
 var settling: Tween
+var turn_shape := -1
+var rig: Skeleton3D
+var head := -1
+var wearer: CharacterBody3D
+var face_axis := Vector3.BACK
+var last_heading := Vector3.ZERO
+var turn_amount := 0.
 
 static func attach(owner: Node3D) -> void:
 	var body := owner.find_child("P01_MotionFittedAssembly", true, false) as MeshInstance3D
@@ -33,6 +40,37 @@ static func attach(owner: Node3D) -> void:
 	hair.custom_aabb = body_bounds.merge(mesh.get_aabb())
 	body.get_parent().add_child(hair)
 	hair.skeleton = hair.get_path_to(skeleton)
+	hair.turn_shape = hair.find_blend_shape_by_name(&"TurnAtTheNape")
+	hair.head = skeleton.find_bone(&"Head")
+	hair.rig = skeleton
+	hair.wearer = owner.get_parent() as CharacterBody3D
+	if hair.head >= 0:
+		hair.face_axis = (skeleton.get_bone_global_rest(hair.head).basis.inverse()*Vector3.BACK).normalized()
+	hair.set_physics_process(hair.turn_shape >= 0 and hair.head >= 0 and hair.wearer != null)
+
+func _physics_process(delta: float) -> void:
+	if not is_instance_valid(rig) or not is_instance_valid(wearer): return
+	var input: Node = wearer.get("input_source")
+	var settings: Node = input.get("settings_manager") if input != null else null
+	var quiet := is_instance_valid(settings) and bool(settings.settings.get("reduced_motion",false))
+	var facing := (rig.global_basis*rig.get_bone_global_pose(head).basis*face_axis).slide(Vector3.UP).normalized()
+	if not is_visible_in_tree() or layers == 0 or quiet or facing.is_zero_approx() or delta <= 0. or delta > .14:
+		last_heading = Vector3.ZERO
+		if turn_amount != 0.:
+			turn_amount = 0.
+			set_blend_shape_value(turn_shape,0.)
+		return
+	var angle := 0. if last_heading.is_zero_approx() else last_heading.signed_angle_to(facing,Vector3.UP)
+	last_heading = facing
+	# A spawn or cut can change the whole body's orientation in one frame.
+	# Follow only continuous turns and let damp ends stay in their heavier groups.
+	var lag := -clampf(angle/(delta*4.7),-1.,1.) if absf(angle) < .72 else 0.
+	lag *= lerpf(1.,.14,dampness)
+	var new_amount := lerpf(turn_amount,lag,1.-exp(-delta*lerpf(9.,12.,dampness)))
+	if absf(new_amount) < .003: new_amount = 0.
+	if not is_equal_approx(turn_amount,new_amount):
+		turn_amount = new_amount
+		set_blend_shape_value(turn_shape,turn_amount)
 
 func set_road_wetness(wetness: float) -> void:
 	var amount := smoothstep(.14, .91, wetness)

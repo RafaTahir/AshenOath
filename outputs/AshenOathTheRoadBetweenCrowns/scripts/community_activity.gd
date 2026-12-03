@@ -2,6 +2,7 @@ extends "res://scripts/views/novel/community_passengers.gd"
 
 ## An activity adapter, not another scene/process owner. StoryActivityDirector
 ## calls tick/cancel and owns its lifetime with the published sector.
+const CargoHand = preload("res://scripts/views/lantern_ferry_hand.gd")
 const BridgeWalk = preload("res://scripts/views/lantern_bridge_walk.gd")
 const LoadFacts = preload("res://scripts/models/lantern_first_load.gd")
 const CargoScene = preload("res://scripts/views/lantern_first_cargo_scene.gd")
@@ -33,6 +34,7 @@ var work_start := Vector3.ZERO
 var gesture := ""
 var menu_view_generation := -1
 var crossing_entered := false
+var first_load_hand: CargoHand
 var ferry_control := true
 var ferry_safe := Vector3.ZERO
 var published_shift := ""
@@ -97,7 +99,10 @@ func refresh() -> void:
 		if actor.has_meta("community_actor_id") and _actor_present(actor): _set_present(actor,true)
 	var life: Node = game.zone_root.get_node_or_null("RegionalLifeController")
 	if life != null: life.enroll_region()
+	_berth_first_load_hand()
 	load("res://scripts/community_presentation.gd").refresh(game.zone_root,game.story_state)
+	if is_instance_valid(first_load_hand) and not work.get("public_ferry", false):
+		first_load_hand.advance(1.0 if LoadFacts.crossed(game.story_state) else 0.0, _ferry_hand_still())
 	if Ending.novel_departure(game.story_state): _refresh_rescue_cast()
 	else: _refresh_cohort()
 	for id: String in stations:
@@ -141,6 +146,21 @@ func refresh() -> void:
 		area.visible = enabled
 		area.set_interaction_enabled(enabled)
 		if not enabled: game._remove_interaction_candidate(area)
+
+func _berth_first_load_hand() -> void:
+	if zone != "lantern_reach": return
+	var state = game.story_state
+	var boat := game.zone_root.get_node_or_null(FERRY_PATH) as Node3D
+	var waiting := LoadFacts.route(state) == "ferry" and LoadFacts.ready(state) and LoadFacts.carrying(state) and not LoadFacts.delivered(state) and not Ending.journey_open(state)
+	if boat == null or not waiting:
+		if is_instance_valid(first_load_hand): first_load_hand.retire()
+		first_load_hand = null
+		return
+	if not is_instance_valid(first_load_hand):
+		first_load_hand = CargoHand.board(game, boat)
+
+func _ferry_hand_still() -> bool:
+	return game.settings != null and bool(game.settings.settings.get("reduced_motion", false))
 
 func _can_revisit_first_load() -> bool:
 	return LoadFacts.delivered(game.story_state) and not LoadFacts.route(game.story_state).is_empty() and not Ending.journey_open(game.story_state)
@@ -568,6 +588,8 @@ func cancel(invalidate_menu: bool = true) -> void:
 	elapsed = 0.0
 	gesture = ""
 	if game != null and is_instance_valid(game.zone_root): load("res://scripts/community_presentation.gd").refresh(game.zone_root,game.story_state)
+	if is_instance_valid(first_load_hand) and director.get_parent() == game.zone_root:
+		first_load_hand.advance(1.0 if LoadFacts.crossed(game.story_state) else 0.0, _ferry_hand_still())
 	if invalidate_menu:
 		menu_generation += 1
 		menu_actions.clear()
@@ -652,6 +674,7 @@ func _tick_ferry(delta: float) -> void:
 		_public_ferry_caption(progress)
 		travel = smoothstep(0.0, 1.0, progress)
 	boat.position.x = lerpf(3.5 if eastbound else 9.5,9.5 if eastbound else 3.5,travel)
+	if work.get("public_ferry", false) and is_instance_valid(first_load_hand): first_load_hand.advance(progress, _ferry_hand_still())
 	game.player.velocity=Vector3.ZERO
 	# FerryDeck is centred at .15 with .18 height: feet rest just above .24.
 	game.player.global_position=boat.to_global(Vector3(0 if leg.is_empty() else .68,0.25,0))

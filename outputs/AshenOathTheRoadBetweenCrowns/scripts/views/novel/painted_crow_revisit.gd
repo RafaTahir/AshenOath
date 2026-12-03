@@ -103,20 +103,22 @@ func _show_frame(keep_angle: bool = false) -> void:
 	elif looking_at_cuff and setting is Departure:
 		(setting as Departure).show_sleeve(true)
 	earlier.hide()
-	closer.hide()
+	closer.visible = moment == "porch" and on_porch and Porch.basin(setting) != null and Porch.basin(setting).ready_to_show
 	next.disabled = false
 	next.text = "Watch again"
 	next.accessibility_name = next.text
 	skip.text = "Back to Story History"
 	skip.accessibility_name = skip.text
 	skip.tooltip_text = skip.text
-	for button: Button in [next,skip]:
-		var other := skip if button==next else next
-		var path := button.get_path_to(other)
-		button.focus_neighbor_left = path
-		button.focus_neighbor_right = path
-		button.focus_next = path
-		button.focus_previous = path
+	var actions := _available_actions()
+	for i in actions.size():
+		var button := actions[i]
+		var back := button.get_path_to(actions[posmod(i-1,actions.size())])
+		var ahead := button.get_path_to(actions[(i+1)%actions.size()])
+		button.focus_neighbor_left = back
+		button.focus_neighbor_right = ahead
+		button.focus_next = ahead
+		button.focus_previous = back
 	_reflow()
 	_redraw()
 

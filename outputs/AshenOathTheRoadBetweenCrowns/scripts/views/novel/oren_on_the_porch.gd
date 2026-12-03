@@ -1,17 +1,26 @@
 extends RefCounted
 
+const Basin = preload("res://scripts/views/novel/anwens_porch_basin.gd")
 const BASE := "res://assets/narrative_props/prologue/"
 const SCENE := BASE+"shrine_porch.tscn"
 const TO_KNOT := "Look at Anwen’s knot"
-const CAPTION := "Oren holds up the crow. “I didn’t paint over the name.” There’s onion pastry on his chin. Sella wipes it away with her thumb."
+const CAPTION := "Oren holds up the crow. “I didn’t paint over the name.” Anwen’s basin strikes the post. Water washes across her shoes. Sella wipes the onion pastry from Oren’s chin."
 
 static func available() -> bool:
 	return ResourceLoader.exists(BASE+"oren_at_the_porch.res","ArrayMesh") and ResourceLoader.exists(BASE+"sella_at_the_porch.res","ArrayMesh") and ResourceLoader.exists(BASE+"shrine_porch_setting.res","ArrayMesh") and ResourceLoader.exists(SCENE,"PackedScene")
 
+static func basin(setting: Node3D) -> Basin:
+	return setting.get_node_or_null("BasinAtThePost") as Basin if is_instance_valid(setting) else null
+
 static func frame(setting: Node3D) -> void:
+	var keeper := basin(setting)
+	if keeper != null and keeper.in_detail:
+		keeper.frame()
+		return
 	var boy := setting.get_node("Oren") as MeshInstance3D
 	var mother := setting.get_node("Sella") as MeshInstance3D
 	var camera := setting.get_node("Shot") as Camera3D
+	camera.fov = 43.
 	var crow := setting.get_node("PaintedCrow") as Node3D
 	crow.position=boy.mesh.get_meta("token_seat")
 	var adult: Vector3=mother.mesh.get_meta("eyes")
@@ -35,7 +44,7 @@ static func frame(setting: Node3D) -> void:
 		distance=maxf(distance,rel.dot(lens)+maxf((absf(rel.dot(across))+margin)/wide,(absf(rel.dot(up))+margin)/tall))
 	camera.look_at_from_position(setting.to_global(focus+lens*distance),setting.to_global(focus),Vector3.UP)
 
-static func greet(setting: Node3D, screen: SubViewport, reduced: bool) -> void:
+static func greet(setting: Node3D, screen: SubViewport, reduced: bool, manual: bool = false) -> void:
 	var mother := setting.get_node("Sella") as MeshInstance3D
 	var boy := setting.get_node("Oren") as MeshInstance3D
 	var gaze := _fit_gaze(boy)
@@ -70,11 +79,19 @@ static func greet(setting: Node3D, screen: SubViewport, reduced: bool) -> void:
 			color.a=grease_alpha*(1.-smoothstep(.51,.73,t))
 			grease.albedo_color=color
 		screen.render_target_update_mode=SubViewport.UPDATE_ONCE
-	if reduced:
-		show_wipe.call(.72)
-		return
-	var motion := setting.create_tween()
-	motion.tween_method(show_wipe,0.,1.,2.5)
+	var keeper := basin(setting)
+	var family := func() -> void:
+		var held := keeper.still if keeper != null else reduced
+		if held:
+			show_wipe.call(.72)
+		else:
+			var motion := setting.create_tween()
+			motion.tween_method(show_wipe,0.,1.,2.5)
+	if keeper == null:
+		family.call()
+	else:
+		show_wipe.call(0.)
+		keeper.begin(screen,reduced,manual,frame.bind(setting),family)
 
 
 static func _fit_gaze(boy: MeshInstance3D) -> MeshInstance3D:

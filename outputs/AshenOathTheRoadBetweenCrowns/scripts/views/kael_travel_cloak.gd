@@ -12,6 +12,9 @@ var armature: Skeleton3D
 var left_foot := -1
 var right_foot := -1
 var footfall := Vector2.ZERO
+var forward_fold := -1
+var rear_fold := -1
+var shoulder_weight := Vector2.ZERO
 
 static func attach(owner: Node3D) -> void:
 	var body := owner.find_child("P01_MotionFittedAssembly",true,false) as MeshInstance3D
@@ -24,6 +27,8 @@ static func attach(owner: Node3D) -> void:
 	worn.name = "TravellingCloak"
 	worn.mesh = fabric
 	worn.skin = body.skin
+	worn.forward_fold = worn.find_blend_shape_by_name("ForwardShoulder")
+	worn.rear_fold = worn.find_blend_shape_by_name("GatheredShoulder")
 	worn.layers = body.layers
 	worn.lod_bias = body.lod_bias
 	worn.visibility_range_begin = body.visibility_range_begin
@@ -63,7 +68,9 @@ func _physics_process(delta: float) -> void:
 	last_forward = forward
 	var router: Node = traveller.input_source
 	var settings: Node = router.get("settings_manager") if router != null else null
-	if settings != null and settings.settings.get("reduced_motion",false):
+	var still := settings != null and bool(settings.settings.get("reduced_motion",false))
+	_shoulder_folds(delta, still)
+	if still:
 		if raised != 0.0: set_blend_shape_value(0,0.0)
 		if turned != 0.0: set_blend_shape_value(1,0.0)
 		raised = 0.0
@@ -85,6 +92,22 @@ func _physics_process(delta: float) -> void:
 		turned = 0.0 if swing == 0.0 and absf(turn) < .001 else turn
 		set_blend_shape_value(1,turned)
 	_step_fold(speed, delta)
+
+func _shoulder_folds(delta: float, still: bool) -> void:
+	if forward_fold < 0 or rear_fold < 0: return
+	var target := Vector2.ZERO
+	if traveller.bow_pose_aim > 0. and traveller.is_bow_pose_active():
+		var lift := clampf(float(traveller.bow_pose_aim), 0., 1.)
+		var draw := clampf(float(traveller.bow_draw_time) / maxf(.001, traveller.get_bow_draw_duration()), 0., 1.)
+		target = Vector2(lift, lift * lerpf(.31, 1., draw))
+	if target == Vector2.ZERO and shoulder_weight == Vector2.ZERO: return
+	# The projected silhouette follows the held pose directly in Reduced Motion.
+	# With motion enabled the loose edge falls a little later than the arm.
+	var rate := 15. if target.length_squared() > shoulder_weight.length_squared() else lerpf(8., 5.8, dampness)
+	shoulder_weight = target if still else shoulder_weight.lerp(target, 1.-exp(-rate*delta))
+	if shoulder_weight.distance_squared_to(target) < .000001: shoulder_weight = target
+	set_blend_shape_value(forward_fold, shoulder_weight.x)
+	set_blend_shape_value(rear_fold, shoulder_weight.y)
 
 func _step_fold(speed: float, delta: float) -> void:
 	if left_foot < 0 or right_foot < 0 or not is_instance_valid(armature): return

@@ -200,6 +200,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c09", "res://assets/characters/vale_archive_ink.res"),
         ("actor_c09", "res://assets/characters/vale_torn_cuff.res"),
         ("actor_c10", "res://assets/characters/merrow_counting_cuffs.res"),
+        ("actor_c10", "res://assets/characters/merrows_office_coat.res"),
         ("actor_c10", "res://assets/characters/merrow_flour_boots.res"),
         ("actor_c10", "res://assets/characters/merrows_worn_key.res"),
         ("actor_c11", "res://assets/characters/nessa_flour_canvas.res"),

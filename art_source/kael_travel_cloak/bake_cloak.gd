@@ -28,6 +28,8 @@ func _initialize() -> void:
 	mesh.add_blend_shape("LeftFootfall")
 	mesh.add_blend_shape("RightFootfall")
 	mesh.add_blend_shape("AroundHarlsBell")
+	mesh.add_blend_shape("ForwardShoulder")
+	mesh.add_blend_shape("GatheredShoulder")
 	for key: String in ["bell_mouth","bell_axis","bell_cross"]:
 		var v: Array = cloth[key]
 		mesh.set_meta(key,Vector3(v[0],v[1],v[2]))
@@ -63,7 +65,7 @@ func _panel(mesh: ArrayMesh, part: Dictionary, key: String, bindings: PackedInt3
 	arrays[Mesh.ARRAY_WEIGHTS] = PackedFloat32Array(part.w)
 	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(part.i)
 	var shapes: Array = []
-	for target: String in ["lift","sway","left_step","right_step","bell"]:
+	for target: String in ["lift","sway","left_step","right_step","bell","bow_shoulder","draw_shoulder"]:
 		var shape := []
 		shape.resize(Mesh.ARRAY_MAX)
 		shape[Mesh.ARRAY_VERTEX] = _xyz(part[target])

@@ -1,6 +1,10 @@
 extends RefCounted
 
 const PLATES := {
+	"bell_hollow": {
+		"path":"res://assets/characters/bell_eater/chest_hollow_study.png",
+		"description":"Two graphite drawings of the Bell-Eater from the same angle. On the left, the clay chest rests above the bronze bell. On the right, the ribs pull apart around a hollow. The two leather straps sit in the same place.",
+	},
 	"ditch_hand": {
 		"path":"res://assets/characters/wychwood_hunters/ditch_hand_study.png",
 		"description":"The ditch Ghoulkin’s right hand in graphite, with a rust-colored wash on the iron around its wrist. Two closer drawings show the extra knuckles folding and a pale split in the ring fingernail.",

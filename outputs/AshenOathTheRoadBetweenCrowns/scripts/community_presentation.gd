@@ -223,7 +223,7 @@ static func refresh(root: Node3D, state) -> void:
 				var haul := assembly.get_node_or_null("HaulRig") as Node3D
 				var guide_lost := Ending.novel_departure(state) and Rules._true(state,"novel_departure_upstream_guide_lost")
 				if guide != null: guide.visible=not guide_lost
-				if haul != null: haul.visible=rescue or (guide_lost and Rules._true(state,"novel_departure_hauling_line_retained"))
+				if haul != null: haul.visible=rescue or haul.is_in_group(&"first_load_haul_in_use") or (guide_lost and Rules._true(state,"novel_departure_hauling_line_retained"))
 				var ferry := assembly.get_node_or_null("Ferry") as Node3D
 				if ferry != null and not ferry.is_in_group("open_road_in_transit"):
 					if rescue:
