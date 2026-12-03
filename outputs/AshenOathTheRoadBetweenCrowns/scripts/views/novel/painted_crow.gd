@@ -7,6 +7,7 @@ const CROW := "res://assets/narrative_props/crow/"
 const Layout = preload("res://scripts/hud_layout_policy.gd")
 const Style = preload("res://scripts/hud_visual_style.gd")
 const Paintboard = preload("res://scripts/views/novel/oren_under_the_wagon.gd")
+const Washbasin = preload("res://scripts/views/novel/oren_shows_sella_the_name.gd")
 const Breakfast = preload("res://scripts/views/novel/bram_breakfast.gd")
 const Departure = preload("res://scripts/views/novel/oren_waves_goodbye.gd")
 const Porch = preload("res://scripts/views/novel/oren_on_the_porch.gd")
@@ -55,6 +56,7 @@ var looking_across_yard := false
 var hold_crow := false
 var looking_at_knot := false
 var shrine_detail := SellaAtShrine.KNOT
+var wash_hand: Washbasin
 var on_porch := false
 var leaving_yard := false
 var looking_at_cuff := false
@@ -173,6 +175,7 @@ func _reflow() -> void:
 	if setting is Paintboard:
 		(setting as Paintboard).prefer_still(bool(settings.get("reduced_motion",false)))
 		if bool(settings.get("advance_cinematic_captions_manually",false)): (setting as Paintboard).hold_view()
+	if is_instance_valid(wash_hand): wash_hand.prefer_still(bool(settings.get("reduced_motion", false)))
 	var display: Dictionary = game.hud.state._display_metrics
 	display_revision = int(display.get("revision", 0))
 	window_size = get_window().size
@@ -317,6 +320,8 @@ func _make_stage() -> void:
 func _redraw() -> void:
 	if setting is Paintboard:
 		(setting as Paintboard).reframe()
+	elif is_instance_valid(wash_hand):
+		wash_hand.reframe()
 	elif leaving_yard and is_instance_valid(setting):
 		(setting as Departure).reframe()
 	elif shrine_detail != SellaAtShrine.KNOT and is_instance_valid(setting):
@@ -337,6 +342,7 @@ func _show_frame(keep_angle: bool = false) -> void:
 		looking_at_cuff = false
 		looking_at_knot = false
 		shrine_detail = SellaAtShrine.KNOT
+	wash_hand = null
 	var same_wagon := leaving_yard and is_instance_valid(setting) and setting is Departure
 	if is_instance_valid(setting) and not same_wagon:
 		stage.remove_child(setting)
@@ -404,6 +410,10 @@ func _show_frame(keep_angle: bool = false) -> void:
 				var board := setting as Paintboard
 				board.begin(view,token,daylight,reduced,hold_crow,automatic)
 				board.subject_changed.connect(_paintboard_changed)
+			elif card == 1 and is_instance_valid(token):
+				var preferences: Node = game.input_router.settings_manager
+				var still: bool = preferences != null and bool(preferences.settings.get("reduced_motion",false))
+				wash_hand = Washbasin.install(setting, token, view, still)
 			elif card == 0 and is_instance_valid(token):
 				preload("res://scripts/views/novel/crow_eye_composition.gd").frame(camera, token.global_transform)
 	else:
@@ -432,6 +442,9 @@ func _show_frame(keep_angle: bool = false) -> void:
 	if setting is Paintboard:
 		closer.visible = true
 		_paintboard_copy()
+	elif is_instance_valid(wash_hand):
+		closer.visible = true
+		_washbasin_copy()
 	elif leaving_yard:
 		closer.visible = not looking_at_cuff
 		closer.text = "Look at his sleeve"
@@ -489,6 +502,12 @@ func _paintboard_copy() -> void:
 	closer.text = "Look at the crow" if board.portrait else "Look at Oren"
 	closer.accessibility_name = closer.text
 	closer.tooltip_text = closer.text
+
+func _washbasin_copy() -> void:
+	closer.text = "Back to the washbasin" if wash_hand.close_view else "Look at Oren’s thumbnail"
+	closer.accessibility_name = closer.text
+	closer.tooltip_text = closer.text
+	subtitle.text = Washbasin.CAPTION if wash_hand.close_view else str(CAPTIONS[1][1])
 
 func _paintboard_changed() -> void:
 	if done or not setting is Paintboard: return
@@ -561,6 +580,14 @@ func _previous_or_yard() -> void:
 	_read_earlier()
 
 func _look_closer() -> void:
+	if not done and is_instance_valid(wash_hand):
+		wash_hand.turn()
+		_washbasin_copy()
+		_reflow()
+		_redraw()
+		if wash_hand.close_view and reread_card < 0 and game.input_router.get_context() == "dialogue":
+			_record_caption("scene:painted_crow:orens_thumbnail", "Sella’s memory · At the washbasin", Washbasin.CAPTION)
+		return
 	if not done and setting is Paintboard:
 		var board := setting as Paintboard
 		hold_crow = board.portrait

@@ -63,12 +63,14 @@ func _bake() -> void:
 	mat.albedo_texture = tex
 	figure.surface_set_material(0, mat)
 	Beard.bake_into(figure, original, vertices, true)
+	var after_beard := figure.get_surface_count()
 	preload("res://tools/author_bram_shirt_opening.gd").bake_into(figure, original, vertices, posed[Mesh.ARRAY_NORMAL])
 	var purse_seat: Transform3D = figure.get_meta("purse_opening")
 	loaf -= shift
 	var first_bread := figure.get_surface_count()
 	_bread(figure)
-	figure = _lowered_arm(figure,body.skin,original,rig,shift,first_bread)
+	var reactions := _reaction_targets(body,rig,original,shift)
+	figure = _lowered_arm(figure,body.skin,original,rig,shift,first_bread,after_beard,posed,reactions)
 	figure.set_meta("purse_opening",purse_seat)
 	var head_delta := rig.global_transform * rig.get_bone_global_pose(head_id) * rig.get_bone_global_rest(head_id).affine_inverse()
 	var forward := (head_delta.basis * Vector3.BACK).normalized()
@@ -85,7 +87,7 @@ func _bake() -> void:
 	actor.free()
 	quit(result)
 
-func _lowered_arm(raised: ArrayMesh, skin: Skin, original: Array, rig: Skeleton3D, shift: Vector3, first_bread: int) -> ArrayMesh:
+func _lowered_arm(raised: ArrayMesh, skin: Skin, original: Array, rig: Skeleton3D, shift: Vector3, first_bread: int, after_beard: int, neutral: Array, reactions: Array[Dictionary]) -> ArrayMesh:
 	var elbow := rig.find_bone("lowerarm_r")
 	var pivot := Arm.world(rig,elbow)-shift
 	var hinge := (loaf-pivot).cross(Vector3.DOWN).normalized()
@@ -104,6 +106,7 @@ func _lowered_arm(raised: ArrayMesh, skin: Skin, original: Array, rig: Skeleton3
 	gesture.resource_name=raised.resource_name
 	gesture.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_RELATIVE
 	gesture.add_blend_shape("BeforeRaisingTheHeel")
+	for target: Dictionary in reactions: gesture.add_blend_shape(target.name)
 	for surface in raised.get_surface_count():
 		var arrays := raised.surface_get_arrays(surface)
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -123,10 +126,92 @@ func _lowered_arm(raised: ArrayMesh, skin: Skin, original: Array, rig: Skeleton3
 		before.resize(Mesh.ARRAY_MAX)
 		before[Mesh.ARRAY_VERTEX]=displacement
 		before[Mesh.ARRAY_NORMAL]=shading
-		gesture.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays,[before])
+		var shapes: Array = [before]
+		for target: Dictionary in reactions:
+			shapes.append(_reaction_surface(arrays,neutral,target,shift,surface,after_beard))
+		gesture.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays,shapes)
 		gesture.surface_set_name(surface,raised.surface_get_name(surface))
 		gesture.surface_set_material(surface,raised.surface_get_material(surface))
 	return gesture
+
+func _reaction_targets(body: MeshInstance3D, rig: Skeleton3D, original: Array, shift: Vector3) -> Array[Dictionary]:
+	var saved: Array[Transform3D] = []
+	for i in rig.get_bone_count(): saved.append(rig.get_bone_pose(i))
+	var head := rig.find_bone("Head")
+	var eyes := (Arm.world(rig,rig.find_bone("Face_Eye_L"))+Arm.world(rig,rig.find_bone("Face_Eye_R")))*.5
+	var skull := rig.global_transform*rig.get_bone_global_pose(head)
+	var forward := ((skull*rig.get_bone_global_rest(head).affine_inverse()).basis*Vector3.BACK).slide(Vector3.UP).normalized()
+	var right := Vector3.UP.cross(forward).normalized()
+	var bread_side := signf((loaf+shift-eyes).dot(right))
+	var looks: Array[Dictionary] = []
+	for beat: String in ["AcrossTheYard","EyesBackToBreakfast","BowsToHisLoaf"]:
+		if beat=="BowsToHisLoaf":
+			# His eyes leave first. Only then does the head follow them down.
+			_world_turn(rig,head,Basis(Vector3.UP,.044*bread_side)*Basis(right,.088))
+		else:
+			var hear := beat=="AcrossTheYard"
+			# Sella watches from the camera's bread-side quarter across the yard.
+			# The second target is the actual raised heel, within a resting eye's
+			# range of depression. The neck takes up another five degrees later.
+			var destination := eyes+1.95*(forward+right*.25*bread_side-Vector3.UP*.047)
+			if not hear: destination=loaf+shift
+			for side: String in ["L","R"]:
+				var eye := rig.find_bone("Face_Eye_"+side)
+				var start := rig.global_transform*rig.get_bone_global_pose(eye)*rig.get_bone_global_rest(eye).affine_inverse()
+				var ray := Arm.world(rig,eye).direction_to(destination)
+				var yaw := clampf(atan2(ray.dot(right),ray.dot(forward)),-.33,.33)
+				var elevation := clampf(asin(clampf(ray.y,-1.,1.)),-.37,.18)
+				var sight := (forward+right*tan(yaw)+Vector3.UP*tan(elevation)).normalized()
+				_world_turn(rig,eye,Basis(Quaternion((start.basis*Vector3.BACK).normalized(),sight)))
+				var near_loaf := (Arm.world(rig,eye)-eyes).dot(right)*bread_side>0.
+				if hear:
+					_face_offset(rig,"Face_Brow_"+side,Vector3.UP*(.0039 if near_loaf else .0015))
+					_face_offset(rig,"Face_LidUpper_"+side,Vector3.UP*(.00085 if near_loaf else .00028))
+					_face_offset(rig,"Face_LidLower_"+side,Vector3.UP*.00048)
+				else:
+					_face_offset(rig,"Face_Brow_"+side,-Vector3.UP*(.0011 if near_loaf else .00065))
+					_face_offset(rig,"Face_LidUpper_"+side,-Vector3.UP*.0024)
+					_face_offset(rig,"Face_LidLower_"+side,-Vector3.UP*.0008)
+		rig.force_update_all_bone_transforms()
+		var moved := PosedSurface.capture(body,rig,original)
+		var after := rig.global_transform*rig.get_bone_global_pose(head)
+		# The crumbs belong to the beard, whose original fitted geometry follows
+		# the same skull as the atlas beneath it. The shirt and loaf do not.
+		looks.append({"name":beat,"p":moved[Mesh.ARRAY_VERTEX],"n":moved[Mesh.ARRAY_NORMAL],
+			"skull":after*skull.affine_inverse()})
+		for i in saved.size(): rig.set_bone_pose(i,saved[i])
+		rig.force_update_all_bone_transforms()
+	return looks
+
+
+func _reaction_surface(arrays: Array, neutral: Array, target: Dictionary, shift: Vector3, surface: int, after_beard: int) -> Array:
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var moved := PackedVector3Array()
+	var shaded := PackedVector3Array()
+	moved.resize(points.size())
+	shaded.resize(points.size())
+	if surface==0:
+		var baseline: PackedVector3Array = neutral[Mesh.ARRAY_VERTEX]
+		var normal_base: PackedVector3Array = neutral[Mesh.ARRAY_NORMAL]
+		var face: PackedVector3Array = target.p
+		var turned: PackedVector3Array = target.n
+		for i in points.size():
+			var offset := (face[i]-shift)-baseline[i]
+			var n := turned[i]-normal_base[i]
+			if offset.length_squared()>.000000000004: moved[i]=offset
+			if n.length_squared()>.00000002: shaded[i]=n
+	elif surface<after_beard and target.name=="BowsToHisLoaf":
+		var head: Transform3D = target.skull
+		for i in points.size():
+			moved[i]=(head*(points[i]+shift)-shift)-points[i]
+			shaded[i]=(head.basis*normals[i]).normalized()-normals[i]
+	var shape := []
+	shape.resize(Mesh.ARRAY_MAX)
+	shape[Mesh.ARRAY_VERTEX]=moved
+	shape[Mesh.ARRAY_NORMAL]=shaded
+	return shape
+
 
 func _world_turn(rig: Skeleton3D, bone: int, turn: Basis) -> void:
 	var parent := rig.get_bone_parent(bone)

@@ -111,6 +111,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     for piece in ("wychwood_brute_root_body", "wychwood_brute_root_grip", "wychwood_broken_shaft"):
         resources.setdefault("res://assets/characters/" + piece + ".res", set()).add("actor_m20")
     resources.setdefault("res://assets/characters/glassmoth_wing_windows.res", set()).add("actor_m11")
+    resources.setdefault("res://assets/characters/reed_choir_shoulder_chaff.res", set()).add("actor_m15")
     # The companion and enemy share a pack, while only the companion binds this material.
     resources.setdefault("res://assets/companions/bracken_warmstone_scales.res", set()).add("actor_m13")
     resources.setdefault("res://assets/companions/bracken_jaw_hollow.res", set()).add("actor_m13")
@@ -136,6 +137,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c01", "res://assets_external/characters_prepared/opening/anwen_keeper_groom.res"),
         ("actor_c01", "res://assets_external/characters_prepared/opening/anwen_working_hands.res"),
         ("actor_c02", "res://assets/characters/rook_cart_coat.res"),
+        ("actor_c02", "res://assets/narrative_props/greyfen/orens_bearded_mare.webp"),
         ("actor_c02", "res://assets/characters/rook_boot_repairs.res"),
         ("actor_c02", "res://assets/characters/rook_travel_curls.res"),
         ("actor_c02", "res://assets/characters/rook_bakehouse_flour.res"),

@@ -14,6 +14,8 @@ var shoulder: Node3D
 var leg: Node3D
 var head_frame: Marker3D
 var wrap: MeshInstance3D
+var parted_hair: MeshInstance3D
+var hair_focus: Marker3D
 var quiet_time := 0.
 var noticed := false
 var still := false
@@ -45,13 +47,8 @@ func _physics_process(delta: float) -> void:
 		# The fold is off the opening road. Load its native figure as Kael
 		# crosses the bridge instead of making Greyfen's first frame wait.
 		if distance>16. or not _mount(): return
-	var settings: Node=host.input_router.settings_manager if is_instance_valid(host.input_router) else null
-	var reduced: bool=settings!=null and bool(settings.settings.get("reduced_motion",false))
-	if reduced!=still:
-		still=reduced
-		_rest()
-	if wrap!=null:
-		wrap.visible=not host.quests.is_completed("main_road_of_crows")
+	_sync_motion_setting()
+	_sync_foreleg()
 	if distance>4.8:
 		quiet_time=0.
 		noticed=false
@@ -74,6 +71,9 @@ func _mount() -> bool:
 	shoulder=mare.find_child("NearShoulder",true,false) as Node3D
 	leg=mare.find_child("DressedLeg",true,false) as Node3D
 	wrap=mare.find_child("LegWrap",true,false) as MeshInstance3D
+	parted_hair=mare.get_node_or_null("PartedForelegHair") as MeshInstance3D
+	_fit_foreleg()
+	_sync_foreleg()
 	if muzzle!=null and shoulder!=null:
 		head_frame=Marker3D.new()
 		head_frame.name="HeadFrame"
@@ -100,6 +100,39 @@ func _mount() -> bool:
 		_rest()
 	set_interaction_enabled(is_instance_valid(muzzle) and is_instance_valid(shoulder))
 	return true
+
+func _fit_foreleg() -> void:
+	if parted_hair==null or parted_hair.mesh==null or wrap==null or wrap.skin==null: return
+	var rig := wrap.get_node_or_null(wrap.skeleton) as Skeleton3D
+	if rig==null: return
+	parted_hair.skin=wrap.skin
+	parted_hair.skeleton=parted_hair.get_path_to(rig)
+	parted_hair.custom_aabb=wrap.custom_aabb
+	var bone := StringName(parted_hair.mesh.get_meta("nap_bone"))
+	var target: Vector3 = parted_hair.mesh.get_meta("nap_centre")
+	for i in wrap.skin.get_bind_count():
+		if wrap.skin.get_bind_name(i)!=bone: continue
+		var socket := BoneAttachment3D.new()
+		socket.name="FormerLinenSeat"
+		socket.bone_name=bone
+		rig.add_child(socket)
+		hair_focus=Marker3D.new()
+		hair_focus.name="PartedBayHair"
+		hair_focus.position=wrap.skin.get_bind_pose(i)*target
+		socket.add_child(hair_focus)
+		break
+
+func _sync_foreleg() -> void:
+	var dressed: bool=not host.quests.is_completed("main_road_of_crows")
+	if wrap!=null: wrap.visible=dressed
+	if parted_hair!=null: parted_hair.visible=not dressed and hair_focus!=null
+
+func _sync_motion_setting() -> void:
+	var settings: Node=host.input_router.settings_manager if is_instance_valid(host.input_router) else null
+	var reduced: bool=settings!=null and bool(settings.settings.get("reduced_motion",false))
+	if reduced!=still:
+		still=reduced
+		_rest()
 
 func _rest() -> void:
 	if animation==null or not animation.has_animation(REST): return
@@ -129,9 +162,20 @@ func visit(game: Node) -> void:
 		"target_height":0., "axis":axis, "distance":2.38, "seconds":3.6,
 		"caption":"Bram’s mare stands with her nose toward the village. The short hairs under her lip have gone grey."}
 	var shots: Array = [gaze]
+	_sync_motion_setting()
+	_sync_foreleg()
 	if leg!=null and wrap!=null and wrap.visible:
 		shots.append({"subject":"part:"+str(mare.get_path_to(leg)), "framing":"insert", "include_player":false,
 			"target_height":.015,"axis":global_basis*Vector3(.82,0,.57),"distance":.81,
 			"elevation_degrees":15.,"seconds":2.4, "caption":"The cloth around her lower leg has been tied clear of the hoof."})
+	elif hair_focus!=null and parted_hair.is_visible_in_tree():
+		var aftercare := {"subject":"part:"+str(mare.get_path_to(hair_focus)), "framing":"insert", "include_player":false,
+			"target_height":0., "axis":global_basis*Vector3(.88,0,.48), "distance":.49,
+			"elevation_degrees":12., "seconds":3.5, "history_index":2,
+			"caption":"The linen is gone. A patch of bay hair lies flat on either side of the place it covered."}
+		# On the return visit the changed foreleg can be read in one held
+		# close-up, even on a small display with camera motion disabled.
+		if still: shots=[aftercare]
+		else: shots.append(aftercare)
 	if preload("res://scripts/views/novel/cinematic_direction.gd").play_landmark_sequence(self,game,ID,0,mare,shots,"Bram’s mare"):
 		if not noticed or (animation!=null and animation.current_animation==REST): _listen()

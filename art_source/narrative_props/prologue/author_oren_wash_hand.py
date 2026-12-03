@@ -135,7 +135,7 @@ class Hand:
                 if np.linalg.norm(axis)>1e-6:
                     self.bend(node,axis,min(.18,math.atan2(np.linalg.norm(axis),np.dot(a,b))))
 
-    def fit(self):
+    def fit(self, basin_thumb=None):
         # Retain a soft curl in each finger before fitting the contact pads.
         for name,angles in (("index",(.46,.66,.19)),("middle",(.61,1.02,.60)),
                             ("ring",(.73,1.14,.65)),("pinky",(.82,1.19,.62))):
@@ -162,6 +162,10 @@ class Hand:
             self.frame = hand_frame([.815, .245, .526], .81)
             thumb_tip = seat @ V([.02525,.00383,.01665])
             self.rest = thumb_tip - self.frame @ V([-.077,-.029,.013])
+            # Keep the wrist and the bracing index at the rim; only the
+            # thumb crosses the last letter and lifts to show the inscription.
+            if basin_thumb is not None:
+                thumb_tip = seat @ V(basin_thumb)
             self.pose_pad(self.fingers["index"], seat @ V([.03005,.00292,.00410]))
             lens = V([-.034,.242,.121])
         self.pose_pad(thumb,thumb_tip)
@@ -325,16 +329,42 @@ def shirt(hand,sleeve,thread):
         thread.grid(3,1,stitch)
 
 
+def fingers_and_paint(hand):
+    surfaces = {"skin": skin_surface(hand), "nail": Surface(), "wet_paint": Surface()}
+    nails(hand, surfaces["nail"], surfaces["wet_paint"])
+    return surfaces
+
+
+def washbasin_poses(base):
+    # The L occupies pixels 304..332 on the original 512-square face.
+    # With its authored UV span this puts the letter at about (7, 16) mm.
+    poses = {}
+    for name, pad in (("LastLetter", (.0084, .0050, .0154)),
+                      ("ThumbLift", (.0150, .0128, .0181))):
+        hand = Hand("basin")
+        hand.fit(pad)
+        change = {}
+        for key, surface in fingers_and_paint(hand).items():
+            change[key] = {}
+            for field in ("pos", "norm"):
+                delta = np.asarray(getattr(surface, field)) - np.asarray(getattr(base[key], field))
+                change[key][field] = delta.round(7).ravel().tolist()
+        poses[name] = change
+    return poses
+
+
 def bake(godot,setting):
-    hand=Hand(setting);hand.fit()
-    surfaces={"skin":skin_surface(hand),"nail":Surface(),"wet_paint":Surface(),
-              "turned_flax":Surface(),"cuff_stitches":Surface()}
-    nails(hand,surfaces["nail"],surfaces["wet_paint"])
-    shirt(hand,surfaces["turned_flax"],surfaces["cuff_stitches"])
+    hand = Hand(setting)
+    hand.fit()
+    surfaces = fingers_and_paint(hand)
+    surfaces.update({"turned_flax": Surface(), "cuff_stitches": Surface()})
+    shirt(hand, surfaces["turned_flax"], surfaces["cuff_stitches"])
     with tempfile.TemporaryDirectory(prefix="ao-oren-hand-") as folder:
         tmp=Path(folder)
         (tmp/"project.godot").write_text("config_version=5\n",encoding="utf-8")
         (tmp/"hand.json").write_text(json.dumps({k:s.packed() for k,s in surfaces.items()},separators=(",",":")))
+        if setting == "basin":
+            (tmp/"thumb.json").write_text(json.dumps(washbasin_poses(surfaces), separators=(",", ":")))
         # Low-contrast dry yarn, smoother across a freshly washed palm.
         y,x=np.mgrid[0:96,0:96]
         noise=np.random.default_rng(115).normal(0,1,(96,96))

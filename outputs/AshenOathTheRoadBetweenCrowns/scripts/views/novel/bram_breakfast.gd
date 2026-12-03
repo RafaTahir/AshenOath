@@ -8,15 +8,31 @@ static func available() -> bool:
 
 static func greet(setting: Node3D, screen: SubViewport, reduced_motion: bool) -> void:
 	var person := setting.get_node_or_null("BramKett") as MeshInstance3D
-	if person == null or person.mesh == null or reduced_motion: return
-	var pose := person.find_blend_shape_by_name("BeforeRaisingTheHeel")
-	if pose < 0: return
-	person.set_blend_shape_value(pose,1.0)
-	var lift := setting.create_tween()
-	lift.tween_interval(.20)
-	lift.tween_method(func(weight: float) -> void:
-		person.set_blend_shape_value(pose,weight)
-		screen.render_target_update_mode = SubViewport.UPDATE_ONCE,1.0,0.0,.77).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if person == null or person.mesh == null: return
+	var bread := person.find_blend_shape_by_name("BeforeRaisingTheHeel")
+	if bread < 0: return
+	var notice := person.find_blend_shape_by_name("AcrossTheYard")
+	var leave := person.find_blend_shape_by_name("EyesBackToBreakfast")
+	var settle := person.find_blend_shape_by_name("BowsToHisLoaf")
+	if reduced_motion:
+		# A single readable answer: his nearer brow goes up with the loaf.
+		if notice >= 0: person.set_blend_shape_value(notice,1.)
+		screen.render_target_update_mode = SubViewport.UPDATE_ONCE
+		return
+	_show(0.,person,screen,bread,notice,leave,settle)
+	setting.create_tween().tween_method(_show.bind(person,screen,bread,notice,leave,settle),0.,2.04,2.04)
+
+
+static func _show(t: float, person: MeshInstance3D, screen: SubViewport, bread: int, notice: int, leave: int, settle: int) -> void:
+	if not is_instance_valid(person) or not is_instance_valid(screen): return
+	# He glances across as the loaf comes up, lets the acknowledgement stand,
+	# then drops his eyes to the crust before the rest of his head follows.
+	person.set_blend_shape_value(bread,1.-smoothstep(.20,.97,t))
+	var down := smoothstep(1.25,1.58,t)
+	if notice>=0: person.set_blend_shape_value(notice,smoothstep(.04,.47,t)*(1.-down))
+	if leave>=0: person.set_blend_shape_value(leave,down)
+	if settle>=0: person.set_blend_shape_value(settle,smoothstep(1.52,1.99,t))
+	screen.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 static func frame(setting: Node3D) -> void:
 	var person := setting.get_node_or_null("BramKett") as MeshInstance3D

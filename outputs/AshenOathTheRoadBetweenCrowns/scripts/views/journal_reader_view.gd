@@ -1,5 +1,6 @@
 extends "res://scripts/hud/hud_component.gd"
 const SeenScenes = preload("res://scripts/models/seen_scene_history.gd")
+const FieldPlate = preload("res://scripts/views/creature_field_plate.gd")
 const GreyfenRevisit = preload("res://scripts/views/novel/greyfen_people_revisit.gd")
 func set_operation_notice(message: String) -> void:
 	inventory_notice_label.text = message
@@ -120,14 +121,19 @@ func show_inventory(inventory: Variant, quests: Variant, story_state: Variant = 
 	if linked:
 		var heading := str(current_section.get("title", "Journal")).to_upper() + "\n\n" + str(reference.get("title", ""))
 		var plate := str(reference.get("field_plate", ""))
+		_add_evidence_return_controls()
 		if plate.is_empty():
 			inventory_text.text = heading + "\n\n" + str(reference.get("body", ""))
+		elif plate == "stalker" and FieldPlate.has_foreleg():
+			var turn := _preparation_button("Study the raised shoulder","stalker_field_pages",_preparation_actions)
+			var notes := str(reference.get("body",""))
+			FieldPlate.show_stalker(inventory_text,turn,heading,notes,bool(inventory_text.get_meta("stalker_foreleg_open",false)))
+			turn.pressed.connect(FieldPlate.turn_stalker_page.bind(inventory_text,turn,heading,notes))
 		else:
 			inventory_text.text = heading
-			preload("res://scripts/views/creature_field_plate.gd").add_to_record(inventory_text, plate)
+			FieldPlate.add_to_record(inventory_text, plate)
 			inventory_text.add_text("\n\n" + str(reference.get("body", "")))
 		_evidence_position_key = "reference:" + _evidence_reference_section + ":" + _evidence_reference_entry
-		_add_evidence_return_controls()
 		for link: Dictionary in reference.get("links", []):
 			var source: Button = _preparation_button(str(link.get("label", "Source account")), "reference:" + str(link.get("entry_id", "")), _preparation_actions)
 			source.pressed.connect(func(target: Dictionary = link) -> void: _open_evidence_reference(target))

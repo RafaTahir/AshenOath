@@ -70,6 +70,12 @@ func pop_return() -> Dictionary:
 	var location: Dictionary = _returns.pop_back()
 	return location.duplicate(true)
 
+func returns_to_list(section_id: String) -> bool:
+	if _returns.is_empty():
+		return false
+	var origin: Dictionary = _returns.back()
+	return origin.section_id == section_id and origin.entry_id == ""
+
 func has_return() -> bool:
 	return not _returns.is_empty()
 

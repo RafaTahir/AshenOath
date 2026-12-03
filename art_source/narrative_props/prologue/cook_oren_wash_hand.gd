@@ -1,9 +1,15 @@
 extends SceneTree
-## Bake the child's posed hand and cuff as a single static, material-bound mesh.
+## Bake the posed hand, its painted nail and the original linen cuff.
 
 func _initialize() -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://hand.json"))
 	var mesh := ArrayMesh.new()
+	var poses: Dictionary = {}
+	if FileAccess.file_exists("res://thumb.json"):
+		poses = JSON.parse_string(FileAccess.get_file_as_string("res://thumb.json"))
+		mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_RELATIVE
+		for pose_name: String in poses:
+			mesh.add_blend_shape(pose_name)
 	for name: String in data:
 		var surface: Dictionary = data[name]
 		var arrays := []
@@ -16,7 +22,27 @@ func _initialize() -> void:
 			uv.append(Vector2(surface.uv[i], surface.uv[i + 1]))
 		arrays[Mesh.ARRAY_TEX_UV] = uv
 		arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(surface.idx)
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var shapes: Array[Array] = []
+		for pose_name: String in poses:
+			var shape: Array = []
+			shape.resize(Mesh.ARRAY_MAX)
+			var delta: Dictionary = poses[pose_name].get(name, {})
+			if delta.is_empty():
+				var zero := PackedVector3Array()
+				zero.resize(arrays[Mesh.ARRAY_VERTEX].size())
+				shape[Mesh.ARRAY_VERTEX] = zero
+				shape[Mesh.ARRAY_NORMAL] = zero
+			else:
+				shape[Mesh.ARRAY_VERTEX] = vectors(delta.pos)
+				shape[Mesh.ARRAY_NORMAL] = vectors(delta.norm)
+			shapes.append(shape)
+		if name == "wet_paint" and not poses.is_empty():
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			mesh.set_meta("clean_rim", centre(points))
+			for pose_index in shapes.size():
+				var delta: PackedVector3Array = shapes[pose_index][Mesh.ARRAY_VERTEX]
+				mesh.set_meta(mesh.get_blend_shape_name(pose_index), centre(points) + centre(delta))
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, shapes)
 		var index := mesh.get_surface_count() - 1
 		mesh.surface_set_name(index, name.capitalize())
 		mesh.surface_set_material(index, make_material(name))
@@ -25,6 +51,11 @@ func _initialize() -> void:
 	var error := ResourceSaver.save(mesh, destination, ResourceSaver.FLAG_COMPRESS | ResourceSaver.FLAG_BUNDLE_RESOURCES)
 	print("Baked Oren's hand with ", mesh.get_surface_count(), " surfaces to ", destination)
 	quit(int(error))
+
+func centre(points: PackedVector3Array) -> Vector3:
+	var total := Vector3.ZERO
+	for point in points: total += point
+	return total / points.size()
 
 func vectors(components: Array) -> PackedVector3Array:
 	var result := PackedVector3Array()

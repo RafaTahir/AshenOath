@@ -131,8 +131,11 @@ func _evidence_detail_text(detail: Dictionary) -> String:
 func _add_evidence_return_controls() -> void:
 	_preparation_actions.visible = true
 	if _evidence_navigation.has_return():
-		var back: Button = _preparation_button("Back", "evidence_back", _preparation_actions)
+		var from_creatures: bool = _journal_section_id == "creatures" and _evidence_navigation.returns_to_list("creatures")
+		var back: Button = _preparation_button("Back to Known Creatures" if from_creatures else "Back", "evidence_back", _preparation_actions)
 		back.pressed.connect(func() -> void: _back_from_evidence_reading())
+		if from_creatures:
+			return
 	var list_button: Button = _preparation_button("Back to Evidence", "evidence_list", _preparation_actions)
 	list_button.pressed.connect(_show_evidence_list)
 
@@ -215,6 +218,8 @@ func _back_from_evidence_reading() -> bool:
 		_evidence_reference_section = section_id if section_id != "evidence" else ""
 		_evidence_reference_entry = entry_id if section_id != "evidence" else ""
 		_refresh_evidence_journal(section_id)
+		if section_id == "creatures" and entry_id.is_empty() and bool(_layout_policy.get("compact", false)):
+			_set_inventory_pane("entries", true)
 		return true
 	if (_journal_section_id == "evidence" and str(_evidence_navigation.selected_id) != "") or _evidence_reference_entry != "":
 		_show_evidence_list()

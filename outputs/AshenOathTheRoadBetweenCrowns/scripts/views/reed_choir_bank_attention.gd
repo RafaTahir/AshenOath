@@ -3,6 +3,7 @@ extends SkeletonModifier3D
 ## The M15's Idle/Feed/Investigate clips own its jaw, throat and three sac
 ## shapes. Only the live Greyfen sighting adds this small turn of its head.
 const Ecology = preload("res://scripts/models/ecology_response.gd")
+const CHAFF := "res://assets/characters/reed_choir_shoulder_chaff.res"
 const EYE_BEARING := 0.40 # The native pupil sits forward and outside its socket.
 
 var habitat: Area3D
@@ -19,6 +20,7 @@ static func install(actor: Area3D, controller: Node, ecology: Ecology, host: Nod
 	var rig := controller.get_skeleton() as Skeleton3D
 	if rig == null:
 		return
+	_fit_dry_reeds(rig)
 	var index := rig.find_bone("Head")
 	if index < 0:
 		return
@@ -34,6 +36,29 @@ static func install(actor: Area3D, controller: Node, ecology: Ecology, host: Nod
 	gesture.driver = controller
 	gesture.game = host
 	gesture.attending = false
+
+
+static func _fit_dry_reeds(rig: Skeleton3D) -> void:
+	var skin := rig.get_node_or_null(^"M15_RuntimeAssembly") as MeshInstance3D
+	if skin == null or skin.skin == null or skin.get_node_or_null(skin.skeleton) != rig: return
+	if skin.has_node(^"ReedsInShoulderFold") or not ResourceLoader.exists(CHAFF,"ArrayMesh"): return
+	var fit := load(CHAFF) as ArrayMesh
+	if fit == null: return
+	var specks := MeshInstance3D.new()
+	specks.name = "ReedsInShoulderFold"
+	specks.mesh = fit
+	specks.skin = skin.skin
+	specks.layers = skin.layers
+	specks.lod_bias = skin.lod_bias
+	specks.custom_aabb = skin.custom_aabb if skin.custom_aabb.has_volume() else skin.get_aabb()
+	specks.visibility_range_begin = skin.visibility_range_begin
+	specks.visibility_range_begin_margin = skin.visibility_range_begin_margin
+	specks.visibility_range_end = minf(skin.visibility_range_end,12.) if skin.visibility_range_end > 0. else 12.
+	specks.visibility_range_end_margin = minf(1.,specks.visibility_range_end*.1)
+	specks.visibility_range_fade_mode = skin.visibility_range_fade_mode
+	specks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	skin.add_child(specks)
+	specks.skeleton = specks.get_path_to(rig)
 
 
 func _process_modification() -> void:

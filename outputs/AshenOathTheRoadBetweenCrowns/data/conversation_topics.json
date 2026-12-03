@@ -290,6 +290,25 @@
       "variants": []
     },
     {
+      "id": "rook_orens_wagon_sign",
+      "revision": "1",
+      "actor_ids": ["rook"],
+      "zones": ["greyfen"],
+      "speaker_id": "rook",
+      "name": "Rook",
+      "title": "What did Oren paint on Bram’s wagon?",
+      "summary": "Ask Rook about the picture on Bram’s wagon sign.",
+      "conditions": {"quest_completed": "main_road_of_crows"},
+      "known_evidence": [],
+      "require_variant": false,
+      "lines": [
+        {"speaker":"Rook","speaker_id":"rook","text":"He kept changing the sign on Bram’s wagon."},
+        {"speaker":"Rook","speaker_id":"rook","beat":"beard","text":"Put a beard on the mare once."},
+        {"speaker":"Rook","speaker_id":"rook","beat":"three_villages","text":"Bram drove through three villages before somebody told him."}
+      ],
+      "variants": []
+    },
+    {
       "id": "rook_brams_ledger",
       "revision": "1",
       "actor_ids": ["rook"],

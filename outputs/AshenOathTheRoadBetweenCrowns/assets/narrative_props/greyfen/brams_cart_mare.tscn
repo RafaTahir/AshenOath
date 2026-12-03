@@ -1,5 +1,12 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/narrative_props/greyfen/brams_cart_mare.scn" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/brams_mare_parted_foreleg.res" id="2"]
 
 [node name="BramsCartMare" instance=ExtResource("1")]
+
+[node name="PartedForelegHair" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+skeleton = NodePath("../Skeleton3D")
+mesh = ExtResource("2")
