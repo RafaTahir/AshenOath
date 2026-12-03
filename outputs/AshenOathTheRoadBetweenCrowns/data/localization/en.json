@@ -760,17 +760,17 @@
       "speaker": "",
       "context": "campaign_dialogue.edric_campaign"
     },
-    "campaign_dialogue.edric_campaign.lines.0": {
+    "campaign_dialogue.edric_campaign.lines.0.text": {
       "source": "Edric: I found the command ledger six years ago. I sealed it. I was afraid of what the houses here would become without Vargan protection.",
       "text": "Edric: I found the command ledger six years ago. I sealed it. I was afraid of what the houses here would become without Vargan protection.",
       "speaker": "",
-      "context": "campaign_dialogue.edric_campaign.lines"
+      "context": "campaign_dialogue.edric_campaign.lines.0"
     },
-    "campaign_dialogue.edric_campaign.lines.1": {
+    "campaign_dialogue.edric_campaign.lines.1.text": {
       "source": "Kael: You inherited the crime. Keeping its proof hidden was your choice.",
       "text": "Kael: You inherited the crime. Keeping its proof hidden was your choice.",
       "speaker": "",
-      "context": "campaign_dialogue.edric_campaign.lines"
+      "context": "campaign_dialogue.edric_campaign.lines.1"
     },
     "campaign_dialogue.edric_campaign.lines.2": {
       "source": "Edric: Yes. And now those carts need guards who will stand when the road calls their dead by name. The renewal is the answer I have. I need the households to witness it before the grain moves.",
@@ -1198,11 +1198,11 @@
       "speaker": "",
       "context": "campaign_dialogue.halvern"
     },
-    "campaign_dialogue.halvern.lines.0": {
+    "campaign_dialogue.halvern.lines.0.text": {
       "source": "Halvern: Sanctuary under the Vargan seal. Those were the words. They came because of the words.",
       "text": "Halvern: Sanctuary under the Vargan seal. Those were the words. They came because of the words.",
       "speaker": "",
-      "context": "campaign_dialogue.halvern.lines"
+      "context": "campaign_dialogue.halvern.lines.0"
     },
     "campaign_dialogue.halvern.lines.1": {
       "source": "Kael: What happened after you refused?",
@@ -1210,11 +1210,11 @@
       "speaker": "",
       "context": "campaign_dialogue.halvern.lines"
     },
-    "campaign_dialogue.halvern.lines.2": {
+    "campaign_dialogue.halvern.lines.2.text": {
       "source": "Halvern: Rope. The yard. Dawn. Do not close it.",
       "text": "Halvern: Rope. The yard. Dawn. Do not close it.",
       "speaker": "",
-      "context": "campaign_dialogue.halvern.lines"
+      "context": "campaign_dialogue.halvern.lines.2"
     },
     "campaign_dialogue.halvern.lines.3": {
       "source": "Kael: Dawn. That is where you end. You have never seen Edric's winter.",
@@ -1234,17 +1234,29 @@
       "speaker": "",
       "context": "campaign_dialogue.halvern.lines"
     },
-    "campaign_dialogue.halvern.lines.6": {
+    "campaign_dialogue.halvern.lines.6.text": {
       "source": "Halvern: There are still people on the road.",
       "text": "Halvern: There are still people on the road.",
       "speaker": "",
-      "context": "campaign_dialogue.halvern.lines"
+      "context": "campaign_dialogue.halvern.lines.6"
     },
     "campaign_dialogue.halvern.name": {
       "source": "Sir Halvern",
       "text": "Sir Halvern",
       "speaker": "",
       "context": "campaign_dialogue.halvern"
+    },
+    "campaign_dialogue.halvern.variants.0.greeting": {
+      "source": "Sanctuary under the Vargan seal.",
+      "text": "Sanctuary under the Vargan seal.",
+      "speaker": "",
+      "context": "campaign_dialogue.halvern.variants.0"
+    },
+    "campaign_dialogue.halvern.variants.0.lines.0": {
+      "source": "Kael: I have that line.",
+      "text": "Kael: I have that line.",
+      "speaker": "",
+      "context": "campaign_dialogue.halvern.variants.0.lines"
     },
     "campaign_dialogue.mill_distribution.greeting": {
       "source": "Clean reserve sacks stand apart from the mill's working channel.",
@@ -5933,22 +5945,28 @@
       "context": "dialogue.bracken_rescue.variants.0.actions.0"
     },
     "dialogue.bracken_rescue.variants.0.actions.1.label": {
-      "source": "Share one travel bread.",
-      "text": "Share one travel bread.",
+      "source": "Hold out your palm and wait.",
+      "text": "Hold out your palm and wait.",
       "speaker": "",
       "context": "dialogue.bracken_rescue.variants.0.actions.1"
     },
     "dialogue.bracken_rescue.variants.0.actions.2.label": {
-      "source": "Rest beside him a moment.",
-      "text": "Rest beside him a moment.",
+      "source": "Share one travel bread.",
+      "text": "Share one travel bread.",
       "speaker": "",
       "context": "dialogue.bracken_rescue.variants.0.actions.2"
     },
     "dialogue.bracken_rescue.variants.0.actions.3.label": {
+      "source": "Rest beside him a moment.",
+      "text": "Rest beside him a moment.",
+      "speaker": "",
+      "context": "dialogue.bracken_rescue.variants.0.actions.3"
+    },
+    "dialogue.bracken_rescue.variants.0.actions.4.label": {
       "source": "Give Bracken a travel command.",
       "text": "Give Bracken a travel command.",
       "speaker": "",
-      "context": "dialogue.bracken_rescue.variants.0.actions.3"
+      "context": "dialogue.bracken_rescue.variants.0.actions.4"
     },
     "dialogue.bracken_rescue.variants.0.greeting": {
       "source": "Bracken lifts his head at Kael's step.",
