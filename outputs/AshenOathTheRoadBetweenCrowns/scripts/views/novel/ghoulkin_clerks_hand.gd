@@ -3,6 +3,7 @@ extends SkeletonModifier3D
 const Hands = preload("res://scripts/views/character_arm_ik.gd")
 const WRIST_IRON := "res://assets/characters/wychwood_hunters/m01_wrist_iron.res"
 const DITCH_BONE := "res://assets/characters/wychwood_hunters/m01_ditch_bone.res"
+const SPLIT_NAIL := "res://assets/characters/wychwood_hunters/m01_split_ring_nail.res"
 const RIG_BODY := "M01_Connected_Anatomy_SkinnedAssembly"
 var actor: CharacterBody3D
 var preferences: Node
@@ -25,6 +26,7 @@ static func install(enemy: CharacterBody3D, settings: Node) -> void:
 	# ordinary shrouds, including the one in the very next wave.
 	_fit(body, rig, WRIST_IRON, &"RustedWristBand")
 	_fit(body, rig, DITCH_BONE, &"BoneBeneathTheRibs")
+	_fit(body, rig, SPLIT_NAIL, &"SplitRingNail")
 	var gesture := new()
 	gesture.actor = enemy
 	gesture.preferences = settings

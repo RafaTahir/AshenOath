@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/narrative_props/greyfen/rook_loaf_handoff.scn" id="1_hands"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/rooks_short_road_coil.res" id="2_coil"]
+
+[node name="AtTheTurning" type="Node3D"]
+
+[node name="Provisions" parent="." instance=ExtResource("1_hands")]
+
+[node name="ShortCoil" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2_coil")

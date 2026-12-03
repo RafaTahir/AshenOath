@@ -3,7 +3,7 @@ extends RefCounted
 const PLATES := {
 	"ditch_hand": {
 		"path":"res://assets/characters/wychwood_hunters/ditch_hand_study.png",
-		"description":"The ditch Ghoulkin’s right hand in graphite, with a rust-colored wash on the iron around its wrist. A second drawing shows the extra knuckle folding in each of its two longest fingers.",
+		"description":"The ditch Ghoulkin’s right hand in graphite, with a rust-colored wash on the iron around its wrist. Two closer drawings show the extra knuckles folding and a pale split in the ring fingernail.",
 	},
 	"stalker": {
 		"path":"res://assets/characters/wychwood_hunters/stalker_field_sketch.png",

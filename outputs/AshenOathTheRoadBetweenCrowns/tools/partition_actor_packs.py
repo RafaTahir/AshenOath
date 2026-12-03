@@ -124,6 +124,8 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     resources.setdefault("res://assets/companions/bracken_jaw_hollow.res", set()).add("actor_m13")
     resources.setdefault("res://assets/companions/brackens_travel_crust.res", set()).add("actor_m13")
     resources.setdefault("res://assets/companions/bracken_parcel_blink.res", set()).add("actor_m13")
+    resources.setdefault("res://assets/companions/brackens_sleeping_lids.res", set()).add("actor_m13")
+    resources.setdefault("res://assets/companions/brackens_scenting_nostrils.res", set()).add("actor_m13")
     resources.setdefault("res://assets/companions/brackens_spring_plates.res", set()).add("actor_m13")
     resources.setdefault("res://assets/companions/brackens_trail_turn.res", set()).add("actor_m13")
     resources.setdefault("res://assets/characters/kael_road_scabbards.res", set()).add("actor_p01")
@@ -183,6 +185,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_m01", "res://assets/characters/wychwood_hunters/m01_extra_knuckles.res"),
         ("actor_m01", "res://assets/characters/wychwood_hunters/m01_ditch_stones.res"),
         ("actor_m01", "res://assets/characters/wychwood_hunters/m01_ditch_bone.res"),
+        ("actor_m01", "res://assets/characters/wychwood_hunters/m01_split_ring_nail.res"),
         ("actor_m19", "res://assets/characters/wychwood_raider_freight_boards.res"),
         ("actor_m19", "res://assets/characters/wychwood_raider_shadowed_cheek.res"),
         ("actor_m19", "res://assets/characters/wychwood_raider_road_answer.res"),

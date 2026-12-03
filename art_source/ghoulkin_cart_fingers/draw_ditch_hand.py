@@ -71,9 +71,11 @@ def illustrate(parts):
     depth = np.full(shape, -np.inf, np.float32)
     kind, relief, lateral, light = (np.zeros(shape, np.float32) for _ in range(4))
     field = depth, kind, relief, lateral, light
-    hand = [(k, v) for k, v in parts.items() if k != "gather" and len(v["p"])]
+    hand = [(k, v) for k, v in parts.items() if k not in ("gather", "fingertip") and len(v["p"])]
     draw(hand, (39, 70, 681, 620), [-.10, .94, -.32], .39, field)
-    draw([("gather", parts["gather"])], (764, 166, 353, 435), [-.12, .62, -.78], .62, field)
+    draw([("gather", parts["gather"])], (764, 75, 353, 345), [-.12, .62, -.78], .62, field)
+    draw([("pad", parts["fingertip"]), ("nail", parts["nail"])],
+         (789, 459, 285, 220), [-.36, .89, -.27], -.19, field)
     rng = np.random.default_rng(76949)
     cover = (kind > 0).astype(np.float32)
     iron = (kind == 2).astype(np.float32)

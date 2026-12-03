@@ -20,6 +20,7 @@ var local_palm := Vector3.ZERO
 var local_axes := Basis.IDENTITY
 var fingers: Array[Dictionary] = []
 var turn := 0.
+var recoil := 0.
 var original: Mesh
 var uncovered: ArrayMesh
 var overrides: Array[Material] = []
@@ -64,18 +65,21 @@ func fit(player: Node) -> bool:
 			if i<0: continue
 			var axis := (rig.get_bone_global_rest(i).basis.inverse()*resting*along.cross(pad_out)).normalized()
 			var angle := .055 if digit in ["index","thumb"] else (.12 if digit=="middle" else .18)
+			var guard: float = {"thumb":.14,"index":.26,"middle":.43,"ring":.47,"pinky":.39}[digit]
 			fingers.append({"bone":i,"base":rig.get_bone_rest(i).basis.orthonormalized().get_rotation_quaternion(),
-				"bend":Quaternion(axis,angle*(.65 if k==3 else 1.))})
+				"axis":axis,"bend":angle*(.65 if k==3 else 1.),"guard":guard*(.72 if k==3 else 1.)})
 	wrist_center=desired_wrist(1.).origin
 	return true
 
-func desired_wrist(fraction: float) -> Transform3D:
+func desired_wrist(fraction: float, withdrawal: float = 0.) -> Transform3D:
 	# Roll around the forearm, opening the palm toward the lamp.
 	var palm_out := (Vector3.UP*lerpf(.91,.65,fraction)+lens*lerpf(.40,.76,fraction)).normalized()
+	palm_out = palm_out.rotated(front,-.38*withdrawal*signf(front.cross(palm_out).dot(lens)))
 	var fingertips := (front*.96-across*.23).slide(palm_out).normalized()
 	var basis := Basis(fingertips.cross(palm_out),fingertips,palm_out)*local_axes.inverse()
 	var scale_at_hand := (rig.global_basis*rig.get_bone_global_pose(arm.hand).basis).get_scale().abs()
-	return Transform3D(basis,contact-basis*(scale_at_hand*local_palm))
+	var back := (-front*.067 + across*.019 + Vector3.UP*.033)*smoothstep(.10,1.,withdrawal)
+	return Transform3D(basis,contact+back-basis*(scale_at_hand*local_palm))
 
 func uncover(stage: Node3D, fresh: bool) -> void:
 	original=body.mesh
@@ -113,10 +117,11 @@ func _piece(path: String, finish: Material=null) -> void:
 	additions.append(ink)
 
 func _process_modification() -> void:
-	var wrist := desired_wrist(turn)
+	var wrist := desired_wrist(turn,recoil)
 	IK.solve(rig,arm,wrist.origin,across,wrist.basis,across*.62-Vector3.UP*.77,1.)
 	for finger in fingers:
-		rig.set_bone_pose_rotation(finger.bone,finger.base*finger.bend)
+		var angle: float = finger.bend + finger.guard*smoothstep(0.,.76,recoil)
+		rig.set_bone_pose_rotation(finger.bone,finger.base*Quaternion(finger.axis,angle))
 
 func cover() -> void:
 	active=false

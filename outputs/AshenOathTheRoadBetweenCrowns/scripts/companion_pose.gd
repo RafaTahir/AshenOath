@@ -75,7 +75,7 @@ func _look_angles(body: Node3D, offset: Vector3, yaw_limit := 0.58, rear_side :=
 	return Vector2(clampf(yaw, -yaw_limit, yaw_limit), clampf(atan2(offset.y, flat.length()), -0.39, 0.35))
 
 func pose(action: String, seconds: float) -> void:
-	look_body = null
+	clear()
 	kind = action
 	elapsed = 0.0
 	duration = maxf(seconds, 0.1)
@@ -88,6 +88,9 @@ func settle_for_rest(body: Node3D, seconds: float) -> void:
 		if fitted.fit(get_skeleton(), body.visual): ground_rest = fitted
 	var preferences: Node = body.game.input_router.settings_manager
 	quiet_rest = is_instance_valid(preferences) and bool(preferences.settings.get("reduced_motion", false))
+	if ground_rest != null and is_instance_valid(body.visual):
+		resting_eyes = body.visual.find_child("BrackensJawHollow",true,false)
+		if is_instance_valid(resting_eyes): resting_eyes.use_sleeping_lids(true)
 
 func welcome_hand(body: Node3D, seconds: float) -> void:
 	pose("pet", seconds)
@@ -99,6 +102,7 @@ func welcome_hand(body: Node3D, seconds: float) -> void:
 func clear() -> void:
 	if is_instance_valid(resting_eyes):
 		resting_eyes.set_lid_settle(0.0)
+		if kind == "rest": resting_eyes.use_sleeping_lids(false)
 	resting_eyes = null
 	kind = ""
 	look_body = null
@@ -111,7 +115,12 @@ func _process_modification() -> void:
 		if not look_body.care_started or look_body.care_kind != "rest" or not look_body.is_visible_in_tree():
 			clear()
 			return
-		ground_rest.perform(float(look_body.care_elapsed) / duration, quiet_rest)
+		var progress := clampf(float(look_body.care_elapsed)/duration,0.,1.)
+		ground_rest.perform(progress, quiet_rest)
+		if is_instance_valid(resting_eyes):
+			# His chin settles first. Both eyes open before his legs untuck.
+			var closed := smoothstep(.32,.54,progress)*(1.-smoothstep(.70,.82,progress))
+			resting_eyes.set_lid_settle(1. if quiet_rest else closed)
 		return
 	elapsed += get_process_delta_time()
 	var blend := minf(clampf(elapsed / 0.3, 0.0, 1.0), clampf((duration - elapsed) / 0.35, 0.0, 1.0))

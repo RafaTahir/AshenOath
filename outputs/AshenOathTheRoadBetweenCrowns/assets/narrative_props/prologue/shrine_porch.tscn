@@ -1,14 +1,20 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/oren_at_the_porch.res" id="1"]
 [ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/sella_at_the_porch.res" id="2"]
 [ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/shrine_porch_setting.res" id="3"]
 [ext_resource type="PackedScene" path="res://assets/narrative_props/crow/OrenPaintedCrow.tscn" id="4"]
 
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/oren_seeks_the_bell_rope.res" id="5"]
+
 [node name="AtTheShrinePorch" type="Node3D"]
 
 [node name="Oren" type="MeshInstance3D" parent="."]
 mesh = ExtResource("1")
+
+[node name="PorchGaze" type="MeshInstance3D" parent="Oren"]
+visible = false
+mesh = ExtResource("5")
 
 [node name="Sella" type="MeshInstance3D" parent="."]
 mesh = ExtResource("2")

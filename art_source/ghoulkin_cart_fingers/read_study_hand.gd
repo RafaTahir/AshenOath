@@ -8,6 +8,7 @@ func _initialize() -> void:
 	var original := figure.find_child("M01_Connected_Anatomy_SkinnedAssembly", true, false) as MeshInstance3D
 	var iron := load(ART + "m01_wrist_iron.res") as ArrayMesh
 	var fingers := load(ART + "m01_extra_knuckles.res") as ArrayMesh
+	var broken := load(ART + "m01_split_ring_nail.res") as ArrayMesh
 	var cut := iron.get_aabb().end.x + .024
 	var skin_slot := int(fingers.get_meta("source_surface"))
 	var original_mesh := original.mesh as ArrayMesh
@@ -26,6 +27,20 @@ func _initialize() -> void:
 	for i in iron.get_surface_count():
 		var arrays := iron.surface_get_arrays(i)
 		parts["iron_%d" % i] = _surface(arrays, arrays[Mesh.ARRAY_INDEX], INF)
+	var horn := broken.surface_get_arrays(0)
+	parts.nail = _surface(horn, horn[Mesh.ARRAY_INDEX], INF)
+	# The small third drawing keeps the skin below the lifted nail in frame.
+	var skin := original_mesh.surface_get_arrays(skin_slot)
+	var skin_points: PackedVector3Array = skin[Mesh.ARRAY_VERTEX]
+	var fingertip := PackedInt32Array()
+	for i in range(0,retained.size(),3):
+		var a := skin_points[retained[i]]
+		var b := skin_points[retained[i+1]]
+		var c := skin_points[retained[i+2]]
+		var mid := (a+b+c)/3.
+		if mid.x < -.888 and mid.x > -.925 and mid.z > -.082 and mid.z < -.061:
+			fingertip.append_array(retained.slice(i,i+3))
+	parts.fingertip = _surface(skin, fingertip, INF)
 	var base := fingers.surface_get_arrays(0)
 	parts.rest = _surface(base, base[Mesh.ARRAY_INDEX], INF)
 	var shapes := fingers.surface_get_blend_shape_arrays(0)

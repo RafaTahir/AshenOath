@@ -38,6 +38,7 @@ static func frame(setting: Node3D) -> void:
 static func greet(setting: Node3D, screen: SubViewport, reduced: bool) -> void:
 	var mother := setting.get_node("Sella") as MeshInstance3D
 	var boy := setting.get_node("Oren") as MeshInstance3D
+	var gaze := _fit_gaze(boy)
 	var face := boy.mesh as ArrayMesh
 	var grease_index := face.surface_find_by_name("ChinGrease")
 	var grease: StandardMaterial3D
@@ -49,6 +50,16 @@ static func greet(setting: Node3D, screen: SubViewport, reduced: bool) -> void:
 			grease.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 			boy.set_surface_override_material(grease_index,grease)
 	var show_wipe := func(t: float) -> void:
+		if gaze != null:
+			# His already-raised face stays in place for the thumb on his chin.
+			# Follow the high empty porch, address the keeper, then catch his
+			# mother's reaching hand in his near field of view.
+			var bell := 1.0-smoothstep(.13,.24,t)
+			var hand := smoothstep(.39,.50,t) * (1.0-smoothstep(.83,.96,t))
+			var lower_lids := 0.0 if reduced else smoothstep(.51,.55,t)*(1.0-smoothstep(.565,.63,t))
+			gaze.set_blend_shape_value(0,bell)
+			gaze.set_blend_shape_value(1,hand)
+			gaze.set_blend_shape_value(2,lower_lids)
 		var reach := smoothstep(.08,.45,t)
 		var wipe := smoothstep(.52,.73,t)
 		var back := smoothstep(.84,1.,t)
@@ -64,3 +75,30 @@ static func greet(setting: Node3D, screen: SubViewport, reduced: bool) -> void:
 		return
 	var motion := setting.create_tween()
 	motion.tween_method(show_wipe,0.,1.,2.5)
+
+
+static func _fit_gaze(boy: MeshInstance3D) -> MeshInstance3D:
+	var moving := boy.get_node_or_null("PorchGaze") as MeshInstance3D
+	var figure := boy.mesh as ArrayMesh
+	if moving == null or moving.mesh == null or figure == null:
+		return null
+	if moving.visible:
+		return moving
+	var slots := PackedInt32Array()
+	for name_key: StringName in [&"WarmEyes", &"Brows", &"OrenSkin"]:
+		var index := figure.surface_find_by_name(name_key)
+		if index < 0 or boy.get_active_material(index) == null:
+			return null
+		slots.append(index)
+	# The small fitted lids use Oren's own facial UVs. The existing skin,
+	# including his cheek and the point Sella touches, stays on the figure.
+	for i in slots.size():
+		moving.set_surface_override_material(i,boy.get_active_material(slots[i]))
+	var hidden := StandardMaterial3D.new()
+	hidden.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	hidden.albedo_color = Color(0,0,0,0)
+	hidden.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	boy.set_surface_override_material(slots[0],hidden)
+	boy.set_surface_override_material(slots[1],hidden)
+	moving.visible = true
+	return moving

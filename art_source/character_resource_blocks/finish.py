@@ -15,11 +15,14 @@ import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[2]
-ART = ROOT/"outputs/AshenOathTheRoadBetweenCrowns/assets/narrative_props/greyfen"
-FIGURES = ("elna_tends_harls_herbs", "tor_sets_out_evins_plant", "tor_at_the_yew",
+ART = ROOT/"outputs/AshenOathTheRoadBetweenCrowns/assets/narrative_props"
+GREYFEN = ("elna_tends_harls_herbs", "tor_sets_out_evins_plant", "tor_at_the_yew",
            "passenger_with_his_pot", "the_two_chair_bearers", "gate_carter",
            "bera_at_nessas", "bera_after_supper", "siv_water_pails", "bench_hen_children",
            "shrine_wrist_girl", "greyfen_square_hen", "siv_through_the_gate", "harl_warms_elnas_shoes")
+PROLOGUE = ("oren_under_the_wagon", "bram_breakfast_figure", "oren_waves_from_the_wagon",
+            "sella_gate_figure", "sella_at_the_porch", "oren_at_the_porch", "sella_asks_anwen",
+            "sella_on_the_tailboard", "oren_under_anwens_shawl", "sella_holds_oren", "hands_at_the_shawl")
 MAGIC = b"RSCC"
 ZSTD = 2
 BLOCK_BYTES = 65536
@@ -108,7 +111,8 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("paths", nargs="*", type=Path)
     args = cli.parse_args()
-    paths = args.paths or [ART/(name+".res") for name in FIGURES]
+    paths = args.paths or [ART/region/(name+".res") for region, names in
+                           (("greyfen", GREYFEN), ("prologue", PROLOGUE)) for name in names]
     frames = Frames()
     saved = sum(finish(path,frames) for path in paths)
     print(f"Character resource envelope savings: {saved:,} bytes")

@@ -17,6 +17,8 @@ var blink_remaining := 0.0
 var next_blink := 2.4
 var focus_target: Node3D
 var attention_mode := "auto"
+const LaneGlance = preload("res://scripts/views/rook_watches_the_lane.gd")
+var lane_glance: LaneGlance
 var focus_point := Vector3.ZERO
 var attention_generation := 0
 var look_offset := 0.0
@@ -80,6 +82,7 @@ func _reset_transient_face_state() -> void:
 	# A cached face survives journey restore. Clear delivery from the previous
 	# session without writing bones or replacing the authored expression recipe.
 	conversation_active = false
+	lane_glance = null
 	focus_target = null
 	attention_mode = "auto"
 	focus_point = Vector3.ZERO
@@ -126,6 +129,8 @@ func _on_root_visibility_changed() -> void:
 
 func set_conversation_active(value: bool) -> void:
 	conversation_active = value
+	if value and lane_glance != null:
+		lane_glance.cargo = null
 	screen_refresh_remaining = 0.0
 	_refresh_screen_budget(0.0)
 
@@ -301,12 +306,14 @@ func _on_update_timer_timeout() -> void:
 			var player_node := get_tree().get_first_node_in_group("player") as Node3D
 			focus_target = player_node
 	var wanted_look := 0.0
+	var carried_point := lane_glance.point() if lane_glance != null else Vector3.INF
+	var following_cargo := carried_point.is_finite()
 	if head_modifier != null:
 		head_modifier.look_pitch = 0.0
 		head_modifier.attention_pitch = 0.0
-	if attention_mode == "point" or attention_mode in ["auto", "actor"] and is_instance_valid(focus_target):
-		var target_point := focus_point
-		if attention_mode != "point":
+	if following_cargo or attention_mode == "point" or attention_mode in ["auto", "actor"] and is_instance_valid(focus_target):
+		var target_point := carried_point if following_cargo else focus_point
+		if not following_cargo and attention_mode != "point":
 			target_point = focus_target.global_position + Vector3.UP * float(focus_target.get_meta("cast_eye_height", 1.55))
 		var own_height := float(character_root.get_meta("cast_eye_height", 1.55))
 		var to_target := target_point - character_root.global_position - Vector3.UP * own_height
@@ -319,16 +326,16 @@ func _on_update_timer_timeout() -> void:
 					var pitch := -atan2(to_target.y, maxf(Vector2(to_target.x, to_target.z).length(), 0.1))
 					# Explicit work/listener focus shares the angle between neck and
 					# eyes. Auto attention preserves its existing eye-only pitch.
-					var head_pitch := clampf(pitch * 0.65, -0.20, 0.28) if attention_mode in ["point", "actor"] else 0.0
+					var head_pitch := clampf(pitch * 0.65, -0.20, 0.28) if following_cargo or attention_mode in ["point", "actor"] else 0.0
 					head_modifier.attention_pitch = head_pitch
 					head_modifier.look_pitch = clampf(pitch - head_pitch, -0.15, 0.15)
 	# Brief, staggered breaks in eye contact rather than a permanent player stare.
 	var attention_phase := fmod(attention_elapsed + float(absi(role_id.hash()) % 37) * 0.1, 6.8)
-	if attention_mode == "auto" and not conversation_active and role_id not in NATIVE_MONSTER_ROLES and attention_phase > 5.6:
+	if not following_cargo and attention_mode == "auto" and not conversation_active and role_id not in NATIVE_MONSTER_ROLES and attention_phase > 5.6:
 		wanted_look = 0.16 * sin((attention_phase - 5.6) / 1.2 * PI)
 	# One head owner supplies gentle idle scanning as well as directed gaze.
 	# Conversation, greeting nods and explicit focus retain their authored view.
-	if attention_mode == "auto" and not conversation_active and role_id not in NATIVE_MONSTER_ROLES and (head_modifier == null or head_modifier.gesture_time <= 0.0):
+	if not following_cargo and attention_mode == "auto" and not conversation_active and role_id not in NATIVE_MONSTER_ROLES and (head_modifier == null or head_modifier.gesture_time <= 0.0):
 		var motion_ref: WeakRef = head_modifier.get_parent().get_meta("character_motion_owner") if head_modifier != null and head_modifier.get_parent().has_meta("character_motion_owner") else null
 		var motion: Node = motion_ref.get_ref() if motion_ref != null else null
 		if is_instance_valid(motion) and not motion.has_active_action() and not motion.story_dialogue_active and motion.presentation_state in ["", "life:idle", "life:rest", "life:watch", "life:lookout"] and float(motion.current_speed_mps) < 0.08:

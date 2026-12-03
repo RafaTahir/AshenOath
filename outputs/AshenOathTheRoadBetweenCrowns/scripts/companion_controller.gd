@@ -60,6 +60,9 @@ var route_target := Vector3.INF
 var scent_targets: Array[WeakRef] = []
 var scent_target: WeakRef
 var scent_repeat := preload("res://scripts/core/companion_scent_repeat.gd").new()
+const ScentBreath = preload("res://scripts/views/bracken_draws_a_scent.gd")
+const SCENT_SECONDS := 2.8
+var scent_breath: ScentBreath
 var scent_scan := 0.0
 var scent_cooldown := 0.0
 var scent_remaining := 0.0
@@ -681,6 +684,9 @@ func _scent_reaction(delta: float) -> bool:
 			_cancel_scent()
 			return false
 		scent_remaining -= delta
+		if is_instance_valid(scent_breath):
+			var settings: Node = game.input_router.settings_manager
+			scent_breath.breathe(SCENT_SECONDS-scent_remaining,settings != null and bool(settings.settings.get("reduced_motion",false)))
 		var direction := area.global_position - global_position
 		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), minf(delta * 5.0, 1.0))
 		if scent_remaining <= 0.0:
@@ -725,7 +731,9 @@ func _scent_line_clear(start: Vector3, finish: Vector3) -> bool:
 
 func _indicate_scent(area: Node3D) -> void:
 	scent_target = weakref(area)
-	scent_remaining = 2.8
+	scent_remaining = SCENT_SECONDS
+	if not is_instance_valid(scent_breath): scent_breath = ScentBreath.fit(visual) as ScentBreath
+	if is_instance_valid(scent_breath): scent_breath.begin()
 	velocity.x = 0.0
 	velocity.z = 0.0
 	if care_pose != null:
@@ -733,6 +741,7 @@ func _indicate_scent(area: Node3D) -> void:
 	game.hud.toast("Bracken stops beside the marks and looks back. They are close enough to inspect." if bool(area.get_meta("saga_scent", false)) else str(SCENT_TRAILS[zone_id][str(area.interaction_id)]), 4.0)
 
 func _cancel_scent() -> void:
+	if is_instance_valid(scent_breath) and scent_breath.visible: scent_breath.hide()
 	if scent_remaining > 0.0 and care_pose != null:
 		care_pose.clear()
 	scent_remaining = 0.0

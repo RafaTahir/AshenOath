@@ -1,0 +1,28 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/anwens_contract_bags.res" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/anwens_contract_silver.res" id="2"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/anwen_counts_the_silver_hand.res" id="3"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/shrine_still_life.res" id="4"]
+
+[node name="AnwensFourSilver" type="Node3D"]
+metadata/hand_palette = ExtResource("4")
+
+[node name="Bags" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1")
+
+[node name="Hand" type="MeshInstance3D" parent="."]
+mesh = ExtResource("3")
+
+[node name="SilverOne" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2")
+[node name="SilverTwo" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2")
+[node name="SilverThree" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2")
+[node name="SilverFour" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2")
+
+[node name="Count" type="Marker3D" parent="."]
+position = Vector3(0,0.027,0.007)
+[node name="Eye" type="Marker3D" parent="."]

@@ -44,6 +44,10 @@ func _update_reaction(entry: Dictionary, delta: float) -> void:
 			var cast: Variant = _life.CastProfile.presence_profile(str(entry.id))
 			face.set_expression(_life.CastProfile.expression_for(cast, _life.host.story_state))
 			face.set_focus_target(_life.player if entry.node.global_position.distance_squared_to(_life.player.global_position) < 16.0 else null)
+			if entry.id == "rook" and _life.host.current_zone_id == "greyfen":
+				if face.lane_glance == null:
+					face.lane_glance = preload("res://scripts/views/rook_watches_the_lane.gd").new()
+				face.lane_glance.notice(_life, entry)
 	_life._try_social_exchange(entry)
 
 func _reaction_priority(kind: String) -> int:

@@ -3,6 +3,7 @@ extends MeshInstance3D
 ## This detail is fitted only to Bracken's prepared companion instance. Each
 ## contact follows the same three skin vertices, not a point on a rigid head.
 const ART := "res://assets/companions/bracken_jaw_hollow.res"
+const SLEEP_LIDS := "res://assets/companions/brackens_sleeping_lids.res"
 const NAME := &"BrackensJawHollow"
 const TOUCH := &"BareChinContact"
 const RUB_END := &"BareChinStrokeEnd"
@@ -13,6 +14,7 @@ var _samples: Array[Dictionary]=[]
 var _pins: Array[Marker3D]=[]
 var _tracking := false
 var _lids: MeshInstance3D
+var _touch_lids: ArrayMesh
 var _settle := 0.0
 
 static func attach(visual: Node3D) -> void:
@@ -58,6 +60,7 @@ static func attach(visual: Node3D) -> void:
 			detail._lids=MeshInstance3D.new()
 			detail._lids.name=&"RestingUpperLids"
 			detail._lids.mesh=folded
+			detail._touch_lids=folded
 			detail._lids.skin=body.skin
 			detail._lids.layers=body.layers
 			detail._lids.lod_bias=body.lod_bias
@@ -113,6 +116,18 @@ static func _pin(companion: Node3D,index: int) -> Marker3D:
 	detail._watch()
 	detail._follow()
 	return detail._pins[index] as Marker3D
+
+func use_sleeping_lids(sleeping: bool) -> void:
+	if not is_instance_valid(_lids): return
+	var shape := _touch_lids
+	if sleeping:
+		if not ResourceLoader.exists(SLEEP_LIDS,"ArrayMesh"): return
+		shape = load(SLEEP_LIDS) as ArrayMesh
+		if shape == null or shape.get_blend_shape_count() != 4: return
+	if _lids.mesh != shape:
+		set_lid_settle(0.)
+		_lids.mesh = shape
+		_lids.set_surface_override_material(0,_body.get_active_material(0))
 
 func set_lid_settle(amount: float) -> void:
 	if not is_instance_valid(_lids): return

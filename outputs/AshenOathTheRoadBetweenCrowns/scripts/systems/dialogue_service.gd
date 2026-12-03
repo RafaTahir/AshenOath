@@ -3,6 +3,10 @@ extends "res://scripts/systems/game_bindings.gd"
 signal dialogue_action_completed(action: Dictionary)
 
 func _handle_dialogue_action(action: Dictionary) -> void:
+	const FourSilver = preload("res://scripts/views/novel/anwen_counts_the_silver.gd")
+	if action.get("type") == FourSilver.ACTION:
+		FourSilver.choose(_host, action)
+		return
 	const RoadLoaf = preload("res://scripts/views/novel/rook_offers_the_loaf.gd")
 	if action.get("type", "") in [RoadLoaf.ASK, RoadLoaf.TAKE]:
 		RoadLoaf.choose(_host, action)
@@ -427,6 +431,8 @@ func _on_dialogue_page_changed(_speaker: String, _speaker_id: String, _page_inde
 			story_save_pending = true
 	if page.get("topic_id") == "anwen_orens_other_name":
 		preload("res://scripts/views/novel/anwen_remembers_trouble.gd").on_page(_host, dialogue_runtime_coordinator.get_focus_actor(), page)
+	if page.has("north_road_provisions"):
+		preload("res://scripts/views/novel/rook_hands_over_the_coil.gd").show_page(_host, dialogue_runtime_coordinator.get_focus_actor(), page)
 	if page.get("topic_id") == "rook_orens_wagon_sign":
 		preload("res://scripts/views/novel/rook_remembers_orens_wagon_sign.gd").show_page(_host, dialogue_runtime_coordinator.get_focus_actor(), page)
 	if _speaker_id == "mira" and str(page.get("text_id","")).begins_with("visit:two_root_beds:1:line:"):
@@ -456,6 +462,7 @@ func _on_dialogue_topic_requested(context_id: String, topic_id: String, revision
 		preload("res://scripts/views/novel/rook_at_the_cart.gd").bind_pages(topic, _host)
 	elif topic_id == "rook_carters_sign":
 		preload("res://scripts/views/novel/rook_carters_sign.gd").bind_pages(topic, _host)
+		preload("res://scripts/views/novel/rook_hands_over_the_coil.gd").bind_topic(_host, dialogue_runtime_coordinator.get_focus_actor(), topic)
 	elif topic_id == "rook_brams_ledger":
 		preload("res://scripts/views/novel/rook_reaches_for_brams_ledger.gd").bind_pages(topic, _host)
 		preload("res://scripts/views/novel/brams_purse_at_the_shrine.gd").bind_pages(topic, _host)

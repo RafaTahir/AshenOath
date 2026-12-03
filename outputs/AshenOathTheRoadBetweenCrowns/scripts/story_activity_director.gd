@@ -124,6 +124,8 @@ static func personal_scenes(game, actor_id: String) -> Array[Dictionary]:
 	return scenes
 
 static func add_personal_invitation(game, area: Node3D, content: Dictionary) -> void:
+	if area.get("interaction_id") == "sister_anwen":
+		preload("res://scripts/views/novel/anwen_counts_the_silver.gd").invite(game, area, content)
 	var novel: Node = preload("res://scripts/views/novel/novel_scenes.gd").current(game)
 	if novel != null: novel.invitations(area,content)
 	elif area.get("interaction_id") == "sister_anwen":

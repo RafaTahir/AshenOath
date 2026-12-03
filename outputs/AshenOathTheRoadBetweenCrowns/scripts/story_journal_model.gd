@@ -762,6 +762,7 @@ static func creature_entries(campaign: Dictionary, quests, state) -> Array[Dicti
 		elif field_plate == "ditch_hand":
 			body = "The first Ghoulkin at the ditch wore a rusted band on its right wrist. I counted five fingers. The forefinger and the middle finger each bent once more than mine."
 			body += " Below its ribs I could see the worn end of an animal bone. It sat crosswise under the shroud."
+			body += " The ring fingernail on that hand had split. One side still stood up from the pad."
 		elif field_plate == "fallen_fork":
 			body = "Silt darkened the ground beneath the weed. The weed held together all the way to the fork, where one end had torn shorter than the other."
 		if not observed and _has_evidence(state, "saga_approach:" + id):

@@ -2,6 +2,7 @@ extends SceneTree
 
 const BODY := "res://assets_external/characters_prepared/companions/bracken.scn"
 const DEST := "res://assets/companions/bracken_parcel_blink.res"
+const SLEEP := "res://assets/companions/brackens_sleeping_lids.res"
 
 func _initialize() -> void:
 	var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OS.get_cmdline_user_args()[0]))
@@ -23,7 +24,13 @@ func _initialize() -> void:
 	blink.set_meta("head_bind",bind)
 	blink.set_meta("pupil",_vec3s(doc.eye.point)[0])
 	blink.set_meta("pupil_normal",_vec3s(doc.eye.normal)[0])
-	var error := ResourceSaver.save(blink,DEST,ResourceSaver.FLAG_COMPRESS)
+	var output := DEST
+	if "sleep" in OS.get_cmdline_user_args():
+		output = SLEEP
+		blink.resource_name = "Bracken shuts both eyes at camp"
+		blink.surface_set_name(0,"Both upper lids over their own sockets")
+	var error := ResourceSaver.save(blink,output,ResourceSaver.FLAG_COMPRESS)
+	if error == OK: print("Cooked ",output," ",FileAccess.get_file_as_bytes(output).size()," bytes")
 	model.free()
 	quit(0 if error==OK else 1)
 

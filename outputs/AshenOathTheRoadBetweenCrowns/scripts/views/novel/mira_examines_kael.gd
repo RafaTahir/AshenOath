@@ -45,6 +45,7 @@ func bind_site(game: Node, area: Node3D, shot: Dictionary) -> bool:
 	shot.axis=hand.lens
 	shot.caption="Mira turns his wrist toward the lamp. Pale, uneven scars cross the heel of his hand."
 	if fresh: shot.caption="Mira turns his wrist toward the lamp. The old, pale scars run above the fresh Oathfire burn."
+	if fresh and not reduced: shot.caption="Kael draws his hand back, then lets Mira turn it. In the lamplight, pale scars run above the fresh burn."
 	return true
 
 func dress(stage: Node3D) -> void:
@@ -67,13 +68,19 @@ func dress(stage: Node3D) -> void:
 	hand.turn=1. if reduced else 0.
 	hand.name="KaelAtTheLamp"
 	hand.uncover(stage,fresh)
-	_position_mira(stage,feet,across)
+	var supported := _position_mira(stage,feet,across)
 	if not reduced:
 		var settle := stage.create_tween()
 		settle.tween_interval(.35)
+		if fresh and supported:
+			# Mira leaves her palm open. He draws his fingers in first,
+			# then rests the wrist back on her hand of his own accord.
+			settle.tween_property(hand,"recoil",1.,.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			settle.tween_interval(.30)
+			settle.tween_property(hand,"recoil",0.,.56).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		settle.tween_property(hand,"turn",1.,1.05).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
-func _position_mira(stage: Node3D, feet: Vector3, across: Vector3) -> void:
+func _position_mira(stage: Node3D, feet: Vector3, across: Vector3) -> bool:
 	var place := Mark.new()
 	place.identity="mira"
 	place.role="mira_herbalist"
@@ -82,7 +89,7 @@ func _position_mira(stage: Node3D, feet: Vector3, across: Vector3) -> void:
 	place.global_position=feet-hand.lens*.39-across*.10
 	place.look_at(feet,Vector3.UP)
 	examined_by=FieldCast.new()
-	if not examined_by.take(host,stage,place,"mira","mira_herbalist"): return
+	if not examined_by.take(host,stage,place,"mira","mira_herbalist"): return false
 	stage.tree_exiting.connect(examined_by.release,CONNECT_ONE_SHOT)
 	var support := SupportingHand.new()
 	support.patient=hand
@@ -91,10 +98,11 @@ func _position_mira(stage: Node3D, feet: Vector3, across: Vector3) -> void:
 	support.left_shoulder=support.rig.find_bone("upperarm_l")
 	if support.arm.is_empty() or support.left_shoulder<0:
 		support.free()
-		return
+		return false
 	support.name="MirasHandUnderHisWrist"
 	support.rig.add_child(support)
 	stage.tree_exiting.connect(support.finish,CONNECT_ONE_SHOT)
+	return true
 
 class SupportingHand extends SkeletonModifier3D:
 	var patient: Palm
@@ -103,7 +111,7 @@ class SupportingHand extends SkeletonModifier3D:
 	var left_shoulder := -1
 	func _process_modification() -> void:
 		if not is_instance_valid(patient) or patient.is_queued_for_deletion(): return
-		var wrist := patient.desired_wrist(patient.turn)
+		var wrist := patient.desired_wrist(patient.turn,patient.recoil*.17)
 		var across := (IK.world(rig,arm.upper)-IK.world(rig,left_shoulder)).slide(Vector3.UP).normalized()
 		var under := (Vector3.UP-patient.lens*.18).normalized()
 		var fingers := (-across+patient.front*.22).slide(under).normalized()
@@ -113,7 +121,7 @@ class SupportingHand extends SkeletonModifier3D:
 		var contact := wrist.origin-patient.front*.026-under*.030
 		var goal := contact-oriented*(scale_at_hand*Vector3(arm.palm))
 		IK.solve(rig,arm,goal,across,oriented,across*.50-Vector3.UP*.85,1.)
-		IK.close_gripping_fingers(rig,arm,wrist.origin+patient.lens*.019,.34)
+		IK.close_gripping_fingers(rig,arm,wrist.origin+patient.lens*.019,lerpf(.34,.07,patient.recoil))
 	func finish() -> void:
 		active=false
 		queue_free()
