@@ -4024,6 +4024,48 @@
       "speaker": "Mira",
       "context": "conversation_topics.topics.mira_medicine_labels.variants.kept.lines.3"
     },
+    "conversation_topics.topics.nessa_oven_sleeve.lines.0.text": {
+      "source": "Did the oven catch your wrist?",
+      "text": "Did the oven catch your wrist?",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.nessa_oven_sleeve.lines.0"
+    },
+    "conversation_topics.topics.nessa_oven_sleeve.lines.1.text": {
+      "source": "Only the sleeve. I got the bread out.",
+      "text": "Only the sleeve. I got the bread out.",
+      "speaker": "Nessa",
+      "context": "conversation_topics.topics.nessa_oven_sleeve.lines.1"
+    },
+    "conversation_topics.topics.nessa_oven_sleeve.lines.2.text": {
+      "source": "The other one’s holding up.",
+      "text": "The other one’s holding up.",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.nessa_oven_sleeve.lines.2"
+    },
+    "conversation_topics.topics.nessa_oven_sleeve.lines.3.text": {
+      "source": "That’s my good blue thread. If this one goes again, you can hold the needle while I fetch the next tray.",
+      "text": "That’s my good blue thread. If this one goes again, you can hold the needle while I fetch the next tray.",
+      "speaker": "Nessa",
+      "context": "conversation_topics.topics.nessa_oven_sleeve.lines.3"
+    },
+    "conversation_topics.topics.nessa_oven_sleeve.name": {
+      "source": "Nessa",
+      "text": "Nessa",
+      "speaker": "",
+      "context": "conversation_topics.topics.nessa_oven_sleeve"
+    },
+    "conversation_topics.topics.nessa_oven_sleeve.summary": {
+      "source": "Ask Nessa about the scorched linen at her wrist.",
+      "text": "Ask Nessa about the scorched linen at her wrist.",
+      "speaker": "",
+      "context": "conversation_topics.topics.nessa_oven_sleeve"
+    },
+    "conversation_topics.topics.nessa_oven_sleeve.title": {
+      "source": "The singe on your sleeve",
+      "text": "The singe on your sleeve",
+      "speaker": "",
+      "context": "conversation_topics.topics.nessa_oven_sleeve"
+    },
     "conversation_topics.topics.rook_bram_axle.lines.0.text": {
       "source": "Bram charged you for only one axle.",
       "text": "Bram charged you for only one axle.",
