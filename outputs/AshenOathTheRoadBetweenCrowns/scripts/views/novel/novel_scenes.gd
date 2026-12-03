@@ -271,6 +271,7 @@ func refresh() -> void:
 		MiraWindowWash.project(self)
 		GateCart.project(self)
 		CabbageUnload.project_result(self)
+		preload("res://scripts/views/novel/rook_at_the_bakehouse.gd").project(self)
 	game.interaction_focus_dirty = true
 	preload("res://scripts/views/novel/grain_lane_queue.gd").project(self)
 	preload("res://scripts/views/novel/field_performances.gd").project(self)

@@ -161,6 +161,8 @@ func _on_windup(_enemy) -> void:
 	blocked_this_attack = false
 	if bool(actor.get_meta("story_prepared_reading_pending", false)):
 		actor.set_meta("story_prepared_reading_pending", false)
+		if actor.enemy_id == "bog_wretch" and int(actor.boss_phase) == 1:
+			preload("res://scripts/views/bog_wretch_reads_the_marsh.gd").first_reading(actor, host)
 		_cue(str(current_preparation.get("tell", "")))
 
 func _on_special_resolved(_enemy, move: String, _position: Vector3, _radius: float, dealt: float, parried: bool) -> void:

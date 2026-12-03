@@ -8,6 +8,7 @@ const Interactable = preload("res://scripts/interactable.gd")
 const Surface = preload("res://scripts/spatial_surface_contract.gd")
 const CompanionPose = preload("res://scripts/companion_pose.gd")
 const JawHollow = preload("res://scripts/views/bracken_jaw_hollow.gd")
+const SpringPlates = preload("res://scripts/views/brackens_spring_plates.gd")
 const QuietVisit = preload("res://scripts/views/bracken_at_eye_level.gd")
 const CLEARANCE := 0.55
 const SCENT_TRAILS := {
@@ -26,6 +27,7 @@ var clips: Dictionary = {}
 var zone_id := ""
 var command := "wait"
 var adopted := false
+var spring_coat := false
 var placement_pending := true
 var arrival_out_of_view := false
 var last_safe_position := RESCUE_POSITION
@@ -197,6 +199,8 @@ func _ready() -> void:
 	add_child(visual)
 	preload("res://scripts/bracken_warmstone_scales.gd").attach(visual)
 	JawHollow.attach(visual)
+	game.story_state.changed.connect(_sync_spring_coat)
+	_sync_spring_coat()
 	animation_player = visual.find_child("AnimationPlayer", true, false)
 	if animation_player == null:
 		push_error("Bracken's Hearthscale animation player is unavailable")
@@ -286,6 +290,14 @@ func _physics_process(delta: float) -> void:
 	recovery_cooldown = maxf(0.0, recovery_cooldown - delta)
 	if adopted and command == "follow" and not trial_direction.is_finite() and not sheltering and care_kind == "" and recovery_cooldown <= 0.0 and (stuck_time > 5.0 or global_position.y < -3.0):
 		_recover_out_of_view()
+
+func _sync_spring_coat() -> void:
+	if not is_instance_valid(visual): return
+	var state: Node = game.story_state
+	var grown: bool = state.get_flag("novel_season", "") == "spring" and state.get_flag("bracken_rescued", false) == true
+	if spring_coat == grown: return
+	spring_coat = grown
+	SpringPlates.set_spring(visual, grown)
 
 func refresh_presence() -> void:
 	if interaction == null or game == null:
@@ -555,6 +567,8 @@ func _care_velocity(delta: float) -> Vector3:
 		if care_pose != null:
 			if care_kind == "pet" and JawHollow.marker(self) != null:
 				care_pose.welcome_hand(self, care_duration)
+			elif care_kind == "rest":
+				care_pose.settle_for_rest(self, care_duration)
 			else:
 				care_pose.pose(care_kind, care_duration)
 		player.begin_companion_gesture(self, care_kind, care_duration)

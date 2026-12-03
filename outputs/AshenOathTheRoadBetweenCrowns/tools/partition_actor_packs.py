@@ -113,6 +113,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     # The companion and enemy share a pack, while only the companion binds this material.
     resources.setdefault("res://assets/companions/bracken_warmstone_scales.res", set()).add("actor_m13")
     resources.setdefault("res://assets/companions/bracken_jaw_hollow.res", set()).add("actor_m13")
+    resources.setdefault("res://assets/companions/brackens_spring_plates.res", set()).add("actor_m13")
     resources.setdefault("res://assets/characters/kael_field_quiver.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_hunter_hair.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_travel_cloak.res", set()).add("actor_p01")
@@ -134,6 +135,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c02", "res://assets/characters/rook_cart_coat.res"),
         ("actor_c02", "res://assets/characters/rook_boot_repairs.res"),
         ("actor_c02", "res://assets/characters/rook_travel_curls.res"),
+        ("actor_c02", "res://assets/characters/rook_bakehouse_flour.res"),
         ("actor_c03", "res://assets/characters/mira_stillroom_apron.res"),
         ("actor_c03", "res://assets/characters/mira_work_braid.res"),
         ("actor_c03", "res://assets/characters/mira_pot_mark.res"),
@@ -154,6 +156,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c07", "res://assets/characters/senn_shaving_nick.res"),
         ("actor_m01", "res://assets/characters/wychwood_hunters/m01_wrist_iron.res"),
         ("actor_m19", "res://assets/characters/wychwood_raider_freight_boards.res"),
+        ("actor_m03", "res://assets/characters/bog_wretch/bog_wretch_marsh_arm.res"),
         ("actor_c08", "res://assets/characters/edric_court_coat.res"),
         ("actor_c08", "res://assets/characters/edric/edrics_drinking_cup.res"),
         ("actor_c09", "res://assets/characters/vale_silver_coils.res"),
@@ -164,6 +167,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c10", "res://assets/characters/merrows_worn_key.res"),
         ("actor_c11", "res://assets/characters/nessa_flour_canvas.res"),
         ("actor_c11", "res://assets/characters/nessa_oven_cuffs.res"),
+        ("actor_c11", "res://assets/characters/nessas_baking_kerchief.res"),
         ("actor_c12", "res://assets/characters/nera_crossing_scarf.res"),
         ("actor_c12", "res://assets/characters/nera_blue_belt_strip.res"),
         ("actor_c12", "res://assets/characters/nera_drawn_back_hair.res"),

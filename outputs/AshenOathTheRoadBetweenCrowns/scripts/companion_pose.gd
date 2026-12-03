@@ -1,6 +1,9 @@
 extends SkeletonModifier3D
 
 ## Additive performance on the prepared Hearthscale rig, after native animation.
+const GroundRest := preload("res://scripts/views/bracken_settles_to_rest.gd")
+var ground_rest: GroundRest
+var quiet_rest := false
 var head := -1
 var neck := -1
 var tail := -1
@@ -77,6 +80,15 @@ func pose(action: String, seconds: float) -> void:
 	elapsed = 0.0
 	duration = maxf(seconds, 0.1)
 
+func settle_for_rest(body: Node3D, seconds: float) -> void:
+	pose("rest", seconds)
+	look_body = body
+	if ground_rest == null:
+		var fitted := GroundRest.new()
+		if fitted.fit(get_skeleton(), body.visual): ground_rest = fitted
+	var preferences: Node = body.game.input_router.settings_manager
+	quiet_rest = is_instance_valid(preferences) and bool(preferences.settings.get("reduced_motion", false))
+
 func welcome_hand(body: Node3D, seconds: float) -> void:
 	pose("pet", seconds)
 	look_body = body
@@ -94,6 +106,12 @@ func clear() -> void:
 func _process_modification() -> void:
 	var rig := get_skeleton()
 	if kind == "" or rig == null:
+		return
+	if kind == "rest" and ground_rest != null and is_instance_valid(look_body):
+		if not look_body.care_started or look_body.care_kind != "rest" or not look_body.is_visible_in_tree():
+			clear()
+			return
+		ground_rest.perform(float(look_body.care_elapsed) / duration, quiet_rest)
 		return
 	elapsed += get_process_delta_time()
 	var blend := minf(clampf(elapsed / 0.3, 0.0, 1.0), clampf((duration - elapsed) / 0.35, 0.0, 1.0))

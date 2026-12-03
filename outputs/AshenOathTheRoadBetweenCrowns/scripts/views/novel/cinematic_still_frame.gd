@@ -19,6 +19,10 @@ func _init(scene_id: String, beat: int, shots: Array) -> void:
 	if shots.size() == 1:
 		stage_index = 0
 		return
+	if scene_id in ["bog_memory_destroyed", "bog_memory_preserved", "bog_memory_returned"]:
+		# The fallen weed and the core's chosen fate share one still patch of ground.
+		_tableau(1, 0, 0.40, 1.14)
+		return
 	if scene_id.begins_with("spring_"):
 		# The actual public table, watch post, seed rows or mended chair.
 		_tableau(1, 0, 0.20, 2.12)

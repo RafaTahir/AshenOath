@@ -33,6 +33,7 @@ static func present(game: Node, site: Node3D, action: Dictionary) -> void:
 	var core := site.get_node_or_null("BogMemoryCore") as Core
 	if not is_instance_valid(core) or core.is_queued_for_deletion():
 		return
+	Core.project_shed_weed(game, game.zone_root.to_local(core.global_position))
 	var aftermath := new()
 	aftermath.name = "BogMemoryAftermath"
 	game.zone_root.add_child(aftermath)
@@ -63,7 +64,15 @@ func _frame(game: Node, subject: Node3D, fate: String) -> void:
 		"axis": subject.global_basis * Vector3(0.24, 0.0, 1.0), "distance": outcome.distance,
 		"caption": outcome.caption,
 	}
-	if Director.look_at_landmark(self, game, "bog_memory_" + fate, subject, shot, "The Bog Wretch's Memory"):
+	var shots := [shot]
+	var weed := game.zone_root.get_node_or_null("ShedMarshWeed") as MeshInstance3D
+	if is_instance_valid(weed) and weed.is_visible_in_tree() and weed.global_position.distance_squared_to(subject.global_position) < 0.40:
+		shots.push_front({
+			"subject":"node:ShedMarshWeed", "framing":"insert", "seconds":2.2,
+			"axis":shot.axis, "distance":0.42, "target_height":0.012, "elevation_degrees":38.0,
+			"caption":"The fork of weed from its wrist lies flat in the mud.",
+		})
+	if Director.play_landmark_sequence(self, game, "bog_memory_" + fate, 0, subject, shots, "The Bog Wretch's Memory"):
 		get_node("CinematicDirection").tree_exiting.connect(queue_free, CONNECT_ONE_SHOT)
 	else:
 		queue_free()

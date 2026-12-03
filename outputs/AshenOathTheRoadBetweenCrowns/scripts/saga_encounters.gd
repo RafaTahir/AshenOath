@@ -5,14 +5,16 @@ const SennCheckpoint = preload("res://scripts/models/senn_checkpoint.gd")
 const BOG_CENTER := Vector3(0, 0, -9.0)
 
 static func refresh(game, owner) -> void:
-	if str(game.current_zone_id) in ["wychwood", "deep_wood"]:
-		preload("res://scripts/views/bog_memory_core.gd").project_broken_roots(game)
 	if str(game.current_zone_id) == "wychwood" and game.quests.is_active("main_teeth_in_rain") and game.quests.is_objective_done("main_teeth_in_rain", "name_the_dead"):
 		if not game.quests.is_objective_done("main_teeth_in_rain", "fight_bog_wretch"):
 			if not game._has_living_enemy("bog_wretch"):
 				owner._point("saga_bog_challenge", "Enter the Bog Wretch's northern clearing", "bog", "record")
 		elif not game.quests.is_objective_done("main_teeth_in_rain", "bog_core_choice") and not game._has_interactable("bog_core_choice"):
 			game._make_named_interactable("bog_core_choice", "dialogue", "Choose the memory core's fate", BOG_CENTER, Color(0.35,0.58,0.52), Vector3.ONE * 0.4)
+	if str(game.current_zone_id) in ["wychwood", "deep_wood"]:
+		var core = preload("res://scripts/views/bog_memory_core.gd")
+		core.project_broken_roots(game)
+		core.project_shed_weed(game)
 	if str(game.current_zone_id) != "bandit_road":
 		return
 	var pending := SennCheckpoint.pending(game.story_state, game.quests)

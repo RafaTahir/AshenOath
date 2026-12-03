@@ -51,6 +51,8 @@ static func resolve(scene_id: String, beat_index: int, phase: String, state: Nod
 		return preload("res://scripts/views/novel/vale_shows_her_cuff.gd").passage(state, phase)
 	if scene_id == "open_road_ferry":
 		return _ferry(beat_index, phase, state)
+	if scene_id == "bakery_copy" and beat_index == 0 and phase == "before":
+		return preload("res://scripts/views/novel/rook_at_the_bakehouse.gd").passage()
 	var step: int = int(state.get_flag("novel_step_" + scene_id, 0))
 	if scene_id == "west_relief" and beat_index == 0 and phase == "before" and step == 0:
 		return preload("res://scripts/views/novel/west_post_ring.gd").passage()

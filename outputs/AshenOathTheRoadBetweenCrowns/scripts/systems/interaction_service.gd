@@ -70,6 +70,7 @@ func _handle_interaction(area) -> void:
 			for intake_action: Dictionary in intake.get("actions", []):
 				dialogue_data.get_or_add("actions", []).append(intake_action.duplicate(true))
 		if area.interaction_id == "bracken":
+			preload("res://scripts/views/bracken_in_spring_light.gd").bind_greeting(_host, area, dialogue_data)
 			for companion_action: Dictionary in dialogue_data.get("actions", []):
 				companion_action["companion_actor_instance"] = area.get_instance_id()
 		var report_chosen := false

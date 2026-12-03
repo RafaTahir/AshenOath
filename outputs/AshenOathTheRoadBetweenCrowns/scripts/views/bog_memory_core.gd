@@ -1,5 +1,6 @@
 extends Node3D
 
+const MarshArm = preload("res://scripts/views/bog_wretch_marsh_arm.gd")
 const Body = preload("res://scripts/views/bog_wretch_exposure.gd")
 const Props = preload("res://scripts/builders/novel/tabletop.gd")
 const Craft = preload("res://scripts/prop_craft_geometry.gd")
@@ -43,6 +44,61 @@ static func project_broken_roots(game: Node, fallback := Vector3.INF) -> Node3D:
 	ground.position = at
 	return ground._broken_roots()
 
+## A piece of the striking arm can still be seen beside the core after the
+## player chooses its fate. Loading this small mesh never mounts the boss.
+static func project_shed_weed(game: Node, fallback := Vector3.INF) -> void:
+	var root := game.zone_root as Node3D
+	var zone := str(game.current_zone_id)
+	if not is_instance_valid(root) or not root.is_inside_tree() or zone not in ["wychwood", "deep_wood"]: return
+	var old := root.get_node_or_null("ShedMarshWeed") as Node3D
+	var site: Variant = game.story_state.get_flag(SITE, {})
+	var at := Vector3.INF
+	var quarter := 0
+	if game.quests.is_objective_done("main_teeth_in_rain", "fight_bog_wretch"):
+		if site is Dictionary and not site.is_empty():
+			at = saved_position(game.story_state, zone, Vector3.INF)
+			if typeof(site.get("weed_quarter")) == TYPE_INT or typeof(site.get("weed_quarter")) == TYPE_FLOAT:
+				quarter = posmod(int(site.weed_quarter), 4)
+		elif fallback.is_finite():
+			at = fallback
+		else:
+			var core := root.find_child("bog_core_choice", true, false) as Node3D
+			if is_instance_valid(core) and core.is_inside_tree():
+				at = root.to_local(core.global_position)
+			elif is_instance_valid(old):
+				# A legacy choice can remove its only surviving position cue.
+				return
+	if is_instance_valid(old):
+		if at == old.get_meta("core_site", Vector3.INF) and quarter == old.get_meta("weed_quarter", 0): return
+		root.remove_child(old)
+		old.queue_free()
+	if not at.is_finite(): return
+	var world := root.get_world_3d()
+	if world == null: return
+	for offset: Vector3 in [Vector3(0.32, 0, 0.10), Vector3(-0.32, 0, 0.10), Vector3(0.10, 0, -0.32)]:
+		var center := root.to_global(at + offset.rotated(Vector3.UP, quarter * PI * 0.5))
+		var hit := Terrain.support_hit(world.direct_space_state, center + Vector3.UP * 0.24, center - Vector3.UP * 0.24, [], root)
+		if hit.is_empty() or not (hit.collider is StaticBody3D): continue
+		var normal: Vector3 = hit.normal
+		var point: Vector3 = hit.position
+		var side := normal.cross(Vector3.BACK).normalized()
+		var along := side.cross(normal).normalized()
+		# Both ends of the flattened fork need the same floor under them.
+		var supported := true
+		for end: float in [-0.09, 0.09]:
+			var tip := point + side * end
+			var contact := Terrain.support_hit(world.direct_space_state, tip + Vector3.UP * 0.05, tip - Vector3.UP * 0.05, [], root)
+			if contact.is_empty() or contact.collider != hit.collider or tip.distance_to(contact.position) > 0.02:
+				supported = false
+				break
+		if not supported: continue
+		var weed := MarshArm.leave_weed(root) as Node3D
+		if is_instance_valid(weed):
+			weed.set_meta("weed_quarter", quarter)
+			weed.set_meta("core_site", at)
+			weed.global_transform = Transform3D(Basis(side, normal, along), point + normal * 0.001)
+		return
+
 static func drop(game: Node, enemy: CharacterBody3D) -> void:
 	Body.show_core(enemy, true)
 	if not is_instance_valid(game.zone_root) or not game.zone_root.is_ancestor_of(enemy): return
@@ -59,12 +115,20 @@ static func drop(game: Node, enemy: CharacterBody3D) -> void:
 			pos.y = root.to_local(contact.get_position()).y
 			break
 	pos = game.river_safe_position(saved_position(game.story_state, zone, pos), 0.8)
-	game.story_state.set_flag(SITE, {"zone":zone, "at":[pos.x, pos.y, pos.z]})
+	var site := {"zone":zone, "at":[pos.x, pos.y, pos.z]}
+	var fork := MarshArm.marker(enemy.visual_root)
+	if is_instance_valid(fork):
+		var reach := root.to_local(fork.global_position) - root.to_local(enemy.global_position)
+		if reach.slide(Vector3.UP).length_squared() > 0.01:
+			site.weed_quarter = posmod(roundi(atan2(-reach.z, reach.x) / (PI * 0.5)), 4)
+	game.story_state.set_flag(SITE, site)
 	var existing := root.find_child("bog_core_choice", true, false) as Node3D
 	if existing != null:
 		existing.global_position = root.to_global(pos)
 	else:
 		game._make_named_interactable("bog_core_choice", "dialogue", "Examine the Wretch’s memory core", pos, Color(0.35,0.58,0.52), Vector3.ONE * 0.4)
+
+	project_shed_weed(game, pos)
 
 static func dress(area: Node3D, exposed: bool) -> void:
 	if area.has_node("BogMemoryCore"): return

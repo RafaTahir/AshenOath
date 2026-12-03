@@ -24,7 +24,11 @@ PROJECT = Path(__file__).resolve().parent.parent
 ROOT_NAMES = {"Web Browser", "Web QA Browser", "Runtime Pack Base"}
 SAGA_OPENING_RECORD = "assets_external/environment/props/CampaignRecord_register_mira_Authored.res"
 CHAPTER_ART = "assets/ui/story_chapters_atlas.png"
-STALKER_FIELD_SKETCH = "assets/characters/wychwood_hunters/stalker_field_sketch.png"
+# Both are reachable on a return visit without the original encounter pack.
+PERSISTENT_CHARACTER_ART = {
+    "assets/characters/wychwood_hunters/stalker_field_sketch.png",
+    "assets/characters/bog_wretch/shed_marsh_weed.res",
+}
 FORGE_HAMMER = "assets/characters/forge_hammer.tscn"
 HUNTING_ARROW = "assets/characters/kael_arrow.glb"
 SILHOUETTE_DIRECTORY = "assets/characters/silhouette/"
@@ -348,12 +352,12 @@ def compile_layout(defer_environment=False, require_prepared_forest=False):
     # Loading artwork belongs to the boot PCK, not a later campaign download.
     # Select the imported texture explicitly; keep just one mounted owner.
     for name in sections:
-        # The journal can be opened from a save in any zone.
-        includes[name].discard(STALKER_FIELD_SKETCH)
+        includes[name].difference_update(PERSISTENT_CHARACTER_ART)
+        character_files = {"res://" + path for path in PERSISTENT_CHARACTER_ART}
         if name in ROOT_NAMES:
-            files[name].add("res://" + STALKER_FIELD_SKETCH)
+            files[name].update(character_files)
         else:
-            files[name].discard("res://" + STALKER_FIELD_SKETCH)
+            files[name].difference_update(character_files)
         includes[name].discard(CHAPTER_ART)
         files[name].discard("res://" + CHAPTER_ART)
         if name in {"Web Browser", "Web QA Browser"}:
@@ -622,9 +626,9 @@ def compile_layout(defer_environment=False, require_prepared_forest=False):
         else:
             exclusions.discard("data/native_attack_profiles.json")
         if name in ROOT_NAMES:
-            exclusions.discard(STALKER_FIELD_SKETCH)
+            exclusions.difference_update(PERSISTENT_CHARACTER_ART)
         else:
-            exclusions.add(STALKER_FIELD_SKETCH)
+            exclusions.update(PERSISTENT_CHARACTER_ART)
         if name in {"Web Browser", "Web QA Browser"}:
             exclusions.discard(CHAPTER_ART)
         else:

@@ -88,6 +88,8 @@ func _try_build_mapped_body() -> bool:
 		preload("res://scripts/views/senn_cut_oath_ribbon.gd").attach(mapped)
 	elif _actor.enemy_id == "bandit" and native_design:
 		preload("res://scripts/views/roadbound_retainer.gd").dress(mapped)
+	elif _actor.enemy_id == "bog_wretch" and native_design and visual_source == "bog_wretch_creature":
+		preload("res://scripts/views/bog_wretch_marsh_arm.gd").attach(mapped)
 	elif _actor.enemy_id == "ashwing" and native_design:
 		_fit_ashwing_membranes(mapped)
 	if _actor._is_wychwood_pack():
