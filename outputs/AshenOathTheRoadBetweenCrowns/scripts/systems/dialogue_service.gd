@@ -396,6 +396,7 @@ func _stage_dialogue_moment(area) -> void:
 	if not (area is Node3D):
 		return
 	dialogue_runtime_coordinator.stage(area, player, camera_rig, Callable(_host, "validate_walkable_position"))
+	preload("res://scripts/views/novel/kael_pack_at_work.gd").by_anwen(_host,area)
 
 func _on_dialogue_page_changed(_speaker: String, _speaker_id: String, _page_index: int, _total_pages: int) -> void:
 	var page: Dictionary = hud.get_current_dialogue_page()

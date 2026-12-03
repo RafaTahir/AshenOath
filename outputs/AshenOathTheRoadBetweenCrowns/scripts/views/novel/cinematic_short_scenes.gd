@@ -65,6 +65,8 @@ static func resolve(scene_id: String, beat_index: int, phase: String, state: Nod
 		if state.get_flag("novel_levy_listed", false) != false or state.get_flag("novel_done_levy_inventory", false) != false: return {}
 		return preload("res://scripts/views/novel/levy_tally_insert.gd").passage()
 	if phase != "after" or step != beat_index + 1: return {}
+	if scene_id == "loaded_ground" and beat_index == 0:
+		return preload("res://scripts/views/novel/bracken_at_the_fork.gd").passage()
 	if scene_id == "pell_drawing" and beat_index == 0:
 		return preload("res://scripts/views/novel/pell_bracken_visit.gd").after_listen(state)
 	if scene_id == "coast_money" and beat_index == 0:
@@ -133,7 +135,7 @@ static func resolve(scene_id: String, beat_index: int, phase: String, state: Nod
 			var custody: String = str(state.get_flag("novel_bell_custody", ""))
 			if custody not in ["loan", "declined"]: return {}
 			var closing := "Elna lets the worn leather pass into Kael’s hand." if custody == "loan" else "Elna closes her hand around the leather again."
-			return {"shots":[_shot("node:BellMouth", "insert", 3.3, "Cloth lies against the hollow where the clapper hung."), _shot("actor:widow_elna", "reaction", 3.2, closing)]}
+			return Props.bell_passage(custody, _shot("node:BellMouth", "insert", 3.3, "Cloth lies against the hollow where the clapper hung."), _shot("actor:widow_elna", "reaction", 3.2, closing))
 		"bell_return/0":
 			if state.get_flag("novel_bell_custody", "") != "returned": return {}
 			var returned := _shot("node:ReturnedBellHanger", "insert", 3.2, "The worn leather takes the weight. Harl’s bell hangs quiet.")

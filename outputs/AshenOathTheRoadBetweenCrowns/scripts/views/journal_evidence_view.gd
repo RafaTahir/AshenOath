@@ -38,9 +38,14 @@ func _build_evidence_content(quests: Variant, state: Variant, zone_id: String, s
 		_add_evidence_return_controls()
 		var cart_clue := str(detail.get("cart_clue", ""))
 		if not cart_clue.is_empty():
+			var shawl_visible: bool = cart_clue=="black_feathers" and preload("res://scripts/views/novel/sellas_shawl_inspection.gd").available(quests)
 			var inspect := _preparation_button("Look closer", "evidence_cart_inspection", _preparation_actions)
 			inspect.pressed.connect(func() -> void:
-				load("res://scripts/views/novel/broken_cart_inspection.gd").replay(view, cart_clue, inspect))
+				load("res://scripts/views/novel/broken_cart_inspection.gd").replay(view, cart_clue, inspect, shawl_visible))
+			if shawl_visible:
+				var edge := _preparation_button("Look at Sella’s shawl","evidence_sella_shawl",_preparation_actions)
+				edge.pressed.connect(func() -> void:
+					load("res://scripts/views/novel/broken_cart_inspection.gd").replay(view,"sella_shawl",edge))
 		var detail_id := str(detail.get("id", ""))
 		var field_scene := ""
 		for block: Dictionary in detail.get("blocks", []):

@@ -1,0 +1,21 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/views/novel/orens_little_coat.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/oren_bench_coat_open.res" id="2"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/oren_bench_coat_folded.res" id="3"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/oren_bench_coat_button.res" id="4"]
+
+[node name="OrensLittleCoat" type="Node3D"]
+script = ExtResource("1")
+
+[node name="OpenCoat" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2")
+
+[node name="FoldedCoat" type="MeshInstance3D" parent="."]
+visible = false
+mesh = ExtResource("3")
+
+[node name="MendedCuff" type="Marker3D" parent="."]
+
+[node name="ReplacementButton" type="MeshInstance3D" parent="."]
+mesh = ExtResource("4")

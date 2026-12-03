@@ -5,6 +5,7 @@ signal frame_changed
 const CROW := "res://assets/narrative_props/crow/OrenShrineCrow.tscn"
 const WIRE := "res://assets/narrative_props/crow/TwoWireTurns.res"
 const BramRoad = preload("res://scripts/views/novel/bram_at_the_brake.gd")
+const Shawl = preload("res://scripts/views/novel/sellas_shawl_inspection.gd")
 const WOOD := Color("#372d23")
 const PAPER := Color("#aa9470")
 const IRON := Color("#605b50")
@@ -19,6 +20,7 @@ var _gesture: Node3D
 var _knife: Node3D
 var _move: Tween
 var _bram: BramRoad
+var _sella: Shawl
 
 
 func build(clue: String, still: bool) -> void:
@@ -57,9 +59,10 @@ func build(clue: String, still: bool) -> void:
 			_bram = BramRoad.mount(self,_camera)
 			if _bram != null: get_viewport().size_changed.connect(_bram.frame)
 		"black_feathers": _lay_feathers()
+		"sella_shawl": _sella=Shawl.mount(self,_camera)
 		"claw_marks": _lay_wire()
 		"tracks": _lay_tracks()
-	if _clue != "tracks":
+	if _clue not in ["tracks","sella_shawl"]:
 		_lay_cart_boards()
 
 
@@ -69,6 +72,11 @@ func compose(step: int) -> void:
 	var eye := Vector3(0.28, 0.94, 1.34)
 	var target := Vector3(0, 0.03, 0)
 	match _clue:
+		"sella_shawl":
+			if _sella!=null:
+				_sella.detail=step>0
+				_sella.frame()
+				return
 		"oren_token":
 			_gesture.visible = step < 2
 			_knife.hide()

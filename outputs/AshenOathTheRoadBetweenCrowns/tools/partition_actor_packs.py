@@ -110,6 +110,8 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     resources.setdefault("res://assets/characters/kael_field_quiver.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_hunter_hair.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_travel_cloak.res", set()).add("actor_p01")
+    for path in ("kael_travel_pack.res", "kael_travel_pack_ground.res"):
+        resources.setdefault("res://assets/characters/" + path, set()).add("actor_p01")
     for name in ("kael_hand_exam_body.res", "kael_uncovered_right_hand.res", "kael_oath_scars.res",
                  "kael_oath_heat_mark.res", "kael_right_glove.res"):
         resources.setdefault("res://assets/characters/" + name, set()).add("actor_p01")
@@ -127,6 +129,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c04", "res://assets/characters/tor_silver_beard.res"),
         ("actor_c05", "res://assets_external/characters_prepared/opening/elna_linen_band.res"),
         ("actor_c05", "res://assets/characters/elna_worked_hands.res"),
+        ("actor_c05", "res://assets/characters/elna_elbow_patch.res"),
         ("actor_c06", "res://assets/characters/toma_field_complexion.res"),
         ("actor_c06", "res://assets/characters/toma_pells_knit_cap.res"),
         ("actor_c06", "res://assets/characters/toma_field_forelock.res"),
@@ -140,6 +143,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c10", "res://assets/characters/merrow_flour_boots.res"),
         ("actor_c11", "res://assets/characters/nessa_flour_canvas.res"),
         ("actor_c12", "res://assets/characters/nera_crossing_scarf.res"),
+        ("actor_c12", "res://assets/characters/nera_blue_belt_strip.res"),
     ):
         resources.setdefault(path, set()).add(owner)
     for owner, wardrobe, motion in (

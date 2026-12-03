@@ -92,6 +92,8 @@ static func _stage_site(context: ZoneBuildContext, id: String, anchor: Node3D, t
 		return
 	# A pale scuff silhouettes dark feathers; the darker hollow catches the brass edge.
 	var feathers := id == "black_feathers"
+	if feathers:
+		preload("res://scripts/views/novel/sella_in_the_bracken.gd").install(context, anchor)
 	var hollow := MeshInstance3D.new()
 	hollow.name = "DisturbedRoadSurface"
 	var size := Vector3(0.95, 0.007, 0.66) if feathers else Vector3(0.56, 0.007, 0.39)

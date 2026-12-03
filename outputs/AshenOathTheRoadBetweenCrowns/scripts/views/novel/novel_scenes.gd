@@ -47,8 +47,10 @@ var station_work
 const CabbageUnload = preload("res://scripts/views/novel/gate_cabbage_unload.gd")
 var cabbage_unload: CabbageUnload
 const GateCart = preload("res://scripts/builders/novel/greyfen_gate_cart.gd")
+const RestingPack = preload("res://scripts/views/novel/kael_pack_at_work.gd")
 const PalmExamination = preload("res://scripts/views/novel/mira_examines_kael.gd")
 var gate_hub_work: GateCart
+var cart_pack: RestingPack
 const HelmSketchWork = preload("res://scripts/views/novel/helm_sketch_work.gd")
 const CoveredStepRehearsal = preload("res://scripts/views/novel/covered_step_rehearsal.gd")
 var pan_rehearsal: CoveredStepRehearsal
@@ -567,6 +569,8 @@ func _begin_work(key: String, index: int, area: Node3D, option: Dictionary) -> v
 	if work_script != null: station_work = work_script.begin(self, area)
 	if key == "gate_hub" and index == 0: cabbage_unload = CabbageUnload.begin(self, area)
 	if key == "gate_hub" and index == 1: gate_hub_work = GateCart.begin(self, area)
+	if key == "gate_hub" and (cabbage_unload != null or is_instance_valid(gate_hub_work)):
+		cart_pack = RestingPack.beside_cart(game)
 	if key == "under_the_bracket" and index == 0:
 		var settings = game.input_router.settings_manager
 		helm_sketch_work = HelmSketchWork.begin(area, settings != null and bool(settings.settings.get("reduced_motion", false)))
@@ -626,6 +630,8 @@ func cancel() -> void:
 		cabbage_unload = null
 	if is_instance_valid(gate_hub_work): gate_hub_work.cancel_work()
 	gate_hub_work = null
+	if is_instance_valid(cart_pack): cart_pack.release()
+	cart_pack = null
 	if pan_rehearsal != null:
 		pan_rehearsal.close()
 		pan_rehearsal = null
@@ -647,6 +653,8 @@ func _finish() -> void:
 	var option: Dictionary = request.option
 	var completed_unload := cabbage_unload
 	cabbage_unload = null
+	var resting_pack := cart_pack
+	cart_pack = null
 	cancel()
 	var state = game.story_state
 	var spring: bool = option.get("set",{}).get("novel_season") == "spring" and state.get_flag("novel_season","") != "spring"
@@ -670,6 +678,7 @@ func _finish() -> void:
 	game.quests.end_change()
 	state.end_change()
 	if not recorded:
+		if is_instance_valid(resting_pack): resting_pack.release()
 		if completed_unload != null: completed_unload.reset()
 		return
 	if completed_unload != null: completed_unload.leave_at_boot(self)

@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/deep_wood/kaels_open_travel_pack.res" id="1"]
+[ext_resource type="PackedScene" path="res://assets/narrative_props/deep_wood/nera_three_stones.scn" id="2"]
+
+[node name="ForkLoadPattern" type="MeshInstance3D"]
+mesh = ExtResource("1")
+
+[node name="ThreeStones" parent="." instance=ExtResource("2")]

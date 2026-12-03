@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 const Stage = preload("res://scripts/views/novel/broken_cart_stage.gd")
+const Shawl = preload("res://scripts/views/novel/sellas_shawl_inspection.gd")
 const Layout = preload("res://scripts/hud_layout_policy.gd")
 const Style = preload("res://scripts/hud_visual_style.gd")
 const RoadAccount = preload("res://scripts/core/novel/road_account.gd")
@@ -13,6 +14,10 @@ const SHOTS := {
 	"black_feathers": ["Red-thread feathers", [
 		["Part the feathers", "A feather shaft catches in the red cord."],
 		["", "A grey burial thread crosses the red knot. The two ties were made separately. [Feathers brush against cloth.]"],
+	]],
+	"sella_shawl": ["Sella in the bracken", [
+		["Follow the yellow edge", "Beyond the drag marks, Sella lies half hidden by bracken. The brown shawl covers her face."],
+		["", "One hand is still closed around the yellow edge of the shawl Anwen lent Oren."],
 	]],
 	"claw_marks": ["Blackened wire", [
 		["Tilt it to the light", "The wire is flattened where it bends."],
@@ -37,6 +42,7 @@ const CLASSIC_NOTES := {
 const CUES := {
 	"corpse": ["", "record_page"],
 	"black_feathers": ["", "cloth_wind"],
+	"sella_shawl": ["",""],
 	"claw_marks": ["", "light_hit"],
 	"tracks": ["", "river_current"],
 	"oren_token": ["", "cloth_wind", ""],
@@ -47,6 +53,7 @@ var _hud: CanvasLayer
 var _router: Node
 var _return_focus: Control
 var _clue: String
+var _beyond_feathers := false
 var _step := 0
 var _closed := false
 var _shade: ColorRect
@@ -97,7 +104,7 @@ static func present(game: Node, clue: String) -> bool:
 		return false
 	if game._story_has_active_combat() or not game.input_router.is_gameplay_context():
 		return false
-	var inspection := _mount(game.hud, clue)
+	var inspection := _mount(game.hud, clue, clue=="black_feathers" and Shawl.available(game.quests))
 	if inspection == null:
 		return false
 	inspection._game = game
@@ -109,13 +116,13 @@ static func present(game: Node, clue: String) -> bool:
 	return true
 
 
-static func replay(hud: CanvasLayer, clue: String, return_focus: Control) -> void:
-	var inspection := _mount(hud, clue)
+static func replay(hud: CanvasLayer, clue: String, return_focus: Control, beyond_feathers: bool = false) -> void:
+	var inspection := _mount(hud, clue, beyond_feathers)
 	if inspection != null:
 		inspection._return_focus = return_focus
 
 
-static func _mount(hud: CanvasLayer, clue: String) -> CanvasLayer:
+static func _mount(hud: CanvasLayer, clue: String, beyond_feathers: bool) -> CanvasLayer:
 	if not SHOTS.has(clue) or hud.get_node_or_null(NODE_NAME) != null:
 		return null
 	var inspection := new()
@@ -125,6 +132,7 @@ static func _mount(hud: CanvasLayer, clue: String) -> CanvasLayer:
 	inspection._hud = hud
 	inspection._router = hud.state.input_source
 	inspection._clue = clue
+	inspection._beyond_feathers = beyond_feathers
 	hud.add_child(inspection)
 	inspection._open()
 	return inspection
@@ -152,10 +160,7 @@ func _open() -> void:
 	_viewport.own_world_3d = true
 	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_shot_container.add_child(_viewport)
-	_stage = Stage.new()
-	_viewport.add_child(_stage)
-	_stage.frame_changed.connect(_redraw)
-	_stage.build(_clue, _setting("reduced_motion", false))
+	_build_stage()
 
 	_caption_panel = PanelContainer.new()
 	_layout.add_child(_caption_panel)
@@ -223,10 +228,24 @@ func _reflow() -> void:
 		button.custom_minimum_size.y = float(metrics.button_min_height)
 
 
+func _build_stage() -> void:
+	if is_instance_valid(_stage):
+		_viewport.remove_child(_stage)
+		_stage.queue_free()
+	_stage = Stage.new()
+	_viewport.add_child(_stage)
+	_stage.frame_changed.connect(_redraw)
+	_stage.build(_clue,_setting("reduced_motion",false))
+
 func _advance() -> void:
-	if not _closed and _advance_button.visible:
+	if _closed or not _advance_button.visible: return
+	if _clue=="black_feathers" and _step==1 and _beyond_feathers:
+		_clue="sella_shawl"
+		_step=0
+		_build_stage()
+	else:
 		_step += 1
-		_show_step()
+	_show_step()
 
 
 func _show_step() -> void:
@@ -235,6 +254,8 @@ func _show_step() -> void:
 	_title.text = "Painted crow" if _clue == "oren_token" and _step > 0 else shot[0]
 	_caption.text = beat[1]
 	_advance_button.text = beat[0]
+	if _clue=="black_feathers" and _step==1 and _beyond_feathers:
+		_advance_button.text="Look beyond the feathers"
 	_advance_button.visible = not _advance_button.text.is_empty()
 	_return_button.text = "Put it away" if is_instance_valid(_game) else "Back to the journal"
 	if _advance_button.visible:
@@ -260,7 +281,7 @@ func _process(_delta: float) -> void:
 		if _game.get_tree().paused or _game.zone_transition_pending or _game.current_zone_id != "wychwood":
 			_close()
 		elif _game._story_has_active_combat():
-			_game.hud.toast(RoadAccount.FIRST_READ[_clue], 5.5)
+			_game.hud.toast(SHOTS[_clue][1][_step][1] if _clue=="sella_shawl" else RoadAccount.FIRST_READ[_clue], 5.5)
 			_close()
 	if _display_revision != int(_hud.state._display_metrics.get("revision", 0)) or (_router != null and _input_device != _router.active_device):
 		_reflow()

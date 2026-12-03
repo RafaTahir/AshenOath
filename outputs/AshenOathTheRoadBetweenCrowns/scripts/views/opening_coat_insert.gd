@@ -3,7 +3,7 @@ extends RefCounted
 const Layout = preload("res://scripts/hud_layout_policy.gd")
 const LENS_DEGREES := 40.0
 
-static func bind_pages(content: Dictionary, game: Node, coat: Node3D, cuff: MeshInstance3D, button: MeshInstance3D) -> void:
+static func bind_pages(content: Dictionary, game: Node, coat: Node3D, cuff: Node3D, button: MeshInstance3D) -> void:
 	if not is_instance_valid(coat) or not is_instance_valid(cuff) or not is_instance_valid(button): return
 	var insert := _compose.bind(weakref(game), weakref(coat), weakref(cuff), weakref(button))
 	# A first meeting can prepend an introduction, so use the recorded line
@@ -15,12 +15,12 @@ static func bind_pages(content: Dictionary, game: Node, coat: Node3D, cuff: Mesh
 static func _compose(rig: Node, actor: Node3D, game_ref: WeakRef, coat_ref: WeakRef, cuff_ref: WeakRef, button_ref: WeakRef) -> Dictionary:
 	var game := game_ref.get_ref() as Node
 	var coat := coat_ref.get_ref() as Node3D
-	var cuff := cuff_ref.get_ref() as MeshInstance3D
+	var cuff := cuff_ref.get_ref() as Node3D
 	var button := button_ref.get_ref() as MeshInstance3D
 	if game == null or game.current_zone_id != "greyfen" or not is_instance_valid(game.zone_root) or not is_instance_valid(game.hud): return {}
 	if not is_instance_valid(coat) or not coat.is_visible_in_tree() or not game.zone_root.is_ancestor_of(coat): return {}
 	if not is_instance_valid(actor) or not actor.is_visible_in_tree() or not game.zone_root.is_ancestor_of(actor): return {}
-	if not _visible_mesh(cuff) or not _visible_mesh(button) or not coat.is_ancestor_of(cuff) or not coat.is_ancestor_of(button): return {}
+	if not is_instance_valid(cuff) or not cuff.is_visible_in_tree() or not _visible_mesh(button) or not coat.is_ancestor_of(cuff) or not coat.is_ancestor_of(button): return {}
 	if not _visible_mesh(coat.get_node_or_null("../CoatBench") as MeshInstance3D) or not _visible_mesh(coat.get_node_or_null("../ShelteredShelf") as MeshInstance3D): return {}
 	var policy: Dictionary = game.hud.state._layout_policy
 	if policy.is_empty(): return {}

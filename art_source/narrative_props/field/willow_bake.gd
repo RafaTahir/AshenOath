@@ -4,26 +4,29 @@ func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	var scratch := args[0]
 	var output := args[1]
-	var texture := PortableCompressedTexture2D.new()
-	var image := Image.load_from_file(scratch.path_join("palette.png"))
-	image.generate_mipmaps()
-	texture.set_keep_compressed_buffer(true)
-	texture.create_from_image(image, PortableCompressedTexture2D.COMPRESSION_MODE_LOSSY, false, 0.87)
-	texture.resource_scene_unique_id = "Texture_willowatlas"
-	var mat := StandardMaterial3D.new()
-	mat.resource_scene_unique_id = "StandardMaterial3D_willow"
-	mat.resource_name = "Alder, weathered wool and fen stone"
-	mat.albedo_texture = texture
-	mat.roughness = 0.9
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var target := output.path_join("willow_surface.res")
-	if ResourceSaver.save(mat,target,ResourceSaver.FLAG_COMPRESS) != OK:
-		quit(1)
-		return
-	ResourceSaver.set_uid(target, 0x1a34c5432af5200)
+	var target: String
+	if args.size() == 2:
+		var texture := PortableCompressedTexture2D.new()
+		var image := Image.load_from_file(scratch.path_join("palette.png"))
+		image.generate_mipmaps()
+		texture.set_keep_compressed_buffer(true)
+		texture.create_from_image(image, PortableCompressedTexture2D.COMPRESSION_MODE_LOSSY, false, 0.87)
+		texture.resource_scene_unique_id = "Texture_willowatlas"
+		var mat := StandardMaterial3D.new()
+		mat.resource_scene_unique_id = "StandardMaterial3D_willow"
+		mat.resource_name = "Alder, weathered wool and fen stone"
+		mat.albedo_texture = texture
+		mat.roughness = 0.9
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		target = output.path_join("willow_surface.res")
+		if ResourceSaver.save(mat,target,ResourceSaver.FLAG_COMPRESS) != OK:
+			quit(1)
+			return
+		ResourceSaver.set_uid(target, 0x1a34c5432af5200)
 	var names := ["bank","loose","rigged","frame","oren","rest","porch","graves","lift_cloth"]
 	for i in names.size():
 		var name: String = names[i]
+		if args.size() > 2 and name != args[2]: continue
 		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(scratch.path_join(name + ".json")))
 		var mesh := ArrayMesh.new()
 		mesh.resource_scene_unique_id = "ArrayMesh_willow" + name

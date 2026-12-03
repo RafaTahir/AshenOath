@@ -319,12 +319,27 @@ def graves():
         length=(.83,.84,.65)[j]
         m.blob("soil",(x,.016,z),(.33,.105,length),6,13,.07,7+j)
         m.blob("granite",(x,.25,z-length+.04),(.19,.28,.07),5,10,.09,24+j)
-    def coat(u,t):
-        a=u*2-1
-        return .67+a*(.096+.045*t),.14+.053*(1-a*a)+.014*sin(a*6+t*8),-.15+t*.44
-    m.grid("coat",coat,9,12)
-    for i in range(3):
-        m.blob("brass",(.68,.188,-.09+i*.09),(.009 if i<2 else .014,.004,.009 if i<2 else .014),3,8)
+    # A flattened shoulder of the third mound supports the folded coat. The
+    # shared garment is brought here by Anwen; it is not baked into the earth.
+    foot=(.66,.164)
+    rings=[]
+    n=26
+    for scale,y in [(1.,-.010),(.93,.011),(.80,.038),(.70,.048)]:
+        rim=[]
+        for i in range(n):
+            theta=TAU*i/n
+            drift=1.+.045*sin(3*theta+.2)+.024*sin(7*theta+.65)
+            rim.append((foot[0]+.347*scale*drift*cos(theta),y,foot[1]+.311*scale*drift*sin(theta)))
+        if rings:
+            for i in range(n):
+                j=(i+1)%n
+                m.face([rings[-1][i],rim[i],rim[j],rings[-1][j]],"soil")
+        rings.append(rim)
+    for i in range(n):
+        j=(i+1)%n
+        m.face([(foot[0],.048,foot[1]),rings[-1][j],rings[-1][i]],"soil",
+               [(0.5,0.5),(0.5+.47*cos(TAU*j/n),0.5+.47*sin(TAU*j/n)),
+                (0.5+.47*cos(TAU*i/n),0.5+.47*sin(TAU*i/n))])
     return m
 
 
@@ -332,19 +347,23 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--godot", required=True)
     parser.add_argument("--output",type=Path,default=Path(__file__).resolve().parents[3]/"outputs/AshenOathTheRoadBetweenCrowns/assets/narrative_props/field")
+    parser.add_argument("--graves-only",action="store_true",help="Bake the burial ground while retaining the shared willow atlas and all other field parts.")
     args=parser.parse_args()
     args.output.mkdir(parents=True,exist_ok=True)
-    parts={"bank":bank(),"loose":safety(False),"rigged":safety(True),"frame":frame(),"rest":rests(False),"porch":rests(True),"graves":graves(),"lift_cloth":lift_cloth()}
-    shawl=Mesh()
-    covered_boy(shawl)
-    parts["oren"]=shawl
+    if args.graves_only:
+        parts={"graves":graves()}
+    else:
+        parts={"bank":bank(),"loose":safety(False),"rigged":safety(True),"frame":frame(),"rest":rests(False),"porch":rests(True),"graves":graves(),"lift_cloth":lift_cloth()}
+        shawl=Mesh()
+        covered_boy(shawl)
+        parts["oren"]=shawl
     with tempfile.TemporaryDirectory() as tmp:
         q=Path(tmp)
         (q/"project.godot").write_text('config_version=5\n[application]\nconfig/name="Willow art bake"\n')
-        atlas(q)
+        if not args.graves_only: atlas(q)
         for name,mesh in parts.items():
             (q/(name+".json")).write_text(json.dumps(mesh.data,separators=(",",":")))
-        subprocess.run([args.godot,"--headless","--path",str(q),"--script",str(Path(__file__).with_name("willow_bake.gd")),"--",str(q),str(args.output.resolve())],check=True)
+        subprocess.run([args.godot,"--headless","--path",str(q),"--script",str(Path(__file__).with_name("willow_bake.gd")),"--",str(q),str(args.output.resolve())]+(["graves"] if args.graves_only else []),check=True)
 
 
 if __name__=="__main__":

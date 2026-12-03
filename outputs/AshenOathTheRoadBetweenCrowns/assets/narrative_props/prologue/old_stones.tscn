@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/narrative_props/greyfen/brams_cart_mare.scn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/narrative_props/prologue/mare_wychwood_setting.scn" id="2"]
+
+[node name="TheOldStones" type="Node3D"]
+
+[node name="Wychwood" parent="." instance=ExtResource("2")]
+
+[node name="Mare" parent="." instance=ExtResource("1")]
+
+[node name="Shot" type="Camera3D" parent="."]
+position = Vector3(1.7, 1.72, 2.12)
+fov = 39
+near = 0.03
+far = 18.0
+current = true

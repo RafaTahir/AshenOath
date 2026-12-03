@@ -239,6 +239,12 @@ static func choose_community(game, action: Dictionary) -> void:
 	else: game._resume_game()
 
 static func handle(game, area) -> void:
+	if str(area.interaction_id) == "harls_boot_laces" and area.has_method("look"):
+		area.look(game)
+		return
+	if str(area.interaction_id) == "brams_cart_mare" and area.has_method("visit"):
+		area.visit(game)
+		return
 	if str(area.interaction_id) == "wychwood_axle_ring":
 		preload("res://scripts/views/monster_road_signs_view.gd").open_road_sign(game, area)
 		return

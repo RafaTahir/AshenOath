@@ -722,7 +722,9 @@ func _make_memorial_candle_visual(context: ZoneBuildContext, name_id: String, po
 	return candle
 
 func _build_gameplay_main_clues(context: ZoneBuildContext) -> void:
-	context.make_clue("grave_harl", "Inspect Harl's disturbed grave", Vector3(12.2,0,7.2), "main_bell_beneath_greyfen", "grave_harl", Color(0.3,0.28,0.25))
+	var harl_position := Vector3(12.2,0,7.2)
+	var harl = context.make_clue("grave_harl", "Inspect Harl's disturbed grave", harl_position, "main_bell_beneath_greyfen", "grave_harl", Color(0.3,0.28,0.25))
+	preload("res://scripts/views/novel/harls_boot_laces.gd").install(context,harl,harl_position)
 	context.make_clue("grave_child", "Inspect the nameless child's grave", Vector3(14.0,0,10.2), "main_bell_beneath_greyfen", "grave_child", Color(0.3,0.28,0.25))
 	context.make_clue("grave_soldier", "Inspect the empty soldier's grave", Vector3(16.2,0,7.2), "main_bell_beneath_greyfen", "grave_soldier", Color(0.3,0.28,0.25))
 	context.make_clue("chapel_door", "Open the ruined Crow Chapel", Vector3(16.3,0,8.0), "main_bell_beneath_greyfen", "open_chapel", Color(0.24,0.22,0.18))
@@ -766,6 +768,7 @@ func _build_named_actor(context: ZoneBuildContext, actor_id: String) -> void:
 			context.make_named_interactable("blacksmith_tor", "dialogue", "Talk to Blacksmith Tor", Vector3(9.5, 0, -2.8), Color(0.43, 0.37, 0.31), Vector3(0.54, 0.54, 0.54))
 		"farmer_toma":
 			context.make_named_interactable("farmer_toma", "dialogue", "Talk to Farmer Toma", Vector3(10.7, 0, -10.7), Color(0.39, 0.30, 0.18), Vector3(0.46, 0.46, 0.46))
+			preload("res://scripts/views/novel/brams_mare_at_the_fold.gd").install(context)
 
 func _build_population(context: ZoneBuildContext, staged := false) -> void:
 	var life = GreyfenLifeController.new()

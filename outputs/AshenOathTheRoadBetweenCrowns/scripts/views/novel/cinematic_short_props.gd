@@ -111,25 +111,44 @@ static func _linen_point(u: float, t: float, shroud: bool) -> Vector3:
 	var taper := smoothstep(0.0, 0.085, t) * (1.0 - smoothstep(0.94, 1.0, t))
 	return Vector3(u * width + 0.018 * sin(4.1 * t), 0.008 + maxf(0.0, height * dome + fold) * taper, (t - 0.5) * 1.72)
 
-static func _bell(layer: Node, root: Node3D, shot: int) -> void:
-	var hand := mark(root, "BellMouth", Vector3(0.20, 1.02, 0.22))
-	var elna := preload("res://scripts/views/novel/field_cast.gd").resident(layer.game.zone_root, "widow_elna")
-	if is_instance_valid(elna):
-		var rig := elna.find_child("Skeleton3D", true, false) as Skeleton3D
-		if rig != null:
-			var index := rig.find_bone("hand_r")
-			if index >= 0: hand.global_position = rig.to_global(rig.get_bone_global_pose(index).origin) + Vector3(0.0, -0.12, 0.05)
-	var model := Woodwork.keepsake("elna_bell")
-	if model != null:
-		var bell := model.instantiate() as Node3D
-		hand.add_child(bell)
-		bell.rotation.x = -1.92
-	var wadding := _linen(hand, false, Woodwork.LINEN)
-	wadding.position = Vector3(0.012, 0, 0.028)
-	wadding.rotation = Vector3(-0.86, 0.02, -0.42)
-	if shot == 0 and not _still(layer):
-		var motion := wadding.create_tween()
-		motion.tween_property(wadding, "position:z", 0.060, 1.0).set_trans(Tween.TRANS_SINE)
+static func bell_passage(custody: String, first: Dictionary, closing: Dictionary) -> Dictionary:
+	return preload("res://scripts/views/novel/elna_bell_hands.gd").passage(custody,first,closing,_bell)
+
+static func _bell(layer: Node, root: Node3D, shot: int, performance: Variant=null) -> void:
+	var mouth:=mark(root,"BellMouth",Vector3(.20,1.02,.22))
+	var native:=Woodwork.keepsake("elna_bell")
+	if native==null: return
+	var bell:=native.instantiate() as Node3D
+	if bell==null: return
+	root.add_child(bell)
+	preload("res://scripts/views/novel/harl_bell_leather.gd").thread_through(bell)
+	# Inside the original iron mouth. Keep a clear edge beside the wadding so
+	# the empty clapper eye reads, even in the stationary composition.
+	var wadding:=_linen(bell,false,Woodwork.LINEN)
+	wadding.position=Vector3(.012,.024,.009)
+	wadding.rotation=Vector3(.08,.16,-.27)
+	wadding.scale=Vector3(.77,.65,.77)
+	if performance!=null and performance.hold(root,bell,mouth,shot): return
+	# The outfit or hand solver can be unavailable on an older streamed visit.
+	# Keep the original bell detail and authored account without moving a body.
+	var elna:=preload("res://scripts/views/novel/field_cast.gd").resident(layer.game.zone_root,"widow_elna")
+	var rig:=elna.find_child("Skeleton3D",true,false) as Skeleton3D if is_instance_valid(elna) else null
+	bell.global_position=mouth.global_position
+	bell.rotation.x=-1.92
+	var wrist:=rig.find_bone("hand_r") if is_instance_valid(rig) else -1
+	if wrist>=0 and elna.is_visible_in_tree():
+		var capture: Callable=func() -> void:
+			if not is_instance_valid(bell) or not is_instance_valid(rig): return
+			var hand:=rig.to_global(rig.get_bone_global_pose(wrist).origin)
+			bell.global_position=hand-bell.global_basis*Vector3(.012,.186,.001)
+			mouth.global_position=bell.to_global(Vector3(0,.012,0))
+		capture.call()
+		rig.skeleton_updated.connect(capture)
+		root.tree_exiting.connect(_stop_bell_follow.bind(rig,capture),CONNECT_ONE_SHOT)
+
+static func _stop_bell_follow(rig: Skeleton3D, follow: Callable) -> void:
+	if is_instance_valid(rig) and rig.skeleton_updated.is_connected(follow):
+		rig.skeleton_updated.disconnect(follow)
 
 static func _returned_bell(layer: Node, root: Node3D, shot: int) -> void:
 	var home := layer.get_node_or_null("WorkAftermath/bell_home") as Node3D

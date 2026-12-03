@@ -4,11 +4,11 @@ extends Node3D
 ## present it, including after a cached Greyfen tree is reactivated.
 const Interactable = preload("res://scripts/interactable.gd")
 const CareGuidance = preload("res://scripts/models/opening_care_guidance.gd")
+const LittleCoat = preload("res://scripts/views/novel/orens_little_coat.gd")
 # Elna's one opening-owned body is borrowed from the regional cast registry.
 # Parsing this coordinator must not load or duplicate it.
 const LAYER := "OpeningCareScene"
 const TIMBER := Color(0.26, 0.18, 0.12)
-const CLOTH := Color(0.37, 0.31, 0.27)
 const LINEN := Color(0.67, 0.62, 0.48)
 var host
 var cup_area
@@ -17,8 +17,10 @@ var coat_area
 var waiting_cup: Node3D
 var delivered_cup: Node3D
 var coat: Node3D
-var mended_cuff: MeshInstance3D
+var coat_art: LittleCoat
+var mended_cuff: Node3D
 var coat_button: MeshInstance3D
+var button_sewn := false
 var carried_cup: Node3D
 var carrier: Node3D
 var hand_skeleton: Skeleton3D
@@ -43,14 +45,37 @@ static func install(game, root: Node3D) -> void:
 		root.add_child(scene)
 		scene.build()
 		game.story_state.state_changed.connect(scene._on_story_changed)
+		game.quests.changed.connect(scene._on_quest_changed)
+		if is_instance_valid(game.runtime_packs) and scene.coat_art == null:
+			game.runtime_packs.pack_ready.connect(scene._on_pack_ready)
 	scene.refresh()
 
 func _on_story_changed(changes: Dictionary) -> void:
 	if not is_inside_tree() or get_parent() != host.zone_root or not is_instance_valid(coat): return
-	if not changes.has("*") and not changes.get("flags", {}).has("novel_oren_buried"): return
-	var should_show := not flag("novel_oren_buried")
-	if coat.visible != should_show:
+	var flags: Dictionary = changes.get("flags", {})
+	if changes.has("*") or flags.has("*") or flags.has("novel_oren_buried") or flags.has("novel_step_chain_wedge"):
 		refresh()
+
+func _on_quest_changed() -> void:
+	if is_inside_tree() and get_parent() == host.zone_root and button_sewn != _anwen_sewed_button():
+		refresh()
+
+func _anwen_sewed_button() -> bool:
+	# By the morning Tor sets the chain, the button Kael saw loose has been sewn on.
+	var progress: Variant = host.story_state.get_flag("novel_step_chain_wedge",0)
+	return ((progress is int or progress is float) and progress >= 1) or host.quests.is_objective_done("main_bell_beneath_greyfen","cemetery_ambush") or host.quests.is_completed("main_bell_beneath_greyfen")
+
+func _on_pack_ready(id: String) -> void:
+	if id == "opening" and is_instance_valid(coat) and not is_instance_valid(coat_art):
+		_mount_coat()
+		if get_parent() == host.zone_root: refresh()
+
+func _mount_coat() -> void:
+	if is_instance_valid(coat_art): return
+	coat_art = LittleCoat.mount(coat)
+	if coat_art != null:
+		mended_cuff = coat_art.get_node("MendedCuff")
+		coat_button = coat_art.get_node("ReplacementButton")
 
 static func introduce(game, actor: Node3D) -> bool:
 	if game.current_zone_id != "greyfen" or CareGuidance.chapter_closed(game.story_state, game.quests):
@@ -115,19 +140,7 @@ func build() -> void:
 	coat = Node3D.new()
 	coat.name = "OrensMendedCoat"
 	coat_area.add_child(coat)
-	box(coat, "Body", Vector3.ZERO, Vector3(0.36, 0.035, 0.47), CLOTH)
-	var left := box(coat, "LeftSleeve", Vector3(-0.21, 0, -0.09), Vector3(0.13, 0.03, 0.30), CLOTH)
-	left.rotation.y = -0.45
-	var right := box(coat, "RightSleeve", Vector3(0.21, 0, -0.09), Vector3(0.13, 0.03, 0.30), CLOTH)
-	right.rotation.y = 0.45
-	box(coat, "TurnedCollar", Vector3(0, 0.025, -0.205), Vector3(0.14, 0.025, 0.075), LINEN)
-	for z: float in [-0.12, -0.03, 0.06]:
-		coat_button = box(coat, "HornButton", Vector3(0, 0.025, z), Vector3(0.024, 0.012, 0.024), Color(0.60, 0.49, 0.29))
-	# Place the three stitches on the sleeve itself, across its outer cuff.
-	for i in 3:
-		var stitch := box(left, "RedMending", Vector3(0.0, 0.019, 0.078 + i * 0.022), Vector3(0.079, 0.008, 0.007), Color(0.53, 0.20, 0.14))
-		stitch.rotation.y = [0.14, -0.11, 0.18][i]
-		if i == 1: mended_cuff = stitch
+	_mount_coat()
 
 func refresh() -> void:
 	var early := not CareGuidance.chapter_closed(host.story_state, host.quests)
@@ -138,15 +151,23 @@ func refresh() -> void:
 	tray_area.display_name = tray_area.prompt
 	set_available(cup_area, early and not carrying and not on_tray)
 	set_available(tray_area, carrying)
-	set_available(coat_area, early and not flag("opening_coat_sheltered"))
+	button_sewn = _anwen_sewed_button()
+	var button_visit := button_sewn and not flag("novel_oren_buried") and is_instance_valid(coat_art)
+	coat_area.prompt = "Look at the new button on Oren’s coat" if button_visit else "Fold Oren's coat out of the weather"
+	coat_area.display_name = coat_area.prompt
+	set_available(coat_area, button_visit or (early and not flag("opening_coat_sheltered")))
 	waiting_cup.visible = early and not carrying and not on_tray
 	delivered_cup.visible = on_tray
 	coat.visible = not flag("novel_oren_buried")
 	if not carrying:
 		clear_carried_cup()
-	coat.position = Vector3(0.28, 0.59, -0.04) if flag("opening_coat_sheltered") else Vector3(-0.24, 0.59, 0.12)
-	coat.rotation.y = 0.0 if flag("opening_coat_sheltered") else -0.22
-	coat.scale = Vector3(0.72, 1.7, 0.65) if flag("opening_coat_sheltered") else Vector3.ONE
+	var folded := flag("opening_coat_sheltered") or button_sewn
+	coat.position = Vector3(.28,.5802,-.04) if folded else Vector3(-.24,.5802,.10)
+	if is_instance_valid(coat_art):
+		# The loose button stays at the same place on the bench when Kael
+		# puts the sleeve under the shelf. Anwen is the one who sews it on.
+		var loose_on_bench := Vector3(.035,.5804,.105)
+		coat_art.show_pose(folded,button_sewn,loose_on_bench-coat.position)
 	coat_area.set_meta("interaction_anchor", coat.position + Vector3.UP * 0.025)
 	host.interaction_focus_dirty = true
 
@@ -204,6 +225,10 @@ func activate(id: String) -> void:
 				# a standing, full-body offer animation during paused dialogue.
 				traveler_driver.set_life_activity("sit")
 		"opening_coat_shelter":
+			if button_sewn and coat.visible and is_instance_valid(coat_button):
+				if not LittleCoat.inspect_button(self,host,coat_button):
+					host.hud.toast("Anwen has sewn the new button onto Oren’s coat.")
+				return
 			if not early or not coat_area.is_interaction_enabled(): return
 			commit({"opening_coat_sheltered": true})
 			show_scene("opening_care_coat")

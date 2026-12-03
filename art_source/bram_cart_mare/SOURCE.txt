@@ -1,0 +1,20 @@
+Bram’s cart mare — source and build
+
+Horse by Quaternius, Ultimate Animated Animal Pack (July 2021).
+Creator: https://quaternius.com/packs/ultimateanimatedanimals.html
+Creator's model listing: https://poly.pizza/m/qvTrSG9pZF
+Model download: https://static.poly.pizza/d37dbc87-ca61-4b2c-a2da-d2f0c4240bef.glb
+License: CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/
+Source GLB SHA-256: fae7a7ec91e0d6a33554efb896fac9c4e8c632644183bcb8cc962f673d3ce609
+The game's existing Quaternius_Ultimate_Animals_CC0.txt names the original pack.
+
+Run author_mare.py with the project's art Python, with Godot on PATH. It reads
+only the included donor; the fold scene has no network or importer dependency.
+The source skeleton supplies the head, neck, ears, legs and coat skinning. The
+cart build, softened coat, greying muzzle, foreleg wrap and calm performances
+are authored for this scene. The open work bridle and Bram’s two lines are
+one separately visible RoadTack group for the prologue. The four native
+animations are FoldRest, ListenLeft, ListenRight, and OldStones. The latter
+holds the flattened ears after Bram’s tongue click. The fold chooses playback
+from the player's motion setting. The default pose has planted hooves and
+head bearings without animation. No donor action clips are exported.

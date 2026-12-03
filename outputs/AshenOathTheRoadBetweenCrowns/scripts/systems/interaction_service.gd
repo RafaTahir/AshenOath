@@ -1,9 +1,13 @@
 extends "res://scripts/systems/game_bindings.gd"
 ## Owns interaction operations; configure() injects dependencies.
+const SellaInTheBracken = preload("res://scripts/views/novel/sella_in_the_bracken.gd")
 const Greyfen = preload("res://scripts/views/novel/greyfen_interactions.gd")
 signal interaction_focus_updated(target: Node)
 
 func _handle_interaction(area) -> void:
+	if area is SellaInTheBracken:
+		area.look(_host)
+		return
 	if area != null and area.interaction_type == "road_status":
 		if seamless_world != null: seamless_world.request_road(str(area.zone_target),true)
 		return

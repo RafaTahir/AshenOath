@@ -189,6 +189,45 @@
       ]
     },
     {
+      "id": "rook_brams_mare",
+      "revision": "1",
+      "actor_ids": ["rook"],
+      "zones": ["greyfen"],
+      "speaker_id": "rook",
+      "name": "Rook",
+      "title": "Where is Bram’s mare?",
+      "summary": "Ask Rook where he and Tor took the cart mare.",
+      "conditions": {
+        "novel_edition": 1,
+        "quest_active": "main_road_of_crows"
+      },
+      "known_evidence": [],
+      "require_variant": false,
+      "lines": [
+        {
+          "speaker": "Kael",
+          "speaker_id": "player",
+          "text": "You found Bram’s mare on the road?"
+        },
+        {
+          "speaker": "Rook",
+          "speaker_id": "rook",
+          "text": "Tor had her by the head. She’d go south with us. Try to turn her north, she planted all four feet."
+        },
+        {
+          "speaker": "Kael",
+          "speaker_id": "player",
+          "text": "Where is she now?"
+        },
+        {
+          "speaker": "Rook",
+          "speaker_id": "rook",
+          "text": "Toma’s fold, up by the north fence. Bram swore she was his father’s mare before she was his. By his reckoning she’s older than the gate."
+        }
+      ],
+      "variants": []
+    },
+    {
       "id": "rook_bram_axle",
       "revision": "1",
       "actor_ids": [
@@ -1208,6 +1247,26 @@
           "direction": "Quiet, conversational; let the other person finish.",
           "pause_after": 0.2
         }
+      ],
+      "variants": []
+    },
+    {
+      "id": "elna_harls_boot_laces",
+      "revision": "1",
+      "actor_ids": ["widow_elna"],
+      "zones": ["greyfen"],
+      "speaker_id": "widow_elna",
+      "name": "Elna",
+      "title": "The laces on Harl’s grave",
+      "summary": "Ask Elna about the pair of boot laces on the stone.",
+      "conditions": {"novel_edition": 1},
+      "known_evidence": ["grave_harl"],
+      "require_variant": false,
+      "lines": [
+        {"speaker":"Kael","speaker_id":"player","text":"I saw the boot laces on Harl’s stone."},
+        {"speaker":"Elna","speaker_id":"widow_elna","text":"He used to put my shoes by the hearth before I got up. Burned right through the left heel once."},
+        {"speaker":"Kael","speaker_id":"player","text":"Just the left?"},
+        {"speaker":"Elna","speaker_id":"widow_elna","text":"He spent a week telling me my feet were different temperatures. That’s the first thing I think of when somebody asks about him."}
       ],
       "variants": []
     },

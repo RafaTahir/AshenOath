@@ -8,19 +8,22 @@ const Layout = preload("res://scripts/hud_layout_policy.gd")
 const Style = preload("res://scripts/hud_visual_style.gd")
 const Breakfast = preload("res://scripts/views/novel/bram_breakfast.gd")
 const Porch = preload("res://scripts/views/novel/oren_on_the_porch.gd")
+const OldStones = preload("res://scripts/views/novel/mare_at_the_old_stones.gd")
 const SHOTS := [
 	{"setting": "yard", "form": "OrenPaintedCrow", "light": Color("#f1dfc5"), "energy": 0.88},
 	{"setting": "basin", "form": "OrenPaintedCrow", "light": Color("#d9e4ef"), "energy": 0.62},
 	{"setting": "shrine", "form": "OrenShrineCrow", "light": Color("#efe2cb"), "energy": 0.75},
 	{"setting": "gate", "form": "OrenWrappedCrow", "light": Color("#c7d5e2"), "energy": 0.68},
+	{"setting": "old_stones", "light": Color("#cecbb9"), "energy": 0.82},
 ]
 const CAPTIONS := [
 	["Beneath Bram’s wagon", "Sella finds her good black paint in the dust. Oren has left a pinprick of bare brass for the crow’s eye."],
 	["At the washbasin", "The water darkens. Oren shows his mother the four letters he scratched clear beneath the bird. AVEL."],
 	["At the shrine", "Sella gave Oren the larger piece of onion pastry. Now Anwen winds grey thread over Sella’s knot. “You can still see the crow,” he says."],
-	["At the gate", "Oren’s damp coat stays by the shrine fire. In its place he has Anwen’s shawl. At the wagon, Sella checks the knot once more."]
+	["At the gate", "Oren’s damp coat stays by the shrine fire. In its place he has Anwen’s shawl. At the wagon, Sella checks the knot once more."],
+	["A mile into Wychwood", "The mare stops. Bram clicks his tongue. Her ears flatten. Beside Sella, Oren lifts the shawl just far enough to see the crow’s eye."]
 ]
-const VERBS := ["Turn the crow to the light","Tie Sella’s red cord","Wrap the crow for the road","Lift the latch"]
+const VERBS := ["Turn the crow to the light","Tie Sella’s red cord","Wrap the crow for the road","Lift the latch","Keep the crow covered"]
 
 var game
 var view: SubViewport
@@ -294,6 +297,8 @@ func _redraw() -> void:
 		Breakfast.frame(setting)
 	elif on_porch and is_instance_valid(setting):
 		Porch.frame(setting)
+	elif is_instance_valid(setting) and setting.name=="TheOldStones":
+		OldStones.frame(setting)
 	view.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 func _show_frame(keep_angle: bool = false) -> void:
@@ -318,7 +323,13 @@ func _show_frame(keep_angle: bool = false) -> void:
 		camera.make_current()
 		daylight.light_color = shot.light
 		daylight.light_energy = shot.energy
-		if looking_across_yard or on_porch:
+		if shot.setting=="old_stones":
+			var preferences: Node = game.input_router.settings_manager
+			var reduced: bool=preferences!=null and preferences.settings.get("reduced_motion",false)
+			daylight.directional_shadow_max_distance=8.
+			OldStones.begin(setting,view,reduced,game.audio)
+			OldStones.frame(setting)
+		elif looking_across_yard or on_porch:
 			var preferences: Node = game.input_router.settings_manager
 			var reduced: bool=preferences!=null and preferences.settings.get("reduced_motion",false)
 			daylight.directional_shadow_max_distance=5.5
@@ -342,8 +353,8 @@ func _show_frame(keep_angle: bool = false) -> void:
 	if on_porch:
 		subtitle.text=Porch.CAPTION
 	elif looking_across_yard:
-		title.text = "1/4 · Across the yard"
-		title.accessibility_name = "Card 1 of 4. Across the yard."
+		title.text = "1/%d · Across the yard" % CAPTIONS.size()
+		title.accessibility_name = "Card 1 of %d. Across the yard." % CAPTIONS.size()
 		subtitle.text = "“Bram’s eating,” says Oren. Across the yard, Bram raises the heel of his loaf. There are crumbs in his beard."
 	var previous_held_focus := earlier.has_focus()
 	var next_held_focus := next.has_focus()

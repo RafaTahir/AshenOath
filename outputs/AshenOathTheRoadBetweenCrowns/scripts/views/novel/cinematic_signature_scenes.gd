@@ -4,6 +4,7 @@ extends RefCounted
 ## committed state; the scenes themselves never write it.
 const Props = preload("res://scripts/builders/novel/cinematic_memory_props.gd")
 const Field = preload("res://scripts/views/novel/field_performances.gd")
+const BurialCoat = preload("res://scripts/builders/novel/oren_grave_coat.gd")
 const WILLOW_ART := "res://assets/narrative_props/field/willow.tscn"
 
 static func resolve(scene_id: String, beat_index: int, phase: String, state: Node) -> Dictionary:
@@ -155,8 +156,7 @@ static func apply(layer: Node, scene_id: String, beat_index: int, phase: String,
 				root.add_child(props)
 				props.mill_action(subject, hand, cast)
 		"willow_frame":
-			var recognized := str(shots.back().subject) == "node:RememberedCuff"
-			_willow(root, field, stage, subject, recognized)
+			_willow(root, field, stage, subject)
 		"omitted_return", "old_gate_memory":
 			var props := Props.new()
 			props.name = "MemoryProps"
@@ -189,7 +189,7 @@ static func _mill(root: Node3D, stage: Node3D, subject: String) -> void:
 		"Square": _mark(root, subject, stage, Vector3(.29,.90,-1.06))
 		"ReceivingHands": _contact(root, stage, subject, "Actors/saga_nera/LeftHand", Vector3(-.40,.91,-1.08))
 
-static func _willow(root: Node3D, field: Field, stage: Node3D, subject: String, recognized: bool = false) -> void:
+static func _willow(root: Node3D, field: Field, stage: Node3D, subject: String) -> void:
 	match subject:
 		"Coil": _mark(root, subject, stage, Vector3(-.29,.04,.35))
 		"Knot": _mark(root, subject, stage, Vector3(-1.04,.34,1.79))
@@ -225,9 +225,9 @@ static func _willow(root: Node3D, field: Field, stage: Node3D, subject: String, 
 				root.add_child(graves)
 				graves.set_beat(4)
 				stage = graves
-			var cloth := stage.get_node_or_null("Graves") as MeshInstance3D if is_instance_valid(stage) else null
-			var at := Vector3(-.16,.23,-.70) if subject == "ThreeGraves" else Vector3(.68,.19,.09)
-			if recognized and is_instance_valid(cloth) and cloth.is_visible_in_tree():
-				var mend := preload("res://scripts/builders/novel/oren_grave_coat.gd").dress(root, cloth)
-				if subject == "RememberedCuff" and mend.is_finite(): at = mend.lerp(Vector3(.68,.188,.09), 0.40)
-			_mark(root, subject, cloth if is_instance_valid(cloth) else stage, at)
+			var graves_mesh := stage.get_node_or_null("Graves") as MeshInstance3D if is_instance_valid(stage) else null
+			if subject == "ThreeGraves":
+				_mark(root, subject, graves_mesh if graves_mesh != null else stage, Vector3(-.16,.23,-.70))
+			else:
+				var detail := BurialCoat.feature(graves_mesh, subject == "RememberedCuff")
+				if detail != null: _mark(root, subject, detail, Vector3.ZERO)

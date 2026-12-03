@@ -1,6 +1,7 @@
 extends "res://scripts/views/novel/field_stage.gd"
 ## Only the scene owner advances these poses. Work may be interrupted at any time.
 const ActorMark = preload("res://scripts/views/novel/field_actor_mark.gd")
+const BurialCoat = preload("res://scripts/builders/novel/oren_grave_coat.gd")
 const BANK_SHIFT := Vector3(-0.9, 0.0, 2.0)
 const FOUND := Vector3(1.40, 0.077, -3.18)
 const LOADED := Vector3(0.73, 0.112, -3.14)
@@ -31,6 +32,7 @@ func set_beat(index: int) -> void:
 			_hand(mira, "LeftHand", Vector3(1.48,.31,-2.62)+BANK_SHIFT)
 			_hand(mira, "RightHand", Vector3(1.27,.29,-2.65)+BANK_SHIFT)
 		4:
+			BurialCoat.place($Graves)
 			_actor("Anwen", "sister_anwen", "sister_anwen_human", "watch", Vector3(1.52,0,-.34), 1.26)
 	set_work(0.0)
 

@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/harls_boot_laces.res" id="1"]
+
+[node name="HarlsBootLaces" type="MeshInstance3D"]
+mesh = ExtResource("1")
