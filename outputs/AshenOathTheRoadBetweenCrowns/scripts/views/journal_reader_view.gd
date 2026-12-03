@@ -1,5 +1,6 @@
 extends "res://scripts/hud/hud_component.gd"
 const SeenScenes = preload("res://scripts/models/seen_scene_history.gd")
+const GreyfenRevisit = preload("res://scripts/views/novel/greyfen_people_revisit.gd")
 func set_operation_notice(message: String) -> void:
 	inventory_notice_label.text = message
 	inventory_notice_label.visible = _inventory_screen != "journal:atlas" or message != ""
@@ -158,6 +159,13 @@ func show_inventory(inventory: Variant, quests: Variant, story_state: Variant = 
 		crow.tooltip_text = "Follow Sella and Oren from the wagon yard into Wychwood."
 		crow.accessibility_description = crow.tooltip_text
 		crow.pressed.connect(preload("res://scripts/views/novel/painted_crow_revisit.gd").from_journal.bind(_game_owner, crow))
+	if _journal_section_id == "return" and is_instance_valid(_game_owner):
+		for id: String in GreyfenRevisit.MOMENTS:
+			if not GreyfenRevisit.earned(story_state,id): continue
+			var label: String = GreyfenRevisit.MOMENTS[id].button
+			var revisit := _preparation_button(label, "revisit_"+id, craft_buttons)
+			revisit.accessibility_description = "Watch this moment again from your journey through Greyfen."
+			revisit.pressed.connect(GreyfenRevisit.from_journal.bind(_game_owner,revisit,id))
 	if _journal_section_id == "return" and not text_history.entries.is_empty():
 		var last_scene := SeenScenes.latest_cinematic(text_history.entries)
 		if not last_scene.is_empty():

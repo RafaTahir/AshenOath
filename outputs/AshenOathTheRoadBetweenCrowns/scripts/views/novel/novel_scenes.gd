@@ -35,7 +35,9 @@ const NorthCupboard = preload("res://scripts/builders/novel/vargan_north_cupboar
 const NorthDrainClearance = preload("res://scripts/views/novel/north_drain_clearance.gd")
 const BramsPurse = preload("res://scripts/views/novel/brams_purse_work.gd")
 # These fittings all follow the station's original timer and release on cancel.
+const BrackenParcel = preload("res://scripts/views/novel/bracken_brick_parcel.gd")
 const TIMED_STATIONS := {
+	BrackenParcel.STATION: BrackenParcel,
 	BramsPurse.STATION: BramsPurse,
 	"novel_boots_and_supper_1": preload("res://scripts/views/novel/bera_at_nessas.gd"),
 	KitchenWater.WATER: KitchenWater, KitchenWater.HOURS: KitchenWater,
@@ -269,6 +271,7 @@ func refresh() -> void:
 	if zone == "greyfen":
 		FlourStoreWindow.project(self)
 		MiraWindowWash.project(self)
+		preload("res://scripts/views/novel/miras_floured_collar.gd").project(self)
 		GateCart.project(self)
 		CabbageUnload.project_result(self)
 		preload("res://scripts/views/novel/rook_at_the_bakehouse.gd").project(self)
@@ -357,7 +360,9 @@ func _station(key: String, index: int, beat: Dictionary, scene_title: String = "
 	area.display_name = str(beat.get("place", title))
 	area.add_to_group("novel_scene")
 	var prop: Node3D
-	if id == CabbageUnload.STATION:
+	if id == BrackenParcel.STATION:
+		prop = BrackenParcel.dress(area)
+	elif id == CabbageUnload.STATION:
 		prop = CabbageUnload.dress(self, area)
 	elif id == BramsPurse.STATION:
 		BramsPurse.dress_body(BramsPurse.roadside(game.zone_root), game.story_state)
@@ -781,6 +786,8 @@ func _finish() -> void:
 		var bowl := MiraWindowWash.settled_bowl(game)
 		if is_instance_valid(bowl): game.audio.play_cinematic_detail(bowl, "mira_bowl_set_down", bowl.global_position)
 	var words := str(option.get("result",beat.get("result","")))
+	if request.key == "bracken_brick" and int(request.index) == 0:
+		words = preload("res://scripts/views/novel/bracken_warm_brick.gd").result(game, request.area.get_ref(), words)
 	var receipt := {"key":request.key, "scene":turn.scene, "step":int(request.index) + 1, "action":generation, "flags":state.flags, "hint":game.hud.raw_hint}
 	if request.key=="mira_basin" and int(request.index)==1 and PalmExamination.offered(game,request.area.get_ref()):
 		receipt["palm_offer"]=true

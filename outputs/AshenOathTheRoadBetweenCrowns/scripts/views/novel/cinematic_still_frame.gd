@@ -73,6 +73,8 @@ func _init(scene_id: String, beat: int, shots: Array) -> void:
 			_tableau(0, 1, 0.18, 2.05)
 		"chain_wedge/0":
 			_tableau(0, 1, .40, 1.62)
+		"chain_wedge/2":
+			_tableau(1, 0, .43, 1.65)
 		"blanket_count/0":
 			_tableau(0, 2, .12, 2.55)
 		"two_doors/1":

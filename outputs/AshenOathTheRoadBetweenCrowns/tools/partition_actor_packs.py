@@ -113,6 +113,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     # The companion and enemy share a pack, while only the companion binds this material.
     resources.setdefault("res://assets/companions/bracken_warmstone_scales.res", set()).add("actor_m13")
     resources.setdefault("res://assets/companions/bracken_jaw_hollow.res", set()).add("actor_m13")
+    resources.setdefault("res://assets/companions/bracken_parcel_blink.res", set()).add("actor_m13")
     resources.setdefault("res://assets/companions/brackens_spring_plates.res", set()).add("actor_m13")
     resources.setdefault("res://assets/characters/kael_field_quiver.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_hunter_hair.res", set()).add("actor_p01")
@@ -139,6 +140,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c03", "res://assets/characters/mira_stillroom_apron.res"),
         ("actor_c03", "res://assets/characters/mira_work_braid.res"),
         ("actor_c03", "res://assets/characters/mira_pot_mark.res"),
+        ("actor_c03", "res://assets/characters/mira_collar_flour.res"),
         ("actor_c04", "res://assets_external/characters_prepared/opening/tor_forge_apron.res"),
         ("actor_c04", "res://assets/characters/tor_silver_beard.res"),
         ("actor_c04", "res://assets/characters/tor_binding_wire.res"),

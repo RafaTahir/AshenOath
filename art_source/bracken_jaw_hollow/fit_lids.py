@@ -64,7 +64,7 @@ class Pair:
         self.tile=coords[:,0]+4*coords[:,1]
         self.phase=[[] for _ in range(5)];self.uv_out=[];self.indices=[];self.eye=None
 
-    def make(self,sign):
+    def make(self,sign, close_one=False):
         components={}
         for key,points in self.members.items():
             v=self.v[points];center=v.mean(0);span=v.max(0)-v.min(0)
@@ -108,6 +108,10 @@ class Pair:
             taper=math.sin(math.pi*along)**.83
             top+=.00145*taper
             reach=(top-bot)*(.41 if sign>0 else .38)*taper
+            if close_one:
+                # The iris narrows naturally at either corner. Bring this lid
+                # to the lower margin, maintaining the two outer corner pins.
+                reach=(top-bot)*1.018*min(1.,taper*8.0)
             nearest=ids["rim"][np.argmin((coord[ids["rim"],0]-s)**2+.28*(coord[ids["rim"],1]-top)**2)]
             source_uv=self.uv[nearest]
             for r in range(rows+1):

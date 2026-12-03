@@ -3,6 +3,7 @@ extends RefCounted
 const APRON_PATH := "res://assets/characters/mira_stillroom_apron.res"
 const BRAID_PATH := "res://assets/characters/mira_work_braid.res"
 const POT_MARK_PATH := "res://assets/characters/mira_pot_mark.res"
+const FLOUR_PATH := "res://assets/characters/mira_collar_flour.res"
 
 static func attach(owner: Node3D) -> void:
 	var body := owner.find_child("C03_MotionFittedAssembly", true, false) as MeshInstance3D
@@ -14,6 +15,19 @@ static func attach(owner: Node3D) -> void:
 	_fit(body, rig, APRON_PATH, &"MiraSortingPockets")
 	_fit(body, rig, BRAID_PATH, &"MiraPinnedBraid")
 	_fit(body, rig, POT_MARK_PATH, &"MirasOldPotMark", false)
+
+static func collar_flour(owner: Node3D, make: bool) -> MeshInstance3D:
+	if not is_instance_valid(owner): return null
+	var body := owner.find_child("C03_MotionFittedAssembly",true,false) as MeshInstance3D
+	if body == null or body.skin == null: return null
+	var dust := body.get_node_or_null(^"FlourInMirasCollar") as MeshInstance3D
+	if dust != null or not make: return dust
+	var rig := body.get_node_or_null(body.skeleton) as Skeleton3D
+	if rig == null: return null
+	_fit(body,rig,FLOUR_PATH,&"FlourInMirasCollar",false)
+	dust = body.get_node_or_null(^"FlourInMirasCollar") as MeshInstance3D
+	if dust != null: dust.hide()
+	return dust
 
 static func _fit(body: MeshInstance3D, rig: Skeleton3D, path: String, part: StringName, casts_shadow: bool = true) -> void:
 	if body.has_node(NodePath(part)) or not ResourceLoader.exists(path, "ArrayMesh"):

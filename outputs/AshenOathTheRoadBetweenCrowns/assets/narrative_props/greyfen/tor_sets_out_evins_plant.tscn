@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/views/novel/tor_sets_out_evins_plant.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/tor_sets_out_evins_plant.res" id="2"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/evins_dead_plant.res" id="3"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/evins_doorstep.res" id="4"]
+
+[node name="TorSetsOutEvinsPlant" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Tor" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2")
+
+[node name="EvinsPlant" type="MeshInstance3D" parent="."]
+mesh = ExtResource("3")
+
+[node name="WornShrineStep" type="MeshInstance3D" parent="."]
+mesh = ExtResource("4")
+
+[node name="DoorwayLight" type="SpotLight3D" parent="."]
+position = Vector3(0.90, 1.72, 0.76)
+rotation = Vector3(-0.93, 0.64, 0.0)
+light_color = Color(1, 0.914, 0.786, 1)
+light_energy = 1.35
+light_specular = 0.53
+spot_range = 2.7
+spot_angle = 38.0
+spot_attenuation = 1.5
+
+[node name="ThePotInTheLight" type="Marker3D" parent="."]
+
+[node name="TorBesideTheStep" type="Marker3D" parent="."]

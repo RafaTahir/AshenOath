@@ -2,6 +2,7 @@ extends RefCounted
 
 const Hands = preload("res://scripts/views/novel/mira_wring_hands.gd")
 const DressingCheck = preload("res://scripts/views/novel/mira_checks_the_dressing.gd")
+const Collar = preload("res://scripts/views/novel/miras_floured_collar.gd")
 const Cast = preload("res://scripts/story_cast_profile.gd")
 const Presence = preload("res://scripts/character_presence.gd")
 
@@ -13,6 +14,7 @@ var reduced := false
 var routine_cloth: MeshInstance3D
 var cloth_layers := 0
 var cuff_shot: Dictionary
+var collar_shot: Dictionary
 
 
 static func passage(state: Node) -> Dictionary:
@@ -66,10 +68,15 @@ func bind_site(game: Node, site: Node3D, shot: Dictionary) -> bool:
 				shot.caption = "Mira wrings the cloth. A fold of linen shows beneath Kael’s left cuff."
 		else:
 			cuff_shot = next
+	collar_shot = Collar.prepare(mira,driver,palms)
+	if reduced and not collar_shot.is_empty(): shot.caption += " A little flour is caught in her collar."
 	return true
 
 func followup_shots() -> Array:
-	return [] if cuff_shot.is_empty() else [cuff_shot]
+	var shots: Array = []
+	if not cuff_shot.is_empty(): shots.append(cuff_shot)
+	if not reduced and not collar_shot.is_empty(): shots.append(collar_shot)
+	return shots
 
 
 func _available_hands(rig: Skeleton3D) -> bool:
@@ -88,6 +95,7 @@ func _available_hands(rig: Skeleton3D) -> bool:
 
 func dress(stage: Node3D) -> void:
 	direction = stage.get_parent()
+	if not collar_shot.is_empty(): collar_shot.site_arrangement.hold(direction)
 	stage.tree_exiting.connect(_release, CONNECT_ONE_SHOT)
 	mira.tree_exiting.connect(_interrupt, CONNECT_ONE_SHOT)
 	mira.visibility_changed.connect(_visibility_changed)

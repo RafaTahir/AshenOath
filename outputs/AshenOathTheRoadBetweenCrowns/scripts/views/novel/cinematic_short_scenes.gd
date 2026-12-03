@@ -139,6 +139,8 @@ static func resolve(scene_id: String, beat_index: int, phase: String, state: Nod
 		"levy_inventory/2":
 			if state.get_flag("novel_levy_listed", false) != true or state.get_flag("novel_done_levy_inventory", false) != true: return {}
 			return preload("res://scripts/views/novel/barley_handoff.gd").passage()
+		"bracken_brick/0":
+			return preload("res://scripts/views/novel/bracken_warm_brick.gd").passage()
 		"bracken_brick/1":
 			if state.get_flag("novel_done_bracken_brick", false) != true: return {}
 			var care := _shot("node:BasketByTheRut", "insert", 5.0, "There is heat beneath the blanket and no strap to catch a hind foot.")
@@ -158,6 +160,9 @@ static func resolve(scene_id: String, beat_index: int, phase: String, state: Nod
 			return {"shots":[latch, carter, space]}
 		"chain_wedge/0":
 			return preload("res://scripts/views/novel/tor_feeds_the_chain.gd").passage()
+		"chain_wedge/2":
+			if not state.get_flag("novel_done_chain_wedge",false): return {}
+			return preload("res://scripts/views/novel/tor_sets_out_evins_plant.gd").passage()
 		"blanket_count/0":
 			return preload("res://scripts/views/novel/passenger_keeps_his_pot.gd").passage()
 		"loaned_bell/0":

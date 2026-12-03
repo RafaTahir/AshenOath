@@ -38,7 +38,8 @@ static func stage(root: Node3D) -> void:
 		var point := Vector3(0.38 * cos(angle), 0.075, 0.24 * sin(angle))
 		var upright := Props.box(basket, point, Vector3(0.011, 0.099, 0.009), REED.darkened(0.18))
 		upright.rotation.y = -angle
-	var brick := Props.box(basket, Vector3(0.17, 0.064, 0.046), Vector3(0.195, 0.065, 0.126), Color("#a25c43"))
+	var brick := preload("res://scripts/views/novel/bracken_brick_parcel.gd").place(basket)
+	brick.position = Vector3(0.17, 0.032, 0.046)
 	brick.rotation.y = -0.08
 	_blanket(basket)
 	_wheel_rut(root, 0.52)
