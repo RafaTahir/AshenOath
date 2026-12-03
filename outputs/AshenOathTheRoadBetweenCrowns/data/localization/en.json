@@ -4372,6 +4372,42 @@
       "speaker": "",
       "context": "conversation_topics.topics.rook_carters_sign"
     },
+    "conversation_topics.topics.rook_orens_wagon_sign.lines.0.text": {
+      "source": "He kept changing the sign on Bram’s wagon.",
+      "text": "He kept changing the sign on Bram’s wagon.",
+      "speaker": "Rook",
+      "context": "conversation_topics.topics.rook_orens_wagon_sign.lines.0"
+    },
+    "conversation_topics.topics.rook_orens_wagon_sign.lines.1.text": {
+      "source": "Put a beard on the mare once.",
+      "text": "Put a beard on the mare once.",
+      "speaker": "Rook",
+      "context": "conversation_topics.topics.rook_orens_wagon_sign.lines.1"
+    },
+    "conversation_topics.topics.rook_orens_wagon_sign.lines.2.text": {
+      "source": "Bram drove through three villages before somebody told him.",
+      "text": "Bram drove through three villages before somebody told him.",
+      "speaker": "Rook",
+      "context": "conversation_topics.topics.rook_orens_wagon_sign.lines.2"
+    },
+    "conversation_topics.topics.rook_orens_wagon_sign.name": {
+      "source": "Rook",
+      "text": "Rook",
+      "speaker": "",
+      "context": "conversation_topics.topics.rook_orens_wagon_sign"
+    },
+    "conversation_topics.topics.rook_orens_wagon_sign.summary": {
+      "source": "Ask Rook about the picture on Bram’s wagon sign.",
+      "text": "Ask Rook about the picture on Bram’s wagon sign.",
+      "speaker": "",
+      "context": "conversation_topics.topics.rook_orens_wagon_sign"
+    },
+    "conversation_topics.topics.rook_orens_wagon_sign.title": {
+      "source": "What did Oren paint on Bram’s wagon?",
+      "text": "What did Oren paint on Bram’s wagon?",
+      "speaker": "",
+      "context": "conversation_topics.topics.rook_orens_wagon_sign"
+    },
     "conversation_topics.topics.rook_repaired_boots.lines.0.text": {
       "source": "New leather on that toe?",
       "text": "New leather on that toe?",
