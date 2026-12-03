@@ -111,6 +111,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     for piece in ("wychwood_brute_root_body", "wychwood_brute_root_grip", "wychwood_broken_shaft"):
         resources.setdefault("res://assets/characters/" + piece + ".res", set()).add("actor_m20")
     resources.setdefault("res://assets/characters/glassmoth_wing_windows.res", set()).add("actor_m11")
+    resources.setdefault("res://assets/characters/gallows_weaver/old_frame_and_root.res", set()).add("actor_m14")
     resources.setdefault("res://assets/characters/reed_choir_shoulder_chaff.res", set()).add("actor_m15")
     # The companion and enemy share a pack, while only the companion binds this material.
     resources.setdefault("res://assets/companions/bracken_warmstone_scales.res", set()).add("actor_m13")
@@ -123,6 +124,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     resources.setdefault("res://assets/characters/kael_travel_cloak.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_mira_dressing.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kaels_bakery_boot.res", set()).add("actor_p01")
+    resources.setdefault("res://assets/characters/kaels_damp_road_boots.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_eastern_crossing_wrist.res", set()).add("actor_p01")
     for path in ("kael_travel_pack.res", "kael_travel_pack_ground.res"):
         resources.setdefault("res://assets/characters/" + path, set()).add("actor_p01")
@@ -179,6 +181,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c11", "res://assets/characters/nessa_flour_canvas.res"),
         ("actor_c11", "res://assets/characters/nessa_oven_cuffs.res"),
         ("actor_c11", "res://assets/characters/nessas_baking_kerchief.res"),
+        ("actor_c11", "res://assets/characters/nessas_cold_cup.res"),
         ("actor_c12", "res://assets/characters/nera_crossing_scarf.res"),
         ("actor_c12", "res://assets/characters/nera_blue_belt_strip.res"),
         ("actor_c12", "res://assets/characters/neras_spare_line.res"),

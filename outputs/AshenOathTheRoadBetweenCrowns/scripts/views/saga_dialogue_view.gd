@@ -1,5 +1,6 @@
 extends RefCounted
 
+const NessaCup = preload("res://scripts/views/novel/nessas_cold_cup.gd")
 const NeraLineAccount = preload("res://scripts/views/novel/neras_line_account.gd")
 const NeraRecognition = preload("res://scripts/views/novel/nera_recognizes_kael.gd")
 
@@ -19,6 +20,8 @@ func append_cast_topics(actor: Node3D, content: Dictionary, exclude_id: String =
 		var point: Node3D = _activities.points.get(id)
 		if not is_instance_valid(point) or not bool(_activities.read_tag(point, "saga_wanted", false)):
 			continue
+		if exclude_id.is_empty() and id == "saga_nessa" and NessaCup.person(_activities, id) == actor:
+			actions.push_front(_activities._action(point, NessaCup.TOPIC, "", NessaCup.LABEL))
 		if exclude_id.is_empty() and not offered_recognition and NeraRecognition.can_remember(_activities, id):
 			offered_recognition = true
 			actions.append(_activities._action(point, "remember_eastern_crossing", "", "When did you recognize me?"))
@@ -158,6 +161,8 @@ func _open_person(area: Node3D, id: String) -> void:
 		elif _activities.host.quests.is_active(quest_id):
 			actions.append(_activities._action(area, "directions", quest_id, "About " + str(quest.title)))
 	var written: bool = (id=="saga_odran" and _activities.Catalog.Garden.active("saga_var_q03",_activities.host.story_state) and _activities.host.story_state.get_flag("novel_pell_care","")!="elna") or (bool(person.get("alias", false)) and not bool(_activities.read_tag(area, "saga_alias_present", false))) or (id == "saga_odran" and _activities.host.quests.is_completed("saga_var_q03") and str(_activities.host.story_state.get_flag("saga_var_q03_outcome", "")) == "departed")
+	if not written and NessaCup.person(_activities, id) != null:
+		actions.push_front(_activities._action(area, NessaCup.TOPIC, "", NessaCup.LABEL))
 	if not written and NeraRecognition.can_remember(_activities, id):
 		actions.append(_activities._action(area, "remember_eastern_crossing", "", "When did you recognize me?"))
 	if not written and NeraLineAccount.can_ask(_activities, id):
@@ -250,6 +255,9 @@ func choose(action: Dictionary) -> void:
 		_activities.host._resume_game()
 		return
 	var operation: Variant = str(action.get("operation", ""))
+	if operation == NessaCup.TOPIC:
+		NessaCup.open(_activities, area)
+		return
 	if operation == NeraLineAccount.TOPIC:
 		var person_id := str(area.get("interaction_id"))
 		if NeraLineAccount.can_ask(_activities, person_id):

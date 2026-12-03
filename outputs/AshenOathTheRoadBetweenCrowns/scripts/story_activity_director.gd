@@ -265,7 +265,7 @@ static func handle(game, area) -> void:
 		var observed: bool = game.story_state.evidence.has(str(area.interaction_id))
 		game.audio.set_game_paused(true)
 		game.get_tree().paused = true
-		game.hud.show_dialogue({"name":sighting.title, "pages":[{"speaker":"Kael's field notes", "speaker_id":"narrator", "text":str(sighting.observation) + "\n\n" + str(sighting.connection) if observed else "Keep a little distance and watch it work. There is no account to write yet."}], "actions":[{"type":"close", "label":"Leave it undisturbed"}]})
+		game.hud.show_dialogue({"name":sighting.title, "pages":[{"speaker":"Kael's field notes", "speaker_id":"narrator", "text":str(sighting.observation) + "\n\n" + str(sighting.connection) if observed else "Keep a little distance and watch it work. There is no account to write yet."}], "actions":preload("res://scripts/views/gallows_weaver_working_strand.gd").field_note_actions(area, observed)})
 		return
 	if str(area.interaction_id).begins_with("greyfen_detail:"):
 		var details: Node = preload("res://scripts/greyfen_village_details.gd").current(game)

@@ -61,6 +61,7 @@ const MuddyBoot = preload("res://scripts/views/novel/nessa_sees_the_mud.gd")
 const PellsCup = preload("res://scripts/views/novel/pell_drinks_half.gd")
 const ShrinePatient = preload("res://scripts/views/novel/anwens_first_patient.gd")
 const ValeCuff = preload("res://scripts/views/novel/vale_shows_her_cuff.gd")
+const RoadBoots = preload("res://scripts/views/kaels_damp_road_boots.gd")
 const Dressing = preload("res://scripts/views/kael_mira_dressing.gd")
 var dressed_player: WeakRef
 var dressing_stage := -1
@@ -91,6 +92,7 @@ static func install(director: Node) -> void:
 	if host.story_state.get_flag("novel_edition", 0) != 1:
 		if is_instance_valid(host.player) and is_instance_valid(host.player.visual_root):
 			Dressing.set_stage(host.player.visual_root, 0)
+			RoadBoots.wear(host.player.visual_root, false, host.player)
 		return
 	var layer: Node = director.get_node_or_null(LAYER)
 	if layer == null:
@@ -566,6 +568,12 @@ func _refresh_dressing() -> void:
 	if not is_instance_valid(game.player): return
 	var visual := game.player.visual_root as Node3D
 	if not is_instance_valid(visual): return
+	var early_road: bool = (zone in ["greyfen", "wychwood"]
+		and not game.quests.is_completed("main_road_of_crows")
+		and not game.quests.is_objective_done("main_road_of_crows", "return_village")
+		and not game.story_state.get_flag("novel_done_mira_basin", false)
+		and game.story_state.get_flag("novel_season", "") != "spring")
+	RoadBoots.wear(visual, early_road, game.player)
 	var stage := 0
 	if game.story_state.get_flag("novel_done_mira_basin", false) and game.story_state.get_flag("novel_season", "") != "spring":
 		stage = 2 if game.story_state.get_flag("novel_done_mira_fresh_linen", false) else 1

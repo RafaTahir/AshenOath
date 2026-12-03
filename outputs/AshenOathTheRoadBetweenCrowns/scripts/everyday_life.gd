@@ -2,6 +2,7 @@ extends Node
 
 ## Optional presentation owned by StoryActivities. StoryState retains durable facts.
 const EcologyResponse = preload("res://scripts/models/ecology_response.gd")
+const WeaverSilk = preload("res://scripts/views/gallows_weaver_working_strand.gd")
 const Cast = preload("res://scripts/story_cast_profile.gd")
 const Presence = preload("res://scripts/character_presence.gd")
 const RestMeal = preload("res://scripts/core/rest_meal.gd")
@@ -87,6 +88,8 @@ func register_ecology(area: Area3D) -> void:
 	var motion := EcologyResponse.new(sighting, driver.character_root.transform)
 	if sighting.get("role", "") == "reed_choir" and sighting.get("zone", "") == "greyfen":
 		preload("res://scripts/views/reed_choir_bank_attention.gd").install(area, driver, motion, host)
+	elif area.interaction_id == WeaverSilk.STATION:
+		WeaverSilk.install(area, driver, motion, host)
 	ecology.append({"actor":weakref(area), "driver":weakref(driver), "motion":motion,
 		"phase":-1, "visible_time":0.0, "event_clip":"", "event_phase":-1.0})
 	var ambient: Node = area.find_child("NpcAmbient", true, false)
@@ -113,6 +116,9 @@ func choose(action: Dictionary) -> void:
 		shelf_menu.choose(self, action)
 		return
 	host._resume_game()
+	if action.get("operation", "") == WeaverSilk.ACTION:
+		WeaverSilk.watch.call_deferred(host, action)
+		return
 	if str(action.get("operation", "")) == "cancel_assets":
 		pending_assets.clear()
 		return
