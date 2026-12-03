@@ -3,6 +3,7 @@ extends "res://scripts/views/mira_hand_fit.gd"
 ## Fit the hands against the retained M04 wrist and finger frames.
 const UNARMED_PLATE := "res://assets/characters/gravebound_reaped_armour.res"
 const Interactable = preload("res://scripts/interactable.gd")
+const UnfinishedProfile = preload("res://scripts/views/len_unfinished_profile.gd")
 
 var state: Node
 var hud: Node
@@ -14,6 +15,7 @@ var name_pause := 0.0
 var last_delivery := -1.0
 var pelvis := -1
 var spine := -1
+var profile: MeshInstance3D
 
 
 static func bind_named_actor(animation: Node, story: Node, screen: Node) -> void:
@@ -39,6 +41,7 @@ static func bind_named_actor(animation: Node, story: Node, screen: Node) -> void
 	watch.driver = animation
 	watch.state = story
 	watch.hud = screen
+	watch.profile = UnfinishedProfile.install(plate, skeleton)
 	skeleton.add_child(watch)
 
 
@@ -110,6 +113,7 @@ func _process(delta: float) -> void:
 		name_pause = maxf(0.0, name_pause - delta)
 	else:
 		watch_time = fmod(watch_time + delta, 4.8)
+	UnfinishedProfile.advance(profile, watch_time, name_pause, settled, is_instance_valid(hud) and bool(hud.reduced_motion), delta)
 
 
 func _process_modification() -> void:

@@ -95,7 +95,8 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
             if path.removeprefix("res://") not in standalone:
                 resources.setdefault(path, set()).add("actor_" + asset.lower())
     # The knight equips the scythe and its sword-free body after its actor pack mounts.
-    for name in ("grave_tithe_scythe.scn", "gravebound_reaped_armour.res"):
+    for name in ("grave_tithe_scythe.scn", "gravebound_reaped_armour.res",
+                 "len_empty_watch_plate.res", "len_unfinished_profile.scn"):
         resources.setdefault("res://assets/characters/" + name, set()).add("actor_m04")
     resources.setdefault("res://assets/characters/roadbound_retainer.res", set()).add("actor_m04")
     resources.setdefault("res://assets/characters/ashwing_membranes.res", set()).add("actor_m07")

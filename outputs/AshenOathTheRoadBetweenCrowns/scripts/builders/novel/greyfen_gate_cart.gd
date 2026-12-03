@@ -54,6 +54,7 @@ static func project(layer: Node) -> void:
 		var previous = zone_root.get_node_or_null(CART)
 		if previous != null:
 			previous.show_carter(false)
+			preload("res://scripts/builders/novel/siv_after_the_cart.gd").project(previous,layer.game,false)
 			previous._locate(Place.YARD, YARD)
 		return
 	var scene: Dictionary = turn.get("scene", {})
@@ -71,6 +72,7 @@ static func project(layer: Node) -> void:
 	var layout := Place.MENDED if fixed else (Place.BASKET if int(turn.index) == 0 else Place.REPAIR)
 	cart._locate(layout, lane - Vector3(0, 0, 0.70))
 	cart.show_carter(not turn.is_empty() and not layer.game.story_state.get_flag("novel_done_gate_hub",false), layer.game.input_router.settings_manager)
+	preload("res://scripts/builders/novel/siv_after_the_cart.gd").project(cart,layer.game,layout==Place.MENDED and not turn.is_empty() and int(turn.index)==2)
 
 func show_carter(wanted: bool, viewer_settings: Node = null) -> void:
 	if carter == null and wanted:
