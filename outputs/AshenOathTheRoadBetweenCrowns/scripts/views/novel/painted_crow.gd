@@ -6,6 +6,7 @@ const SCENERY := "res://assets/narrative_props/prologue/"
 const CROW := "res://assets/narrative_props/crow/"
 const Layout = preload("res://scripts/hud_layout_policy.gd")
 const Style = preload("res://scripts/hud_visual_style.gd")
+const Breakfast = preload("res://scripts/views/novel/bram_breakfast.gd")
 const SHOTS := [
 	{"setting": "yard", "form": "OrenPaintedCrow", "light": Color("#f1dfc5"), "energy": 0.88},
 	{"setting": "basin", "form": "OrenPaintedCrow", "light": Color("#d9e4ef"), "energy": 0.62},
@@ -42,6 +43,7 @@ var previous_mouse: int
 var cursor := 0
 # A negative index displays the journey’s furthest reached card.
 var reread_card := -1
+var looking_across_yard := false
 var done := false
 
 static func present(host: Node) -> bool:
@@ -106,7 +108,7 @@ func _build_cards() -> void:
 	earlier.text = "Earlier"
 	earlier.accessibility_name = "Read the previous card"
 	earlier.tooltip_text = earlier.accessibility_name
-	earlier.pressed.connect(_read_earlier)
+	earlier.pressed.connect(_previous_or_yard)
 	next = Button.new()
 	next.pressed.connect(_advance)
 	skip = Button.new()
@@ -179,6 +181,8 @@ func _reflow() -> void:
 	if earlier.visible:
 		var label: Label = earlier.get_node("Verb")
 		var width := ceilf(label.get_theme_font("font").get_string_size(earlier.text, HORIZONTAL_ALIGNMENT_CENTER, -1, int(metrics.fonts.button)).x + label.offset_left - label.offset_right)
+		var column := safe.size.x * (0.65 if metrics.short_display else 1.0)
+		width = minf(width, column*.43)
 		width = maxf(width, float(metrics.button_min_height))
 		earlier.custom_minimum_size = Vector2(width, _button_height(earlier, width, metrics))
 	image.position = safe.position
@@ -283,36 +287,55 @@ func _make_stage() -> void:
 	stage.add_child(daylight)
 
 func _redraw() -> void:
+	if looking_across_yard and is_instance_valid(setting):
+		Breakfast.frame(setting)
 	view.render_target_update_mode = SubViewport.UPDATE_ONCE
 
-func _show_frame() -> void:
+func _show_frame(keep_angle: bool = false) -> void:
+	if not keep_angle: looking_across_yard = false
 	if is_instance_valid(setting):
 		stage.remove_child(setting)
 		setting.queue_free()
 	token = null
 	var card := cursor if reread_card < 0 else reread_card
 	var shot: Dictionary = SHOTS[card]
-	var scene := load(SCENERY + shot.setting + ".tscn") as PackedScene
+	var scene := load(Breakfast.SCENE if looking_across_yard else SCENERY + shot.setting + ".tscn") as PackedScene
 	if scene != null:
 		setting = scene.instantiate() as Node3D
 		stage.add_child(setting)
 		var camera: Camera3D = setting.get_node("Shot")
 		camera.make_current()
-		var seat: Marker3D = setting.get_node("TokenSeat")
-		daylight.directional_shadow_max_distance = maxf(0.55, 2.5 * camera.global_position.distance_to(seat.global_position))
 		daylight.light_color = shot.light
 		daylight.light_energy = shot.energy
-		_place_token(seat, shot.form, card)
-		if card == 0 and is_instance_valid(token):
-			preload("res://scripts/views/novel/crow_eye_composition.gd").frame(camera, token.global_transform)
+		if looking_across_yard:
+			daylight.directional_shadow_max_distance = 5.5
+			Breakfast.frame(setting)
+			var preferences: Node = game.input_router.settings_manager
+			Breakfast.greet(setting,view,preferences != null and preferences.settings.get("reduced_motion",false))
+		else:
+			var seat: Marker3D = setting.get_node("TokenSeat")
+			daylight.directional_shadow_max_distance = maxf(0.55, 2.5 * camera.global_position.distance_to(seat.global_position))
+			_place_token(seat, shot.form, card)
+			if card == 0 and is_instance_valid(token):
+				preload("res://scripts/views/novel/crow_eye_composition.gd").frame(camera, token.global_transform)
 	else:
 		push_error("Missing prologue setting: " + shot.setting)
 	title.text = "%d/%d · %s" % [card + 1, CAPTIONS.size(), CAPTIONS[card][0]]
 	title.accessibility_name = "Card %d of %d. %s" % [card + 1, CAPTIONS.size(), CAPTIONS[card][0]]
 	subtitle.text = CAPTIONS[card][1]
+	if looking_across_yard:
+		title.text = "1/4 · Across the yard"
+		title.accessibility_name = "Card 1 of 4. Across the yard."
+		subtitle.text = "“Bram’s eating,” says Oren. Across the yard, Bram raises the heel of his loaf. There are crumbs in his beard."
 	var previous_held_focus := earlier.has_focus()
 	var next_held_focus := next.has_focus()
 	_set_card_actions(card)
+	if card == 0 and Breakfast.available():
+		earlier.visible = true
+		earlier.disabled = false
+		earlier.text = "Look at the crow" if looking_across_yard else "Look across the yard"
+		earlier.accessibility_name = "Return to Oren’s painted crow" if looking_across_yard else "Look across the yard at Bram Kett"
+		earlier.tooltip_text = earlier.accessibility_name
 	var actions := _available_actions()
 	for i in actions.size():
 		var button := actions[i]
@@ -329,6 +352,9 @@ func _show_frame() -> void:
 	_redraw()
 
 func _set_card_actions(card: int) -> void:
+	earlier.text = "Earlier"
+	earlier.accessibility_name = "Read the previous card"
+	earlier.tooltip_text = earlier.accessibility_name
 	next.text = "Return to card %d" % (cursor + 1) if reread_card >= 0 else VERBS[cursor]
 	earlier.visible = cursor > 0
 	earlier.disabled = card == 0
@@ -355,6 +381,15 @@ func _read_earlier() -> void:
 	if card == 0: return
 	reread_card = card - 1
 	_show_frame()
+
+func _previous_or_yard() -> void:
+	if done: return
+	var card := cursor if reread_card < 0 else reread_card
+	if card == 0 and Breakfast.available():
+		looking_across_yard = not looking_across_yard
+		_show_frame(true)
+		return
+	_read_earlier()
 
 func _place_token(seat: Marker3D, form: String, card: int) -> void:
 	var path := CROW + form + ".tscn"

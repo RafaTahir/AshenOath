@@ -42,6 +42,8 @@ func _forward_labels() -> Array:
 
 func _set_card_actions(card: int) -> void:
 	earlier.text = "Previous"
+	earlier.accessibility_name = "Read the previous card"
+	earlier.tooltip_text = earlier.accessibility_name
 	earlier.visible = true
 	earlier.disabled = card == 0
 	next.text = "Next"

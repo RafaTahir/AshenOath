@@ -112,6 +112,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     for owner, path in (
         ("actor_p01", "res://assets_external/characters_prepared/opening/kael_hunter_cuff.res"),
         ("actor_c01", "res://assets_external/characters_prepared/opening/anwen_shawl_mend.res"),
+        ("actor_c01", "res://assets_external/characters_prepared/opening/anwen_keeper_groom.res"),
         ("actor_c02", "res://assets/characters/rook_cart_coat.res"),
         ("actor_c03", "res://assets/characters/mira_stillroom_apron.res"),
         ("actor_c03", "res://assets/characters/mira_work_braid.res"),

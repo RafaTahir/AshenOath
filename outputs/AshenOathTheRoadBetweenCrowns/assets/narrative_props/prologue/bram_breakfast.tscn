@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/bram_breakfast_figure.res" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/bram_breakfast_yard.res" id="2"]
+
+[node name="AcrossTheYard" type="Node3D"]
+
+[node name="BramKett" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1")
+
+[node name="FreightYard" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2")
+
+[node name="Shot" type="Camera3D" parent="."]
+position = Vector3(0, 1.45, 1.15)
+near = 0.025
+far = 8.0
+fov = 35.0

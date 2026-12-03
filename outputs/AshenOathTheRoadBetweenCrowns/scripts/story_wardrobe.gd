@@ -16,6 +16,7 @@ static func attach(owner: Node3D, role: String, seed: String = "") -> void:
 			preload("res://scripts/views/kael_travel_cloak.gd").attach(owner)
 		"anwen", "anwen_campaign", "sister_anwen", "sister_anwen_human":
 			preload("res://scripts/views/anwen_shawl_mend.gd").attach(owner)
+			preload("res://scripts/views/anwen_keeper_groom.gd").attach(owner)
 		"tor", "blacksmith_tor", "blacksmith_tor_human", "tor_campaign":
 			preload("res://scripts/views/tor_forge_apron.gd").attach(owner)
 			preload("res://scripts/views/tor_silver_beard.gd").attach(owner)

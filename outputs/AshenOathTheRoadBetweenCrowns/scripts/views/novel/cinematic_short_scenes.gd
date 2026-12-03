@@ -50,6 +50,8 @@ static func resolve(scene_id: String, beat_index: int, phase: String, state: Nod
 	if scene_id == "open_road_ferry":
 		return _ferry(beat_index, phase, state)
 	var step: int = int(state.get_flag("novel_step_" + scene_id, 0))
+	if scene_id == "boots_and_supper" and beat_index == 1 and phase == "before" and step == 1:
+		return preload("res://scripts/views/novel/bera_at_nessas.gd").passage(state)
 	if scene_id == "mira_basin" and beat_index == 0 and phase == "before" and step == 0:
 		return preload("res://scripts/views/novel/pell_fever_bed.gd").passage(state)
 	if scene_id == "pell_drawing" and beat_index == 0 and phase == "before" and step == 0:
@@ -63,6 +65,8 @@ static func resolve(scene_id: String, beat_index: int, phase: String, state: Nod
 		if state.get_flag("novel_levy_listed", false) != false or state.get_flag("novel_done_levy_inventory", false) != false: return {}
 		return preload("res://scripts/views/novel/levy_tally_insert.gd").passage()
 	if phase != "after" or step != beat_index + 1: return {}
+	if scene_id == "pell_drawing" and beat_index == 0:
+		return preload("res://scripts/views/novel/pell_bracken_visit.gd").after_listen(state)
 	if scene_id == "coast_money" and beat_index == 0:
 		return preload("res://scripts/builders/novel/mira_locum_roster.gd").passage()
 	if scene_id == "wooden_spoon" and beat_index == 0:

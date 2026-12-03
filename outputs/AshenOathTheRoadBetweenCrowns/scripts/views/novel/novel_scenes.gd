@@ -34,6 +34,7 @@ const NorthCupboard = preload("res://scripts/builders/novel/vargan_north_cupboar
 const NorthDrainClearance = preload("res://scripts/views/novel/north_drain_clearance.gd")
 # These fittings all follow the station's original timer and release on cancel.
 const TIMED_STATIONS := {
+	"novel_boots_and_supper_1": preload("res://scripts/views/novel/bera_at_nessas.gd"),
 	KitchenWater.WATER: KitchenWater, KitchenWater.HOURS: KitchenWater,
 	SpoonCarving.STATION: SpoonCarving,
 	FlourSlate.STATION: FlourSlate,
@@ -337,6 +338,8 @@ func _station(key: String, index: int, beat: Dictionary, scene_title: String = "
 	elif id not in [KitchenWater.WATER, KitchenWater.HOURS, LocumRoster.STATION, SpoonCarving.STATION, FlourSlate.STATION, SouthYardBench.STATION, NorthCupboard.STATION, NorthCupboard.DRAIN, KitchenChest.WEEKLY, KitchenChest.KEY, KitchenChest.HINGE, KitchenChest.COMPARE]:
 		prop = Tableau.dress(area, str(beat.get("object","")), float(beat.get("height",0)))
 	if beat.get("object","") == "bow_rack": preload("res://scripts/views/novel/bow_custody.gd").hang_spare(prop,game.player)
+	if id == "novel_boots_and_supper_1":
+		preload("res://scripts/views/novel/bera_at_nessas.gd").stand_at(area)
 	stations[id] = area
 	return area
 

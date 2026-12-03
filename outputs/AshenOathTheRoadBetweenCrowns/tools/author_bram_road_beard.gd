@@ -26,9 +26,11 @@ var up: Vector3
 var front: Vector3
 var scale_to_body: float
 var low_side: float
+var breakfast := false
 
-static func bake_into(body: ArrayMesh, source: Array, final_points: PackedVector3Array) -> void:
+static func bake_into(body: ArrayMesh, source: Array, final_points: PackedVector3Array, clean_breakfast := false) -> void:
 	var groom = new()
+	groom.breakfast = clean_breakfast
 	if not groom._fit(source,final_points):
 		push_error("Unable to locate Bram's jaw on the posed Villager_Male_Atlas surface")
 		return
@@ -143,6 +145,7 @@ func _salt(u: float, t: float) -> Color:
 	var grey := (.21+.48*(1.-smoothstep(.22,.92,absf(u)))+.12*t)
 	grey += .09*cos(42.*u-2.*t)+.07*sin(86.*u+2.*t)
 	var result := PEPPER.lerp(ASH,clampf(grey,.08,.88))
+	if breakfast: return result
 	var ground := smoothstep(.20,.91,u*low_side)*smoothstep(.34,1.,t)
 	return result.lerp(SILT,.69*ground)
 
@@ -181,6 +184,9 @@ func _sculpt(body: ArrayMesh) -> void:
 	for sign_side: float in [-1.,1.]:
 		_lip(hair,sign_side)
 	_finish(hair,body,"Bram — salt and pepper chin",.90)
+	if breakfast:
+		_breakfast_crumbs(body)
+		return
 	var earth := SurfaceTool.new()
 	earth.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in 47:
@@ -188,6 +194,33 @@ func _sculpt(body: ArrayMesh) -> void:
 		var t := rng.randf_range(.49,.97)
 		_silt(earth,u,t,rng.randf_range(.019,.045),rng.randf_range(.031,.073),rng.randf_range(.0012,.0029))
 	_finish(earth,body,"Bram — silt caught in the lower beard",.94)
+
+func _breakfast_crumbs(body: ArrayMesh) -> void:
+	# Irregular little shards sit between the original locks. A couple of
+	# split golden edges distinguish crust from the softer pale crumb.
+	var crumbs := SurfaceTool.new()
+	crumbs.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 32017
+	for site: Vector3 in [Vector3(-.28,.35,.0026), Vector3(-.22,.48,.0014),
+			Vector3(-.41,.55,.0022), Vector3(.11,.39,.0017), Vector3(.35,.32,.0029),
+			Vector3(.39,.62,.0015), Vector3(.16,.70,.0018)]:
+		var normal := _outward(site.x)
+		var centre := _hair(site.x, site.y, .0010)
+		var tangent := up.cross(normal).normalized()
+		var apex := centre + normal * site.z * .90 + up * site.z * .22
+		var rim := PackedVector3Array()
+		var beige := Color("#d8b985").lerp(Color("#b4854c"),rng.randf_range(.04,.55))
+		var count := 5
+		for j in count:
+			var angle := TAU * j / count + rng.randf_range(-.18,.18)
+			var r := site.z * rng.randf_range(.67,1.23)
+			rim.append(centre + tangent * cos(angle) * r + up * sin(angle) * r * .84)
+		for j in count:
+			var k := (j + 1) % count
+			_triangle(crumbs, apex, rim[j], rim[k], beige.lightened(.12),
+				beige.darkened(.05 + .11 * (j % 3)), beige.darkened(.13))
+	_finish(crumbs,body,"Bram — breakfast crumbs in the grey beard",.97)
 
 func _lock(tool: SurfaceTool, u: float, start: float, end: float, width: float, curl: float, silver: float) -> void:
 	var last := PackedVector3Array()
