@@ -24,10 +24,12 @@ DEST = ROOT / "outputs/AshenOathTheRoadBetweenCrowns/assets/narrative_props/grey
 
 
 class Carrier(Pose):
-    def __init__(self, base, checking=False):
+    def __init__(self, base, checking=False, after=None):
         self.base, self.p = base, base.pivots
         self.at, self.r, self.grips = {}, {}, {}
         self.checking = checking
+        self.after = after
+        self.gate_marks = {}
         self.at["pelvis"] = V([-.022, .863, -.008])
         self.r["pelvis"] = turn(UP, .10) @ turn(FRONT, -.023)
         for bone, twist, incline in [("spine_01", .045, -.012), ("spine_02", -.014, .014),
@@ -37,6 +39,14 @@ class Carrier(Pose):
                 twist, incline = {"spine_01": (.048,.015), "spine_02": (.073,.042),
                                   "spine_03": (.083,.087), "neck_01": (.17,.38),
                                   "Head": (.25,.68)}[bone]
+            if after=="turned":
+                twist,incline={"spine_01":(.048,.015),"spine_02":(.073,.042),"spine_03":(.083,.087),
+                               "neck_01":(.165,.405),"Head":(.212,.69)}[bone]
+            elif after=="rook":
+                # The real Rook stands west along the lane. Neck and eyes lead
+                # the turn while the settled pails stay beside the wheel.
+                twist,incline={"spine_01":(.036,.015),"spine_02":(-.047,.035),"spine_03":(-.16,.059),
+                               "neck_01":(-.42,.110),"Head":(-.66,.055)}[bone]
             self.orient(bone, turn(UP, twist) @ turn(SIDE, incline) @ turn(FRONT, .023))
         for side, sign in (("l", 1), ("r", -1)):
             foot = [sign * .132, .071, -.057 if sign == 1 else .069]
@@ -56,19 +66,27 @@ class Carrier(Pose):
             flex = {"index":(.035,.045,.045), "middle":(.36,.44,.22),
                     "ring":(.45,.56,.27), "pinky":(.56,.62,.29), "thumb":(.08,.12,.08)}
             pole = [.91,-.56,-.24]
+            if self.after:
+                wrist = [.077,1.247,.168] if self.after=="turned" else [.082,1.227,.160]
+                flex = dict(flex,index=(.022,.024,.026),middle=(.37,.49,.27),thumb=(.065,.090,.065))
         else:
             wrist = [-.178,.867,.091]
             palm = transfer(-SIDE, UP, [.12,-.974,.18], [-.94,-.19,-.27])
             flex = {name:(.17,.26,.15) for name in DIGITS}
             pole = [-.59,-.12,-.67]
         self.limb("upperarm","lowerarm","hand",side,wrist,pole)
+        if side=="l" and self.after:
+            along=unit(self.origin("hand_l")-self.origin("lowerarm_l"))
+            roll=.50 if self.after=="turned" else .36
+            self.orient("lowerarm_l",turn(along,.56*roll)@self.rotation("lowerarm_l"))
+            palm=turn(along,roll)@palm
         self.orient("hand_"+side,palm)
         for digit, bends in flex.items():
             for i, bend in enumerate(bends):
                 bone = f"{digit}_0{i+1}_{side}"
                 self.orient(bone,self.rotation(self.base.parent[bone]) @ turn(FRONT,-sign*bend))
 
-    def hold(self, side, sign):
+    def hold(self, side, sign, requested=None):
         # Both pail rails run front to back. The closed fingers hang over
         # the grip, the opposing thumb stays higher on the near side.
         wrist = "hand_" + side
@@ -76,6 +94,7 @@ class Carrier(Pose):
         palm = transfer(sign * SIDE, UP, [sign*.14, -.987, .048], [sign*.98, .14, .025])
         intended = V([.307*sign - .016, .783 + (.012 if sign == 1 else 0),
                       .041 if sign == 1 else -.018])
+        if requested is not None: intended=requested
         offsets = V([sign * .015, .024, 0])
         wrist_target = intended + offsets - SCALE * (palm @ (self.p[knuckle] - self.p[wrist]))
         self.limb("upperarm", "lowerarm", "hand", side, wrist_target, [sign*.18, -.13, -.88])
@@ -112,6 +131,46 @@ class Carrier(Pose):
                     for k, old in zip(chain[i:], directions):
                         self.r[k] = rot @ old
                         self.at.pop(k, None)
+
+
+def grounded_grip(grip,left):
+    rail=grip.copy()
+    rail[0]+=.075 if left else -.066
+    rail[1]=.002+(.264+.137 if left else .251+.131)
+    rail[2]+=.097 if left else .111
+    return rail
+
+
+class Lowering(Carrier):
+    def __init__(self,base,waiting,release=False):
+        self.base,self.p=base,base.pivots
+        self.at,self.r,self.grips={},{},{}
+        self.gate_marks={};self.after=None;self.checking=False
+        self.at["pelvis"]=V([-.018,.432,-.067])
+        self.r["pelvis"]=turn(UP,.065)@turn(SIDE,.25)
+        for name,yaw,pitch in (("spine_01",.04,.29),("spine_02",.046,.37),("spine_03",.043,.45),
+                               ("neck_01",.08,.54),("Head",.10,.62)):
+            self.orient(name,turn(UP,yaw)@turn(SIDE,pitch))
+        for side,sign in (("l",1),("r",-1)):
+            self.limb("thigh","calf","foot",side,[sign*.132,.071,-.057 if sign==1 else .069],[sign*.22,.025,1.])
+            self.orient("foot_"+side,turn(UP,sign*.16))
+            rail=grounded_grip(waiting.grips[side],side=="l")
+            offset=V([sign*.001,.033,-.014]) if release else np.zeros(3)
+            self.hold(side,sign,rail+offset)
+            distance=np.linalg.norm(self.grips[side]-rail-offset)
+            if distance>.001:
+                raise ValueError(f"Lowering requires both original pail grips: {side}, {distance:.4f} m short")
+            if release:
+                for digit in DIGITS:
+                    for k,flex in enumerate((.17,.23,.12)):
+                        bone=f"{digit}_0{k+1}_{side}"
+                        self.orient(bone,self.rotation(self.base.parent[bone])@turn(FRONT,-sign*flex))
+            height=.264 if side=="l" else .251
+            hinge=rail.copy()
+            hinge[1]=.002+height*.82+.011
+            self.gate_marks["bail_"+side]=hinge+turn(FRONT,(-1 if side=="l" else 1)*(.70 if release else 0.))@(rail-hinge)
+            self.gate_marks["hand_"+side]=self.grips[side].copy()
+            self.gate_marks["pail_base_"+side]=rail-V([0.,(.264+.137 if side=="l" else .251+.131),0.])
 
 
 def sculpt(points):
@@ -170,6 +229,72 @@ def index_nail(fig, pose, skin):
     points=[seat(0,0)]+[seat(*offset) for offset in edge]
     fig.add("nail",points,[(0,i+1,(i+1)%len(edge)+1) for i in range(len(edge))],
             np.zeros((len(points),2)))
+    # The gate and departure use the same foundation. Only the gate figure
+    # has this magnified, lifted free edge and the named optical landmarks.
+    if not hasattr(pose,"gate_marks"):return
+    normal=unit(np.cross(seat(.00065,0)-seat(-.00065,0),seat(0,.00065)-seat(0,-.00065)))
+    if normal@pose.rotation(joint)@UP<0:normal=-normal
+    lip=[];faces=[]
+    rim=[V(edge[i]) for i in [3,4,5,6,7,8]]
+    for j in range(len(rim)-1):
+        for k in range(4 if j==len(rim)-2 else 3):
+            t=k/3;end=(1-t)*rim[j]+t*rim[j+1];length,side=end
+            arch=.00012+.00037*math.exp(-((side-.0010)/.0011)**2) if pose.checking else .00012
+            # Remove material at the chipped corner, retain a sliver of pale
+            # keratin against the original intact flesh of the fingertip.
+            inside=end*.82
+            lip.extend([seat(*inside)+.000035*normal,
+                        seat(length,side)+arch*normal,
+                        seat(length+.00009,side)+.00008*normal])
+    for i in range(len(lip)//3-1):
+        for j in [0,1]:
+            vertex=i*3+j;faces.extend([(vertex,vertex+3,vertex+4),(vertex,vertex+4,vertex+1)])
+    fig.add("nail_edge",lip,faces,np.zeros((len(lip),2)))
+    pose.gate_marks.update(nail_center=points[0],nail_normal=normal,
+                           chipped_edge=lip[9*3+1],finger_pad=seat(.0034,-.0011)-normal*.0024)
+
+
+def attention(part,pose,name):
+    points=pose.skin(part,sculpt(part["POSITION"]))
+    if not hasattr(pose,"gate_marks"):return points
+    rest=part["POSITION"];head=pose.rotation("Head")
+    if name=="brows":
+        if not pose.after:return points
+        for sign in [1,-1]:
+            side=rest[:,0]*sign>0
+            inner=np.clip((.067-abs(rest[side,0]))/.052,0.,1.)
+            if pose.after=="turned":
+                lift=(-.0014-.0011*inner) if sign>0 else (-.00040-.0006*inner)
+                squeeze=sign*(-.0007)*inner
+            else:
+                lift=(.0017 if sign>0 else .0023)*(.52+.48*inner)
+                squeeze=sign*.00035*inner
+            delta=np.stack([squeeze,lift,np.zeros_like(lift)],axis=1)
+            points[side]+=delta@head.T
+        return points
+    directions=[];contacts=[]
+    for sign in [1,-1]:
+        side=rest[:,0]*sign>0
+        old=points[side]
+        # Use the actual curved eye, with its baked pupil and catchlight.
+        low,hi=old.min(axis=0),old.max(axis=0)
+        center=(low+hi)*.5
+        axis=head@FRONT
+        front=np.argmax((old-center)@axis)
+        if pose.after:
+            target=(unit(pose.gate_marks["nail_center"]-center) if pose.after=="turned"
+                    else unit(V([-.80,.01,.60])))
+            h=head.T@target
+            yaw=np.clip(math.atan2(h[0],h[2]),-.30,.30)
+            pitch=np.clip(-math.atan2(h[1],math.hypot(h[0],h[2])),-.18,.24)
+            shift=head@turn(UP,yaw)@turn(SIDE,pitch)@head.T
+            points[side]=(old-center)@shift.T+center
+            axis=shift@axis
+        directions.append(axis);contacts.append(points[side][front])
+    pose.gate_marks["eyes"]=np.mean(contacts,axis=0)
+    pose.gate_marks["look_direction"]=unit(np.mean(directions,axis=0))
+    return points
+
 
 
 def dress(fig, pose, base, peasant):
@@ -181,7 +306,7 @@ def dress(fig, pose, base, peasant):
     index_nail(fig,pose,skin)
     for part_name, material in (("Eyebrows", "brows"), ("Eyes", "eyes")):
         part = base.parts[part_name]
-        fig.add(material, pose.skin(part, sculpt(part["POSITION"])), part["tri"], part["TEXCOORD_0"])
+        fig.add(material, attention(part,pose,material), part["tri"], part["TEXCOORD_0"])
     for part_name, material in (("Body", "shift"), ("Arms", "sleeves"), ("Feet", "boots")):
         part = peasant.parts["Female_Peasant_" + part_name]
         p, tri = part["POSITION"], part["tri"]
@@ -205,7 +330,17 @@ def dress(fig, pose, base, peasant):
         bottom = hem_mid + V([(.212+folds)*math.sin(a), .011*math.sin(3*a)+.006*math.sin(7*a),
                               (.190+folds)*math.cos(a)])
         waist = pose.place("spine_01", [.168*math.sin(a), 1.051, -.018+.143*math.cos(a)])
-        return bottom*(1-t) + waist*t + V([.011*math.sin(a), 0, .014*math.cos(a)])*math.sin(math.pi*t)
+        panel=bottom*(1-t) + waist*t + V([.011*math.sin(a), 0, .014*math.cos(a)])*math.sin(math.pi*t)
+        if isinstance(pose,Lowering):
+            # The skirt breaks over the two raised knees in the squat.
+            for side,sign in [("l",1),("r",-1)]:
+                knee=pose.origin("calf_"+side)
+                direction=unit(V([knee[0]-.5*(bottom[0]+waist[0]),0.,knee[2]-.5*(bottom[2]+waist[2])]))
+                radial=V([math.sin(a),0.,math.cos(a)])
+                fullness=max(0.,float(direction@radial))**4*math.sin(math.pi*t)**.8
+                needed=max(0.,float((knee-panel)@radial)+.052)
+                panel+=radial*needed*fullness
+        return panel
     fig.rings("skirt", [[skirt(a,t) for a in angles] for t in np.linspace(0,1,26)], 6)
     fig.rings("skirt_edge", [[skirt(a,t)+V([.0013*math.sin(a),0,.0013*math.cos(a)]) for a in angles]
                              for t in [.008,.019,.030,.034]], 6)
@@ -291,16 +426,13 @@ def hair(fig, pose, skin):
     fig.rings("waist_edge",rings[::-1])
 
 
-def pail(fig, grip, left, down):
+def pail(fig, grip, left, down, release_angle=0.):
     # The staves remain vertical and the nearly full water surface level.
     # The bail hangs from the real hand contact, with two forged hinge ears.
     h = .264 if left else .251
     radius = .131 if left else .125
     if down:
-        grip = grip.copy()
-        grip[0] += .075 if left else -.066
-        grip[1] = .002 + h + (.137 if left else .131)
-        grip[2] += .097 if left else .111
+        grip=grounded_grip(grip,left)
     rim_y = grip[1] - (.137 if left else .131)
     center = V([grip[0], rim_y-h, grip[2]])
     angle0 = .13 if left else .31
@@ -328,7 +460,7 @@ def pail(fig, grip, left, down):
         line=[ring(a,y+.0006,rr*radius) for a in np.linspace(start,stop,18)]
         fig.cord("meniscus",line,[.00045+.00075*math.sin(math.pi*i/17) for i in range(18)],.40,5)
     hinge = center + V([0,h*.82+.011,0])
-    dropped = turn(FRONT,(-1 if left else 1)*2.38) if down else np.eye(3)
+    dropped = turn(FRONT,(-1 if left else 1)*(2.38 if down else release_angle))
     def swing(p):
         return hinge + dropped @ (p-hinge)
     for sign in (-1,1):
@@ -376,15 +508,26 @@ def main():
     with tempfile.TemporaryDirectory(prefix="greyfen-siv-") as directory:
         folder=Path(directory)
         (folder/"project.godot").write_text("config_version=5\n")
-        for title, pose in (("Waiting",waiting),("CheckingNail",Carrier(neutral,True))):
+        marks={}
+        for title,key,pose in (("Waiting","waiting",waiting),("CheckingNail","checked",Carrier(neutral,True)),
+                               ("TurnNailToLight","turned",Carrier(neutral,True,"turned")),
+                               ("RegardRook","rook",Carrier(neutral,True,"rook")),
+                               ("SetPailsDown","ground",Lowering(neutral,waiting)),
+                               ("ReleaseBails","released",Lowering(neutral,waiting,True))):
             fig=Figure()
             skin=dress(fig,pose,neutral,peasant)
             hair(fig,pose,skin)
             for side in ("l","r"):
-                pail(fig,waiting.grips[side],side=="l",pose.checking)
-            parts=fig.surfaces if not pose.checking else {
+                if key in ("ground","released"):
+                    pail(fig,grounded_grip(waiting.grips[side],side=="l"),side=="l",False,
+                         .70 if key=="released" else 0.)
+                else:
+                    pail(fig,waiting.grips[side],side=="l",pose.checking)
+            parts=fig.surfaces if key=="waiting" else {
                 key:{"p":surface["p"],"n":surface["n"]} for key,surface in fig.surfaces.items()}
             (folder/(title+".json")).write_text(json.dumps(parts,separators=(",",":")))
+            marks[key]={name:value.round(7).tolist() for name,value in pose.gate_marks.items()}
+        (folder/"SivPoseMarks.json").write_text(json.dumps(marks,separators=(",",":")))
         images(folder)
         DEST.parent.mkdir(exist_ok=True,parents=True)
         subprocess.run(["godot","--headless","--path",str(folder),"--script",str(HERE/"bake_water_carrier.gd"),

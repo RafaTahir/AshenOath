@@ -105,6 +105,8 @@ static func resolve(scene_id: String, beat_index: int, phase: String, state: Nod
 		return preload("res://scripts/views/novel/helm_sketch_insert.gd").passage(state)
 	if scene_id == "gate_hub" and beat_index == 2:
 		return preload("res://scripts/views/tor_reads_the_bent_pin.gd").passage(state)
+	if scene_id == "gate_hub" and beat_index == 0:
+		return preload("res://scripts/views/novel/siv_checks_her_nail.gd").passage()
 	if scene_id == "gate_hub" and beat_index == 1:
 		return preload("res://scripts/views/novel/greyfen_gate_hub_insert.gd").passage(state)
 	if scene_id == "alarm_test" and beat_index == 2:

@@ -14,6 +14,8 @@ var kael_look := Vector2.ZERO
 var return_glance := false
 var glance_side := 1.0
 var quiet_scent := false
+var quiet_touch := false
+var resting_eyes: Node
 
 func configure(rig: Skeleton3D) -> void:
 	for index in rig.get_bone_count():
@@ -75,7 +77,17 @@ func pose(action: String, seconds: float) -> void:
 	elapsed = 0.0
 	duration = maxf(seconds, 0.1)
 
+func welcome_hand(body: Node3D, seconds: float) -> void:
+	pose("pet", seconds)
+	look_body = body
+	resting_eyes = null
+	var preferences: Node = body.game.input_router.settings_manager
+	quiet_touch = is_instance_valid(preferences) and bool(preferences.settings.get("reduced_motion", false))
+
 func clear() -> void:
+	if is_instance_valid(resting_eyes):
+		resting_eyes.set_lid_settle(0.0)
+	resting_eyes = null
 	kind = ""
 	look_body = null
 
@@ -94,6 +106,11 @@ func _process_modification() -> void:
 	if kind == "scent":
 		_track_scent(rig, blend)
 		return
+	if kind == "pet" and head >= 0 and is_instance_valid(look_body) and is_instance_valid(look_body.game.player):
+		var hand: Node = look_body.game.player.player_equipment_pose_view.bracken_hand
+		if is_instance_valid(hand) and not hand.is_queued_for_deletion():
+			_take_offered_hand(rig, hand)
+			return
 	var pitch := 0.10
 	var tilt := 0.0
 	var wag := 0.0
@@ -112,6 +129,34 @@ func _process_modification() -> void:
 		rig.set_bone_pose_rotation(neck, rig.get_bone_pose_rotation(neck) * Quaternion(Vector3.RIGHT, pitch * 0.25 * blend))
 	if tail >= 0:
 		rig.set_bone_pose_rotation(tail, rig.get_bone_pose_rotation(tail) * Quaternion(Vector3.FORWARD, wag * blend))
+
+func _take_offered_hand(rig: Skeleton3D, hand: Node) -> void:
+	# His first movement is his own. He watches the offered hand and lifts
+	# his muzzle; its unplated underside comes down gently into Kael's palm.
+	if not look_body.care_started or look_body.care_kind != "pet": return
+	var clock := clampf(float(look_body.care_elapsed) / duration, 0.0, 1.0)
+	var welcome := smoothstep(.03, .28, clock) * (1.0 - smoothstep(.80, 1.0, clock))
+	var settle := smoothstep(.35, .53, clock) * (1.0 - smoothstep(.80, .97, clock))
+	if hand.at_contact():
+		if not is_instance_valid(resting_eyes):
+			resting_eyes = look_body.visual.find_child("BrackensJawHollow", true, false)
+		if is_instance_valid(resting_eyes):
+			var ease := smoothstep(.48, .62, clock) * (1.0 - smoothstep(.68, .81, clock))
+			resting_eyes.set_lid_settle(ease)
+	elif is_instance_valid(resting_eyes):
+		resting_eyes.set_lid_settle(0.0)
+	var angle := Vector2.ZERO
+	var pad: Vector3 = hand.contact_point()
+	if pad.is_finite():
+		var eye := rig.to_global(rig.get_bone_global_pose(head).origin)
+		angle = _look_angles(look_body, pad - eye, .32)
+	var amount := .57 if quiet_touch else 1.0
+	var look := Vector2(angle.x * .42 * welcome, .16 * welcome - .082 * settle) * amount
+	if neck >= 0: _turn_toward(rig, neck, look_body, look * .32)
+	_turn_toward(rig, head, look_body, look * .68)
+	if tail >= 0 and not quiet_touch:
+		var sweep := sin(PI * smoothstep(.24, .82, clock)) * .14
+		rig.set_bone_pose_rotation(tail, rig.get_bone_pose_rotation(tail) * Quaternion(Vector3.FORWARD, sweep))
 
 
 func _release_glance(rig: Skeleton3D) -> void:

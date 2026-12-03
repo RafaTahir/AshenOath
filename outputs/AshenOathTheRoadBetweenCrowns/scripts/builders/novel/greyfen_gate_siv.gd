@@ -18,5 +18,12 @@ static func project(cart: Node3D, waiting: bool, checking_nail: bool) -> void:
 		siv.position = MARK
 		siv.rotation.y = deg_to_rad(-37.0)
 		cart.add_child(siv)
-	siv.set_blend_shape_value(0, 1.0 if checking_nail else 0.0)
+	# Refreshes of the same station can occur while the basket work or the
+	# portrait is moving her hands. Only a change of station resets the pose.
+	var posture := "checked" if checking_nail else "waiting"
+	if siv.get_meta("siv_posture", "") != posture:
+		for blend in siv.get_blend_shape_count():
+			siv.set_blend_shape_value(blend, 0.0)
+		siv.set_blend_shape_value(0, 1.0 if checking_nail else 0.0)
+		siv.set_meta("siv_posture", posture)
 	siv.show()

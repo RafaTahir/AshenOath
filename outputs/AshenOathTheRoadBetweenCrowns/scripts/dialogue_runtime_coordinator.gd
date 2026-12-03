@@ -12,6 +12,8 @@ const AnwenThread = preload("res://scripts/views/novel/anwen_caught_thread.gd")
 const ElnaEyeline = preload("res://scripts/views/novel/elna_meets_kaels_eyes.gd")
 const NeraRecognition = preload("res://scripts/views/novel/nera_recognizes_kael.gd")
 const SennWatch = preload("res://scripts/views/novel/senn_at_the_west_post.gd")
+const EdricAdmission = preload("res://scripts/views/novel/edrics_admission.gd")
+const HalvernYard = preload("res://scripts/views/novel/halvern_remembers_the_yard.gd")
 const PLAYER_SPEAKERS = DialoguePage.PLAYER_SPEAKERS
 
 var _focus_actor: WeakRef
@@ -31,6 +33,8 @@ var _keeper_hand: AnwenThread
 var _hearth_eyeline: ElnaEyeline
 var _recognition: NeraRecognition
 var _senn_watch: SennWatch
+var _edric_admission: EdricAdmission
+var _halvern_yard: HalvernYard
 
 func get_focus_actor() -> Node3D:
 	return _focus_actor.get_ref() as Node3D if _focus_actor != null else null
@@ -88,6 +92,7 @@ func _supported_step(player: Node3D, candidate: Vector3) -> Variant:
 	return DialoguePage.supported_step(player, candidate)
 
 func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, settings: Node = null) -> void:
+	_release_halvern_yard()
 	var leaving_hands := _has_hand_performance() or is_instance_valid(_hearth_eyeline) or is_instance_valid(_recognition) or is_instance_valid(_senn_watch)
 	_release_recognition()
 	_release_hearth_eyeline()
@@ -104,6 +109,7 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 			StoryPerformance.begin(actor, player)
 	_page_actor = weakref(actor) if is_instance_valid(actor) else null
 	if not is_instance_valid(player) or not is_instance_valid(actor):
+		_release_edric_admission()
 		_release_senn_watch()
 		_release_carters_sign()
 		_release_ledger_reaction()
@@ -157,6 +163,12 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		if is_instance_valid(_senn_watch): framing = "authored_close"
 	else:
 		_release_senn_watch()
+	if page.has(EdricAdmission.TAG) and actor == get_focus_actor():
+		_edric_admission = EdricAdmission.for_page(page, actor, settings, _edric_admission)
+	else:
+		_release_edric_admission()
+	if page.has(HalvernYard.TAG) and actor == get_focus_actor():
+		_halvern_yard = HalvernYard.for_page(page, actor, settings)
 	var insert: Callable = page.get("dialogue_insert", Callable())
 	if insert.is_valid() and is_instance_valid(camera_rig) and camera_rig.has_method("frame_dialogue_insert") and camera_rig.frame_dialogue_insert(actor, insert): return
 	if camera_rig != null and camera_rig.has_method("frame_dialogue_beat"):
@@ -165,6 +177,15 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		_frame_camera(camera_rig, actor)
 
 func present_page(player: Node3D, page: Dictionary, audio: Node) -> void:
+	if is_instance_valid(_halvern_yard) and is_instance_valid(_halvern_yard.gesture):
+		page = page.duplicate(true)
+		page.performance.gesture = ""
+		page.performance.erase("body_gesture")
+	if is_instance_valid(_edric_admission) and page.get("speaker_id") == "edric":
+		page = page.duplicate(true)
+		page.performance.gesture = ""
+		page.performance.emotion = "neutral"
+		page.performance.erase("body_gesture")
 	if _has_hand_performance() or is_instance_valid(_hearth_eyeline):
 		page = page.duplicate(true)
 		page.performance.gesture = ""
@@ -181,6 +202,14 @@ func _release_recognition() -> void:
 func _release_senn_watch() -> void:
 	if is_instance_valid(_senn_watch): _senn_watch.retire()
 	_senn_watch = null
+
+func _release_edric_admission() -> void:
+	if is_instance_valid(_edric_admission): _edric_admission.retire()
+	_edric_admission = null
+
+func _release_halvern_yard() -> void:
+	if is_instance_valid(_halvern_yard): _halvern_yard.retire()
+	_halvern_yard = null
 
 func _release_hearth_eyeline() -> void:
 	if is_instance_valid(_hearth_eyeline): _hearth_eyeline.retire()
@@ -217,6 +246,8 @@ func face_actor(actor: Node3D, player: Node3D) -> void:
 		actor.global_rotation.y = atan2(-to_player.x, -to_player.z) + (PI if bool(actor.get_meta("source_forward_positive_z", false)) else 0.0)
 
 func release(player: Node3D) -> void:
+	_release_halvern_yard()
+	_release_edric_admission()
 	_release_senn_watch()
 	_release_recognition()
 	_release_hearth_eyeline()

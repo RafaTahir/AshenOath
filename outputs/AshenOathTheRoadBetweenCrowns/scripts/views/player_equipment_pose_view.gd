@@ -2,6 +2,7 @@ extends RefCounted
 ## player equipment pose view: scene-only responsibilities.
 
 var _actor: CharacterBody3D
+var bracken_hand: Node
 
 func _init(actor: CharacterBody3D) -> void:
 	_actor = actor
@@ -18,12 +19,17 @@ func begin_companion_gesture(companion: Node3D, kind: String, duration: float) -
 	_actor.rotation.y = atan2(-direction.x, -direction.z)
 	if kind != "rest":
 		_actor.animation_driver.trigger_action("story_offer", 1.0, 0.14, false, duration)
+		if kind == "pet":
+			bracken_hand = preload("res://scripts/views/kael_offers_bracken_his_hand.gd").begin(_actor, companion, duration)
+			if is_instance_valid(bracken_hand): return
 		if _actor.companion_hand_ik == null:
 			var rig: Skeleton3D = _actor.animation_driver.get_skeleton()
 			if rig != null:
 				_actor.companion_hand_ik = _actor._make_arm_pose_ik(rig, "CompanionCareHand", &"upperarm_r", &"hand_r")
 
 func end_companion_gesture(cancel_activity: bool = false) -> void:
+	if is_instance_valid(bracken_hand): bracken_hand.retire()
+	bracken_hand = null
 	var companion: Node = _actor.companion_gesture_target.get_ref() if _actor.companion_gesture_target != null else null
 	_actor.companion_gesture_target = null
 	_actor.companion_gesture_kind = ""
@@ -46,7 +52,7 @@ func _update_companion_gesture(delta: float) -> void:
 	if _actor.companion_gesture_time >= _actor.companion_gesture_duration:
 		_actor.end_companion_gesture()
 		return
-	if _actor.companion_gesture_kind == "rest" or _actor.companion_hand_ik == null:
+	if _actor.companion_gesture_kind == "rest" or is_instance_valid(bracken_hand) or _actor.companion_hand_ik == null:
 		return
 	var blend: Variant = minf(clampf(_actor.companion_gesture_time / 0.3, 0.0, 1.0), clampf((_actor.companion_gesture_duration - _actor.companion_gesture_time) / 0.35, 0.0, 1.0))
 	var point: Vector3 = companion.care_contact_point(_actor.companion_gesture_kind)

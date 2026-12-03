@@ -15,6 +15,7 @@
         "lines": ["Kael: There you are."],
         "actions": [
           {"label": "Offer your hand.", "type": "companion_choice", "companion_action": "pet"},
+          {"label": "Hold out your palm and wait.", "type": "companion_choice", "companion_action": "pet", "care_view": "chin"},
           {"label": "Share one travel bread.", "type": "companion_choice", "companion_action": "feed"},
           {"label": "Rest beside him a moment.", "type": "companion_choice", "companion_action": "rest"},
           {"label": "Give Bracken a travel command.", "type": "companion_menu"}

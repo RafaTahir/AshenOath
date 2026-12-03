@@ -56,6 +56,7 @@ func _build_undercroft(context: ZoneBuildContext) -> bool:
 	memorial.timber_material = context.make_world_material("timber", Color(0.50, 0.40, 0.29)).duplicate() as StandardMaterial3D
 	memorial.timber_material.vertex_color_use_as_albedo = true
 	context.add_node(memorial)
+	preload("res://scripts/views/novel/halverns_lantern.gd").install(context, memorial)
 	_make_undercroft_dressing(context)
 	_make_authored_undercroft_dressing(context)
 	return true

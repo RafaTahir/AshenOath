@@ -24,6 +24,7 @@ var previous := Vector3.INF
 var excluded: Array[RID] = []
 var has_cart := false
 var reduced := false
+var water_carrier: MeshInstance3D
 
 
 static func dress(layer: Node, station: Node3D) -> Node3D:
@@ -73,6 +74,9 @@ static func begin(layer: Node, area: Node3D):
 	work.reduced = settings != null and bool(settings.settings.get("reduced_motion", false))
 	work.seat = view.basket.global_transform
 	var point := layer.game.zone_root.get_node_or_null(LANDING) as Marker3D
+	var siv := layer.game.zone_root.get_node_or_null("GreyfenGateHandcart/SivWithWaterPails") as MeshInstance3D
+	if is_instance_valid(siv) and siv.mesh != null and siv.mesh.has_meta("siv_gate_poses") and siv.get_blend_shape_count() == 5:
+		work.water_carrier = siv
 	work.has_cart = point != null and layer.game.zone_root.has_node(SEAT)
 	work.landing = point.global_transform.orthonormalized() if work.has_cart else work.seat.translated_local(Vector3(0.04, 0.0, 0.57))
 	var driver: Node = layer.game.player.animation_driver
@@ -147,6 +151,7 @@ func _choose_head() -> void:
 func advance(fraction: float) -> void:
 	if not is_instance_valid(loose) or (reduced and fraction < 1.0): return
 	var p := clampf(fraction, 0.0, 1.0)
+	_set_down_the_pails(p)
 	var lift := smoothstep(0.0, 0.17, p) * (1.0 - smoothstep(0.19, 0.37, p))
 	var moved := smoothstep(0.10, 0.37, p)
 	piece.basket.global_transform = seat.interpolate_with(landing, moved)
@@ -205,7 +210,19 @@ func _roll_path(start: Vector3, end: Vector3, progress: float) -> Vector3:
 	return end
 
 
+func _set_down_the_pails(p: float) -> void:
+	if not is_instance_valid(water_carrier) or not water_carrier.is_visible_in_tree(): return
+	# Each hand stays wrapped on its own bail until both pails have landed.
+	# The hand comes up to the light only after her fingers have opened.
+	var landed := smoothstep(.04, .48, p)
+	var released := smoothstep(.49, .65, p)
+	var raised := smoothstep(.66, .98, p)
+	water_carrier.set_blend_shape_value(3, landed * (1.0 - released))
+	water_carrier.set_blend_shape_value(4, released * (1.0 - raised))
+	water_carrier.set_blend_shape_value(0, raised)
+
 func reset() -> void:
+	_set_down_the_pails(0.0)
 	if is_instance_valid(piece): piece.basket.global_transform = seat
 	if is_instance_valid(loose): loose.transform = home
 

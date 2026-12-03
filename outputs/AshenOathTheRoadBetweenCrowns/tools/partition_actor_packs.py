@@ -99,6 +99,9 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
                  "len_empty_watch_plate.res", "len_unfinished_profile.scn"):
         resources.setdefault("res://assets/characters/" + name, set()).add("actor_m04")
     resources.setdefault("res://assets/characters/roadbound_retainer.res", set()).add("actor_m04")
+    resources.setdefault("res://assets/characters/halvern_unhelmed/halverns_face_and_coat.res", set()).add("actor_m04")
+    resources.setdefault("res://assets/characters/halvern_unhelmed/halverns_eyelids.res", set()).add("actor_m04")
+    resources.setdefault("res://assets/characters/halvern_unhelmed/dented_sallet.res", set()).add("actor_m04")
     resources.setdefault("res://assets/characters/ashwing_membranes.res", set()).add("actor_m07")
     resources.setdefault("res://assets/characters/wychwood_hunters/m02_healed_shin.res", set()).add("actor_m02")
     resources.setdefault("res://assets/characters/millback_wheel_wear.res", set()).add("actor_m10")
@@ -107,6 +110,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     resources.setdefault("res://assets/characters/glassmoth_wing_windows.res", set()).add("actor_m11")
     # The companion and enemy share a pack, while only the companion binds this material.
     resources.setdefault("res://assets/companions/bracken_warmstone_scales.res", set()).add("actor_m13")
+    resources.setdefault("res://assets/companions/bracken_jaw_hollow.res", set()).add("actor_m13")
     resources.setdefault("res://assets/characters/kael_field_quiver.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_hunter_hair.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_travel_cloak.res", set()).add("actor_p01")
@@ -145,6 +149,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c07", "res://assets/characters/senn_tower_eyes.res"),
         ("actor_m01", "res://assets/characters/wychwood_hunters/m01_wrist_iron.res"),
         ("actor_c08", "res://assets/characters/edric_court_coat.res"),
+        ("actor_c08", "res://assets/characters/edric/edrics_drinking_cup.res"),
         ("actor_c09", "res://assets/characters/vale_silver_coils.res"),
         ("actor_c09", "res://assets/characters/vale_archive_ink.res"),
         ("actor_c09", "res://assets/characters/vale_torn_cuff.res"),

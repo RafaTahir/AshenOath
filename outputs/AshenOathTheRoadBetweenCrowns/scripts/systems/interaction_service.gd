@@ -10,7 +10,7 @@ signal interaction_focus_updated(target: Node)
 func _handle_interaction(area) -> void:
 	if is_instance_valid(area) and area.interaction_id=="sister_anwen":
 		if preload("res://scripts/views/novel/anwens_first_patient.gd").before_greeting(_host,area): return
-	if area is SellaInTheBracken or area is PellWindow or area is HenAndChildren or area is BramsReturnedPurse:
+	if area is SellaInTheBracken or area is PellWindow or area is HenAndChildren or area is BramsReturnedPurse or (is_instance_valid(area) and area.get("interaction_id") == "halverns_lantern_star"):
 		area.look(_host)
 		return
 	if area != null and area.interaction_type == "road_status":
@@ -105,6 +105,10 @@ func _handle_interaction(area) -> void:
 				option["unavailable_reason"] = _systems["dialogue"]._dialogue_action_unavailable_reason(option)
 		if area.interaction_id == "captain_senn" and current_zone_id == "bandit_road":
 			preload("res://scripts/views/novel/senn_at_the_west_post.gd").bind_pages(_host, area, dialogue_data)
+		if area.interaction_id == "edric_campaign" and current_zone_id == "record_hall":
+			preload("res://scripts/views/novel/edrics_admission.gd").bind_pages(_host, area, dialogue_data)
+		if area.interaction_id == "halvern" and current_zone_id == "undercroft":
+			preload("res://scripts/views/novel/halvern_remembers_the_yard.gd").bind_pages(_host, area, dialogue_data)
 		_stage_dialogue_moment(area)
 		var topic_context_id: String = dialogue_runtime_coordinator.bind_topic_context(str(area.interaction_id), current_zone_id)
 		if not topic_context_id.is_empty():

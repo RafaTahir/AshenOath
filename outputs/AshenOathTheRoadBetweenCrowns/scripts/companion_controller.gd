@@ -7,6 +7,8 @@ const BODY_PATH := "res://assets_external/characters_prepared/companions/bracken
 const Interactable = preload("res://scripts/interactable.gd")
 const Surface = preload("res://scripts/spatial_surface_contract.gd")
 const CompanionPose = preload("res://scripts/companion_pose.gd")
+const JawHollow = preload("res://scripts/views/bracken_jaw_hollow.gd")
+const QuietVisit = preload("res://scripts/views/bracken_at_eye_level.gd")
 const CLEARANCE := 0.55
 const SCENT_TRAILS := {
 	"wychwood": {
@@ -40,6 +42,8 @@ var care_elapsed := 0.0
 var care_duration := 0.0
 var care_approach_time := 0.0
 var care_started := false
+var care_watching := false
+var care_view: QuietVisit
 var care_player_start := Vector3.ZERO
 var danger_refresh := 0.0
 var threats: Array[Node3D] = []
@@ -192,6 +196,7 @@ func _ready() -> void:
 	visual.scale = Vector3.ONE * 0.62
 	add_child(visual)
 	preload("res://scripts/bracken_warmstone_scales.gd").attach(visual)
+	JawHollow.attach(visual)
 	animation_player = visual.find_child("AnimationPlayer", true, false)
 	if animation_player == null:
 		push_error("Bracken's Hearthscale animation player is unavailable")
@@ -495,7 +500,7 @@ func _threat_clearance(point: Vector3) -> float:
 			distance = minf(distance, _flat_distance(point, enemy.global_position))
 	return distance
 
-func begin_care(kind: String) -> bool:
+func begin_care(kind: String, watch_chin := false) -> bool:
 	if care_kind != "" or kind not in ["pet", "feed", "rest"]:
 		return false
 	if kind == "feed" and not game.inventory.can_consume("travel_bread"):
@@ -506,7 +511,11 @@ func begin_care(kind: String) -> bool:
 	care_elapsed = 0.0
 	care_approach_time = 0.0
 	care_started = false
-	care_duration = 5.0 if kind == "rest" else 2.4
+	care_watching = kind == "pet" and watch_chin
+	match kind:
+		"rest": care_duration = 5.0
+		"pet": care_duration = 4.2 if care_watching else 3.2
+		_: care_duration = 2.4
 	care_player_start = game.player.global_position
 	route_refresh = 0.0
 	game.player._request_equipment(game.player.weapon_mode, game.player.get_selected_blade_id(), false)
@@ -528,17 +537,32 @@ func _care_velocity(delta: float) -> Vector3:
 			return Vector3.ZERO
 		if player.equipment_loadout.is_transitioning():
 			return Vector3.ZERO
-		if care_kind != "rest" and _flat_distance(global_position, player.global_position) > 1.20:
+		var gap := _flat_distance(global_position, player.global_position)
+		# His muzzle already extends forward of his front feet. Take the
+		# last step on supported ground so a crouching human can reach it.
+		if care_kind == "pet" and gap > .85 and gap <= 1.55:
+			var walk := (player.global_position - global_position).slide(Vector3.UP).normalized()
+			var step := global_position + walk * minf(gap - .81, .36)
+			if not walk.is_zero_approx() and _step_clear(global_position, step):
+				return walk * minf(1.05, (gap - .81) / maxf(delta, .001))
+		if care_kind != "rest" and gap > (0.85 if care_kind == "pet" else 1.20):
 			var toward: Vector3 = (global_position - player.global_position).normalized()
-			var destination: Vector3 = player.global_position + toward * 0.82
+			var destination: Vector3 = player.global_position + toward * (0.81 if care_kind == "pet" else 0.82)
 			return _route_velocity(destination, 1.2, delta, 0.70)
 		care_started = true
 		var facing: Vector3 = player.global_position - global_position
 		rotation.y = atan2(-facing.x, -facing.z)
 		if care_pose != null:
-			care_pose.pose(care_kind, care_duration)
+			if care_kind == "pet" and JawHollow.marker(self) != null:
+				care_pose.welcome_hand(self, care_duration)
+			else:
+				care_pose.pose(care_kind, care_duration)
 		player.begin_companion_gesture(self, care_kind, care_duration)
-		game.hud.toast("Kael breaks off a share of bread." if care_kind == "feed" else ("For a little while, neither of you asks anything of the other." if care_kind == "rest" else "Bracken leans into the offered hand."))
+		if care_watching: care_view = QuietVisit.begin(game, self)
+		match care_kind:
+			"feed": game.hud.toast("Kael breaks off a share of bread.")
+			"rest": game.hud.toast("For a little while, neither of you asks anything of the other.")
+			"pet": game.hud.toast("Kael holds his palm still." if care_watching else "Kael offers his hand.")
 	care_elapsed += delta
 	if care_elapsed >= care_duration:
 		var finished := care_kind
@@ -563,6 +587,10 @@ func cancel_care() -> void:
 		return
 	care_kind = ""
 	care_started = false
+	care_watching = false
+	if is_instance_valid(care_view): care_view.retire()
+	care_view = null
+	JawHollow.rest(self)
 	if care_pose != null:
 		care_pose.clear()
 	if game != null and is_instance_valid(game.player):
@@ -574,6 +602,7 @@ func cancel_care() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED:
 		scent_repeat.cancel_request()
+		if care_started: cancel_care()
 
 func _exit_tree() -> void:
 	cancel_care()
@@ -755,7 +784,7 @@ static func apply_choice(host: Node, action: Dictionary) -> bool:
 	var step: String = str(action.get("companion_action", ""))
 	if step in ["pet", "feed", "rest"]:
 		var area: Node = instance_from_id(int(action.get("companion_actor_instance", 0)))
-		return area.get_parent().begin_care(step)
+		return area.get_parent().begin_care(step, action.get("care_view") == "chin")
 	state.set_flag("bracken_companion_id", ID)
 	if step == "calm":
 		if not host.quests.is_active(QUEST) and not host.quests.is_completed(QUEST):

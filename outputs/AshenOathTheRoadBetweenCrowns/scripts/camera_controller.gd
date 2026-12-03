@@ -382,7 +382,9 @@ func _update_view(delta: float) -> void:
 	if target.has_method("set_camera_close_view"):
 		var eye_position: Vector3 = followed_position + Vector3.UP * eye_height
 		var collision_close := camera.global_position.distance_to(eye_position) < 0.85
-		target.set_camera_close_view(collision_close)
+		var active_lens := get_viewport().get_camera_3d()
+		var beside_bracken := active_lens != null and active_lens.has_meta("bracken_care_camera")
+		target.set_camera_close_view(collision_close and not beside_bracken)
 		if collision_close and not is_first_person():
 			# A shortened boom must look out along the orbit, not into Kael's feet.
 			_smoothed_look = camera.global_position - orbit.z * 5.0

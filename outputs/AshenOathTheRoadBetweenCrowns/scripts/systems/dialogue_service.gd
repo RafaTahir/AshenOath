@@ -447,6 +447,8 @@ func _on_dialogue_topic_requested(context_id: String, topic_id: String, revision
 		preload("res://scripts/views/novel/toma_at_the_latch.gd").bind_pages(topic, _host)
 	elif topic_id == "anwen_caught_thread":
 		preload("res://scripts/views/anwen_working_hands.gd").bind_pages(topic, _host)
+	elif topic_id == "halvern_preserved_words":
+		preload("res://scripts/views/novel/halvern_remembers_the_yard.gd").bind_memory(_host, dialogue_runtime_coordinator.get_focus_actor(), topic)
 	hud.show_dialogue_topic(topic)
 
 func _face_npc_toward_player(npc: Node3D) -> void:

@@ -829,7 +829,8 @@
         {
           "speaker": "Halvern",
           "speaker_id": "halvern",
-          "text": "Do not close it. There are still people on the road."
+          "text": "Do not close it. There are still people on the road.",
+          "beat": "halvern.preserved_road"
         },
         {
           "speaker": "Kael",
