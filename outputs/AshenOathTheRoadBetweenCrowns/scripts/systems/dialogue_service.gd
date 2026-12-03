@@ -394,6 +394,8 @@ func _prepare_dialogue_presence(content: Dictionary) -> Dictionary:
 			page["voice"] = ""
 			page.erase("speaker_actor_id")
 	preload("res://scripts/core/novel/road_account.gd").finish_report(story_state, result)
+	if result.get("scene_id") == "sister_anwen":
+		preload("res://scripts/views/novel/anwen_shows_the_freight_bill.gd").bind_account(_host, dialogue_runtime_coordinator.get_focus_actor(), result)
 	if result.get("scene_id") == "farmer_toma":
 		preload("res://scripts/views/novel/toma_greets_bracken.gd").bind_greeting(_host, dialogue_runtime_coordinator.get_focus_actor(), result)
 	if result.get("scene_id") == "report_decision":

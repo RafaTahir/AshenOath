@@ -15,6 +15,7 @@ const SHOTS := {
 	"shrine_hand":[2,"Anwen’s hand on Sella’s arm"],
 	"shrine_sella":[2,"Sella looks up at Anwen"],
 	"3":[3,"At the gate"],
+	"gate_threads":[3,"Sella tests the two threads"],
 	"4":[4,"The mare at the old stones"]
 }
 

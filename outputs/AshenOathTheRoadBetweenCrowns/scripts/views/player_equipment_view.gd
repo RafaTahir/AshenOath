@@ -176,7 +176,8 @@ func _build_sheathed_sword() -> void:
 	_actor.sheathed_sword_visual = Node3D.new()
 	_actor.sheathed_sword_visual.name = "KaelBackScabbards"
 	socket_parent.add_child(_actor.sheathed_sword_visual)
-	var scabbard_mesh: Variant = _actor._build_scabbard_mesh()
+	const ROAD_SHEATHS := "res://assets/characters/kael_road_scabbards.res"
+	var road_sheaths := load(ROAD_SHEATHS) as MeshLibrary if ResourceLoader.exists(ROAD_SHEATHS) else null
 	for blade_id: String in _actor.EquipmentLoadout.BLADE_IDS:
 		var oath: Variant = blade_id == "oathblade"
 		var assembly: Variant = Node3D.new()
@@ -194,9 +195,14 @@ func _build_sheathed_sword() -> void:
 		_actor.blade_back_visuals[blade_id] = housed_blade
 		var scabbard: Variant = MeshInstance3D.new()
 		scabbard.name = "ScabbardBody"
-		scabbard.mesh = scabbard_mesh
-		scabbard.material_override = _actor._mat(Color(0.15, 0.18, 0.18) if oath else Color(0.20, 0.14, 0.10))
 		assembly.add_child(scabbard)
+		var slot := 1 if oath else 0
+		if road_sheaths != null and road_sheaths.get_item_list().has(slot):
+			scabbard.mesh = road_sheaths.get_item_mesh(slot)
+			if scabbard.mesh != null:
+				continue
+		scabbard.mesh = _actor._build_scabbard_mesh()
+		scabbard.material_override = _actor._mat(Color(0.15, 0.18, 0.18) if oath else Color(0.20, 0.14, 0.10))
 		var trim: Variant = _actor._metal_mat(Color(0.46, 0.53, 0.54) if oath else Color(0.42, 0.30, 0.16))
 		var throat: Variant = MeshInstance3D.new()
 		throat.name = "ScabbardThroat"

@@ -248,13 +248,16 @@ func _make_clearing_frame(parent: Node3D, context: ZoneBuildContext) -> void:
 	var rock_bounds := rock_mesh.get_aabb()
 	var rock_center := rock_bounds.position + Vector3(rock_bounds.size.x * 0.5, 0, rock_bounds.size.z * 0.5)
 	var rock_surface := SurfaceTool.new()
+	var roadside_stone := Transform3D.IDENTITY
 	for index in range(6):
 		var angle := TAU * float(index) / 6.0
 		var size := Vector3(0.75 + float(index % 2) * 0.17, 0.32 + float(index % 3) * 0.08, 0.62 + float(index % 2) * 0.11)
 		var scale_value := size / rock_bounds.size.max(Vector3.ONE * 0.01)
 		var basis := Basis(Vector3.UP, angle + float(index) * 0.37).scaled(scale_value)
 		var origin := Vector3(cos(angle) * 5.0, 0.065, -6.5 + sin(angle) * 3.7) - basis * rock_center
-		rock_surface.append_from(rock_mesh, 0, Transform3D(basis, origin))
+		var model := Transform3D(basis, origin)
+		rock_surface.append_from(rock_mesh, 0, model)
+		if index == 1: roadside_stone = model
 	var stones := MeshInstance3D.new()
 	stones.name = "WychwoodClearingBoundaryStones"
 	stones.mesh = rock_surface.commit()
@@ -265,6 +268,7 @@ func _make_clearing_frame(parent: Node3D, context: ZoneBuildContext) -> void:
 	stones.material_override = stone_material
 	stones.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	arena.add_child(stones)
+	preload("res://scripts/views/wychwood_roadside_crow.gd").install(context, stones, roadside_stone)
 	var stain_data := [
 		[Vector3(-2.3, 0.035, -8.1), 1.35, 0.72],
 		[Vector3(2.1, 0.035, -7.4), 1.05, 0.85],

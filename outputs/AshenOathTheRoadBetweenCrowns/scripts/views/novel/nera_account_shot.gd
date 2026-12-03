@@ -3,15 +3,15 @@ extends RefCounted
 const Woodwork = preload("res://scripts/builders/novel/tabletop.gd")
 const Paper = preload("res://scripts/views/novel/cinematic_paper_props.gd")
 const Presence = preload("res://scripts/character_presence.gd")
+const Grip = preload("res://scripts/views/novel/nera_holds_the_closed_account.gd")
 const WRAP := Color("#ab8966")
 const CORD := Color("#5d4637")
 
 var account := ""
 var speaker: Node3D
-var skeleton: Skeleton3D
-var finger := -1
+var hand: Grip
+var still := false
 var surface := Transform3D.IDENTITY
-var lens_axis := Vector3.BACK
 
 static func resolve(state: Node) -> Dictionary:
 	if state.get_flag("novel_done_omitted_return", false) != true or state.get_flag("novel_kael_correction", "") == "declined": return {}
@@ -50,17 +50,17 @@ func bind_site(game: Node, site: Node3D, shot: Dictionary) -> bool:
 	if not is_instance_valid(speaker) or not game.zone_root.is_ancestor_of(speaker) or not speaker.is_visible_in_tree() or Presence.has_protected_owner(speaker): return false
 	var driver := speaker.find_child("CharacterAnimationDriver", true, false)
 	if driver == null or not driver.is_valid() or driver.dead or driver.story_dialogue_active or driver.has_active_action(): return false
-	skeleton = driver.skeleton
-	if not is_instance_valid(skeleton) or not skeleton.is_visible_in_tree(): return false
-	finger = skeleton.find_bone("middle_01_r")
-	if finger < 0: return false
-	var hand := skeleton.to_global(skeleton.get_bone_global_pose(finger).origin)
-	var outside := (hand - speaker.global_position).slide(Vector3.UP).normalized()
-	var forward: Vector3 = driver.get_visible_forward()
-	lens_axis = (outside + forward.slide(Vector3.UP).normalized() * 0.68).normalized()
-	if lens_axis.is_zero_approx(): return false
-	shot.axis = lens_axis
-	return Presence.claim(speaker, "work", get_instance_id())
+	if driver.distance_suspended or not game.zone_root.is_ancestor_of(speaker): return false
+	hand = Grip.fit(speaker,driver,get_instance_id())
+	if hand == null: return false
+	if not Presence.claim(speaker,"work",get_instance_id()):
+		hand.retire()
+		hand = null
+		return false
+	var settings: Node = game.input_router.settings_manager
+	still = settings != null and bool(settings.settings.get("reduced_motion",false))
+	shot.axis = hand.lens_axis()
+	return true
 
 func dress(root: Node3D) -> void:
 	if account == "oral":
@@ -88,35 +88,15 @@ func dress(root: Node3D) -> void:
 		return
 
 	root.tree_exiting.connect(_release, CONNECT_ONE_SHOT)
-	var sleeve := Sleeve.new()
-	root.add_child(sleeve)
-	sleeve.fit(skeleton, finger, lens_axis)
 	var packet := Marker3D.new()
 	packet.name = "NerasClosedSleeve"
-	sleeve.add_child(packet)
-	# The upper corner sits between Nera's fingers; the tied body hangs below.
-	packet.position = Vector3(-0.071, -0.095, 0.008)
+	root.add_child(packet)
+	hand.show_packet(root,packet,still)
 	Woodwork.box(packet, Vector3.ZERO, Vector3(0.182, 0.218, 0.019), WRAP)
 	Woodwork.box(packet, Vector3(0.0, 0.073, 0.011), Vector3(0.184, 0.065, 0.005), WRAP.lightened(0.13))
 	Woodwork.box(packet, Vector3(0.016, 0.0, 0.0), Vector3(0.009, 0.220, 0.031), CORD)
 	Woodwork.box(packet, Vector3(0.0, 0.043, 0.0), Vector3(0.186, 0.007, 0.030), CORD)
 
 func _release() -> void:
-	if is_instance_valid(speaker): Presence.release(speaker, "work", get_instance_id())
-
-class Sleeve extends Node3D:
-	var rig: Skeleton3D
-	var digit: int
-	var fit_in_hand: Transform3D
-
-	func fit(hand_rig: Skeleton3D, hand_bone: int, outside: Vector3) -> void:
-		rig = hand_rig
-		digit = hand_bone
-		var hand := rig.global_transform * rig.get_bone_global_pose(digit)
-		global_transform = Transform3D(Basis.looking_at(-outside, Vector3.UP), hand.origin)
-		fit_in_hand = hand.affine_inverse() * global_transform
-		rig.skeleton_updated.connect(_follow_hand)
-
-	func _follow_hand() -> void:
-		if is_inside_tree():
-			global_transform = rig.global_transform * rig.get_bone_global_pose(digit) * fit_in_hand
+	if is_instance_valid(hand): hand.retire()
+	if is_instance_valid(speaker): Presence.release(speaker,"work",get_instance_id())

@@ -759,6 +759,7 @@ func _scene(id: String) -> void:
 		host._stage_dialogue_moment(scene_actor)
 		if community_scene or id == "soldiers_stand_down":
 			preload("res://scripts/story_performance.gd").begin(scene_actor, host.player, content, host.story_state)
+		if id == "soldiers_stand_down": preload("res://scripts/views/soldier_lowers_his_sword.gd").bind(host, scene_actor, content)
 	host.get_tree().paused = true
 	host.audio.set_game_paused(true)
 	host.hud.show_dialogue(host._prepare_dialogue_presence(content))

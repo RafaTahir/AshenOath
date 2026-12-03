@@ -46,6 +46,7 @@ var care_approach_time := 0.0
 var care_started := false
 var care_watching := false
 var care_view: QuietVisit
+var bread_share: Node
 var care_player_start := Vector3.ZERO
 var danger_refresh := 0.0
 var threats: Array[Node3D] = []
@@ -552,7 +553,8 @@ func _care_velocity(delta: float) -> Vector3:
 		var gap := _flat_distance(global_position, player.global_position)
 		# His muzzle already extends forward of his front feet. Take the
 		# last step on supported ground so a crouching human can reach it.
-		if care_kind == "pet" and gap > .85 and gap <= 1.55:
+		var settle_at_hand := care_kind == "pet" or (care_kind == "feed" and care_approach_time < 1.65)
+		if settle_at_hand and gap > .85 and gap <= 1.55:
 			var walk := (player.global_position - global_position).slide(Vector3.UP).normalized()
 			var step := global_position + walk * minf(gap - .81, .36)
 			if not walk.is_zero_approx() and _step_clear(global_position, step):
@@ -564,11 +566,15 @@ func _care_velocity(delta: float) -> Vector3:
 		care_started = true
 		var facing: Vector3 = player.global_position - global_position
 		rotation.y = atan2(-facing.x, -facing.z)
+		if care_kind == "feed":
+			bread_share = preload("res://scripts/views/bracken_takes_the_crust.gd").begin(self)
 		if care_pose != null:
 			if care_kind == "pet" and JawHollow.marker(self) != null:
 				care_pose.welcome_hand(self, care_duration)
 			elif care_kind == "rest":
 				care_pose.settle_for_rest(self, care_duration)
+			elif is_instance_valid(bread_share):
+				care_pose.clear()
 			else:
 				care_pose.pose(care_kind, care_duration)
 		player.begin_companion_gesture(self, care_kind, care_duration)
@@ -580,9 +586,14 @@ func _care_velocity(delta: float) -> Vector3:
 	care_elapsed += delta
 	if care_elapsed >= care_duration:
 		var finished := care_kind
+		var serving := bread_share
+		bread_share = null
 		cancel_care()
-		if finished == "feed" and not game.inventory.consume("travel_bread"):
-			return Vector3.ZERO
+		if finished == "feed":
+			if not game.inventory.consume("travel_bread"):
+				if is_instance_valid(serving): serving.retire()
+				return Vector3.ZERO
+			if is_instance_valid(serving): serving.accept_serving()
 		if finished == "rest" and game.story_state.has_heard_testimony():
 			game.story_state.remember_companion_event("rest_after_testimony", zone_id)
 		game.hud.toast(game.story_state.companion_response())
@@ -602,6 +613,8 @@ func cancel_care() -> void:
 	care_kind = ""
 	care_started = false
 	care_watching = false
+	if is_instance_valid(bread_share): bread_share.retire()
+	bread_share = null
 	if is_instance_valid(care_view): care_view.retire()
 	care_view = null
 	JawHollow.rest(self)

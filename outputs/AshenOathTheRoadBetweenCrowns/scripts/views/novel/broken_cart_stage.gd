@@ -14,6 +14,7 @@ const GREY := Color("#a19b8a")
 
 var _clue: String
 var _still: bool
+var _manual: bool
 var _camera: Camera3D
 var _subject: Node3D
 var _gesture: Node3D
@@ -23,9 +24,10 @@ var _bram: BramRoad
 var _sella: Shawl
 
 
-func build(clue: String, still: bool) -> void:
+func build(clue: String, still: bool, manual := false) -> void:
 	_clue = clue
 	_still = still
+	_manual = manual
 	var world := WorldEnvironment.new()
 	world.environment = Environment.new()
 	world.environment.background_mode = Environment.BG_COLOR
@@ -89,12 +91,13 @@ func compose(step: int) -> void:
 				_cut_thorn()
 		"corpse":
 			if _bram != null:
-				_bram.visible = step == 0
-				_subject.visible = step != 0
+				_bram.visible = step < 2
+				_subject.visible = step >= 2
 				_gesture.visible = false
-				if step == 0:
-					_bram.frame()
+				if step < 2:
+					_bram.show_beat(step==1,_still or _manual,func() -> void: frame_changed.emit())
 					return
+				_bram.show_beat(false,true,Callable())
 			eye = Vector3(0.12, 1.23, 1.05)
 			_gesture.visible = step == 0
 			if step > 0:
@@ -123,6 +126,9 @@ func compose(step: int) -> void:
 		return
 	_camera.position = eye
 	_camera.look_at(target)
+
+func can_check_bram() -> bool:
+	return is_instance_valid(_bram) and is_instance_valid(_bram.hunter)
 
 
 func _turn(position_at_end: Vector3, rotation_at_end: Vector3, animate: bool) -> void:

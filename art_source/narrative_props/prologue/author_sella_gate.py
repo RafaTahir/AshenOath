@@ -1,7 +1,7 @@
-"""Build Sella's static gate portrait from neutral CC0 anatomy and original tailoring.
+"""Build Sella's gate performance from her CC0 anatomy and original tailoring.
 
 The neutral Quaternius woman and peasant patterns are sources only. All joint
-placement, figure shaping, skirt, collar, hair and finishes belong to this still.
+placement, figure shaping, skirt, collar, hair and finishes belong to this scene.
 Run with the repository art Python and Godot on PATH. No game scene is launched.
 """
 import json
@@ -77,7 +77,7 @@ class Source:
 
 
 class Pose:
-    def __init__(self, base):
+    def __init__(self, base, gate_knot=None):
         self.base = base
         self.p = base.pivots
         self.r, self.at = {}, {}
@@ -98,12 +98,32 @@ class Pose:
         pad_center = (self.pads["index"] + self.pads["middle"]) * .5
         right_wrist = (index_tip + middle_tip) * .5 - SCALE * palm @ (pad_center - self.p["hand_r"])
         right_wrist += V([.002, .002, .002])
+        targets = {"index":index_tip, "middle":middle_tip,
+                   "ring":V([.219,.851,.552]), "pinky":V([.203,.866,.55]),
+                   "thumb":V([.244,.864,.507])}
+        if gate_knot is not None:
+            # Approach from the outer side. The thumb stays on the lower red
+            # knot while the index feels the ash-grey turn across its top.
+            target = gate_knot["index"]
+            wrist_delta = target-index_tip + V([.007,.002,.005])
+            right_wrist += wrist_delta
+            targets = {key:at+wrist_delta+V([0.,.006,.002]) for key,at in targets.items()}
+            targets.update(gate_knot)
         self.limb("upperarm", "lowerarm", "hand", "r", right_wrist, [-.52, -.42, -.88])
         self.orient("hand_r", palm)
-        for f, target in [("index", index_tip), ("middle", middle_tip),
-                          ("ring", [.219, .851, .552]), ("pinky", [.203, .866, .55]),
-                          ("thumb", [.244, .864, .507])]:
+        for f, target in targets.items():
             self.reach(f, V(target))
+        # The tendons spread across several joints. Match the two weighted
+        # native skin vertices, not only their last phalanx, to the fine cord.
+        if gate_knot is not None:
+            for f in ("index","thumb"):
+                i = np.argmin(np.linalg.norm(body["POSITION"]-self.pads[f],axis=1))
+                pad_part = {**body, "JOINTS_0":body["JOINTS_0"][i:i+1], "WEIGHTS_0":body["WEIGHTS_0"][i:i+1]}
+                for _ in range(10):
+                    actual = self.skin(pad_part,body["POSITION"][i:i+1])[0]
+                    error = gate_knot[f] - actual
+                    if np.linalg.norm(error)<.00025: break
+                    self.reach(f,self.place(f+"_03_r",self.pads[f])+error)
         # Her free hand gathers a fold at her own hip, away from the token.
         self.limb("upperarm", "lowerarm", "hand", "l", [.371, .971, .156], [.40, -.22, -.75])
         self.orient("hand_l", transfer(SIDE, UP, [-.008, -.974, .227], [.95, -.08, .18]))
@@ -464,6 +484,27 @@ def main():
     gathered_hair(fig,pose,body)
     with tempfile.TemporaryDirectory(prefix="ashen-sella-gate-") as folder:
         work=Path(folder)
+        pins_file=work/"knot.json"
+        subprocess.run(["godot","--headless","--audio-driver","Dummy","--path",str(GAME),
+                        "--script",str(HERE/"drape_gate_knot.gd"),"--",str(pins_file)],check=True)
+        pins=json.loads(pins_file.read_text())
+        # The card lays the original wrapping flat on its TokenSeat.
+        seat=V([.23147,.825+pins["seat_height"],.54232])
+        def on_deck(v):
+            x,y,z=v
+            return seat+V([x,z,-y])
+        stages={}
+        for name,suffix in (("TouchBinding",""),("TestKnot","_lift")):
+            touch={f:on_deck(pins[f+suffix]) for f in ("index","thumb")}
+            moved=Pose(female,touch)
+            hands=Figure()
+            body_parts(hands,moved,female,peasant)
+            clothes(hands,moved)
+            # Only these three surfaces move. Omit all stationary geometry
+            # from the authored transport and the compressed relative targets.
+            stages[name]={k:{"p":hands.surfaces[k]["p"],"n":hands.surfaces[k]["n"]}
+                          for k in ("sleeves","hands","cuffs")}
+        (work/"targets.json").write_text(json.dumps(stages,separators=(",",":")))
         (work/"project.godot").write_text('config_version=5\n[application]\nconfig/name="Sella gate figure bake"\n')
         (work/"figure.json").write_text(json.dumps(fig.surfaces,separators=(",",":")))
         materials(work)

@@ -269,7 +269,7 @@
     },
     {
       "id": "rook_carters_sign",
-      "revision": "1",
+      "revision": "2",
       "actor_ids": ["rook"],
       "zones": ["greyfen"],
       "speaker_id": "rook",
@@ -285,7 +285,9 @@
         {"speaker":"Rook","speaker_id":"rook","beat":"cross","text":"Cross them at the wrists."},
         {"speaker":"Rook","speaker_id":"rook","beat":"open","text":"Then open them. Slowly."},
         {"speaker":"Kael","speaker_id":"player","text":"And it stopped?"},
-        {"speaker":"Rook","speaker_id":"rook","text":"Once. Tor thought it was deciding which part of me to eat. I didn’t stay to ask."}
+        {"speaker":"Rook","speaker_id":"rook","text":"Once. Tor thought it was deciding which part of me to eat. I didn’t stay to ask."},
+        {"speaker":"Kael","speaker_id":"player","beat":"why_the_sign","text":"Why would it know a carters’ sign?"},
+        {"speaker":"Rook","speaker_id":"rook","beat":"toward_the_woods","text":"I don’t know."}
       ],
       "variants": []
     },

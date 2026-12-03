@@ -33,9 +33,10 @@ var finger := Vector3.INF
 var still_offer := Vector3.INF
 var accepted_at := -1.0
 var touched := false
+var food := false
 var ended := false
 
-static func begin(player: CharacterBody3D, bracken: Node3D, duration: float) -> Node:
+static func begin(player: CharacterBody3D, bracken: Node3D, duration: float, food_target: Marker3D = null) -> Node:
 	if not is_instance_valid(player) or not is_instance_valid(bracken) or duration <= 0.: return null
 	var driver: Node = player.animation_driver
 	if not is_instance_valid(driver) or not is_instance_valid(driver.character_root): return null
@@ -48,6 +49,8 @@ static func begin(player: CharacterBody3D, bracken: Node3D, duration: float) -> 
 	pose.game = bracken.game
 	pose.rig = skeleton
 	pose.seconds = duration
+	pose.food = food_target != null
+	pose.touch = food_target
 	pose.grounded = player.global_position
 	if not pose._available() or not pose._fit(body):
 		pose.free()
@@ -105,8 +108,11 @@ func _fit(body: MeshInstance3D) -> bool:
 			var bend := float({"thumb":.04,"index":.045,"middle":.07,"ring":.18,"pinky":.24}[digit])
 			var neutral := rig.get_bone_rest(joint).basis.orthonormalized().get_rotation_quaternion()
 			fingers.append({"bone":joint, "soft":neutral * Quaternion(axis, bend*(.6 if n == 3 else 1.))})
-	touch = Jaw.marker(companion)
-	stroke = Jaw.marker(companion, true)
+	if food:
+		stroke = touch
+	else:
+		touch = Jaw.marker(companion)
+		stroke = Jaw.marker(companion, true)
 	if touch == null or stroke == null: return false
 	var offset := touch.global_position - grounded
 	# An animal behind his ankle or on the far side of a ledge is outside
@@ -120,7 +126,8 @@ func _available() -> bool:
 	if not is_instance_valid(actor) or not is_instance_valid(companion) or not is_instance_valid(game): return false
 	if not actor.is_inside_tree() or actor.is_queued_for_deletion() or not companion.is_inside_tree() or companion.is_queued_for_deletion(): return false
 	if game.zone_root != companion.get_parent() or game.player != actor or game.zone_transition_pending or actor.get_tree().paused: return false
-	if actor.companion_gesture_kind != "pet" or not companion.adopted or companion.care_kind != "pet" or not companion.care_started or not companion.threats.is_empty(): return false
+	var required := "feed" if food else "pet"
+	if actor.companion_gesture_kind != required or not companion.adopted or companion.care_kind != required or not companion.care_started or not companion.threats.is_empty(): return false
 	if not actor.can_control or actor.transition_locked or actor.health_component.dead or not actor.is_on_floor(): return false
 	if not is_instance_valid(actor.input_source) or not actor.input_source.is_gameplay_context(): return false
 	if actor.locomotion_velocity.length_squared() > .02 or grounded.distance_squared_to(actor.global_position) > .01: return false
@@ -139,16 +146,16 @@ func _process_modification() -> void:
 	var preferences: Node = actor.input_source.settings_manager
 	var quiet: bool = companion.care_watching or (is_instance_valid(preferences) and bool(preferences.settings.get("reduced_motion", false)))
 	var rub := 0.0
-	if not quiet and accepted_at >= 0. and accepted_at < .64:
+	if not food and not quiet and accepted_at >= 0. and accepted_at < .64:
 		rub = smoothstep(maxf(.48, accepted_at), .76, t)
 	var outward := touch.global_basis.z.lerp(stroke.global_basis.z, rub).normalized()
 	var surface := touch.global_position.lerp(stroke.global_position, rub)
-	if quiet and accepted_at >= 0. and t >= .53:
+	if not food and quiet and accepted_at >= 0. and t >= .53:
 		if not still_offer.is_finite(): still_offer = surface
 		surface = still_offer
 	var wait := (1.-smoothstep(.29, .45, t)) + smoothstep(.80, .91, t)
 	var goal := surface + wait * (outward * .049 + right * .015 - front * .021) * size_ratio
-	var palm := Vector3.UP.lerp(-outward, .53).normalized()
+	var palm := Vector3.UP if food else Vector3.UP.lerp(-outward, .53).normalized()
 	var along := (front*.94 - right*.36).slide(palm).normalized()
 	var wrist := Basis(along.cross(palm), along, palm) * Basis(arm.frame).inverse()
 	if crouch < .0001 and hand < .0001:
@@ -229,6 +236,15 @@ func _pad() -> Vector3:
 
 func contact_point() -> Vector3:
 	return Vector3.INF if ended else finger
+
+func crust_basis() -> Basis:
+	# The crust lies across his real fingers even as he lifts his hand
+	# from hip height. The grip solver's hand frame has +Z out of his palm.
+	var wrist := (rig.global_basis*rig.get_bone_global_pose(arm.hand).basis).orthonormalized()
+	var hand_frame := wrist*Basis(arm.frame)
+	var toward_kael := -hand_frame.y.normalized()
+	var up := hand_frame.z.slide(toward_kael).normalized()
+	return Basis(up.cross(toward_kael),up,toward_kael)
 
 func at_contact() -> bool:
 	return not ended and touched

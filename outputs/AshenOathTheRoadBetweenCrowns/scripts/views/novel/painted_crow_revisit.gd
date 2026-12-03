@@ -42,6 +42,7 @@ static func can_watch(state: Node, key: String) -> bool:
 		"porch": return Porch.available()
 		"shrine_hand": return SellaAtShrine.available(SellaAtShrine.HAND)
 		"shrine_sella": return SellaAtShrine.available(SellaAtShrine.SELLA)
+		"gate_threads": return ResourceLoader.exists(SCENERY+"sellas_gate_knot.res","ArrayMesh") and ResourceLoader.exists(SCENERY+"gate.tscn","PackedScene")
 	var card: int = Moments.SHOTS[key][0]
 	return ResourceLoader.exists(SCENERY+str(SHOTS[card].setting)+".tscn","PackedScene")
 
@@ -91,6 +92,9 @@ func _show_frame(keep_angle: bool = false) -> void:
 	elif moment=="orens_thumbnail" and is_instance_valid(wash_hand):
 		if not wash_hand.close_view: wash_hand.turn()
 		_washbasin_copy()
+	elif moment=="gate_threads" and is_instance_valid(gate_knot):
+		if not gate_knot.close: gate_knot.turn()
+		_gate_copy()
 	elif looking_at_cuff and setting is Departure:
 		(setting as Departure).show_sleeve(true)
 	earlier.hide()

@@ -28,6 +28,8 @@ var retired:=false
 static func bind_pages(topic: Dictionary, game: Node) -> void:
 	for entry: Dictionary in topic.get("pages",[]):
 		var which:=str(entry.get("beat",""))
+		if which in ["why_the_sign","toward_the_woods"]:
+			entry["rook_looks_to_wychwood"]=weakref(game)
 		if which not in BEATS or entry.get("speaker_id")!="rook": continue
 		entry[TAG]={"beat":which,"game":weakref(game)}
 		entry.dialogue_insert=_frame.bind(weakref(game))

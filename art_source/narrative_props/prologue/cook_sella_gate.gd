@@ -1,5 +1,5 @@
 extends SceneTree
-## Package the one fixed gate pose, without loading any live cast or animations.
+## Pack Sella's original gate pose and two contacts on the closed wrapping.
 
 const FABRICS := {
 	"face": ["#f8e9df", "skin", 0.72],
@@ -25,6 +25,10 @@ func _initialize() -> void:
 	var surfaces: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://figure.json"))
 	var mesh := ArrayMesh.new()
 	mesh.resource_name = "Sella testing the closed parcel at the wagon"
+	var targets: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://targets.json"))
+	mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_RELATIVE
+	for shape: String in ["TouchBinding","TestKnot"]: mesh.add_blend_shape(shape)
+	var bounds := AABB()
 	for name: String in surfaces:
 		var g: Dictionary = surfaces[name]
 		var arrays := []
@@ -36,10 +40,32 @@ func _initialize() -> void:
 			uv.append(Vector2(g.uv[i], g.uv[i + 1]))
 		arrays[Mesh.ARRAY_TEX_UV] = uv
 		arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(g.i)
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var poses: Array[Array] = []
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		for p in vertices: bounds=bounds.expand(p)
+		for shape: String in ["TouchBinding","TestKnot"]:
+			var dp := PackedVector3Array()
+			var dn := PackedVector3Array()
+			dp.resize(vertices.size())
+			dn.resize(vertices.size())
+			if targets[shape].has(name):
+				var to_vertex := _vectors(targets[shape][name].p)
+				var to_normal := _vectors(targets[shape][name].n)
+				for i in vertices.size():
+					dp[i] = to_vertex[i]-vertices[i]
+					dn[i] = to_normal[i]-normals[i]
+					bounds = bounds.expand(to_vertex[i])
+			var delta := []
+			delta.resize(Mesh.ARRAY_MAX)
+			delta[Mesh.ARRAY_VERTEX]=dp
+			delta[Mesh.ARRAY_NORMAL]=dn
+			poses.append(delta)
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, poses)
 		var slot := mesh.get_surface_count() - 1
 		mesh.surface_set_name(slot, name)
 		mesh.surface_set_material(slot, _material(name))
+	mesh.custom_aabb=bounds.grow(.001)
 	var result := ResourceSaver.save(mesh, OS.get_cmdline_user_args()[0],
 			ResourceSaver.FLAG_COMPRESS | ResourceSaver.FLAG_BUNDLE_RESOURCES)
 	if result == OK:

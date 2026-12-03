@@ -3,6 +3,7 @@ extends RefCounted
 const Presence = preload("res://scripts/character_presence.gd")
 const Direction = preload("res://scripts/views/novel/cinematic_direction.gd")
 const AnimationDriver = preload("res://scripts/character_animation_driver.gd")
+const WorkersInCleanAir = preload("res://scripts/views/mill_workers_catch_their_breath.gd")
 
 static func owns_motion(body: Node3D) -> bool:
 	if not is_instance_valid(body) or Presence.has_protected_owner(body): return false
@@ -54,6 +55,10 @@ static func present(owner: Node, group: Node3D, bodies: Array[Node3D], destinati
 	if Direction.look_at_landmark(owner, game, "mill_workers_arrive", view, shot, "The mill’s south yard"):
 		var film := owner.get_node_or_null("CinematicDirection")
 		if film != null:
+			var settings: Node = game.input_router.settings_manager
+			var reduced := settings != null and bool(settings.settings.get("reduced_motion", false))
+			for worker in bodies:
+				WorkersInCleanAir.begin(film, worker, reduced)
 			film.tree_exited.connect(view.queue_free, CONNECT_ONE_SHOT)
 			return
 	view.queue_free()

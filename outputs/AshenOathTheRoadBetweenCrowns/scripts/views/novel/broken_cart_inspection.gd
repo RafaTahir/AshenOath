@@ -8,7 +8,8 @@ const RoadAccount = preload("res://scripts/core/novel/road_account.gd")
 const NODE_NAME := "BrokenCartInspection"
 const SHOTS := {
 	"corpse": ["Bram’s ledger", [
-		["Lift the page", "Bram’s fingers are still hooked around the brake. Rain has stuck his freight pages together."],
+		["Check Bram’s neck", "Bram lies on his side under the wagon. One hand still holds the leather rein wound around the brake."],
+		["Lift the page", "Kael rests two fingers against Bram’s neck and waits. The wet ledger lies where he set it down."],
 		["", "Lamp oil, barley, a borrowed mallet. Bram kept a ledger of ordinary things. [Wet paper separates.]"],
 	]],
 	"black_feathers": ["Red-thread feathers", [
@@ -40,7 +41,7 @@ const CLASSIC_NOTES := {
 	"oren_token": "Oren's wooden crow. The wings are worn smooth; only his name has been scraped away.",
 }
 const CUES := {
-	"corpse": ["", "record_page"],
+	"corpse": ["", "", "record_page"],
 	"black_feathers": ["", "cloth_wind"],
 	"sella_shawl": ["",""],
 	"claw_marks": ["", "light_hit"],
@@ -235,7 +236,7 @@ func _build_stage() -> void:
 	_stage = Stage.new()
 	_viewport.add_child(_stage)
 	_stage.frame_changed.connect(_redraw)
-	_stage.build(_clue,_setting("reduced_motion",false))
+	_stage.build(_clue,_setting("reduced_motion",false),_setting("advance_cinematic_captions_manually",false))
 
 func _advance() -> void:
 	if _closed or not _advance_button.visible: return
@@ -245,6 +246,7 @@ func _advance() -> void:
 		_build_stage()
 	else:
 		_step += 1
+		if _clue=="corpse" and _step==1 and not _stage.can_check_bram(): _step=2
 	_show_step()
 
 
@@ -252,8 +254,11 @@ func _show_step() -> void:
 	var shot: Array = SHOTS[_clue]
 	var beat: Array = shot[1][_step]
 	_title.text = "Painted crow" if _clue == "oren_token" and _step > 0 else shot[0]
+	if _clue=="corpse" and _step==1: _title.text="Bram Kett"
 	_caption.text = beat[1]
 	_advance_button.text = beat[0]
+	if _clue=="corpse" and _step==0 and not _stage.can_check_bram():
+		_advance_button.text="Lift the page"
 	if _clue=="black_feathers" and _step==1 and _beyond_feathers:
 		_advance_button.text="Look beyond the feathers"
 	_advance_button.visible = not _advance_button.text.is_empty()

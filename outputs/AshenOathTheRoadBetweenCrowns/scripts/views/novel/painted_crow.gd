@@ -12,6 +12,7 @@ const Breakfast = preload("res://scripts/views/novel/bram_breakfast.gd")
 const Departure = preload("res://scripts/views/novel/oren_waves_goodbye.gd")
 const Porch = preload("res://scripts/views/novel/oren_on_the_porch.gd")
 const SellaAtShrine = preload("res://scripts/views/novel/sella_at_the_shrine.gd")
+const GateKnot = preload("res://scripts/views/novel/sella_tests_the_gate_knot.gd")
 const OldStones = preload("res://scripts/views/novel/mare_at_the_old_stones.gd")
 const SHOTS := [
 	{"setting": "yard", "form": "OrenPaintedCrow", "light": Color("#f1dfc5"), "energy": 0.88},
@@ -58,6 +59,7 @@ var hold_crow := false
 var looking_at_knot := false
 var shrine_detail := SellaAtShrine.KNOT
 var wash_hand: Washbasin
+var gate_knot: GateKnot
 var on_porch := false
 var leaving_yard := false
 var looking_at_cuff := false
@@ -177,6 +179,7 @@ func _reflow() -> void:
 		(setting as Paintboard).prefer_still(bool(settings.get("reduced_motion",false)))
 		if bool(settings.get("advance_cinematic_captions_manually",false)): (setting as Paintboard).hold_view()
 	if is_instance_valid(wash_hand): wash_hand.prefer_still(bool(settings.get("reduced_motion", false)))
+	if is_instance_valid(gate_knot): gate_knot.prefer_still(bool(settings.get("reduced_motion", false)))
 	var display: Dictionary = game.hud.state._display_metrics
 	display_revision = int(display.get("revision", 0))
 	window_size = get_window().size
@@ -323,6 +326,8 @@ func _redraw() -> void:
 		(setting as Paintboard).reframe()
 	elif is_instance_valid(wash_hand):
 		wash_hand.reframe()
+	elif is_instance_valid(gate_knot):
+		gate_knot.reframe()
 	elif leaving_yard and is_instance_valid(setting):
 		(setting as Departure).reframe()
 	elif shrine_detail != SellaAtShrine.KNOT and is_instance_valid(setting):
@@ -344,6 +349,7 @@ func _show_frame(keep_angle: bool = false) -> void:
 		looking_at_knot = false
 		shrine_detail = SellaAtShrine.KNOT
 	wash_hand = null
+	gate_knot = null
 	var same_wagon := leaving_yard and is_instance_valid(setting) and setting is Departure
 	if is_instance_valid(setting) and not same_wagon:
 		stage.remove_child(setting)
@@ -415,6 +421,10 @@ func _show_frame(keep_angle: bool = false) -> void:
 				var preferences: Node = game.input_router.settings_manager
 				var still: bool = preferences != null and bool(preferences.settings.get("reduced_motion",false))
 				wash_hand = Washbasin.install(setting, token, view, still)
+			elif card == 3 and is_instance_valid(token):
+				var preferences: Node = game.input_router.settings_manager
+				var still: bool = preferences != null and bool(preferences.settings.get("reduced_motion",false))
+				gate_knot = GateKnot.install(setting, token, view, still)
 			elif card == 0 and is_instance_valid(token):
 				preload("res://scripts/views/novel/crow_eye_composition.gd").frame(camera, token.global_transform)
 	else:
@@ -446,6 +456,9 @@ func _show_frame(keep_angle: bool = false) -> void:
 	elif is_instance_valid(wash_hand):
 		closer.visible = true
 		_washbasin_copy()
+	elif is_instance_valid(gate_knot):
+		closer.visible = true
+		_gate_copy()
 	elif leaving_yard:
 		closer.visible = not looking_at_cuff
 		closer.text = "Look at his sleeve"
@@ -509,6 +522,12 @@ func _washbasin_copy() -> void:
 	closer.accessibility_name = closer.text
 	closer.tooltip_text = closer.text
 	subtitle.text = Washbasin.CAPTION if wash_hand.close_view else str(CAPTIONS[1][1])
+
+func _gate_copy() -> void:
+	closer.text = "Back to Sella" if gate_knot.close else "Look at the two threads"
+	closer.accessibility_name = closer.text
+	closer.tooltip_text = closer.text
+	subtitle.text = GateKnot.CAPTION if gate_knot.close else str(CAPTIONS[3][1])
 
 func _paintboard_changed() -> void:
 	if done or not setting is Paintboard: return
@@ -589,6 +608,14 @@ func _previous_or_yard() -> void:
 	_read_earlier()
 
 func _look_closer() -> void:
+	if not done and is_instance_valid(gate_knot):
+		gate_knot.turn()
+		_gate_copy()
+		_reflow()
+		_redraw()
+		if gate_knot.close and reread_card < 0 and game.input_router.get_context() == "dialogue":
+			_record_caption("scene:painted_crow:gate_threads","Sella’s memory · The two threads",GateKnot.CAPTION)
+		return
 	if not done and is_instance_valid(wash_hand):
 		wash_hand.turn()
 		_washbasin_copy()

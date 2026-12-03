@@ -3,6 +3,7 @@ extends Node3D
 const BASE := "res://assets/narrative_props/greyfen/"
 const SCENE := BASE + "tor_feeds_the_chain.tscn"
 @onready var smith: MeshInstance3D = $Tor
+@onready var shirt: MeshInstance3D = $Tor/CleanShirtsleeves
 @onready var strand: MeshInstance3D = $Chain
 @onready var bearing_sound: AudioStreamPlayer3D = $LinkContact
 var prior_feed := 0.
@@ -67,6 +68,10 @@ func _pose(feed: float, ease: float, audible: bool) -> void:
 	if fed_index >= 0:
 		smith.set_blend_shape_value(fed_index, feed*(1.-ease) if eased_index >= 0 else feed)
 	if eased_index >= 0: smith.set_blend_shape_value(eased_index, ease)
+	# Each of the three shirt shapes was fitted to the smith's corresponding
+	# posed forearms. Keep both cuffs with the hands, including in a still shot.
+	shirt.set_blend_shape_value(0,feed*(1.-ease))
+	shirt.set_blend_shape_value(1,ease)
 	if audible:
 		# Upright links ten and eight meet the polished bearing at s=.507 m.
 		if prior_feed < .121 and feed >= .121:

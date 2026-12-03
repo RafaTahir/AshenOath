@@ -99,9 +99,11 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
                  "len_empty_watch_plate.res", "len_unfinished_profile.scn", "len_arriving_at_the_grave.scn"):
         resources.setdefault("res://assets/characters/" + name, set()).add("actor_m04")
     resources.setdefault("res://assets/characters/roadbound_retainer.res", set()).add("actor_m04")
+    resources.setdefault("res://assets/characters/roadbound_blade_point.res", set()).add("actor_m04")
     resources.setdefault("res://assets/characters/halvern_unhelmed/halverns_face_and_coat.res", set()).add("actor_m04")
     resources.setdefault("res://assets/characters/halvern_unhelmed/halverns_eyelids.res", set()).add("actor_m04")
     resources.setdefault("res://assets/characters/halvern_unhelmed/dented_sallet.res", set()).add("actor_m04")
+    resources.setdefault("res://assets/characters/rootbound_cart_iron.res", set()).add("actor_m06")
     resources.setdefault("res://assets/characters/ashwing_membranes.res", set()).add("actor_m07")
     resources.setdefault("res://assets/characters/white_hart_rain.res", set()).add("actor_m08")
     resources.setdefault("res://assets/characters/wychwood_hunters/m02_healed_shin.res", set()).add("actor_m02")
@@ -109,6 +111,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     resources.setdefault("res://assets/characters/wychwood_hunters/m02_interrupted_step.res", set()).add("actor_m02")
     resources.setdefault("res://assets/characters/silt_maw/sluice_sortings.scn", set()).add("actor_m09")
     resources.setdefault("res://assets/characters/millback_wheel_wear.res", set()).add("actor_m10")
+    resources.setdefault("res://assets/characters/wychwood_hunters/roadside_crow.scn", set()).add("actor_m20")
     for piece in ("wychwood_brute_root_body", "wychwood_brute_root_grip", "wychwood_broken_shaft"):
         resources.setdefault("res://assets/characters/" + piece + ".res", set()).add("actor_m20")
     resources.setdefault("res://assets/characters/glassmoth_wing_windows.res", set()).add("actor_m11")
@@ -117,8 +120,10 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     # The companion and enemy share a pack, while only the companion binds this material.
     resources.setdefault("res://assets/companions/bracken_warmstone_scales.res", set()).add("actor_m13")
     resources.setdefault("res://assets/companions/bracken_jaw_hollow.res", set()).add("actor_m13")
+    resources.setdefault("res://assets/companions/brackens_travel_crust.res", set()).add("actor_m13")
     resources.setdefault("res://assets/companions/bracken_parcel_blink.res", set()).add("actor_m13")
     resources.setdefault("res://assets/companions/brackens_spring_plates.res", set()).add("actor_m13")
+    resources.setdefault("res://assets/characters/kael_road_scabbards.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_field_quiver.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_hunter_hair.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kaels_wychwood_sweat.res", set()).add("actor_p01")
@@ -139,6 +144,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c01", "res://assets_external/characters_prepared/opening/anwen_shawl_mend.res"),
         ("actor_c01", "res://assets_external/characters_prepared/opening/anwen_keeper_groom.res"),
         ("actor_c01", "res://assets_external/characters_prepared/opening/anwen_working_hands.res"),
+        ("actor_c01", "res://assets/characters/anwens_freight_bill.res"),
         ("actor_c02", "res://assets/characters/rook_cart_coat.res"),
         ("actor_c02", "res://assets/narrative_props/greyfen/orens_bearded_mare.webp"),
         ("actor_c02", "res://assets/characters/rook_boot_repairs.res"),
@@ -155,6 +161,8 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c05", "res://assets_external/characters_prepared/opening/elna_linen_band.res"),
         ("actor_c05", "res://assets/characters/elna_worked_hands.res"),
         ("actor_c05", "res://assets/characters/elna_elbow_patch.res"),
+        ("actor_c05", "res://assets/characters/elna_dress_pockets.res"),
+        ("actor_c05", "res://assets/characters/elna_iron_grey_coil.res"),
         ("actor_c06", "res://assets/characters/toma_field_complexion.res"),
         ("actor_c06", "res://assets/characters/toma_pells_knit_cap.res"),
         ("actor_c06", "res://assets/characters/toma_field_forelock.res"),
@@ -173,6 +181,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_m07", "res://assets/characters/ashwings_breath_pouch.res"),
         ("actor_c08", "res://assets/characters/edric_court_coat.res"),
         ("actor_c08", "res://assets/characters/edric/edrics_drinking_cup.res"),
+        ("actor_c09", "res://assets/characters/vales_reading_brow.res"),
         ("actor_c09", "res://assets/characters/vale_silver_coils.res"),
         ("actor_c09", "res://assets/characters/vale_archive_ink.res"),
         ("actor_c09", "res://assets/characters/vale_torn_cuff.res"),

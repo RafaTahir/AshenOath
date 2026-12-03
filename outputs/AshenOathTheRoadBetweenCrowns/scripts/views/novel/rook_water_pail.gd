@@ -11,6 +11,9 @@ var rig: Skeleton3D
 var pail: MeshInstance3D
 var arm: Dictionary
 var opposite := -1
+var lower_spine := -1
+var chest := -1
+var carrying_clavicle := -1
 var lips: Dictionary[int,Vector3] = {}
 var elapsed := 0.0
 var still := false
@@ -41,6 +44,9 @@ static func fit(game: Node, rook: Node3D):
 	carry.driver=performer
 	carry.arm=right
 	carry.opposite=left
+	carry.lower_spine=skeleton.find_bone("spine_01")
+	carry.chest=skeleton.find_bone("spine_03")
+	carry.carrying_clavicle=skeleton.find_bone("clavicle_r")
 	carry.pail=vessel
 	vessel.hide()
 	carry.add_child(vessel)
@@ -112,9 +118,12 @@ func _process_modification() -> void:
 	var across := (shoulder-Hand.world(rig,opposite)).slide(Vector3.UP).normalized()
 	var front: Vector3=driver.get_visible_forward().slide(Vector3.UP).slide(across).normalized()
 	if front.is_zero_approx() or across.is_zero_approx(): return
+	var load_weight := 1. if still else smoothstep(.20,1.18,elapsed)
+	if not driver.story_dialogue_active and driver.presentation_state in ["","life:idle"]:
+		_bear_weight(across,load_weight)
+		shoulder=Hand.world(rig,arm.upper)
 	var elbow := Hand.world(rig,arm.lower)
 	var reach := elbow.distance_to(shoulder)+elbow.distance_to(Hand.world(rig,arm.hand))
-	var load_weight := 1. if still else smoothstep(.20,1.18,elapsed)
 	var center := shoulder+across*.137+front*lerpf(.106,.088,load_weight)-Vector3.UP*reach*lerpf(.80,.88,load_weight)
 	var grip := Hand.wrap_hand(rig,arm,center,front,across,front,.012,1.)
 	if not grip.is_finite():
@@ -128,3 +137,20 @@ func _process_modification() -> void:
 	var thin := .62 if still else (.28+.72*smoothstep(.22,.82,elapsed))*(1.-.55*smoothstep(1.8,3.,elapsed))
 	for corner: int in lips:
 		rig.set_bone_pose_position(corner,rig.get_bone_pose_position(corner)+lips[corner]*thin)
+
+func _bear_weight(across: Vector3, weight: float) -> void:
+	if weight<=0. or mini(lower_spine,mini(chest,carrying_clavicle))<0: return
+	# Leave the pelvis and both boots in the original gait. His ribs shift
+	# over the free hip as the full bucket draws down his coat shoulder.
+	var roll:=Vector3.UP.cross(across)
+	_turn_in_world(lower_spine,roll,-.054*weight)
+	_turn_in_world(chest,roll,-.030*weight)
+	_turn_in_world(carrying_clavicle,roll,.142*weight)
+	# The empty arm comes away from his ribs just enough to balance him.
+	# Its ordinary forward swing and elbow bend still come from locomotion.
+	_turn_in_world(opposite,roll,.083*weight)
+
+func _turn_in_world(joint: int, axis: Vector3, radians: float) -> void:
+	var parent := (rig.global_basis*rig.get_bone_global_pose(rig.get_bone_parent(joint)).basis).orthonormalized()
+	var turn := (parent.inverse()*Basis(axis,radians)*parent).get_rotation_quaternion()
+	rig.set_bone_pose_rotation(joint,turn*rig.get_bone_pose_rotation(joint))

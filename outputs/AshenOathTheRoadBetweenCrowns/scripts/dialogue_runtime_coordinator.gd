@@ -7,10 +7,12 @@ const MiraHands = preload("res://scripts/views/mira_salve_hands.gd")
 const NessaCup = preload("res://scripts/views/novel/nessas_cold_cup.gd")
 const NessaHands = preload("res://scripts/views/nessa_short_measure.gd")
 const RookSign = preload("res://scripts/views/novel/rook_carters_sign.gd")
+const RookWoods = preload("res://scripts/views/novel/rook_looks_to_wychwood.gd")
 const RookLedger = preload("res://scripts/views/novel/rook_reaches_for_brams_ledger.gd")
 const TomaBracken = preload("res://scripts/views/novel/toma_greets_bracken.gd")
 const TomaLatch = preload("res://scripts/views/novel/toma_at_the_latch.gd")
 const AnwenReport = preload("res://scripts/views/novel/anwen_hears_the_report.gd")
+const AnwenFreight = preload("res://scripts/views/novel/anwen_shows_the_freight_bill.gd")
 const AnwenThread = preload("res://scripts/views/novel/anwen_caught_thread.gd")
 const ElnaEyeline = preload("res://scripts/views/novel/elna_meets_kaels_eyes.gd")
 const NeraLine = preload("res://scripts/views/novel/nera_steadies_her_line.gd")
@@ -40,6 +42,8 @@ var _ledger_reaction: RookLedger
 var _toma_greeting: TomaBracken
 var _fold_gesture: TomaLatch
 var _report_reaction: AnwenReport
+var _woods_look: RookWoods
+var _freight_bill: AnwenFreight
 var _keeper_hand: AnwenThread
 var _hearth_eyeline: ElnaEyeline
 var _recognition: NeraRecognition
@@ -132,11 +136,13 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		_release_edric_admission()
 		_release_senn_watch()
 		_release_carters_sign()
+		_release_woods_look()
 		_release_ledger_reaction()
 		_release_fold_gesture()
 		_release_toma_greeting()
 		_release_keeper_hand()
 		_release_report_reaction()
+		_release_freight_bill()
 		_release_cold_cup()
 		return
 	if actor != previous_actor:
@@ -152,6 +158,11 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		_ledger_reaction = RookLedger.apply_page(actor, settings, page, _ledger_reaction)
 	else:
 		_release_ledger_reaction()
+	if page.has(RookWoods.TAG) and actor == get_focus_actor() and _topic_context.get("actor_id") == "rook":
+		_woods_look = RookWoods.for_page(page,actor,settings,_woods_look)
+		if is_instance_valid(_woods_look): framing = "authored_close"
+	else:
+		_release_woods_look()
 	if page.has(TomaBracken.TAG) and actor == get_focus_actor():
 		_toma_greeting = TomaBracken.for_page(actor, page, settings, _toma_greeting)
 		if is_instance_valid(_toma_greeting): framing = "authored_two_shot"
@@ -166,6 +177,11 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		if is_instance_valid(_cold_cup): framing = "authored_close"
 	else:
 		_release_cold_cup()
+	if page.has(AnwenFreight.TAG) and actor == get_focus_actor():
+		_freight_bill = AnwenFreight.for_page(page, actor, settings, _freight_bill)
+		if is_instance_valid(_freight_bill): framing = "authored_close"
+	else:
+		_release_freight_bill()
 	if page.has(AnwenReport.TAG) and actor == get_focus_actor():
 		_report_reaction = AnwenReport.for_page(page, actor, player, settings, _report_reaction)
 		if is_instance_valid(_report_reaction): framing = "authored_close"
@@ -232,7 +248,7 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		_frame_camera(camera_rig, actor)
 
 func present_page(player: Node3D, page: Dictionary, audio: Node) -> void:
-	var holds_detail := is_instance_valid(_cold_cup) or is_instance_valid(_nera_line) or is_instance_valid(_tor_wire) or (is_instance_valid(_merrow_warrant) and is_instance_valid(_merrow_warrant.fingers))
+	var holds_detail := is_instance_valid(_freight_bill) or is_instance_valid(_cold_cup) or is_instance_valid(_nera_line) or is_instance_valid(_tor_wire) or (is_instance_valid(_merrow_warrant) and is_instance_valid(_merrow_warrant.fingers))
 	if holds_detail or (is_instance_valid(_halvern_yard) and is_instance_valid(_halvern_yard.gesture)) or (is_instance_valid(_senn_account) and is_instance_valid(_senn_account.gesture)):
 		page = page.duplicate(true)
 		page.performance.gesture = ""
@@ -299,6 +315,10 @@ func _release_report_reaction() -> void:
 	if is_instance_valid(_report_reaction): _report_reaction.retire()
 	_report_reaction = null
 
+func _release_freight_bill() -> void:
+	if is_instance_valid(_freight_bill): _freight_bill.retire()
+	_freight_bill = null
+
 func _release_keeper_hand() -> void:
 	if is_instance_valid(_keeper_hand): _keeper_hand.retire()
 	_keeper_hand = null
@@ -323,6 +343,10 @@ func _release_carters_sign() -> void:
 	if is_instance_valid(_carters_sign): _carters_sign.retire()
 	_carters_sign = null
 
+func _release_woods_look() -> void:
+	if is_instance_valid(_woods_look): _woods_look.retire()
+	_woods_look = null
+
 func face_actor(actor: Node3D, player: Node3D) -> void:
 	if not is_instance_valid(actor) or not is_instance_valid(player):
 		return
@@ -332,6 +356,8 @@ func face_actor(actor: Node3D, player: Node3D) -> void:
 		actor.global_rotation.y = atan2(-to_player.x, -to_player.z) + (PI if bool(actor.get_meta("source_forward_positive_z", false)) else 0.0)
 
 func release(player: Node3D) -> void:
+	_release_woods_look()
+	_release_freight_bill()
 	_release_toma_greeting()
 	_release_cold_cup()
 	_release_report_reaction()
