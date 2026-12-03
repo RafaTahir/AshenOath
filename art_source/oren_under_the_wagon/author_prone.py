@@ -18,6 +18,7 @@ sys.path.insert(0, str(HERE.parent / "oren_porch"))
 import author_porch as oren
 from author_oren_wash_hand import Hand
 from paint_and_expression import paint_nose, smile
+from brush_mouth import add_brush_mouth, brow_points, gathered_lips
 
 V, X, Y, Z = np.asarray, oren.SIDE, oren.UP, oren.FRONT
 unit, transfer, turn, SCALE = oren.unit, oren.transfer, oren.turn, oren.SCALE
@@ -143,9 +144,12 @@ class Prone(oren.Pose):
 
 
 class FaceFigure(oren.Figure):
-    def __init__(self, eyes):
+    def __init__(self, eyes, brows, pose, attention):
         super().__init__()
         self.eye_vertices=eyes
+        self.brows=brows
+        self.pose=pose
+        self.attention=attention
         self.nail_count=0
 
     def add(self,name,points,triangles,uv):
@@ -155,6 +159,7 @@ class FaceFigure(oren.Figure):
             self.nail_count+=1
             if self.nail_count>5: return
         if name=="WarmEyes": points=self.eye_vertices
+        if name=="Brows": points=brow_points(points,self.brows,self.pose,self.attention)
         super().add(name,points,triangles,uv)
 
 
@@ -271,14 +276,18 @@ def support_ground(fig):
 def sculpt(donor,pattern,hand,stage):
     pose=Prone(donor,hand,stage!="rest")
     part=donor.parts["SuperHero_Male"]
-    final=pose.skin(part,smile(part["POSITION"],oren.young(part["POSITION"]),float(stage=="smile")))
+    attention={"rest":1.0,"look":.77,"smile":0.0}[stage]
+    raw=part["POSITION"]
+    young=gathered_lips(raw,oren.young(raw),attention)
+    final=pose.skin(part,smile(raw,young,float(stage=="smile")))
     surface=oren.SkinSurface(part,final)
-    fig=FaceFigure(pose.eyes(donor))
+    fig=FaceFigure(pose.eyes(donor),donor.parts["Eyebrows"],pose,attention)
     oren.skin_and_nails(fig,donor,pose,surface,final)
     retain_free_skin(fig,part)
     oren.hair(fig,pose,surface)
     clothes(fig,donor,pattern,pose,hand)
     support_ground(fig)
+    add_brush_mouth(fig,surface,{"rest":1.0,"look":.96,"smile":0.0}[stage])
     nose,normal=paint_nose(fig,surface)
     mouth=surface.chin(0.,1.623)[0]
     grip=hand.rest+hand.frame@(hand.pose[hand.fingers["thumb"]["chain"][-1]][:3,:3]@hand.fingers["thumb"]["pad"]+

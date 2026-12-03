@@ -8,7 +8,7 @@ const BASE := "res://assets/narrative_props/prologue/"
 const SCENE := BASE + "oren_at_the_paintboard.tscn"
 const CAPTION := "Oren looks up, black paint on his nose. “It’s a crow.” “I can see it’s a crow,” Sella says. He smiles."
 const OPENING := 1.15
-const EXPRESSION := 1.48
+const EXPRESSION := 1.86
 const CrowEye = preload("res://scripts/views/novel/crow_eye_composition.gd")
 
 @onready var boy: MeshInstance3D = $Boy
@@ -83,8 +83,10 @@ func _process(delta: float) -> void:
 		return
 	if gesture < 0.: return
 	gesture = minf(EXPRESSION,gesture+delta)
-	var glance := smoothstep(.06,.69,gesture)
-	var pleased := smoothstep(.65,.96,gesture)*(1.-.35*smoothstep(1.13,EXPRESSION,gesture))
+	# Give the brush stroke a beat before he glances up; his tongue
+	# withdraws behind the same lips as the smile reaches their corners.
+	var glance := smoothstep(.22,.83,gesture)
+	var pleased := smoothstep(.92,1.22,gesture)*(1.-.35*smoothstep(1.42,EXPRESSION,gesture))
 	_pose(glance,pleased)
 	if gesture >= EXPRESSION:
 		gesture = -1.

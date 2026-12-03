@@ -179,9 +179,10 @@ func _reflow() -> void:
 	var settings: Dictionary = game.input_router.settings_manager.settings if game.input_router.settings_manager != null else {}
 	if setting is Paintboard:
 		(setting as Paintboard).prefer_still(bool(settings.get("reduced_motion",false)))
+		if bool(settings.get("advance_cinematic_captions_manually",false)): (setting as Paintboard).hold_view()
 	elif setting is FamilyRide:
 		(setting as FamilyRide).prefer_still(bool(settings.get("reduced_motion",false)))
-		if bool(settings.get("advance_cinematic_captions_manually",false)): (setting as Paintboard).hold_view()
+		if bool(settings.get("advance_cinematic_captions_manually",false)): (setting as FamilyRide).hold_view()
 	if is_instance_valid(wash_hand): wash_hand.prefer_still(bool(settings.get("reduced_motion", false)))
 	if is_instance_valid(gate_knot): gate_knot.prefer_still(bool(settings.get("reduced_motion", false)))
 	var display: Dictionary = game.hud.state._display_metrics

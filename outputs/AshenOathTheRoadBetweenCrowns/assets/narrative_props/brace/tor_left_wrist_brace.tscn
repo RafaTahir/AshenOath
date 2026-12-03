@@ -1,8 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/narrative_props/brace/tor_left_wrist_brace.res" id="1_brace"]
 
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/brace/tors_shoulder_sling.res" id="2_cloth"]
+[ext_resource type="Script" path="res://scripts/views/tors_shoulder_sling.gd" id="3_mount"]
+
 [node name="TorLeftWristBrace" type="Node3D"]
+script = ExtResource("3_mount")
+shoulder_cloth = ExtResource("2_cloth")
 metadata/socket_bone = &"lowerarm_l"
 
 [node name="SplintsAndLinen" type="MeshInstance3D" parent="."]

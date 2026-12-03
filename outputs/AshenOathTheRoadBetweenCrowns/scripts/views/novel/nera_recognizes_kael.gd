@@ -4,6 +4,7 @@ const Cast = preload("res://scripts/story_cast_profile.gd")
 const Scar = preload("res://scripts/views/nera_lower_lip_scar.gd")
 const Cuff = preload("res://scripts/views/novel/kaels_eastern_crossing_wrist.gd")
 const DetailFrame = preload("res://scripts/views/dialogue_detail_frame.gd")
+const PumpHands = preload("res://scripts/views/novel/nera_wringing_her_hands.gd")
 const TAG := &"nera_recognition"
 const RECOLLECTION := [
 	"Kael: When did you recognize me?",
@@ -12,6 +13,7 @@ const RECOLLECTION := [
 	"Nera: Eight years ago. You remember a road."
 ]
 
+var pump_hands: PumpHands
 var person: Node3D
 var listener: Node3D
 var talk: Node
@@ -56,6 +58,7 @@ static func bind_pages(activities: Node, id: String, pages: Array, recollection 
 	if actor == null: return
 	var seen_nera := false
 	var heard_reply := false
+	var washed: bool = not recollection and activities.host.current_zone_id == "greyfen" and activities.host.quests.is_objective_done("side_escort_01","steady_arrival") and not activities.host.quests.is_completed("side_escort_01")
 	for page: Dictionary in pages:
 		var speaker := str(page.get("speaker_id", ""))
 		var key: StringName
@@ -64,6 +67,11 @@ static func bind_pages(activities: Node, id: String, pages: Array, recollection 
 			if not seen_nera:
 				seen_nera = true
 				key = &"wrist"
+			elif washed and heard_reply:
+				# Her second speaking turn during the first account follows the
+				# patient and wheel work. A later recollection has dry hands.
+				key = &"pump"
+				washed = false
 		elif speaker == "player" and seen_nera and not heard_reply:
 			heard_reply = true
 			key = &"answer"
@@ -114,7 +122,16 @@ static func for_page(page: Dictionary, actor: Node3D, player: Node3D, settings: 
 			return null
 	gesture.process_mode = Node.PROCESS_MODE_ALWAYS
 	skeleton.add_child(gesture)
-	if gesture.beat != &"answer":
+	if gesture.beat == &"pump":
+		gesture.pump_hands = PumpHands.begin(actor,delivery,skin,gesture.reduced)
+		if not is_instance_valid(gesture.pump_hands):
+			gesture.retire()
+			return null
+		var performance: Dictionary = page.get("performance",{}).duplicate()
+		performance["gesture"] = ""
+		performance.erase("body_gesture")
+		page["performance"] = performance
+	elif gesture.beat != &"answer":
 		gesture.sleeve = Cuff.reveal(player)
 	page["dialogue_insert"] = gesture.compose.bind(bool(mark.show_wrist))
 	return gesture
@@ -134,6 +151,10 @@ func _process(delta: float) -> void:
 	var delivery: Dictionary = audio.get_dialogue_delivery(false) if is_instance_valid(audio) else {}
 	if delivery.get("pending", false) or delivery.get("paused", false): return
 	elapsed += minf(delta, .1)
+	if beat == &"pump":
+		if is_instance_valid(pump_hands): pump_hands.elapsed = elapsed
+		if reduced or elapsed >= 2.56: set_process(false)
+		return
 	if beat == &"admission":
 		set_process(false)
 		return
@@ -178,6 +199,7 @@ func _release_gaze() -> void:
 func retire() -> void:
 	if is_queued_for_deletion(): return
 	_release_gaze()
+	if is_instance_valid(pump_hands): pump_hands.retire()
 	if is_instance_valid(sleeve): sleeve.retire()
 	if beat == &"answer" and is_instance_valid(person): Scar.set_press(person, 0.0)
 	pressure = 0.0
@@ -188,6 +210,8 @@ func retire() -> void:
 func compose(camera: Node, actor: Node3D, show_wrist: bool) -> Dictionary:
 	var game := host.get_ref() as Node
 	if game == null or actor != person or not game.zone_root.is_ancestor_of(actor): return {}
+	if beat == &"pump":
+		return pump_hands.compose(camera,game) if is_instance_valid(pump_hands) else {}
 	var scar := Scar.marker(actor) as Marker3D
 	var driver := actor.find_child("CharacterAnimationDriver", true, false)
 	if scar == null or not scar.is_visible_in_tree() or driver == null: return {}

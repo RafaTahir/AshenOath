@@ -2,6 +2,7 @@ extends SkeletonModifier3D
 
 const Hands = preload("res://scripts/views/character_arm_ik.gd")
 const WRIST_IRON := "res://assets/characters/wychwood_hunters/m01_wrist_iron.res"
+const DITCH_BONE := "res://assets/characters/wychwood_hunters/m01_ditch_bone.res"
 const RIG_BODY := "M01_Connected_Anatomy_SkinnedAssembly"
 var actor: CharacterBody3D
 var preferences: Node
@@ -22,15 +23,8 @@ static func install(enemy: CharacterBody3D, settings: Node) -> void:
 	if rig == null or rig.has_node("ClerksOpenHand"): return
 	# This is the single animal at the ditch. Other Ghoulkin wear their
 	# ordinary shrouds, including the one in the very next wave.
-	if ResourceLoader.exists(WRIST_IRON,"ArrayMesh"):
-		var iron := MeshInstance3D.new()
-		iron.name = "RustedWristBand"
-		iron.mesh = load(WRIST_IRON) as ArrayMesh
-		iron.skin = body.skin
-		iron.layers = body.layers
-		iron.custom_aabb = body.custom_aabb if body.custom_aabb.has_volume() else body.get_aabb()
-		body.add_child(iron)
-		iron.skeleton = iron.get_path_to(rig)
+	_fit(body, rig, WRIST_IRON, &"RustedWristBand")
+	_fit(body, rig, DITCH_BONE, &"BoneBeneathTheRibs")
 	var gesture := new()
 	gesture.actor = enemy
 	gesture.preferences = settings
@@ -43,6 +37,26 @@ static func install(enemy: CharacterBody3D, settings: Node) -> void:
 	rig.add_child(gesture)
 	enemy.connect(&"damaged",gesture._wounded)
 	enemy.connect(&"died",gesture._fell,CONNECT_ONE_SHOT)
+
+static func _fit(body: MeshInstance3D, rig: Skeleton3D, path: String, piece_name: StringName) -> void:
+	if body.has_node(NodePath(piece_name)) or not ResourceLoader.exists(path,"ArrayMesh"): return
+	var fitted := load(path) as ArrayMesh
+	if fitted == null: return
+	var piece := MeshInstance3D.new()
+	piece.name = piece_name
+	piece.mesh = fitted
+	piece.skin = body.skin
+	piece.layers = body.layers
+	piece.lod_bias = body.lod_bias
+	piece.cast_shadow = body.cast_shadow
+	piece.visibility_range_begin = body.visibility_range_begin
+	piece.visibility_range_end = body.visibility_range_end
+	piece.visibility_range_begin_margin = body.visibility_range_begin_margin
+	piece.visibility_range_end_margin = body.visibility_range_end_margin
+	piece.visibility_range_fade_mode = body.visibility_range_fade_mode
+	piece.custom_aabb = body.custom_aabb if body.custom_aabb.has_volume() else body.get_aabb()
+	body.add_child(piece)
+	piece.skeleton = piece.get_path_to(rig)
 
 func _bind_fingers(rig: Skeleton3D) -> void:
 	var native: Basis = rig.get_bone_global_rest(arm.hand).basis

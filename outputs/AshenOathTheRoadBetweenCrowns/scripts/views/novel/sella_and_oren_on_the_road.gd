@@ -74,7 +74,13 @@ func begin(view: SubViewport, reduced: bool, automatic: bool) -> void:
 	_tick(0.)
 	ride = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	ride.tween_method(_tick,0.,DURATION,DURATION)
-	if advance: ride.tween_callback(reached_the_stones.emit)
+	if advance: ride.tween_callback(_reach_stones)
+
+func hold_view() -> void:
+	advance = false
+
+func _reach_stones() -> void:
+	if advance: reached_the_stones.emit()
 
 func prefer_still(reduced: bool) -> void:
 	if reduced and ride != null and ride.is_running():

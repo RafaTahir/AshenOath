@@ -38,7 +38,10 @@ static func sync(driver: Node, braced: bool, stiff: bool = false) -> void:
 		var splint := socket.get_node_or_null("TorLeftWristBrace")
 		if braced and splint == null and ResourceLoader.exists(BRACE):
 			var scene := load(BRACE) as PackedScene
-			if scene != null: socket.add_child(scene.instantiate())
+			if scene != null:
+				var dressing := scene.instantiate()
+				socket.add_child(dressing)
+				dressing.mount_on(driver.character_root, rig)
 		elif not braced and splint != null:
 			socket.remove_child(splint)
 			splint.queue_free()

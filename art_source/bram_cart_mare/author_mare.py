@@ -6,6 +6,7 @@ import struct
 import sys
 sys.dont_write_bytecode=True
 from bridle import make_tack
+from mare_eyes import fit_eyes
 import subprocess
 import tempfile
 from collections import defaultdict
@@ -355,6 +356,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='brams-mare-') as directory:
         tmp=Path(directory)
         parts=paint_atlas(body,tmp)
+        lids=fit_eyes(h,body,parts,tmp)
         parts['Guard hairs and mane ends']=groom(body)
         wrap,leg=dressing(h,tmp)
         def nearest(kind,goal):
@@ -368,7 +370,7 @@ def main():
                  'NearShoulder':['Torso3',nearest('Main',[.26,1.20,.50]).tolist()],
                  'DressedLeg':['FrontLowerLeg.L',leg.tolist()],
                  'NearEye':['Head',nearest('Eye_Black',[.125,1.738,1.314]).tolist()]}
-        model={'names':h.names,'parents':h.parents,'rest':h.rest.tolist(),'parts':parts,'wrap':wrap,'tack':make_tack(h,body,NewCloth,unit),'markers':targets}
+        model={'names':h.names,'parents':h.parents,'rest':h.rest.tolist(),'parts':parts,'lids':lids,'wrap':wrap,'tack':make_tack(h,body,NewCloth,unit),'markers':targets}
         (tmp/'horse.json').write_text(json.dumps(model,separators=(',',':')))
         subprocess.run(['godot','--headless','--audio-driver','Dummy','--path',str(PROJECT),
                         '--script',str(HERE/'bake_mare.gd'),'--',str(tmp)],check=True)

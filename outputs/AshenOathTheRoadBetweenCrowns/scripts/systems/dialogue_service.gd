@@ -429,6 +429,8 @@ func _on_dialogue_page_changed(_speaker: String, _speaker_id: String, _page_inde
 		preload("res://scripts/views/novel/anwen_remembers_trouble.gd").on_page(_host, dialogue_runtime_coordinator.get_focus_actor(), page)
 	if page.get("topic_id") == "rook_orens_wagon_sign":
 		preload("res://scripts/views/novel/rook_remembers_orens_wagon_sign.gd").show_page(_host, dialogue_runtime_coordinator.get_focus_actor(), page)
+	if _speaker_id == "mira" and str(page.get("text_id","")).begins_with("visit:two_root_beds:1:line:"):
+		preload("res://scripts/views/novel/mira_shows_the_upper_bed_roots.gd").show_page(_host, dialogue_runtime_coordinator.get_focus_actor(), page)
 	dialogue_runtime_coordinator.refresh_page(player, camera_rig, page, settings)
 	if page.get("domestic_memory") == "harl_warmed_her_shoes":
 		preload("res://scripts/views/novel/elna_remembers_the_hearth.gd").show_greeting(_host, dialogue_runtime_coordinator.get_focus_actor(), page)

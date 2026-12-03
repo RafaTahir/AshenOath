@@ -111,6 +111,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     resources.setdefault("res://assets/characters/wychwood_hunters/m02_interrupted_step.res", set()).add("actor_m02")
     resources.setdefault("res://assets/characters/silt_maw/sluice_sortings.scn", set()).add("actor_m09")
     resources.setdefault("res://assets/characters/millback_wheel_wear.res", set()).add("actor_m10")
+    resources.setdefault("res://assets/characters/cairn_mother_travelling_foot.res", set()).add("actor_m17")
     resources.setdefault("res://assets/characters/shroud_swimmer_fin_folds.res", set()).add("actor_m18")
     resources.setdefault("res://assets/characters/wychwood_hunters/roadside_crow.scn", set()).add("actor_m20")
     for piece in ("wychwood_brute_root_body", "wychwood_brute_root_grip", "wychwood_broken_shaft"):
@@ -179,6 +180,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_m01", "res://assets/characters/wychwood_hunters/m01_wrist_iron.res"),
         ("actor_m01", "res://assets/characters/wychwood_hunters/m01_extra_knuckles.res"),
         ("actor_m01", "res://assets/characters/wychwood_hunters/m01_ditch_stones.res"),
+        ("actor_m01", "res://assets/characters/wychwood_hunters/m01_ditch_bone.res"),
         ("actor_m19", "res://assets/characters/wychwood_raider_freight_boards.res"),
         ("actor_m19", "res://assets/characters/wychwood_raider_shadowed_cheek.res"),
         ("actor_m19", "res://assets/characters/wychwood_raider_road_answer.res"),

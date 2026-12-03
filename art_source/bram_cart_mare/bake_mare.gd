@@ -29,6 +29,7 @@ func _initialize() -> void:
 		skin.add_named_bind(key,Transform3D(Basis.IDENTITY,-p))
 	var hide := _image(folder,"coat")
 	var linen := _image(folder,"linen")
+	var iris := _image(folder,"mare_iris")
 	var body := ArrayMesh.new()
 	body.resource_name = "Bram's bay cart mare"
 	for key: String in data.parts:
@@ -42,7 +43,7 @@ func _initialize() -> void:
 			mat.vertex_color_use_as_albedo = true
 			mat.vertex_color_is_srgb = true
 		else:
-			mat.albedo_texture = hide
+			mat.albedo_texture = iris if key in ["Eye_Black","Eye_White"] else hide
 			mat.texture_repeat = false
 		if key.begins_with("Eye_"):
 			mat.roughness=.32
@@ -50,6 +51,27 @@ func _initialize() -> void:
 		elif key=="Muzzle": mat.roughness=.69
 		_surface(body,data.parts[key],key,mat)
 	_mesh("Mare",body)
+	var lids := ArrayMesh.new()
+	lids.resource_name = "Bay mare's eyelids and lash margins"
+	lids.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_RELATIVE
+	lids.add_blend_shape(&"LeftBlink")
+	lids.add_blend_shape(&"RightBlink")
+	var lid_skin := StandardMaterial3D.new()
+	lid_skin.resource_name = "Short bay hair and pigmented eyelid rim"
+	lid_skin.vertex_color_use_as_albedo = true
+	lid_skin.vertex_color_is_srgb = true
+	lid_skin.cull_mode = BaseMaterial3D.CULL_DISABLED
+	lid_skin.roughness = .76
+	lid_skin.metallic_specular = .29
+	var closure: Array[Array] = []
+	for side: String in ["l","r"]:
+		var shape := []
+		shape.resize(Mesh.ARRAY_MAX)
+		shape[Mesh.ARRAY_VERTEX] = _vectors(data.lids["d"+side])
+		shape[Mesh.ARRAY_NORMAL] = _vectors(data.lids["n"+side])
+		closure.append(shape)
+	_surface(lids,data.lids,"Upper and lower lids",lid_skin,closure)
+	_mesh("Lids",lids)
 	var wrap := ArrayMesh.new()
 	wrap.resource_name = "Tucked linen for the near foreleg"
 	var cloth := StandardMaterial3D.new()
@@ -136,13 +158,14 @@ func _vectors(values: Array) -> PackedVector3Array:
 	for i in result.size(): result[i]=Vector3(values[3*i],values[3*i+1],values[3*i+2])
 	return result
 
-func _surface(mesh: ArrayMesh, d: Dictionary, key: String, material: Material) -> void:
+func _surface(mesh: ArrayMesh, d: Dictionary, key: String, material: Material, shapes: Array = []) -> void:
 	var a := []; a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = _vectors(d.p)
 	a[Mesh.ARRAY_NORMAL] = _vectors(d.n)
-	var uv := PackedVector2Array()
-	for i in range(0,d.uv.size(),2): uv.append(Vector2(d.uv[i],d.uv[i+1]))
-	a[Mesh.ARRAY_TEX_UV] = uv
+	if d.has("uv"):
+		var uv := PackedVector2Array()
+		for i in range(0,d.uv.size(),2): uv.append(Vector2(d.uv[i],d.uv[i+1]))
+		a[Mesh.ARRAY_TEX_UV] = uv
 	if d.has("color"):
 		var c := PackedColorArray()
 		for i in range(0,d.color.size(),3): c.append(Color(d.color[i],d.color[i+1],d.color[i+2]))
@@ -150,7 +173,8 @@ func _surface(mesh: ArrayMesh, d: Dictionary, key: String, material: Material) -
 	a[Mesh.ARRAY_BONES] = PackedInt32Array(d.j)
 	a[Mesh.ARRAY_WEIGHTS] = PackedFloat32Array(d.w)
 	a[Mesh.ARRAY_INDEX] = PackedInt32Array(d.i)
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
+	var flags := Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if d.j.size() == (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()*8 else 0
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a,shapes,{},flags)
 	mesh.surface_set_name(mesh.get_surface_count()-1,key)
 	mesh.surface_set_material(mesh.get_surface_count()-1,material)
 
@@ -245,4 +269,32 @@ func _clip(title: String, duration: float, side: float) -> Animation:
 		var track := a.add_track(Animation.TYPE_POSITION_3D)
 		a.track_set_path(track,NodePath(key))
 		for k in frames.size(): a.position_track_insert_key(track,times[k],frames[k].markers[key])
+	_blink_tracks(a,title,side)
 	return a
+
+
+func _blink_tracks(clip: Animation, title: String, listen_side: float) -> void:
+	# Keep both ends open for the fold's rest hold and the prologue's held
+	# last frame. At the stones the open eyes can receive the tongue click.
+	var onset := 3.37
+	var span := .246
+	match title:
+		"ListenLeft","ListenRight":
+			onset = 1.92
+			span = .201
+		"OldStones":
+			onset = .279
+			span = .211
+	for side: int in [1,-1]:
+		var track := clip.add_track(Animation.TYPE_BLEND_SHAPE)
+		clip.track_set_path(track,NodePath("Lids:LeftBlink" if side == 1 else "Lids:RightBlink"))
+		clip.track_set_interpolation_type(track,Animation.INTERPOLATION_LINEAR)
+		var second := side == -1 if listen_side == 0.0 else side != int(listen_side)
+		var start := onset + (.010 if second else 0.0)
+		var length := span - (.004 if second else 0.0)
+		clip.blend_shape_track_insert_key(track,0.0,0.0)
+		# Fast upper-lid descent, a short contact, then the slower reopening.
+		for key: Vector2 in [Vector2(0,0),Vector2(.14,.19),Vector2(.33,.92),Vector2(.40,1),
+				Vector2(.48,1),Vector2(.61,.70),Vector2(.85,.15),Vector2(1,0)]:
+			clip.blend_shape_track_insert_key(track,start+length*key.x,key.y)
+		clip.blend_shape_track_insert_key(track,clip.length,0.0)

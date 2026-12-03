@@ -50,6 +50,14 @@ func _initialize() -> void:
 	quit(err)
 
 func _finish(key: String) -> StandardMaterial3D:
+	if key == "BrushMouth":
+		var mouth := StandardMaterial3D.new()
+		mouth.resource_name = "Lip shadow, tongue and incisor edges"
+		mouth.vertex_color_use_as_albedo = true
+		mouth.vertex_color_is_srgb = true
+		mouth.roughness = .58
+		mouth.metallic_specular = .33
+		return mouth
 	if key == "WagonPaint":
 		var paint := StandardMaterial3D.new()
 		paint.resource_name = "Sella's black cart paint"

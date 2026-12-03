@@ -88,6 +88,8 @@ func register_ecology(area: Area3D) -> void:
 	var motion := EcologyResponse.new(sighting, driver.character_root.transform)
 	if sighting.get("role", "") == "reed_choir" and sighting.get("zone", "") == "greyfen":
 		preload("res://scripts/views/reed_choir_bank_attention.gd").install(area, driver, motion, host)
+	elif area.interaction_id == "design_ecology:cairn_mother":
+		preload("res://scripts/views/cairn_mother_foot.gd").install(area, driver, motion, host)
 	elif area.interaction_id == WeaverSilk.STATION:
 		WeaverSilk.install(area, driver, motion, host)
 	elif area.interaction_id == "design_ecology:silt_maw":
