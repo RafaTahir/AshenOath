@@ -1,0 +1,16 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/views/novel/kael_frees_the_cord.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/wychwood/kael_frees_the_cord.res" id="2"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/wychwood/kaels_worn_grip.res" id="3"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/wychwood/kael_checks_bram.res" id="4"]
+
+[node name="KaelFreesTheCord" type="Node3D"]
+script = ExtResource("1")
+p01_palette = ExtResource("4")
+
+[node name="RightHand" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2")
+
+[node name="WornGrip" type="MeshInstance3D" parent="."]
+mesh = ExtResource("3")

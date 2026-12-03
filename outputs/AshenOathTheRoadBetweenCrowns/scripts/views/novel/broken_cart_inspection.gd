@@ -236,10 +236,14 @@ func _build_stage() -> void:
 	_stage = Stage.new()
 	_viewport.add_child(_stage)
 	_stage.frame_changed.connect(_redraw)
+	_stage.crow_revealed.connect(_show_freed_crow)
 	_stage.build(_clue,_setting("reduced_motion",false),_setting("advance_cinematic_captions_manually",false))
 
 func _advance() -> void:
 	if _closed or not _advance_button.visible: return
+	if _stage.showing_cut():
+		_stage.reveal_crow()
+		return
 	if _clue=="black_feathers" and _step==1 and _beyond_feathers:
 		_clue="sella_shawl"
 		_step=0
@@ -268,10 +272,21 @@ func _show_step() -> void:
 	else:
 		_return_button.grab_focus()
 	_stage.compose(_step)
+	if _stage.showing_cut():
+		_title.text = "Brass on a thorn"
+		_caption.text = "Kael cuts the thorn. The red loop stays whole."
+		_advance_button.text = "Look at the painted crow"
 	var cue: String = CUES[_clue][_step]
 	if is_instance_valid(_game) and not cue.is_empty():
 		_game.audio.play_event(cue, 0.02)
 	_redraw()
+
+
+func _show_freed_crow() -> void:
+	if _closed or _clue != "oren_token" or _step != 1: return
+	_title.text = "Painted crow"
+	_caption.text = SHOTS.oren_token[1][1][1]
+	_advance_button.text = SHOTS.oren_token[1][1][0]
 
 
 func _redraw() -> void:

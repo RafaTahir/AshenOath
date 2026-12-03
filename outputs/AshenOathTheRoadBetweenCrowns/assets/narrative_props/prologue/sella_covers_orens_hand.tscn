@@ -1,0 +1,39 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/views/novel/sella_covers_orens_hand.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/narrative_props/prologue/brams_departing_wagon.scn" id="2"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/oren_under_anwens_shawl.res" id="3"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/sella_holds_oren.res" id="4"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/hands_at_the_shawl.res" id="5"]
+[ext_resource type="PackedScene" path="res://assets/narrative_props/crow/OrenShrineCrow.tscn" id="6"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/grey_crow_wrapping_parted.res" id="7"]
+[ext_resource type="PackedScene" path="res://assets/narrative_props/prologue/mare_wychwood_setting.scn" id="8"]
+
+[node name="KeepItCovered" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Wychwood" parent="." instance=ExtResource("8")]
+
+[node name="WagonFromYard" parent="." instance=ExtResource("2")]
+
+[node name="Oren" type="MeshInstance3D" parent="."]
+mesh = ExtResource("3")
+
+[node name="Sella" type="MeshInstance3D" parent="."]
+mesh = ExtResource("4")
+
+[node name="MovingWool" type="MeshInstance3D" parent="."]
+mesh = ExtResource("5")
+
+[node name="Parcel" type="Node3D" parent="."]
+
+[node name="OrenShrineCrow" parent="Parcel" instance=ExtResource("6")]
+
+[node name="FoldedGreyCloth" type="MeshInstance3D" parent="Parcel"]
+mesh = ExtResource("7")
+
+[node name="Shot" type="Camera3D" parent="."]
+fov = 33.0
+near = 0.007
+far = 13.0
+current = true

@@ -17,7 +17,8 @@ const SHOTS := {
 	"3":[3,"At the gate"],
 	"gate_threads":[3,"Sella tests the two threads"],
 	"under_anwens_shawl":[4,"Sella holds Oren on the road"],
-	"4":[4,"The mare at the old stones"]
+	"4":[4,"The mare at the old stones"],
+	"keep_it_covered":[4,"Sella covers Oren’s hand"]
 }
 
 static func identity(row: Dictionary) -> String:

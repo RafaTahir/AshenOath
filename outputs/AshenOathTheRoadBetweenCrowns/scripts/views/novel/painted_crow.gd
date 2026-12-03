@@ -15,6 +15,8 @@ const SellaAtShrine = preload("res://scripts/views/novel/sella_at_the_shrine.gd"
 const GateKnot = preload("res://scripts/views/novel/sella_tests_the_gate_knot.gd")
 const OldStones = preload("res://scripts/views/novel/mare_at_the_old_stones.gd")
 const FamilyRide = preload("res://scripts/views/novel/sella_and_oren_on_the_road.gd")
+const CoveredHand = preload("res://scripts/views/novel/sella_covers_orens_hand.gd")
+enum RoadShot { MARE, FAMILY, HAND }
 const SHOTS := [
 	{"setting": "yard", "form": "OrenPaintedCrow", "light": Color("#f1dfc5"), "energy": 0.88},
 	{"setting": "basin", "form": "OrenPaintedCrow", "light": Color("#d9e4ef"), "energy": 0.62},
@@ -27,7 +29,7 @@ const CAPTIONS := [
 	["At the washbasin", "The water darkens. Oren shows his mother the four letters he scratched clear beneath the bird. AVEL."],
 	["At the shrine", "Sella gave Oren the larger piece of onion pastry. Now Anwen winds grey thread over Sella’s knot. “You can still see the crow,” he says."],
 	["At the gate", "Oren’s damp coat stays by the shrine fire. In its place he has Anwen’s shawl. At the wagon, Sella checks the knot once more."],
-	["A mile into Wychwood", "The mare stops. Bram clicks his tongue. Her ears flatten. Beside Sella, Oren lifts the shawl just far enough to see the crow’s eye."]
+	["A mile into Wychwood", "The mare stops. Bram clicks his tongue. Her ears flatten."]
 ]
 const BRAM_CAPTION := "“Bram’s eating,” says Oren. Across the yard, Bram raises the heel of his loaf. There are crumbs in his beard."
 const VERBS := ["Turn the crow to the light","Tie Sella’s red cord","Wrap the crow for the road","Lift the latch","Keep the crow covered"]
@@ -64,7 +66,8 @@ var gate_knot: GateKnot
 var on_porch := false
 var leaving_yard := false
 var looking_at_cuff := false
-var beside_sella := false
+var road_shot := RoadShot.MARE
+var finish_after_hand := false
 var done := false
 
 static func present(host: Node) -> bool:
@@ -138,8 +141,9 @@ func _build_cards() -> void:
 	next.pressed.connect(_next_view_or_card)
 	skip = Button.new()
 	skip.text = "Continue to Greyfen"
-	skip.pressed.connect(_close.bind(true))
+	skip.pressed.connect(_secondary_action)
 	for button: Button in [earlier, closer, next, skip]:
+		button.button_down.connect(_hold_final_shot)
 		# Keep the native accessible name while allowing the visible verb to wrap
 		# independently of the previous card's width and minimum button height.
 		button.clip_text = true
@@ -183,6 +187,10 @@ func _reflow() -> void:
 	elif setting is FamilyRide:
 		(setting as FamilyRide).prefer_still(bool(settings.get("reduced_motion",false)))
 		if bool(settings.get("advance_cinematic_captions_manually",false)): (setting as FamilyRide).hold_view()
+	elif setting is CoveredHand:
+		var still := bool(settings.get("reduced_motion",false))
+		if still or bool(settings.get("advance_cinematic_captions_manually",false)): finish_after_hand = false
+		(setting as CoveredHand).prefer_still(still)
 	if is_instance_valid(wash_hand): wash_hand.prefer_still(bool(settings.get("reduced_motion", false)))
 	if is_instance_valid(gate_knot): gate_knot.prefer_still(bool(settings.get("reduced_motion", false)))
 	var display: Dictionary = game.hud.state._display_metrics
@@ -285,7 +293,7 @@ func _place_buttons(safe: Rect2, metrics: Dictionary) -> float:
 	return safe.end.y - height
 
 func _forward_labels() -> Array:
-	return VERBS+[Porch.TO_KNOT, Departure.ROAD, FamilyRide.FOLLOW]
+	return VERBS+[Porch.TO_KNOT, Departure.ROAD, FamilyRide.FOLLOW, "Continue to Greyfen"]
 
 func _button_height(button: Button, width: float, metrics: Dictionary) -> float:
 	var label: Label = button.get_node("Verb")
@@ -337,6 +345,8 @@ func _redraw() -> void:
 		(setting as Departure).reframe()
 	elif setting is FamilyRide:
 		(setting as FamilyRide).frame()
+	elif setting is CoveredHand:
+		(setting as CoveredHand).frame()
 	elif shrine_detail != SellaAtShrine.KNOT and is_instance_valid(setting):
 		SellaAtShrine.frame(setting, shrine_detail)
 	elif looking_across_yard and is_instance_valid(setting):
@@ -356,7 +366,8 @@ func _show_frame(keep_angle: bool = false) -> void:
 		looking_at_cuff = false
 		looking_at_knot = false
 		shrine_detail = SellaAtShrine.KNOT
-		beside_sella = card == 4 and FamilyRide.available()
+		road_shot = RoadShot.FAMILY if card == 4 and FamilyRide.available() else RoadShot.MARE
+		finish_after_hand = false
 	wash_hand = null
 	gate_knot = null
 	var same_wagon := leaving_yard and is_instance_valid(setting) and setting is Departure
@@ -368,7 +379,8 @@ func _show_frame(keep_angle: bool = false) -> void:
 	var shot: Dictionary = SHOTS[0 if leaving_yard else card]
 	on_porch = card==2 and not looking_at_knot and Porch.available()
 	var scene_path: String = SCENERY + shot.setting + ".tscn"
-	if beside_sella: scene_path = FamilyRide.SCENE
+	if road_shot == RoadShot.HAND: scene_path = CoveredHand.SCENE
+	elif road_shot == RoadShot.FAMILY: scene_path = FamilyRide.SCENE
 	elif leaving_yard: scene_path = Departure.SCENE
 	elif shrine_detail != SellaAtShrine.KNOT: scene_path = SellaAtShrine.scene_path(shrine_detail)
 	elif on_porch: scene_path=Porch.SCENE
@@ -388,7 +400,16 @@ func _show_frame(keep_angle: bool = false) -> void:
 		camera.make_current()
 		daylight.light_color = shot.light
 		daylight.light_energy = shot.energy
-		if setting is FamilyRide:
+		if setting is CoveredHand:
+			var preferences: Node = game.input_router.settings_manager
+			var still: bool = preferences != null and bool(preferences.settings.get("reduced_motion",false))
+			if still or (preferences != null and bool(preferences.settings.get("advance_cinematic_captions_manually",false))):
+				finish_after_hand = false
+			var hand := setting as CoveredHand
+			daylight.directional_shadow_max_distance = 1.5
+			hand.covered.connect(_hand_settled.bind(hand),CONNECT_ONE_SHOT|CONNECT_DEFERRED)
+			hand.begin(view,still)
+		elif setting is FamilyRide:
 			var preferences: Node = game.input_router.settings_manager
 			var still: bool = preferences != null and preferences.settings.get("reduced_motion",false)
 			var manual: bool = preferences != null and preferences.settings.get("advance_cinematic_captions_manually",false)
@@ -450,7 +471,11 @@ func _show_frame(keep_angle: bool = false) -> void:
 	title.text = "%d/%d · %s" % [card + 1, CAPTIONS.size(), CAPTIONS[card][0]]
 	title.accessibility_name = "Card %d of %d. %s" % [card + 1, CAPTIONS.size(), CAPTIONS[card][0]]
 	subtitle.text = CAPTIONS[card][1]
-	if beside_sella:
+	if road_shot == RoadShot.HAND:
+		title.text = "5/%d · Keep it covered" % CAPTIONS.size()
+		title.accessibility_name = "Card 5 of %d. Keep it covered." % CAPTIONS.size()
+		subtitle.text = CoveredHand.CAPTION
+	elif road_shot == RoadShot.FAMILY:
 		title.text = "5/%d · The Wychwood road" % CAPTIONS.size()
 		title.accessibility_name = "Card 5 of %d. The Wychwood road." % CAPTIONS.size()
 		subtitle.text = FamilyRide.CAPTION
@@ -472,7 +497,7 @@ func _show_frame(keep_angle: bool = false) -> void:
 	var detail_held_focus := closer.has_focus()
 	_set_card_actions(card)
 	closer.visible = card == 2 and looking_at_knot and SellaAtShrine.available(SellaAtShrine.HAND)
-	if card == 4 and not beside_sella and FamilyRide.available():
+	if card == 4 and road_shot == RoadShot.MARE and FamilyRide.available():
 		closer.visible = true
 		closer.text = "Look back at Sella and Oren"
 		closer.accessibility_name = closer.text
@@ -493,9 +518,23 @@ func _show_frame(keep_angle: bool = false) -> void:
 	elif closer.visible:
 		closer.text = SellaAtShrine.offered_label(shrine_detail)
 		closer.accessibility_name = closer.text
-	if beside_sella:
+	if road_shot == RoadShot.HAND:
+		earlier.text = "Back to the mare"
+		earlier.accessibility_name = earlier.text
+		earlier.tooltip_text = earlier.text
+		next.disabled = false
+		next.text = skip.text
+		next.accessibility_name = skip.accessibility_name
+		skip.text = "Watch again"
+		skip.accessibility_name = "Watch Sella cover Oren’s hand again"
+		skip.tooltip_text = skip.accessibility_name
+	elif road_shot == RoadShot.FAMILY:
 		next.disabled = false
 		next.text = FamilyRide.FOLLOW
+		next.accessibility_name = next.text
+	elif card == 4 and CoveredHand.available():
+		next.disabled = false
+		next.text = VERBS[4]
 		next.accessibility_name = next.text
 	elif leaving_yard:
 		earlier.text = "Back to the window" if looking_at_cuff else "Back to the washbasin"
@@ -569,6 +608,9 @@ func _paintboard_changed() -> void:
 	if reread_card < 0 and game.input_router.get_context() == "dialogue": _record_current_card()
 
 func _set_card_actions(card: int) -> void:
+	skip.text = "Continue to Greyfen"
+	skip.accessibility_name = skip.text
+	skip.tooltip_text = skip.text
 	earlier.text = "Earlier"
 	earlier.accessibility_name = "Read the previous card"
 	earlier.tooltip_text = earlier.accessibility_name
@@ -586,7 +628,10 @@ func _available_actions() -> Array[Button]:
 func _record_current_card() -> void:
 	if not is_instance_valid(game.hud) or not game.hud.has_method("record_scene_caption"): return
 	var caption_title := "Sella’s memory · "+str(CAPTIONS[cursor][0])
-	if beside_sella:
+	if road_shot == RoadShot.HAND:
+		_record_caption("scene:painted_crow:keep_it_covered","Sella’s memory · Keep it covered",CoveredHand.CAPTION)
+		return
+	if road_shot == RoadShot.FAMILY:
 		_record_caption("scene:painted_crow:under_anwens_shawl","Sella’s memory · The Wychwood road",FamilyRide.CAPTION)
 		return
 	if cursor == 0 and setting is Paintboard and (setting as Paintboard).portrait:
@@ -618,6 +663,11 @@ func _read_earlier() -> void:
 func _previous_or_yard() -> void:
 	if done: return
 	var card := cursor if reread_card < 0 else reread_card
+	if road_shot == RoadShot.HAND:
+		road_shot = RoadShot.MARE
+		finish_after_hand = false
+		_show_frame(true)
+		return
 	if leaving_yard:
 		if looking_at_cuff: looking_at_cuff = false
 		else: leaving_yard = false
@@ -664,8 +714,8 @@ func _look_closer() -> void:
 		board.set_portrait(not board.portrait)
 		return
 	var card := cursor if reread_card < 0 else reread_card
-	if not done and card == 4 and not beside_sella and FamilyRide.available():
-		beside_sella = true
+	if not done and card == 4 and road_shot == RoadShot.MARE and FamilyRide.available():
+		road_shot = RoadShot.FAMILY
 		_show_frame(true)
 		if game.input_router.get_context() == "dialogue" and reread_card < 0: _record_current_card()
 		return
@@ -684,7 +734,14 @@ func _look_closer() -> void:
 
 func _next_view_or_card() -> void:
 	if done: return
-	if setting is FamilyRide:
+	if road_shot == RoadShot.HAND:
+		_close(false)
+	elif setting != null and setting.name == &"TheOldStones" and CoveredHand.available():
+		road_shot = RoadShot.HAND
+		finish_after_hand = reread_card < 0 and game.input_router.get_context() == "dialogue"
+		_show_frame(true)
+		if reread_card < 0 and game.input_router.get_context() == "dialogue": _record_current_card()
+	elif setting is FamilyRide:
 		_follow_the_mare(setting)
 	elif cursor == 1 and reread_card < 0 and not leaving_yard and Departure.available():
 		leaving_yard = true
@@ -701,9 +758,24 @@ func _next_view_or_card() -> void:
 
 func _follow_the_mare(ride: FamilyRide) -> void:
 	if done or not is_instance_valid(ride) or setting != ride: return
-	beside_sella = false
+	road_shot = RoadShot.MARE
 	_show_frame(true)
 	if game.input_router.get_context() == "dialogue" and reread_card < 0: _record_current_card()
+
+func _hold_final_shot() -> void:
+	if road_shot == RoadShot.HAND: finish_after_hand = false
+
+func _hand_settled(hand: CoveredHand) -> void:
+	if not done and finish_after_hand and is_instance_valid(hand) and setting == hand and game.input_router.get_context() == "dialogue":
+		_close(false)
+
+func _secondary_action() -> void:
+	if done: return
+	if road_shot == RoadShot.HAND:
+		finish_after_hand = false
+		_show_frame(true)
+	else:
+		_close(true)
 
 func _place_token(seat: Marker3D, form: String, card: int) -> void:
 	var path := CROW + form + ".tscn"

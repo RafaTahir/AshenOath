@@ -2,6 +2,7 @@ extends RefCounted
 
 const CastProfile = preload("res://scripts/story_cast_profile.gd")
 const ForgeHair = preload("res://scripts/views/tor_forge_hair.gd")
+const HunterGear = preload("res://scripts/views/kael_hunter_cuff.gd")
 
 static func attach(owner: Node3D, role: String, seed: String = "") -> void:
 	var profile := CastProfile.get_profile(role, seed)
@@ -12,7 +13,8 @@ static func attach(owner: Node3D, role: String, seed: String = "") -> void:
 		wardrobe_role = CastProfile.canonical_identity(role)
 	match wardrobe_role:
 		"player_kael":
-			preload("res://scripts/views/kael_hunter_cuff.gd").attach(owner)
+			HunterGear.attach(owner)
+			HunterGear.attach(owner, "res://assets/characters/kaels_road_sheath.res", &"KaelsRoadSheath")
 			preload("res://scripts/views/kael_hunter_hair.gd").attach(owner)
 			preload("res://scripts/views/kael_travel_cloak.gd").attach(owner)
 			preload("res://scripts/views/kael_travel_pack.gd").attach(owner)
@@ -30,6 +32,7 @@ static func attach(owner: Node3D, role: String, seed: String = "") -> void:
 			preload("res://scripts/views/toma_field_forelock.gd").attach(owner)
 		"senn", "captain_senn":
 			preload("res://scripts/views/senn_cut_oath_ribbon.gd").attach(owner)
+			preload("res://scripts/views/senn_mail_under_coat.gd").attach(owner)
 			preload("res://scripts/views/senn_tower_eyes.gd").attach(owner)
 			preload("res://scripts/views/senn_shaving_nick.gd").attach(owner)
 		"edric", "lord_edric", "lord_edric_vargan", "edric_vargan", "edric_castle", "edric_campaign":

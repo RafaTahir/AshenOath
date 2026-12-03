@@ -1,9 +1,12 @@
 extends Node3D
 
 signal frame_changed
+signal crow_revealed
 
 const CROW := "res://assets/narrative_props/crow/OrenShrineCrow.tscn"
 const WIRE := "res://assets/narrative_props/crow/TwoWireTurns.res"
+const FreeCord = preload("res://scripts/views/novel/kael_frees_the_cord.gd")
+const CrowEye = preload("res://scripts/views/novel/crow_eye_composition.gd")
 const BramRoad = preload("res://scripts/views/novel/bram_at_the_brake.gd")
 const Shawl = preload("res://scripts/views/novel/sellas_shawl_inspection.gd")
 const WOOD := Color("#372d23")
@@ -18,7 +21,9 @@ var _manual: bool
 var _camera: Camera3D
 var _subject: Node3D
 var _gesture: Node3D
-var _knife: Node3D
+var _cut: FreeCord
+var _showing_cut := false
+var _fresh_wood: Node3D
 var _move: Tween
 var _bram: BramRoad
 var _sella: Shawl
@@ -80,15 +85,21 @@ func compose(step: int) -> void:
 				_sella.frame()
 				return
 		"oren_token":
+			_showing_cut = false
 			_gesture.visible = step < 2
-			_knife.hide()
-			var positions := [Vector3(0.19, 0.36, 1.60), Vector3(0.03, 0.41, 1.14), Vector3(-0.025, 0.48, 0.99)]
-			var rotations := [Vector3(4, 60, -24), Vector3(3, -29, 14), Vector3(-29, -2, 0)]
-			eye = positions[step]
-			target = Vector3(0, 0.27 - step * 0.08, 0)
-			_turn(Vector3(0, 0.19 - step * 0.047, 0), rotations[step], step > 0)
+			_fresh_wood.visible = step > 0
+			if is_instance_valid(_cut): _cut.hide()
 			if step == 1:
 				_cut_thorn()
+				return
+			if step == 0:
+				eye = Vector3(.19,.36,1.60)
+				target = Vector3(0,.27,0)
+				_turn(FreeCord.HANG,FreeCord.HANG_ANGLES,false)
+			else:
+				eye = Vector3(-.025,.48,.99)
+				target = Vector3(0,.11,0)
+				_turn(Vector3(0,.096,0),Vector3(-29,-2,0),true)
 		"corpse":
 			if _bram != null:
 				_bram.visible = step < 2
@@ -117,13 +128,6 @@ func compose(step: int) -> void:
 			eye = Vector3(-0.21, 0.78, 2.65) if step == 0 else Vector3(0.06, 3.6, 2.51)
 			target = Vector3(0, 0.01, 0.36 if step == 0 else 0.04)
 	_camera.keep_aspect = Camera3D.KEEP_WIDTH
-	if _clue == "oren_token" and step == 1 and _subject.get_child_count() > 0:
-		# The recovered token settles into the same framing as Sella’s paint
-		# board. Frame its settled pose even while the thorn is being cut.
-		var end_pose := Transform3D(Basis.from_euler(Vector3(3, -29, 14) * PI / 180.0), Vector3(0, 0.143, 0))
-		var keepsake := _subject.get_child(0) as Node3D
-		preload("res://scripts/views/novel/crow_eye_composition.gd").frame(_camera, global_transform * end_pose * keepsake.transform)
-		return
 	_camera.position = eye
 	_camera.look_at(target)
 
@@ -148,30 +152,78 @@ func _mount_crow() -> void:
 		var brass := keepsake.instantiate() as Node3D
 		brass.scale = Vector3.ONE * 3.3
 		_subject.add_child(brass)
-	_beam(self, Vector3(-0.63, 0.49, -0.13), Vector3(-0.03, 0.47, -0.015), 0.035, WOOD.lightened(0.12))
-	_beam(self, Vector3(-0.22, 0.48, -0.055), Vector3(-0.33, 0.58, -0.07), 0.026, WOOD)
-	_beam(_gesture, Vector3(-0.03, 0.47, -0.015), Vector3(0.18, 0.43, 0.025), 0.023, WOOD.lightened(0.21))
-	_beam(_gesture, Vector3(0.038, 0.45, 0.012), Vector3(0.08, 0.39, 0.17), 0.013, WOOD.lightened(0.15))
-	_knife = Node3D.new()
-	_knife.position = Vector3(0.75, 0.41, 0.14)
-	_knife.rotate_z(-0.56)
-	add_child(_knife)
-	_knife.hide()
-	_box(_knife, Vector3(0.26, 0.044, 0.014), Vector3(-0.13, 0, 0), Color("#77827f"))
-	_box(_knife, Vector3(0.24, 0.006, 0.016), Vector3(-0.128, -0.02, 0), Color("#b8bfb0"))
-	_beam(_knife, Vector3(0.13, 0, 0), Vector3.ZERO, 0.029, WOOD.darkened(0.20))
+	# Fit the twig through the space bounded by the two native red strands.
+	# The parent fraction in this first pose is the hanging, enlarged token.
+	var ring_pose := Transform3D(Basis.from_euler(FreeCord.HANG_ANGLES*PI/180.),FreeCord.HANG)
+	var eye := ring_pose*(Vector3(.0036,.073,.0)*FreeCord.SCALE)
+	var forward := ring_pose.basis.z
+	var cut := eye-forward*.090
+	var trunk := cut-forward*.081+Vector3(-.062,.007,0)
+	_beam(self,Vector3(-.63,.49,-.13),trunk,.028,WOOD.lightened(.12))
+	_beam(self,trunk,cut,.010,WOOD)
+	_beam(self,trunk,trunk+Vector3(-.11,.10,-.018),.014,WOOD)
+	_fresh_wood=_beam(self,cut-forward*.002,cut+forward*.0008,.0092,Color("#a59170"))
+	_fresh_wood.hide()
+	_gesture.position=cut
+	_beam(_gesture,Vector3.ZERO,forward*.119,.0085,WOOD.lightened(.13))
+	_beam(_gesture,forward*.101,forward*.133+Vector3(.006,-.018,.009),.0036,WOOD.lightened(.16))
+	if ResourceLoader.exists(FreeCord.SCENE,"PackedScene"):
+		var insert := load(FreeCord.SCENE) as PackedScene
+		if insert != null:
+			_cut = insert.instantiate() as FreeCord
+			add_child(_cut)
+			_cut.bind(cut,_gesture,_subject,_fresh_wood)
+			get_viewport().size_changed.connect(_frame_cut)
 
 
 func _cut_thorn() -> void:
-	if _still:
-		_gesture.hide()
+	if not is_instance_valid(_cut) or _subject.get_child_count()==0:
+		_settle_crow()
 		return
-	_knife.show()
-	_move.tween_property(_knife, "position:x", 0.24, 0.15)
-	_move.chain().tween_callback(func() -> void:
-		_gesture.hide()
-		_knife.hide()
-		frame_changed.emit())
+	_showing_cut=true
+	_cut.show()
+	_cut.frame(_camera,FreeCord.HANG)
+	if _still or _manual:
+		_cut.still()
+		return
+	_cut.wind_to(0.)
+	_move=create_tween()
+	_move.tween_method(_wind_cut,0.,FreeCord.LENGTH,FreeCord.LENGTH)
+	_move.tween_callback(_settle_crow)
+
+
+func showing_cut() -> bool:
+	return _showing_cut
+
+
+func reveal_crow() -> void:
+	if not _showing_cut: return
+	if _move != null and _move.is_valid(): _move.kill()
+	_settle_crow()
+
+
+func _wind_cut(t: float) -> void:
+	_cut.wind_to(t)
+	frame_changed.emit()
+
+
+func _frame_cut() -> void:
+	if _showing_cut: _cut.frame(_camera,FreeCord.HANG)
+
+
+func _settle_crow() -> void:
+	_showing_cut=false
+	_gesture.hide()
+	_fresh_wood.show()
+	if is_instance_valid(_cut): _cut.hide()
+	_turn(FreeCord.FREE,FreeCord.FREE_ANGLES,false)
+	if _subject.get_child_count()>0:
+		var keepsake:=_subject.get_child(0) as Node3D
+		CrowEye.frame(_camera,keepsake.global_transform)
+	else:
+		_camera.look_at_from_position(Vector3(.03,.41,1.14),FreeCord.FREE,Vector3.UP)
+	frame_changed.emit()
+	crow_revealed.emit()
 
 
 func _lay_ledger() -> void:
@@ -249,7 +301,7 @@ func _loop(parent: Node3D, center: Vector3, radius: Vector2, color: Color, width
 		previous = point
 
 
-func _beam(parent: Node3D, from: Vector3, to: Vector3, radius: float, color: Color) -> void:
+func _beam(parent: Node3D, from: Vector3, to: Vector3, radius: float, color: Color) -> MeshInstance3D:
 	var cylinder := CylinderMesh.new()
 	cylinder.height = from.distance_to(to)
 	cylinder.top_radius = radius * 0.89
@@ -258,6 +310,7 @@ func _beam(parent: Node3D, from: Vector3, to: Vector3, radius: float, color: Col
 	cylinder.rings = 0
 	var piece := _mesh(parent, cylinder, (from + to) * 0.5, _material(color))
 	piece.quaternion = Quaternion(Vector3.UP, (to - from).normalized())
+	return piece
 
 
 func _box(parent: Node3D, size: Vector3, where: Vector3, color: Color) -> void:

@@ -41,6 +41,7 @@ static func can_watch(state: Node, key: String) -> bool:
 		"leaving_the_yard", "turned_cuff": return Departure.available()
 		"porch": return Porch.available()
 		"under_anwens_shawl": return FamilyRide.available()
+		"keep_it_covered": return CoveredHand.available()
 		"shrine_hand": return SellaAtShrine.available(SellaAtShrine.HAND)
 		"shrine_sella": return SellaAtShrine.available(SellaAtShrine.SELLA)
 		"gate_threads": return ResourceLoader.exists(SCENERY+"sellas_gate_knot.res","ArrayMesh") and ResourceLoader.exists(SCENERY+"gate.tscn","PackedScene")
@@ -81,7 +82,9 @@ func _show_frame(keep_angle: bool = false) -> void:
 	looking_across_yard = moment=="brams_breakfast"
 	leaving_yard = moment in ["leaving_the_yard","turned_cuff"]
 	looking_at_cuff = moment=="turned_cuff"
-	beside_sella = moment=="under_anwens_shawl"
+	road_shot = RoadShot.MARE
+	if moment=="under_anwens_shawl": road_shot = RoadShot.FAMILY
+	elif moment=="keep_it_covered": road_shot = RoadShot.HAND
 	looking_at_knot = cursor==2 and moment!="porch"
 	shrine_detail = SellaAtShrine.KNOT
 	if moment=="shrine_hand": shrine_detail=SellaAtShrine.HAND
@@ -137,6 +140,10 @@ func _record_caption(_source_id: String, _caption_title: String, _caption: Strin
 	# This overlay always consumes an existing reading. It never creates one.
 	pass
 
+func _secondary_action() -> void:
+	if moment.is_empty(): super._secondary_action()
+	else: return_to_journal()
+
 
 func begin() -> void:
 	var focused := get_viewport().gui_get_focus_owner()
@@ -151,7 +158,7 @@ func begin() -> void:
 
 func _forward_labels() -> Array:
 	if not moment.is_empty(): return ["Watch again"]
-	return ["Next", VERBS[1], Porch.TO_KNOT, Departure.ROAD, FamilyRide.FOLLOW]
+	return ["Next", VERBS[1], VERBS[4], Porch.TO_KNOT, Departure.ROAD, FamilyRide.FOLLOW, "Done"]
 
 
 func _set_card_actions(card: int) -> void:
