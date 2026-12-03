@@ -4150,6 +4150,48 @@
       "speaker": "",
       "context": "conversation_topics.topics.rook_bram_axle"
     },
+    "conversation_topics.topics.rook_brams_ledger.lines.0.text": {
+      "source": "I brought his freight book back. His little purse is beside it.",
+      "text": "I brought his freight book back. His little purse is beside it.",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.rook_brams_ledger.lines.0"
+    },
+    "conversation_topics.topics.rook_brams_ledger.lines.1.text": {
+      "source": "Bram?",
+      "text": "Bram?",
+      "speaker": "Rook",
+      "context": "conversation_topics.topics.rook_brams_ledger.lines.1"
+    },
+    "conversation_topics.topics.rook_brams_ledger.lines.2.text": {
+      "source": "Under the cart.",
+      "text": "Under the cart.",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.rook_brams_ledger.lines.2"
+    },
+    "conversation_topics.topics.rook_brams_ledger.lines.3.text": {
+      "source": "He fixed my axle twice. Charged me once.",
+      "text": "He fixed my axle twice. Charged me once.",
+      "speaker": "Rook",
+      "context": "conversation_topics.topics.rook_brams_ledger.lines.3"
+    },
+    "conversation_topics.topics.rook_brams_ledger.name": {
+      "source": "Rook",
+      "text": "Rook",
+      "speaker": "",
+      "context": "conversation_topics.topics.rook_brams_ledger"
+    },
+    "conversation_topics.topics.rook_brams_ledger.summary": {
+      "source": "Tell Rook where you found the things on the shrine table.",
+      "text": "Tell Rook where you found the things on the shrine table.",
+      "speaker": "",
+      "context": "conversation_topics.topics.rook_brams_ledger"
+    },
+    "conversation_topics.topics.rook_brams_ledger.title": {
+      "source": "Bram’s last freight book",
+      "text": "Bram’s last freight book",
+      "speaker": "",
+      "context": "conversation_topics.topics.rook_brams_ledger"
+    },
     "conversation_topics.topics.rook_brams_mare.lines.0.text": {
       "source": "You found Bram’s mare on the road?",
       "text": "You found Bram’s mare on the road?",
