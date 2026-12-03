@@ -1,38 +1,38 @@
 {
   "schema_version": 2,
-  "generated_at_utc": "2026-12-03T00:13:39.273897+00:00",
-  "build_id": "story-20261202T235506Z-aef90b6c8b58",
-  "generated_from_commit": "aef90b6c8b58d966183f587023a95bbac6c39b55",
+  "generated_at_utc": "2026-12-03T00:36:09.738227+00:00",
+  "build_id": "story-20261203T001805Z-83b3da5606ba",
+  "generated_from_commit": "83b3da5606ba515d41bbb065a44ac765a24554b1",
   "source_dirty": false,
-  "artifact_directory": "/media/linux/AshenOath-Mint/AshenOath/.release-gate/mira-and-tor-frozen-web/runtime-packs",
+  "artifact_directory": "/media/linux/AshenOath-Mint/AshenOath/.release-gate/greyfen-carter-and-siv-frozen-web/runtime-packs",
   "artifacts_are_external": true,
   "max_deployment_bytes": 268435456,
   "deployment_policy_id": "vercel-git-256mib-v1",
-  "total_bytes": 191344968,
+  "total_bytes": 193847656,
   "packs": [
     {
       "id": "base",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack Base",
       "artifact": "base.pck",
-      "bytes": 6059588,
-      "sha256": "b62ac41b373b6d798d49a1efff22e8e2d100fa466ebcebe212341431c834fe35",
+      "bytes": 6060132,
+      "sha256": "dc7b5a8dea6e7a28a33fcee6fceb8f7d1f931593fc52e7f98348a64a7d4c2509",
       "status": "candidate_external",
       "log": "logs/pack-base.log"
     },
     {
       "id": "opening",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack Opening",
       "artifact": "opening.pck",
-      "bytes": 31512936,
-      "sha256": "224688531a4daa50d45395f08c78faab8fd1462050dab9835c60ae800dc5beae",
+      "bytes": 33983960,
+      "sha256": "5be482941e4b1f2533a761f658cdddf6442cb25561b5b8d0b398cf0fc7ce530e",
       "status": "candidate_external",
       "log": "logs/pack-opening.log"
     },
     {
       "id": "campaign",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack Campaign",
       "artifact": "campaign.pck",
       "bytes": 7449448,
@@ -42,7 +42,7 @@
     },
     {
       "id": "characters",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack Characters",
       "artifact": "characters.pck",
       "bytes": 56528,
@@ -52,7 +52,7 @@
     },
     {
       "id": "monsters",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack Monsters",
       "artifact": "monsters.pck",
       "bytes": 148220,
@@ -62,7 +62,7 @@
     },
     {
       "id": "audio",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack Audio",
       "artifact": "audio.pck",
       "bytes": 21122816,
@@ -72,17 +72,17 @@
     },
     {
       "id": "adjacent",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack Adjacent",
       "artifact": "adjacent.pck",
       "bytes": 3524464,
-      "sha256": "077835b5557a17f1474d163dd10e1484ea7c45e985f6dc8045b8b0404c60941e",
+      "sha256": "a0a52d99bde95d81a00b41c7529cb51e3bed4f4e7836a57f9cc9e732083278ba",
       "status": "candidate_external",
       "log": "logs/pack-adjacent.log"
     },
     {
       "id": "quality_materials",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack Quality Materials",
       "artifact": "quality_materials.pck",
       "bytes": 7172164,
@@ -92,7 +92,7 @@
     },
     {
       "id": "actor_c01",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_c01",
       "artifact": "actor_c01.pck",
       "bytes": 4836840,
@@ -102,7 +102,7 @@
     },
     {
       "id": "actor_c02",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_c02",
       "artifact": "actor_c02.pck",
       "bytes": 2165956,
@@ -112,7 +112,7 @@
     },
     {
       "id": "actor_c03",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_c03",
       "artifact": "actor_c03.pck",
       "bytes": 2191712,
@@ -122,7 +122,7 @@
     },
     {
       "id": "actor_c04",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_c04",
       "artifact": "actor_c04.pck",
       "bytes": 3267304,
@@ -132,7 +132,7 @@
     },
     {
       "id": "actor_c05",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_c05",
       "artifact": "actor_c05.pck",
       "bytes": 3255212,
@@ -142,7 +142,7 @@
     },
     {
       "id": "actor_c06",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_c06",
       "artifact": "actor_c06.pck",
       "bytes": 2270620,
@@ -152,7 +152,7 @@
     },
     {
       "id": "actor_c07",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_c07",
       "artifact": "actor_c07.pck",
       "bytes": 3355444,
@@ -162,7 +162,7 @@
     },
     {
       "id": "actor_c08",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_c08",
       "artifact": "actor_c08.pck",
       "bytes": 2493904,
@@ -172,7 +172,7 @@
     },
     {
       "id": "actor_c09",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_c09",
       "artifact": "actor_c09.pck",
       "bytes": 2210460,
@@ -182,7 +182,7 @@
     },
     {
       "id": "actor_c10",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_c10",
       "artifact": "actor_c10.pck",
       "bytes": 2411340,
@@ -192,7 +192,7 @@
     },
     {
       "id": "actor_c11",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_c11",
       "artifact": "actor_c11.pck",
       "bytes": 2430684,
@@ -202,7 +202,7 @@
     },
     {
       "id": "actor_c12",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_c12",
       "artifact": "actor_c12.pck",
       "bytes": 1976356,
@@ -212,7 +212,7 @@
     },
     {
       "id": "actor_m01",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_m01",
       "artifact": "actor_m01.pck",
       "bytes": 1512504,
@@ -222,17 +222,17 @@
     },
     {
       "id": "actor_m02",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_m02",
       "artifact": "actor_m02.pck",
-      "bytes": 4149784,
-      "sha256": "1d525c9222acc518696ec6ad3e85995b8b8502a0cf1b1f8f5bf8b8ed8b9b257f",
+      "bytes": 4180904,
+      "sha256": "e1f5a9b79db40ff545a01c758644b52cb6777a9d0fa6ec539f081cc0ffc3aa1d",
       "status": "candidate_external",
       "log": "logs/pack-actor_m02.log"
     },
     {
       "id": "actor_m03",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_m03",
       "artifact": "actor_m03.pck",
       "bytes": 1002860,
@@ -242,7 +242,7 @@
     },
     {
       "id": "actor_m04",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_m04",
       "artifact": "actor_m04.pck",
       "bytes": 2740864,
@@ -252,7 +252,7 @@
     },
     {
       "id": "actor_m05",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_m05",
       "artifact": "actor_m05.pck",
       "bytes": 1208420,
@@ -262,7 +262,7 @@
     },
     {
       "id": "actor_m06",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_m06",
       "artifact": "actor_m06.pck",
       "bytes": 2104008,
@@ -272,7 +272,7 @@
     },
     {
       "id": "actor_m07",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_m07",
       "artifact": "actor_m07.pck",
       "bytes": 2730596,
@@ -282,7 +282,7 @@
     },
     {
       "id": "actor_m08",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_m08",
       "artifact": "actor_m08.pck",
       "bytes": 2184368,
@@ -292,7 +292,7 @@
     },
     {
       "id": "actor_m09",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_m09",
       "artifact": "actor_m09.pck",
       "bytes": 1026372,
@@ -302,7 +302,7 @@
     },
     {
       "id": "actor_m10",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_m10",
       "artifact": "actor_m10.pck",
       "bytes": 1086824,
@@ -312,7 +312,7 @@
     },
     {
       "id": "actor_m11",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_m11",
       "artifact": "actor_m11.pck",
       "bytes": 1553848,
@@ -322,7 +322,7 @@
     },
     {
       "id": "actor_m12",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_m12",
       "artifact": "actor_m12.pck",
       "bytes": 964900,
@@ -332,7 +332,7 @@
     },
     {
       "id": "actor_m13",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_m13",
       "artifact": "actor_m13.pck",
       "bytes": 3587864,
@@ -342,7 +342,7 @@
     },
     {
       "id": "actor_m14",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_m14",
       "artifact": "actor_m14.pck",
       "bytes": 1140452,
@@ -352,7 +352,7 @@
     },
     {
       "id": "actor_m15",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_m15",
       "artifact": "actor_m15.pck",
       "bytes": 3984432,
@@ -362,7 +362,7 @@
     },
     {
       "id": "actor_m16",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_m16",
       "artifact": "actor_m16.pck",
       "bytes": 1610972,
@@ -372,7 +372,7 @@
     },
     {
       "id": "actor_m17",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_m17",
       "artifact": "actor_m17.pck",
       "bytes": 1491732,
@@ -382,7 +382,7 @@
     },
     {
       "id": "actor_m18",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_m18",
       "artifact": "actor_m18.pck",
       "bytes": 1229860,
@@ -392,7 +392,7 @@
     },
     {
       "id": "actor_m19",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_m19",
       "artifact": "actor_m19.pck",
       "bytes": 1627480,
@@ -402,7 +402,7 @@
     },
     {
       "id": "actor_m20",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_m20",
       "artifact": "actor_m20.pck",
       "bytes": 1648356,
@@ -412,7 +412,7 @@
     },
     {
       "id": "actor_p01",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_p01",
       "artifact": "actor_p01.pck",
       "bytes": 2791976,
@@ -422,7 +422,7 @@
     },
     {
       "id": "actor_shared",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack actor_shared",
       "artifact": "actor_shared.pck",
       "bytes": 5928656,
@@ -432,7 +432,7 @@
     },
     {
       "id": "leisure",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack Leisure",
       "artifact": "leisure.pck",
       "bytes": 210356,
@@ -442,7 +442,7 @@
     },
     {
       "id": "community",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack community",
       "artifact": "community.pck",
       "bytes": 548284,
@@ -452,7 +452,7 @@
     },
     {
       "id": "community_voice",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack community_voice",
       "artifact": "community_voice.pck",
       "bytes": 5078892,
@@ -462,7 +462,7 @@
     },
     {
       "id": "living_cast_voice",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack living_cast_voice",
       "artifact": "living_cast_voice.pck",
       "bytes": 8545604,
@@ -472,7 +472,7 @@
     },
     {
       "id": "masonry",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack Masonry",
       "artifact": "masonry.pck",
       "bytes": 18953564,
@@ -482,41 +482,41 @@
     },
     {
       "id": "novel_field_willow",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack novel_field_willow",
       "artifact": "novel_field_willow.pck",
       "bytes": 404428,
-      "sha256": "d3a2267027b8464dfa186a18696d436dccb8e74afe60c3b5be5e2183aa2fea0e",
+      "sha256": "4ee04f332d4762373ee37fb93bc94e02f88d7ef2163701f40969b82016de7384",
       "status": "candidate_external",
       "log": "logs/pack-novel_field_willow.log"
     },
     {
       "id": "novel_field_gallery",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack novel_field_gallery",
       "artifact": "novel_field_gallery.pck",
       "bytes": 174184,
-      "sha256": "207ec18738aab16eb09cfa88d6cfc4d2b5a479cc00e9c908bbe24fc0528de22f",
+      "sha256": "7dff617c31f44d0605ef61ab25c5ee9c466c98be91e59e46b4121c22d0decfa4",
       "status": "candidate_external",
       "log": "logs/pack-novel_field_gallery.log"
     },
     {
       "id": "novel_field_culvert",
-      "version": "story-20261202T235506Z-aef90b6c8b58",
+      "version": "story-20261203T001805Z-83b3da5606ba",
       "preset": "Runtime Pack novel_field_culvert",
       "artifact": "novel_field_culvert.pck",
       "bytes": 210532,
-      "sha256": "a2ce4bc8d5a976b0145535b4325f99eece022c269b0b270e8d983c54174eacad",
+      "sha256": "31865f7531368b79784d4215e3a48c43667c8683fe01c3285886dd01e6aa2166",
       "status": "candidate_external",
       "log": "logs/pack-novel_field_culvert.log"
     }
   ],
   "errors": [],
   "selected_web_export": {
-    "build_id": "story-20261202T235506Z-aef90b6c8b58",
-    "artifact_directory": "/media/linux/AshenOath-Mint/AshenOath/.release-gate/mira-and-tor-frozen-web/export",
-    "generated_from_commit": "aef90b6c8b58d966183f587023a95bbac6c39b55",
-    "artifacts_total_bytes": 194563588,
-    "root_pck_sha256": "dc83ffd4104d477549cc2242fa9c32eb34e0d44c3d20171477cffe7375320d47"
+    "build_id": "story-20261203T001805Z-83b3da5606ba",
+    "artifact_directory": "/media/linux/AshenOath-Mint/AshenOath/.release-gate/greyfen-carter-and-siv-frozen-web/export",
+    "generated_from_commit": "83b3da5606ba515d41bbb065a44ac765a24554b1",
+    "artifacts_total_bytes": 197045976,
+    "root_pck_sha256": "b3039efc25e20649190307d08ae65d630fe66ea1cd32879eac139646b775936b"
   }
 }
