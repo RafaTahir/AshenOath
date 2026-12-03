@@ -264,6 +264,7 @@ def main():
         output = oren.GAME/"assets/narrative_props/prologue/oren_waves_from_the_wagon.res"
         subprocess.run(["godot", "--headless","--audio-driver","Dummy","--path",str(folder),
                         "--script","res://cook.gd","--",str(output)],check=True)
+    oren.finish_portraits()
 
 
 if __name__ == "__main__":

@@ -774,6 +774,7 @@ func _build_named_actor(context: ZoneBuildContext, actor_id: String) -> void:
 			var father := context.make_named_interactable("farmer_toma", "dialogue", "Talk to Farmer Toma", Vector3(10.7, 0, -10.7), Color(0.39, 0.30, 0.18), Vector3(0.46, 0.46, 0.46)) as Node3D
 			preload("res://scripts/views/novel/toma_greets_bracken.gd").install(context.construction_host().coordinator, father)
 			preload("res://scripts/views/novel/brams_mare_at_the_fold.gd").install(context)
+			preload("res://scripts/views/tomas_fold_sheep.gd").install(context)
 
 func _build_population(context: ZoneBuildContext, staged := false) -> void:
 	var life = GreyfenLifeController.new()

@@ -79,16 +79,15 @@ func dress(stage: Node3D) -> void:
 	var child := pallet.get_node("Pell") as MeshInstance3D
 	if still:
 		child.set_blend_shape_value(0,.50)
-		if father!=null: father.set_blend_shape_value(0,1.)
+		if father!=null: _father_at(1.72,father,father.get_node_or_null("TomasFace") as MeshInstance3D)
 		return
 	if father!=null:
 		# One unfinished reach, then stillness. No repeated gesture during
 		# the player's reading time; these tweens belong to the shot itself.
-		var reach:=stage.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		reach.tween_interval(.60)
-		reach.tween_method(_reach.bind(father),0.,1.,.92)
-		reach.tween_interval(.72)
-		reach.tween_method(_reach.bind(father),1.,.84,.74)
+		var expression := father.get_node_or_null("TomasFace") as MeshInstance3D
+		_father_at(0.,father,expression)
+		var reach := stage.create_tween()
+		reach.tween_method(_father_at.bind(father,expression),0.,2.98,2.98)
 	# A single shallow rise is enough to read a breath. Head, eyes, fingers
 	# and pillow have zero morph deltas. Holding a finished shot stays quiet.
 	var breath := stage.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -96,8 +95,22 @@ func dress(stage: Node3D) -> void:
 		breath.tween_method(_breathe.bind(child),0.0,1.0,rise)
 		breath.tween_method(_breathe.bind(child),1.0,0.0,.62)
 
-func _reach(amount: float, parent: MeshInstance3D) -> void:
-	parent.set_blend_shape_value(0,amount)
+func _father_at(seconds: float, parent: MeshInstance3D, expression: MeshInstance3D) -> void:
+	var hand := .5-.5*cos(PI*clampf((seconds-.60)/.92,0.,1.))
+	hand -= .16*(.5-.5*cos(PI*clampf((seconds-2.24)/.74,0.,1.)))
+	parent.set_blend_shape_value(0,hand)
+	if expression == null: return
+	# His jaw parts before the reach. The eyes come back to Pell while the
+	# lips are still parted; they close before the fingers have stopped.
+	# The four normalized weights also keep the seam on his cheek in place.
+	var opens := smoothstep(.06,.42,seconds)
+	var looks := smoothstep(.46,.75,seconds)
+	var closes := smoothstep(.78,1.12,seconds)
+	var free := 1.-hand
+	expression.set_blend_shape_value(0,hand)
+	expression.set_blend_shape_value(1,free*(1.-opens))
+	expression.set_blend_shape_value(2,free*opens*(1.-looks))
+	expression.set_blend_shape_value(3,free*looks*(1.-closes))
 
 func _breathe(amount: float, child: MeshInstance3D) -> void:
 	child.set_blend_shape_value(0,amount)

@@ -112,6 +112,7 @@ func _bake() -> void:
 	mesh.set_meta("seat",STOOL)
 	mesh.set_meta("board_forward",Vector3.FORWARD)
 	var result := ResourceSaver.save(mesh,OUTPUT,ResourceSaver.FLAG_COMPRESS|ResourceSaver.FLAG_BUNDLE_RESOURCES)
+	if result == OK: result = preload("res://tools/share_character_portrait_maps.gd").share("bera")
 	if result != OK:
 		_stop(error_string(result))
 		return

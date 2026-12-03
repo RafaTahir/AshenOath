@@ -54,9 +54,19 @@ func _initialize() -> void:
 	tool.index()
 	tool.generate_normals()
 	var mesh := tool.commit()
-	mesh.resource_name = "Mira Fen – sorting pockets and folded apron hem"
+	mesh.resource_name = "Mira Fen – sorting apron and clean linen"
 	mesh.surface_set_name(0, "Worn sage linen")
+	# The squares nest behind the mouth of the existing russet pocket.
+	# Keep the pocket's two tactile bars and the separate root pocket visible.
+	add_pocket_linen(mesh)
+	if outside_pattern:
+		actor.free()
+		quit(1)
+		return
 	var result := ResourceSaver.save(mesh, OUTPUT, ResourceSaver.FLAG_COMPRESS)
+	if result == OK:
+		var asset := FileAccess.open(OUTPUT, FileAccess.READ)
+		print("Mira's fitted apron with two linen squares: ", asset.get_length(), " bytes")
 	actor.free()
 	quit(result)
 
@@ -141,6 +151,7 @@ func sheet(cols: int, rows: int, sample: Callable) -> void:
 				tool.set_bones(v[1])
 				tool.set_weights(v[2])
 				tool.set_color(v[3])
+				if v.size() > 4: tool.set_uv(v[4])
 				tool.add_vertex(v[0])
 
 func band(center: Vector2, width: float, height: float, skew: float, tone: Color, lift: float) -> void:
@@ -182,3 +193,100 @@ func pocket(center: Vector2, size: Vector2, skew: float, tone: Color, has_root: 
 		for i in 2:
 			var offset := Vector2(0, float(i) * 0.014)
 			stroke(mark + offset + Vector2(-0.020, -0.004), mark + offset + Vector2(0.018, 0.002), 0.005, BARK, 0.017)
+
+
+func add_pocket_linen(mesh: ArrayMesh) -> void:
+	tool = SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Back square leans out at its left corner; the front one sits lower
+	# and has a shorter returned fold. Both end behind the existing tape.
+	folded_square(false)
+	folded_square(true)
+	var cloth := StandardMaterial3D.new()
+	cloth.resource_name = "Washed plain-weave linen"
+	cloth.vertex_color_use_as_albedo = true
+	cloth.roughness = .97
+	cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
+	cloth.albedo_texture = linen_weave()
+	cloth.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	tool.set_material(cloth)
+	tool.index()
+	tool.generate_normals()
+	tool.commit(mesh)
+	mesh.surface_set_name(mesh.get_surface_count()-1, "Two folded linen squares")
+
+
+func linen_weave() -> PortableCompressedTexture2D:
+	var tile := Image.create(32, 32, false, Image.FORMAT_L8)
+	for y in 32:
+		for x in 32:
+			var warp := cos(TAU * (x + .21*sin(TAU*y/32.)) / 4.)
+			var weft := cos(TAU * (y + .28*sin(TAU*x/32.)) / 4.)
+			var over := (floori(x/4.) + floori(y/4.)) % 2 == 0
+			var shade := .95 + .033*(warp if over else weft) + .011*minf(warp,weft)
+			tile.set_pixel(x,y,Color(shade,shade,shade))
+	tile.generate_mipmaps()
+	var cloth := PortableCompressedTexture2D.new()
+	cloth.keep_compressed_buffer = true
+	cloth.create_from_image(tile, PortableCompressedTexture2D.COMPRESSION_MODE_LOSSLESS)
+	return cloth
+
+
+func linen_point(front: bool, u: float, v: float, thickness: float, rolled_y: float, shade: float) -> Array:
+	var width := .076 if front else .082
+	var height := .062 if front else .079
+	var center := .095 if front else .069
+	var tilt := .005 if front else -.009
+	var lean := .003 if front else -.008
+	var p := Vector2(center+(u-.5)*width+lean*v, .970+height*v+(u-.5)*tilt)
+	# A slightly dipped top edge breaks the silhouette between the lifted
+	# corner and the softer middle of each folded square.
+	p.y += v*v*(.002*cos(TAU*u) + .0013*sin(PI*u)) + rolled_y
+	var ease := smoothstep(.08,.71,v)
+	var fullness := .0023*sin(PI*u) + .0013*cos(TAU*(u*1.75 + .11*v))
+	var depth := .002 + (.0105 if front else .004)*ease + fullness*ease + thickness
+	var flax := Color("#d0c6a9") if front else Color("#b8b59f")
+	var tone := flax.darkened(clampf(.055*(1.-ease) + shade,0.,.38))
+	var output := fitted(p, depth, tone)
+	# Use the pattern's local cloth coordinates. The courses follow their
+	# own warp even where the hem is turned through ninety degrees.
+	output.append(Vector2(u*width, v*height+rolled_y)*84.)
+	return output
+
+
+func folded_square(front: bool) -> void:
+	# Follow the fabric up the broad face, around a softly pinched fold and
+	# partway down its reverse. No cut plane closes the top like a box.
+	var courses := [
+		Vector3(0.,0.,0.), Vector3(.25,0.,0.), Vector3(.58,0.,0.),
+		Vector3(.87,0.,0.), Vector3(.96,.0003,0.), Vector3(1.,0.,0.),
+		Vector3(1.,-.0006,.0007), Vector3(1.,-.0017,.0010),
+		Vector3(1.,-.0028,.00055), Vector3(.985,-.0033,0.),
+		Vector3(.72,-.0032,0.), Vector3(.25,-.0028,0.),
+	]
+	sheet(12,courses.size()-1,func(u: float, row: float) -> Array:
+		var i := roundi(row*(courses.size()-1))
+		var section: Vector3 = courses[i]
+		var dark := .015 if i<6 else (.055 if i>8 else 0.)
+		return linen_point(front,u,section.x,section.y,section.z,dark))
+	# The exposed side edges show two pressed plies, visible at an angle.
+	for side: float in [0.,1.]:
+		sheet(2,6,func(layer: float, v: float) -> Array:
+			var cross := -.0031*layer
+			var edge_shadow := .19 if is_equal_approx(layer,.5) else .05
+			return linen_point(front,side,lerpf(.24,.993,v),cross,0.,edge_shadow))
+	if not front: return
+	# One hem turns back over the front cloth at the outer side. Its free
+	# corner lifts in daylight and ends well clear of the stitched lip.
+	sheet(8,5,func(u: float,v: float) -> Array:
+		var across := lerpf(.53,.99,u)
+		var hem_length := .07+.22*u
+		var course := 1.-(1.-v)*hem_length
+		var rise := .0003+.00155*sin((1.-v)*PI*.62)*u
+		return linen_point(true,across,course,rise,0.,.045*(1.-v)))
+	sheet(8,2,func(u: float,v: float) -> Array:
+		var across := lerpf(.53,.99,u)
+		var bottom := .93-.22*u
+		var course := bottom+.014*v
+		var raised := .0005+.0014*u+.00035*sin(v*PI)
+		return linen_point(true,across,course,raised,0.,.12-.055*v))

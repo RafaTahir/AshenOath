@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 from author_siv import Carrier, Figure, Source, SCALE, SOURCE, DIGITS, FRONT, SIDE, UP
-from author_siv import dress, hair, images, pail, transfer, turn
+from author_siv import dress, finish_portraits, hair, images, pail, transfer, turn
 
 HERE = Path(__file__).resolve().parent
 GAME = HERE.parents[1] / "outputs/AshenOathTheRoadBetweenCrowns"
@@ -130,6 +130,7 @@ def main():
                                                      water_up=UP,water_face=[0,-.145,0]))
         subprocess.run(["godot","--headless","--audio-driver","Dummy","--path",str(tmp),
                         "--script","res://bake_gate_departure.gd","--",str(ART)],check=True)
+    finish_portraits()
     scene = """[gd_scene load_steps=2 format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/siv_through_the_gate.res" id="1_siv"]

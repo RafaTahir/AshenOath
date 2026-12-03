@@ -17,7 +17,7 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE.parents[1] / "outputs/AshenOathTheRoadBetweenCrowns/assets/narrative_props/greyfen/greyfen_square_hen.res"
 TAU = math.tau
 V = np.asarray
-POSES = ["Judge", "Reach", "Peck", "Snub", "LeftStep", "RightStep", "LeftLifts", "RightLifts"]
+POSES = ["Judge", "Reach", "Peck", "Snub", "LeftStep", "RightStep", "LeftLifts", "RightLifts", "BalanceAtTheTurn"]
 EYE = V([.0357,.3012,.1368])
 BILL = V([0,.280,.195])
 SKULL = V([0,.294,.122])
@@ -206,7 +206,8 @@ def body_and_wings():
         def wing_normal(i,j,p):
             x,y,_,_=profile(WING,p[2])
             return V([p[0]-side*x,p[1]-y,0])
-        plumes.grid([[circumference(z,a) for a in arc] for z in zz],(103,65,48),"body",wing_normal,True)
+        wing_side = "Left" if side < 0 else "Right"
+        plumes.grid([[circumference(z,a) for a in arc] for z in zz],(103,65,48),"wing"+wing_side,wing_normal,True)
         # Primaries, secondaries, greater and lesser coverts overlap like
         # shingles. No repeating stripe wraps through from one wing to the other.
         for row,(front,back,number) in enumerate([(-.063,-.155,7),(-.016,-.113,8),(.017,-.079,8),(.044,-.042,7),(.055,-.013,6)]):
@@ -222,7 +223,7 @@ def body_and_wings():
                 light=(j+row)%4==0
                 color=blend((64,50,42),(152,85,45),min(1,.21*row+.08*f))
                 edging=blend((145,112,83),FLAX,.15*row+.11*light)
-                vane(plumes,cover,wing_normal,"body",110+row*10+j+side,color,edging,(48,45,42),8,True)
+                vane(plumes,cover,wing_normal,"wing"+wing_side,110+row*10+j+side,color,edging,(48,45,42),8,True)
 
 
 def tail():
@@ -353,6 +354,29 @@ def normals(points,tri):
 def transform(p,kinds,pose):
     if pose=="Stand": return p.copy()
     q=p.copy()
+    if pose=="BalanceAtTheTurn":
+        # She turns to her right after the crumb. The outer wing opens
+        # wider. The roots stay under the mantle and the long, low vanes
+        # unfurl farther than the shorter coverts above them.
+        for label,side,sweep in [("wingLeft",-1,.65),("wingRight",1,.24)]:
+            mask=kinds==label
+            v=p[mask]
+            shoulder=V([side*.070,.202,.045])
+            hinge=soft((.061-v[:,2])/.048)[:,None]
+            outer=soft((-.008-v[:,2])/.146)
+            arc=sweep*(.66+.34*outer)
+            rel=v-shoulder
+            x=rel[:,0]*np.cos(arc)-side*rel[:,2]*np.sin(arc)
+            z=side*rel[:,0]*np.sin(arc)+rel[:,2]*np.cos(arc)
+            lift=(side*(x-rel[:,0]))*(.38+.18*outer)
+            opened=np.column_stack([x,rel[:,1]+lift,z])+shoulder
+            q[mask]=v+(opened-v)*hinge
+        mask=kinds=="tail"
+        v=p[mask]
+        tips=soft((-.095-v[:,2])/.126)
+        q[mask,0]+=tips*(v[:,0]*.19+.012)
+        q[mask,1]+=.007*tips
+        return q
     yaw,pitch,cock,shift,body_pitch,body_down={
         "Judge":(.46,.005,-.145,[.004,.004,.005],.018,.000),
         "Reach":(.19,.48,-.045,[.020,-.046,.045],.115,-.014),
@@ -378,7 +402,7 @@ def transform(p,kinds,pose):
             q[ix]=(1-f)*body[ix]+f*head[ix]
             if pose=="Peck":
                 q[ix,2]+=.039*4*f[:,0]*(1-f[:,0])
-        elif kind=="body" or kind=="tail":
+        elif kind=="body" or kind=="tail" or kind.startswith("wing"):
             q[ix]=body[ix]
             if kind=="tail":
                 t=soft((-.095-src[:,2])/.125)
@@ -410,6 +434,8 @@ def main():
     for label,point in [("eye",EYE+V([.0055,0,.0011])),("beak",BILL)]:
         spec["marks"][label]=[transform(point[None,:],V(["head"]),p)[0].tolist() for p in ["Stand"]+POSES]
     buffers=[]
+    low=np.full(3,np.inf)
+    high=np.full(3,-np.inf)
     for surf in surfaces:
         pos=V(surf.p,dtype=float)
         faces=V(surf.tris,dtype=np.int32)
@@ -417,14 +443,29 @@ def main():
         normal=normals(pos,faces)
         buf=[pos.astype("<f4").tobytes(),normal.astype("<f4").tobytes(),
              V(surf.c,dtype="u1").tobytes(),faces[:,[0,2,1]].astype("<i4").tobytes()]
+        low=np.minimum(low,pos.min(0))
+        high=np.maximum(high,pos.max(0))
+        gait={}
         for pose in POSES:
             moved=transform(pos,kinds,pose)
+            low=np.minimum(low,moved.min(0))
+            high=np.maximum(high,moved.max(0))
+            if pose in POSES[4:]: gait[pose]=moved-pos
             new_n=normals(moved,faces)
             buf.extend([(np.round((moved-pos)*32768).astype("<f4")/32768).tobytes(),
                         (np.round((new_n-normal)*512).astype("<f4")/512).tobytes()])
         buffers.extend(buf)
         spec["parts"].append({"name":surf.name,"roughness":surf.roughness,"vertices":len(pos),"indices":faces.size})
         spec["total"]+=len(faces)
+        # Side-to-side steps interpolate, while one foot can also lift and
+        # the wing can open. Bound those additive extremes in actual space.
+        step_min=np.minimum(0,np.minimum(gait["LeftStep"],gait["RightStep"]))
+        step_max=np.maximum(0,np.maximum(gait["LeftStep"],gait["RightStep"]))
+        lift_min=np.minimum(0,np.minimum(gait["LeftLifts"],gait["RightLifts"]))
+        lift_max=np.maximum(0,np.maximum(gait["LeftLifts"],gait["RightLifts"]))
+        low=np.minimum(low,(pos+step_min+lift_min+np.minimum(0,gait["BalanceAtTheTurn"])).min(0))
+        high=np.maximum(high,(pos+step_max+lift_max+np.maximum(0,gait["BalanceAtTheTurn"])).max(0))
+    spec["bounds"]=[(low-.002).tolist(),(high+.002).tolist()]
     with tempfile.TemporaryDirectory(prefix="greyfen-square-hen-") as run:
         tmp=Path(run)
         with (tmp/"hen.bin").open("wb") as dest:

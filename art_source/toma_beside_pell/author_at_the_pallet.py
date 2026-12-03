@@ -51,7 +51,7 @@ class Toma:
 
 
 class Watch(Body):
-    def __init__(self, man, forehead, reached):
+    def __init__(self, man, forehead, reached, expression="quiet"):
         self.names=man.names
         self.parents=man.parents
         self.p={name:man.rest[i,:3,3].astype(float) for i,name in enumerate(man.names)}
@@ -72,8 +72,24 @@ class Watch(Body):
         self.orient("neck_01",align(Z,Y,neck,Y))
         self.orient("Head",align(Z,Y,face,Y))
         look=unit(forehead-self.origin("Face_Eye_R"))
-        for e in ("Face_Eye_R","Face_Eye_L"):
-            self.orient(e,align(Z,Y,unit(.54*face+.46*look),Y))
+        bedside=unit(.54*face+.46*look)
+        # His head stays over the pallet. His eyes alone meet the adult on
+        # the open room side, then find Pell before the unasked words stop.
+        room=unit(.64*face+.43*forward+.18*Y+.095*across)
+        eyes_at=room if expression in ("door","question") else bedside
+        for side in ("L","R"):
+            self.orient("Face_Eye_"+side,align(Z,Y,eyes_at,Y))
+        if expression in ("door","question"):
+            for side,amount in (("L",.0009),("R",.0012)):
+                brow="Face_Brow_"+side
+                self.at[brow]=self.origin(brow)+self.rotation("Head")@(Y*amount)
+        if expression in ("question","child"):
+            head_turn=self.rotation("Head")
+            self.orient("Face_Jaw",head_turn@turn(X*.195))
+            for side,sign in (("L",1),("R",-1)):
+                corner="Face_Mouth_"+side
+                # Relax both corners into the jaw opening; neither curls up.
+                self.at[corner]=self.origin(corner)+head_turn@(-Y*.0023-X*sign*.0008)
 
         # The far arm hangs by the pocket; its relaxed fingers don't cross
         # into Pell's head, coverlet or the silhouette of his raised hand.
@@ -118,8 +134,8 @@ def main():
     forehead=pell.cloth("Head",[0.,1.687,.077])
     man=Toma()
     doc={"poses":{},"marks":{"pell_forehead":forehead.round(7).tolist()}}
-    for name,moving in (("standing",False),("stopped",True)):
-        pose=Watch(man,forehead,moving)
+    for name,moving in (("standing",False),("stopped",True),("door",False),("question",False),("child",False)):
+        pose=Watch(man,forehead,moving,name)
         doc["poses"][name]=pose.transforms
         for key,point in pose.marks.items(): doc["marks"][key+"_"+name]=point.round(7).tolist()
     with tempfile.TemporaryDirectory(prefix="toma-stands-watch-") as tmp:

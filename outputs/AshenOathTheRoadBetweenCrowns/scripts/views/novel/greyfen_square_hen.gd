@@ -2,7 +2,7 @@ extends MeshInstance3D
 
 ## The caller owns the exchange clock, the root's travel, and its visibility.
 ## This mesh contains one hen, including both eyes, feet and planted claws.
-const TARGETS := [&"Judge", &"Reach", &"Peck", &"Snub", &"LeftStep", &"RightStep", &"LeftLifts", &"RightLifts"]
+const TARGETS := [&"Judge", &"Reach", &"Peck", &"Snub", &"LeftStep", &"RightStep", &"LeftLifts", &"RightLifts", &"BalanceAtTheTurn"]
 var _eye := PackedVector3Array()
 var _beak := PackedVector3Array()
 
@@ -10,16 +10,17 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_SCENE_INSTANTIATED: set_progress(0.0)
 
 func _pose(weights: Array[float]) -> void:
-	if mesh == null or mesh.get_blend_shape_count() != TARGETS.size(): return
+	if mesh == null or mesh.get_blend_shape_count() < 8: return
 	if _eye.is_empty():
 		_eye = mesh.get_meta("eye")
 		_beak = mesh.get_meta("beak")
 	var eye := _eye[0]
 	var beak := _beak[0]
-	for i in weights.size():
-		set_blend_shape_value(i, weights[i])
-		eye += (_eye[i+1] - _eye[0]) * weights[i]
-		beak += (_beak[i+1] - _beak[0]) * weights[i]
+	for i in mini(mesh.get_blend_shape_count(),TARGETS.size()):
+		var amount:=weights[i] if i<weights.size() else 0.
+		set_blend_shape_value(i, amount)
+		eye += (_eye[i+1] - _eye[0]) * amount
+		beak += (_beak[i+1] - _beak[0]) * amount
 	$HenEye.position = eye
 	$Beak.position = beak
 
@@ -37,7 +38,7 @@ func set_progress(t: float, reduced := false) -> void:
 	reach += smoothstep(0.51, 0.64, p) * (1.0 - snub)
 	_pose([judge, reach, peck, snub, 0.0, 0.0, 0.0, 0.0])
 
-func set_escape(distance_m: float, reduced := false) -> void:
+func set_escape(distance_m: float, reduced := false, balance := 0.) -> void:
 	if reduced:
 		_pose([0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0])
 		return
@@ -48,4 +49,4 @@ func set_escape(distance_m: float, reduced := false) -> void:
 	var left := (1.0 - absf(cycle * 2.0 - 1.0)) * travel
 	var right := (1.0 - absf(fposmod(cycle + 0.5, 1.0) * 2.0 - 1.0)) * travel
 	var lifting := sin(TAU * cycle) * travel
-	_pose([0.0, 0.0, 0.0, 0.0, left, right, maxf(0.0, lifting), maxf(0.0, -lifting)])
+	_pose([0.0, 0.0, 0.0, 0.0, left, right, maxf(0.0, lifting), maxf(0.0, -lifting), balance])

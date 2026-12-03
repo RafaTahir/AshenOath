@@ -112,7 +112,7 @@ func _build_bow_visual() -> void:
 		skeleton.add_child(_actor.bow_presentation)
 		var nocked_arrow: Variant = _actor._instantiate_modeled_prop(_actor.MODELED_ARROW_PATH)
 		if nocked_arrow != null: _actor._prepare_modeled_prop(nocked_arrow, Color(0.58, 0.42, 0.24))
-		_actor.bow_presentation.setup(_actor, _actor.bow_visual, modeled_bow, nocked_arrow)
+		_actor.bow_presentation.setup(_actor, _actor.bow_visual, modeled_bow, nocked_arrow,_quiver_stock)
 
 func bind_quiver_stock(inventory: Node) -> void:
 	if is_instance_valid(_quiver_stock):

@@ -121,7 +121,7 @@ func _home() -> void:
 	hen.position = PERCH
 	hen.rotation.y = FACING
 	hen.set_progress(0., reduced)
-	children.set_progress(0.)
+	children.set_progress(0.,reduced)
 	if is_instance_valid(crumb):
 		crumb.top_level = false
 		crumb.transform = crumb_at_hand
@@ -151,6 +151,11 @@ class Exchange extends RefCounted:
 	var dropped := false
 	var from_hand := Vector3.ZERO
 	var got_away := false
+	var last_footfall := Vector3.INF
+	var run_distance := 0.
+
+	func _corner() -> Vector3:
+		return site.CLEAR_OF_LEGS+Vector3(sin(site.FACING),0,cos(site.FACING))*.34
 
 	func bind_site(host: Node, subject: Node3D, _shot: Dictionary) -> bool:
 		if subject != site or not site.is_visible_in_tree() or site.escaped or site.watching or host != site.game: return false
@@ -163,6 +168,9 @@ class Exchange extends RefCounted:
 		if site.reduced:
 			site.children.set_progress(.70, true)
 			site.hen.position = site.FAR_SIDE if later else site.CLEAR_OF_LEGS
+			if later:
+				var toward:Vector3=site.FAR_SIDE-_corner()
+				site.hen.rotation.y=atan2(toward.x,toward.z)
 			site.hen.set_progress(.76, true)
 			_drop(.99)
 			got_away = later
@@ -170,7 +178,7 @@ class Exchange extends RefCounted:
 		var movement := stage.create_tween()
 		movement.tween_interval(.20)
 		movement.tween_method(_offer, 0., 1., site.OFFER_SECONDS)
-		if later: movement.tween_method(_run, 0., 1., 1.10)
+		if later: movement.tween_method(_run, 0., 1., 1.36)
 
 	func _drop(t: float) -> void:
 		if not is_instance_valid(site.crumb) or t < .44: return
@@ -199,10 +207,23 @@ class Exchange extends RefCounted:
 			site.hen.set_progress(t, false)
 
 	func _run(t: float) -> void:
-		var delta: Vector3 = site.FAR_SIDE - site.CLEAR_OF_LEGS
-		site.hen.rotation.y = lerp_angle(site.FACING, atan2(delta.x,delta.z), smoothstep(0.,.22,t))
-		site.hen.position = site.CLEAR_OF_LEGS + delta * smoothstep(0.,1.,t)
-		site.hen.set_escape(site.CLEAR_OF_LEGS.distance_to(site.hen.position), false)
+		# Leave along the direction her toes already point, then round the
+		# child's reaching hand. Both the foot cycle and yaw follow the bend.
+		var start:Vector3=site.CLEAR_OF_LEGS
+		var end:Vector3=site.FAR_SIDE
+		var corner:=_corner()
+		var u:=smoothstep(0.,1.,t)
+		var near_side:=start.lerp(corner,u)
+		var far_side:=corner.lerp(end,u)
+		var step:=near_side.lerp(far_side,u)
+		if not last_footfall.is_finite(): last_footfall=start
+		run_distance+=last_footfall.distance_to(step)
+		last_footfall=step
+		site.hen.position=step
+		var toward:=far_side-near_side
+		site.hen.rotation.y=atan2(toward.x,toward.z)
+		var open:=smoothstep(.02,.25,t)*(1.-smoothstep(.35,.75,t))
+		site.hen.set_escape(run_distance,false,open)
 		got_away = t >= .98
 
 	func _leave() -> void:
@@ -217,7 +238,7 @@ class Exchange extends RefCounted:
 			site.set_interaction_enabled(false)
 		elif dropped or site.reduced:
 			site.settled = true
-			site.children.set_progress(.78)
+			site.children.set_progress(.78,site.reduced)
 			site.hen.set_progress(.85, site.reduced)
 		else:
 			site._home()

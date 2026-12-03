@@ -95,14 +95,16 @@ func _publish_release(payload: Dictionary, ammo: RefCounted) -> void:
 	var range_owner: Node = _actor.training_range.get_ref() if training and _actor.training_range != null else null
 	if training and not is_instance_valid(range_owner):
 		return
+	var wear:=0.
 	if not training:
+		wear=preload("res://scripts/arrow_visual.gd").reserve_wear(str(payload.arrow_family_id),int(_actor.inventory_ref.items.get(payload.arrow_family_id,0)))
 		_actor.inventory_ref.items.merge(ammo.counts, true)
 		_actor.inventory_ref.changed.emit()
 	_actor._update_bow_presentation(0.0)
 	var request: Dictionary = payload.duplicate(true)
 	request.merge({"training": training, "training_owner": range_owner.get_instance_id() if training else 0,
 		"origin": _actor.get_arrow_origin(), "direction": _actor.bow_aim_solution.get("direction", -_actor.global_basis.z),
-		"arrow_id": str(payload.arrow_family_id), "draw_ratio": float(payload.charge_ratio),
+		"arrow_id": str(payload.arrow_family_id), "feather_wear": wear, "draw_ratio": float(payload.charge_ratio),
 		"range": _actor.BOW_RANGE, "width": 0.34}, true)
 	_actor.arrow_requested.emit(request)
 	if _actor.bow_presentation != null:

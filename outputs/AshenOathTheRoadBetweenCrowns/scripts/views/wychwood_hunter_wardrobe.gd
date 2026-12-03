@@ -35,7 +35,9 @@ static func install(mapped: Node3D, enemy_id: String) -> bool:
 	garment.skeleton = body.skeleton
 	garment.transform = body.transform
 	body.get_parent().add_child(garment)
-	if enemy_id == "wychwood_stalker":
+	if enemy_id == "ghoulkin":
+		preload("res://scripts/views/ghoulkin_forearm_nap.gd").dress(body, rig)
+	elif enemy_id == "wychwood_stalker":
 		preload("res://scripts/views/wychwood_stalker_shin.gd").dress(body, rig)
 		var modifier := ShoulderLoad.new()
 		modifier.name = "HuntingShoulder"

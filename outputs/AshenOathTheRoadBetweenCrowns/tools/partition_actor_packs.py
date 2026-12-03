@@ -125,6 +125,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     resources.setdefault("res://assets/companions/brackens_spring_plates.res", set()).add("actor_m13")
     resources.setdefault("res://assets/characters/kael_road_scabbards.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_field_quiver.res", set()).add("actor_p01")
+    resources.setdefault("res://assets/characters/kaels_road_fletching.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_hunter_hair.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kaels_wychwood_sweat.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_travel_cloak.res", set()).add("actor_p01")
@@ -158,6 +159,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c04", "res://assets/characters/tor_silver_beard.res"),
         ("actor_c04", "res://assets/characters/tor_binding_wire.res"),
         ("actor_c04", "res://assets/characters/tor_forge_hair.res"),
+        ("actor_c04", "res://assets/characters/tors_wedge_bag.res"),
         ("actor_c05", "res://assets_external/characters_prepared/opening/elna_linen_band.res"),
         ("actor_c05", "res://assets/characters/elna_worked_hands.res"),
         ("actor_c05", "res://assets/characters/elna_elbow_patch.res"),
@@ -171,6 +173,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c07", "res://assets/characters/senn_account_hand.res"),
         ("actor_c07", "res://assets/characters/senn_tower_eyes.res"),
         ("actor_c07", "res://assets/characters/senn_shaving_nick.res"),
+        ("actor_m01", "res://assets/characters/wychwood_hunters/m01_forearm_nap.res"),
         ("actor_m01", "res://assets/characters/wychwood_hunters/m01_wrist_iron.res"),
         ("actor_m01", "res://assets/characters/wychwood_hunters/m01_extra_knuckles.res"),
         ("actor_m01", "res://assets/characters/wychwood_hunters/m01_ditch_stones.res"),

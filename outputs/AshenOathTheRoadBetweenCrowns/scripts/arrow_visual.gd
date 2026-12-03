@@ -1,6 +1,8 @@
 extends RefCounted
 
 const LENGTH := 0.76
+const ROAD_FLIGHTS := "res://assets/characters/kaels_road_fletching.res"
+const FEATHER_FINISH = preload("res://scripts/views/kaels_road_fletching.gdshader")
 # Surface order belongs to the retained Kael hunting arrow GLB.
 const FLIGHTS := 2
 const FEATHER_COLORS := {
@@ -9,9 +11,55 @@ const FEATHER_COLORS := {
 	"ashfire_arrow": Color("#a5543e"),
 }
 static var _dyed_feathers := {}
+static var _held_road_arrow: ArrayMesh
+static var _held_finishes := {}
 
 static func flight_color(family: String) -> Color:
 	return FEATHER_COLORS.get(family, FEATHER_COLORS.standard_arrow)
+
+static func reserve_wear(family: String, position: int) -> float:
+	if family!="standard_arrow": return 0.
+	if position==1: return .5
+	if position==2: return 1.
+	return 0.
+
+static func fit_road_flights(model: Node3D) -> bool:
+	var shaft:=shaft_mesh(model)
+	if shaft==null or not shaft.mesh is ArrayMesh or shaft.mesh.get_surface_count()<=FLIGHTS: return false
+	if _held_road_arrow==null:
+		if not ResourceLoader.exists(ROAD_FLIGHTS,"ArrayMesh"): return false
+		var stock:=load(ROAD_FLIGHTS) as ArrayMesh
+		if stock==null: return false
+		var vane:=stock.surface_find_by_name("RoadFlights")
+		if vane<0: return false
+		# Keep the full original hunting arrow in his hand. Only its feather
+		# surface is shared with the shortened, quiver-only display mesh.
+		var source:=shaft.mesh as ArrayMesh
+		_held_road_arrow=ArrayMesh.new()
+		for i in source.get_surface_count():
+			var art:=stock if i==FLIGHTS else source
+			var part:=vane if i==FLIGHTS else i
+			_held_road_arrow.add_surface_from_arrays(art.surface_get_primitive_type(part),art.surface_get_arrays(part))
+			_held_road_arrow.surface_set_name(i,art.surface_get_name(part))
+			_held_road_arrow.surface_set_material(i,art.surface_get_material(part))
+	shaft.mesh=_held_road_arrow
+	return true
+
+static func show_held_flights(model: Node3D, family: String, wear: float) -> void:
+	var shaft:=shaft_mesh(model)
+	if shaft==null: return
+	if _held_road_arrow==null or shaft.mesh!=_held_road_arrow:
+		dye_flights(model,family)
+		return
+	var key:=family+str(wear)
+	if not _held_finishes.has(key):
+		var mat:=ShaderMaterial.new()
+		mat.shader=FEATHER_FINISH
+		mat.set_shader_parameter("in_hand",true)
+		mat.set_shader_parameter("hand_dye",flight_color(family))
+		mat.set_shader_parameter("hand_wear",wear)
+		_held_finishes[key]=mat
+	shaft.set_surface_override_material(FLIGHTS,_held_finishes[key])
 
 static func shaft_mesh(root: Node3D) -> MeshInstance3D:
 	if root is MeshInstance3D:

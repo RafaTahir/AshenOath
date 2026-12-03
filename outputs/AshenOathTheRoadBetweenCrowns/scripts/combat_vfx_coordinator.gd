@@ -38,13 +38,14 @@ func launch_arrow(parent: Node3D, origin: Vector3, direction: Vector3, distance:
 	parent.add_child(arrow)
 	arrow.global_position = origin
 	arrow.look_at(origin + direction, Vector3.RIGHT if absf(direction.dot(Vector3.UP)) > 0.99 else Vector3.UP)
-	_add_arrow_mesh(arrow, str(shot.get("arrow_id", "standard_arrow")))
+	_add_arrow_mesh(arrow, str(shot.get("arrow_id", "standard_arrow")), float(shot.get("feather_wear",0.)))
 
-func _add_arrow_mesh(parent: Node3D, family: String = "standard_arrow") -> void:
+func _add_arrow_mesh(parent: Node3D, family: String = "standard_arrow", wear := 0.) -> void:
 	var model: PackedScene = load("res://assets/characters/kael_arrow.glb")
 	if model == null: return
 	var visual := model.instantiate() as Node3D
-	preload("res://scripts/arrow_visual.gd").dye_flights(visual, family)
+	preload("res://scripts/arrow_visual.gd").fit_road_flights(visual)
+	preload("res://scripts/arrow_visual.gd").show_held_flights(visual,family,wear)
 	preload("res://scripts/arrow_visual.gd").attach(parent, visual, true)
 	for mesh in visual.find_children("*", "MeshInstance3D", true, false):
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

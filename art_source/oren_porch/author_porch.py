@@ -467,6 +467,11 @@ def images(folder):
     Image.fromarray(gloss).save(folder/"pastry.png")
 
 
+def finish_portraits():
+    subprocess.run(["godot", "--headless", "--audio-driver", "Dummy", "--path", str(GAME),
+                    "--script", "res://tools/share_character_portrait_maps.gd", "--", "oren"], check=True)
+
+
 def main():
     base=Source(SOURCE/"runtime/Universal_Male_FullBody_1K.gltf")
     pattern=Source(SOURCE/"Male_Peasant.gltf")
@@ -487,6 +492,7 @@ def main():
         destination=GAME/"assets/narrative_props/prologue/oren_at_the_porch.res"
         subprocess.run(["godot","--headless","--audio-driver","Dummy","--path",str(folder),"--script",
                         str(HERE/"bake_porch.gd"),"--",str(destination)],check=True)
+    finish_portraits()
 
 
 if __name__=="__main__":

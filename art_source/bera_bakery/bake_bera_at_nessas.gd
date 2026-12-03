@@ -99,6 +99,7 @@ func _bake() -> void:
 	shell.set_meta("loose_heel",heel-origin+Vector3.UP*.05)
 	shell.set_meta("toe",toe-origin)
 	var result := ResourceSaver.save(shell,OUT,ResourceSaver.FLAG_COMPRESS|ResourceSaver.FLAG_BUNDLE_RESOURCES)
+	if result == OK: result = preload("res://tools/share_character_portrait_maps.gd").share("bera")
 	print("Baked Bera at Nessa's: ",error_string(result)," heel=",heel-origin," broom=",shell.get_meta("broom_waiting").origin," parcel=",shell.get_meta("bread_waiting").origin)
 	person.free()
 	quit(result)

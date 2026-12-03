@@ -116,6 +116,8 @@ func _make_named_interactable(id: String, type: String, prompt: String, pos: Vec
 		preload("res://scripts/story_cast_profile.gd").register_actor(_scope.zone_root, area, presentation_id)
 	if type == "dialogue" and id not in ["notice_board", "white_hart"] and has_character_role and not _host.should_defer_character_role(role, id):
 		_host.CharacterPresentation.apply_npc(area, presentation_id)
+		if id == "blacksmith_tor" and _scope.zone_id == "greyfen":
+			preload("res://scripts/views/tor_forge_apron.gd").hang_wedges(area)
 		if id == "halvern" and _scope.zone_id == "undercroft":
 			preload("res://scripts/views/halvern_unhelmed.gd").install(area)
 	if _scope.zone_id == "assembly" and id in ["witness_-7", "witness_-3", "witness_3"]:

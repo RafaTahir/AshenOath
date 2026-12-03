@@ -49,6 +49,10 @@ func _initialize() -> void:
 		var locations := PackedVector3Array()
 		for xyz: Array in spec.marks[id]: locations.append(Vector3(xyz[0], xyz[1], xyz[2]))
 		bird.set_meta(id, locations)
+	var low: Array=spec.bounds[0]
+	var high: Array=spec.bounds[1]
+	var corner:=Vector3(low[0],low[1],low[2])
+	bird.custom_aabb=AABB(corner,Vector3(high[0],high[1],high[2])-corner)
 	var error := ResourceSaver.save(bird, args[1], ResourceSaver.FLAG_COMPRESS | ResourceSaver.FLAG_BUNDLE_RESOURCES)
 	if error != OK: push_error(error_string(error))
 	else: print("Baked square hen: ", spec.total, " native triangles, ",spec.poses.size()," poses, bounds ", bird.get_aabb())

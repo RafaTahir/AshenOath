@@ -20,7 +20,8 @@ from author_sella_gate import DIGITS, FRONT, SIDE, UP, SCALE, SOURCE, Figure, Po
 
 V = np.asarray
 TAU = math.tau
-DEST = ROOT / "outputs/AshenOathTheRoadBetweenCrowns/assets/narrative_props/greyfen/siv_water_pails.res"
+GAME = ROOT / "outputs/AshenOathTheRoadBetweenCrowns"
+DEST = GAME / "assets/narrative_props/greyfen/siv_water_pails.res"
 
 
 class Carrier(Pose):
@@ -501,6 +502,11 @@ def images(folder):
     Image.fromarray(np.uint8(np.clip(grain,0,255))).save(folder/"staves.png")
 
 
+def finish_portraits():
+    subprocess.run(["godot", "--headless", "--audio-driver", "Dummy", "--path", str(GAME),
+                    "--script", "res://tools/share_character_portrait_maps.gd", "--", "siv"], check=True)
+
+
 def main():
     neutral=Source(SOURCE/"runtime/Universal_Female_FullBody_1K.gltf")
     peasant=Source(SOURCE/"Female_Peasant.gltf")
@@ -532,6 +538,7 @@ def main():
         DEST.parent.mkdir(exist_ok=True,parents=True)
         subprocess.run(["godot","--headless","--path",str(folder),"--script",str(HERE/"bake_water_carrier.gd"),
                         "--",str(DEST)],check=True)
+    finish_portraits()
 
 
 if __name__=="__main__":
