@@ -474,6 +474,11 @@ def materials(work):
     Image.fromarray(cloth,"L").save(work/"cut_cloth.png")
 
 
+def finish_portraits():
+    subprocess.run(["godot","--headless","--audio-driver","Dummy","--path",str(GAME),
+                    "--script","res://tools/share_character_portrait_maps.gd","--","sella"],check=True)
+
+
 def main():
     female=Source(SOURCE/"runtime/Universal_Female_FullBody_1K.gltf")
     peasant=Source(SOURCE/"Female_Peasant.gltf")
@@ -513,6 +518,7 @@ def main():
         subprocess.run(["godot","--headless","--audio-driver","Dummy","--path",str(work),
                         "--script","res://cook.gd","--",str(out)],check=True,timeout=180)
         shutil.copyfile(out,OUTPUT)
+    finish_portraits()
 
 
 if __name__=="__main__":

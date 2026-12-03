@@ -425,6 +425,8 @@ func _on_dialogue_page_changed(_speaker: String, _speaker_id: String, _page_inde
 			# participants remain undiscovered until their own page is reached.
 			story_state.record_evidence(encounter_id, encounter.get("entry", {}))
 			story_save_pending = true
+	if page.get("topic_id") == "anwen_orens_other_name":
+		preload("res://scripts/views/novel/anwen_remembers_trouble.gd").on_page(_host, dialogue_runtime_coordinator.get_focus_actor(), page)
 	if page.get("topic_id") == "rook_orens_wagon_sign":
 		preload("res://scripts/views/novel/rook_remembers_orens_wagon_sign.gd").show_page(_host, dialogue_runtime_coordinator.get_focus_actor(), page)
 	dialogue_runtime_coordinator.refresh_page(player, camera_rig, page, settings)

@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 from author_sella_gate import (
     DIGITS, FRONT, GAME, HERE, SCALE, SIDE, SOURCE, UP, Figure, Pose, Source, V,
-    body_parts, clothes, gathered_hair, materials, transfer, turn, unit,
+    body_parts, clothes, finish_portraits, gathered_hair, materials, transfer, turn, unit,
 )
 
 PROPS = GAME / "assets/narrative_props/prologue"
@@ -105,6 +105,7 @@ def main():
         output = "sella_at_the_porch.res"
         subprocess.run(command + [str(work / output)], check=True)
         shutil.copyfile(work / output, PROPS / output)
+    finish_portraits()
 
 
 if __name__ == "__main__":

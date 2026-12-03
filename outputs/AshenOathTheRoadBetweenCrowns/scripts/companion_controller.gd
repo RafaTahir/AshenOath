@@ -39,6 +39,7 @@ var stuck_time := 0.0
 var recovery_cooldown := 0.0
 var placement_retry := 0.0
 var care_pose: SkeletonModifier3D
+var trail_tail: SkeletonModifier3D
 var care_kind := ""
 var care_elapsed := 0.0
 var care_duration := 0.0
@@ -223,6 +224,7 @@ func _ready() -> void:
 		care_pose.name = "BrackenCarePose"
 		care_pose.configure(skeleton)
 		skeleton.add_child(care_pose)
+		trail_tail = preload("res://scripts/views/brackens_trail_turn.gd").install(self,skeleton)
 	interaction = Interactable.new()
 	interaction.setup(ID, "dialogue", "Approach Bracken")
 	interaction.display_name = "Bracken"
@@ -769,6 +771,7 @@ func _outside_camera(point: Vector3) -> bool:
 	return true
 
 func _set_animation(speed: float) -> void:
+	if trail_tail != null: trail_tail.step(speed,get_physics_process_delta_time())
 	var clip: String = str(clips.walk if speed > 0.08 else clips.idle)
 	if str(animation_player.current_animation) != clip:
 		animation_player.play(clip, 0.16)

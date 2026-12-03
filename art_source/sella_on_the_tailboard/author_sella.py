@@ -394,6 +394,7 @@ def main():
         destination=sella.GAME/"assets/narrative_props/prologue/sella_on_the_tailboard.res"
         subprocess.run(["godot","--headless","--audio-driver","Dummy","--path",str(tmp),"--script","res://cook.gd",
                         "--",str(destination)],check=True)
+    sella.finish_portraits()
 
 
 if __name__=="__main__":

@@ -30,7 +30,7 @@ class Surface:
         self.depth = next(axis for axis in range(3) if axis not in axes)
         self.screen = self.positions[self.faces][:, :, axes]
 
-    def at(self, x, y):
+    def at(self, x, y, highest=True):
         origin = self.screen[:, 0]
         a, b, offset = self.screen[:, 1] - origin, self.screen[:, 2] - origin, [x, y] - origin
         def cross(u, v):
@@ -44,7 +44,7 @@ class Surface:
         if not len(candidates):
             raise ValueError(f"No native triangle at {x}, {y}")
         depth = np.sum(self.positions[self.faces[candidates], self.depth] * bary[candidates], axis=1)
-        candidate = candidates[np.argmax(depth)]
+        candidate = candidates[np.argmax(depth) if highest else np.argmin(depth)]
         tri = self.faces[candidate]
         factors = np.maximum(bary[candidate], 0.)
         factors /= factors.sum()

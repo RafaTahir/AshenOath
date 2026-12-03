@@ -40,6 +40,7 @@ static func can_watch(state: Node, key: String) -> bool:
 		"orens_thumbnail": return ResourceLoader.exists(SCENERY+"oren_washbasin_hand.res","ArrayMesh") and ResourceLoader.exists(SCENERY+"basin.tscn","PackedScene")
 		"leaving_the_yard", "turned_cuff": return Departure.available()
 		"porch": return Porch.available()
+		"under_anwens_shawl": return FamilyRide.available()
 		"shrine_hand": return SellaAtShrine.available(SellaAtShrine.HAND)
 		"shrine_sella": return SellaAtShrine.available(SellaAtShrine.SELLA)
 		"gate_threads": return ResourceLoader.exists(SCENERY+"sellas_gate_knot.res","ArrayMesh") and ResourceLoader.exists(SCENERY+"gate.tscn","PackedScene")
@@ -80,6 +81,7 @@ func _show_frame(keep_angle: bool = false) -> void:
 	looking_across_yard = moment=="brams_breakfast"
 	leaving_yard = moment in ["leaving_the_yard","turned_cuff"]
 	looking_at_cuff = moment=="turned_cuff"
+	beside_sella = moment=="under_anwens_shawl"
 	looking_at_knot = cursor==2 and moment!="porch"
 	shrine_detail = SellaAtShrine.KNOT
 	if moment=="shrine_hand": shrine_detail=SellaAtShrine.HAND
@@ -149,7 +151,7 @@ func begin() -> void:
 
 func _forward_labels() -> Array:
 	if not moment.is_empty(): return ["Watch again"]
-	return ["Next", VERBS[1], Porch.TO_KNOT, Departure.ROAD]
+	return ["Next", VERBS[1], Porch.TO_KNOT, Departure.ROAD, FamilyRide.FOLLOW]
 
 
 func _set_card_actions(card: int) -> void:

@@ -2,6 +2,29 @@
   "version": 1,
   "topics": [
     {
+      "id": "anwen_orens_other_name",
+      "revision": "1",
+      "actor_ids": ["sister_anwen"],
+      "zones": ["greyfen"],
+      "speaker_id": "sister_anwen",
+      "name": "Anwen",
+      "title": "What does Oren answer to?",
+      "summary": "Ask Anwen what to call if you find the missing boy.",
+      "conditions": {
+        "novel_edition": 1,
+        "quest_active": "main_road_of_crows",
+        "objectives_done": [{"quest":"main_road_of_crows","id":"speak_anwen"}],
+        "objectives_not_done": [{"quest":"main_road_of_crows","id":"fight_ghoulkin"},{"quest":"main_road_of_crows","id":"oren"}]
+      },
+      "known_evidence": [],
+      "require_variant": false,
+      "lines": [
+        {"speaker":"Kael","speaker_id":"player","beat":"before_the_name","text":"Does he answer to anything besides Oren?"},
+        {"speaker":"Anwen","speaker_id":"sister_anwen","beat":"his_mother","text":"His mother called him Trouble. When she wasn’t angry."}
+      ],
+      "variants": []
+    },
+    {
       "id": "anwen_caught_thread",
       "revision": "1",
       "actor_ids": ["sister_anwen"],

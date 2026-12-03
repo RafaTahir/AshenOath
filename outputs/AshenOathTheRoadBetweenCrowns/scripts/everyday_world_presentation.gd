@@ -2,6 +2,7 @@ extends Node
 const Shelf = preload("res://scripts/models/keepsake_shelf.gd")
 const Cast = preload("res://scripts/story_cast_profile.gd")
 const Held = preload("res://scripts/held_prop_geometry.gd")
+const HunterHair = preload("res://scripts/views/kael_hunter_hair.gd")
 const WEAR_SHADER = preload("res://shaders/everyday_wear.gdshader")
 const TRAILS := {
 	"greyfen":{"name":"A loaded cart's passage","points":[Vector3(-4,0,12),Vector3(-4,0,10),Vector3(-3,0,8)],"text":"The parallel compressed marks lead to the kitchen's unloading place. They establish a load's approach, not who owned it."},
@@ -106,9 +107,22 @@ func _collect_wear(actor:Node3D,id:String) -> void:
 	var saved:Dictionary=host.story_state.get_flag("everyday_wear",{}).get(id,{})
 	var entry:Dictionary={"actor":weakref(actor),"id":id,"material":material,"meshes":[],"wet":clampf(float(saved.get("wet",0)),0,1),"soil":clampf(float(saved.get("soil",0)),0,1),"last":actor.global_position,"time":active_seconds}
 	for mesh in actor.find_children("*","MeshInstance3D",true,false):
-		if mesh.material_overlay==null:
+		if id == "player" and mesh is HunterHair:
+			entry.hair = weakref(mesh)
+		elif mesh.material_overlay==null:
 			entry.meshes.append(weakref(mesh))
 	wear.append(entry)
+	_update_player_hair(entry, actor)
+
+func _update_player_hair(entry: Dictionary, actor: Node3D) -> void:
+	if entry.id != "player" or not is_instance_valid(actor): return
+	var reference := entry.get("hair") as WeakRef
+	var groom := reference.get_ref() as HunterHair if reference != null else null
+	if groom == null:
+		groom = actor.find_child("KaelCrownAndNape", true, false) as HunterHair
+		if groom == null: return
+		entry.hair = weakref(groom)
+	groom.set_road_wetness(float(entry.wet))
 
 func _process(delta:float) -> void:
 	if service.get_parent().get_parent()!=host.zone_root or not host.game_started or host.zone_transition_pending or not is_instance_valid(host.player):return
@@ -134,6 +148,7 @@ func _process(delta:float) -> void:
 		var query:=PhysicsRayQueryParameters3D.create(actor.global_position+Vector3.UP*1.8,actor.global_position+Vector3.UP*6,1)
 		exposed=actor.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 	entry.wet=clampf(float(entry.wet)+seconds*(0.04 if exposed else -0.008),0,1)
+	_update_player_hair(entry, actor)
 	entry.soil=clampf(float(entry.soil)+moving*(0.012 if exposed else 0.004),0,1)
 	entry.material.set_shader_parameter("wetness",entry.wet)
 	entry.material.set_shader_parameter("soil",entry.soil)
@@ -154,6 +169,7 @@ func clean_wear() -> void:
 		if str(entry.id)!="player":continue
 		entry.soil=0.0
 		entry.wet=0.12
+		_update_player_hair(entry, entry.actor.get_ref() as Node3D)
 		entry.material.set_shader_parameter("soil",0.0)
 		entry.material.set_shader_parameter("wetness",0.12)
 		var state:Dictionary=host.story_state.get_flag("everyday_wear",{}).duplicate(true)
@@ -184,6 +200,8 @@ func browse_stock(area:Node3D) -> void:
 	host.get_tree().paused=true
 	host.audio.set_game_paused(true)
 	host.hud.show_vendor(vendor,host.vendor_service,host.inventory,host.quests,host.story_state)
+	if vendor == "nessa_kitchen":
+		preload("res://scripts/views/kael_counts_bread_money.gd").at_counter(host,area,actor)
 
 func _shop_chapter_completed(id: String) -> void:
 	if id.begins_with("main_"): refresh_stock.call_deferred()

@@ -8,6 +8,7 @@ const COHORTS := {
 	"bera":["greyfen/bera_at_nessas","greyfen/bera_after_supper"],
 	"siv":["greyfen/siv_water_pails","greyfen/siv_through_the_gate","greyfen/siv_spare_pail"],
 	"oren":["prologue/oren_at_the_porch","prologue/oren_under_the_wagon","prologue/oren_waves_from_the_wagon"],
+	"sella":["prologue/sella_gate_figure","prologue/sella_at_the_porch","prologue/sella_on_the_tailboard","prologue/sella_asks_anwen"],
 }
 const BANK := "res://assets/narrative_props/portrait_maps/"
 

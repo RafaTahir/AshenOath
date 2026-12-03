@@ -124,6 +124,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     resources.setdefault("res://assets/companions/brackens_travel_crust.res", set()).add("actor_m13")
     resources.setdefault("res://assets/companions/bracken_parcel_blink.res", set()).add("actor_m13")
     resources.setdefault("res://assets/companions/brackens_spring_plates.res", set()).add("actor_m13")
+    resources.setdefault("res://assets/companions/brackens_trail_turn.res", set()).add("actor_m13")
     resources.setdefault("res://assets/characters/kael_road_scabbards.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_field_quiver.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kaels_road_fletching.res", set()).add("actor_p01")
@@ -180,6 +181,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_m01", "res://assets/characters/wychwood_hunters/m01_ditch_stones.res"),
         ("actor_m19", "res://assets/characters/wychwood_raider_freight_boards.res"),
         ("actor_m19", "res://assets/characters/wychwood_raider_shadowed_cheek.res"),
+        ("actor_m19", "res://assets/characters/wychwood_raider_road_answer.res"),
         ("actor_m03", "res://assets/characters/bog_wretch/bog_wretch_marsh_arm.res"),
         ("actor_m05", "res://assets/characters/bell_eaters_swinging_clapper.res"),
         ("actor_m07", "res://assets/characters/ashwings_breath_pouch.res"),

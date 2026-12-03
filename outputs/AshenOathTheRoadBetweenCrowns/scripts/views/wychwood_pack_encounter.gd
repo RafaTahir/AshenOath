@@ -97,6 +97,7 @@ static func refresh_offer(host: Node, enemy: Node) -> void:
 	var at: Vector3 = host.player.global_position
 	at.y = enemy.global_position.y
 	if enemy.global_position.distance_squared_to(at) > 0.01: enemy.look_at(at)
+	preload("res://scripts/views/raider_gives_way.gd").show_answer(host, enemy, false)
 	host.hud.toast("The Raider turns to face you and waits for an empty hand.")
 
 static func _on_damaged(enemy: Node, current: float, maximum: float, owner: Node) -> void:
@@ -116,6 +117,7 @@ static func answer(owner: Node, area: Node3D) -> bool:
 	# save can observe the result. The normal death handler never runs here.
 	host.story_state.set_flag(SPARED, true)
 	host.wychwood_pack_kills = RAIDER_WAVE + 1
+	preload("res://scripts/views/kael_answers_the_road_call.gd").begin(host, enemy)
 	enemy.surrender_offer = false
 	enemy.resolved_nonlethal = true
 	enemy.encounter_active = false
@@ -126,6 +128,7 @@ static func answer(owner: Node, area: Node3D) -> bool:
 	if enemy.animation_driver != null:
 		enemy.animation_driver.clear_observation_clip()
 		enemy.animation_driver.set_observation_clip("Idle")
+	preload("res://scripts/views/raider_gives_way.gd").show_answer(host, enemy, true)
 	area.set_interaction_enabled(false)
 	if host.progression != null:
 		host.progression.award_encounter("opening_wave:%d" % RAIDER_WAVE, "wychwood", "The Raider gave way")

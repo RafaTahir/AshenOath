@@ -14,6 +14,8 @@ var cap: Array[PackedVector3Array] = []
 var edge := PackedFloat32Array()
 var vertices := PackedVector3Array()
 var normals := PackedVector3Array()
+var rain_offsets := PackedVector3Array()
+var rain_normals := PackedVector3Array()
 var colors := PackedColorArray()
 var texcoords := PackedVector2Array()
 var bones := PackedInt32Array()
@@ -57,7 +59,13 @@ func _initialize() -> void:
 	arrays[Mesh.ARRAY_WEIGHTS] = weights
 	arrays[Mesh.ARRAY_INDEX] = fine
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {0.009:middle, 0.030:far})
+	mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_RELATIVE
+	mesh.add_blend_shape(&"RainOnTheRoad")
+	var rain := []
+	rain.resize(Mesh.ARRAY_MAX)
+	rain[Mesh.ARRAY_VERTEX] = rain_offsets
+	rain[Mesh.ARRAY_NORMAL] = rain_normals
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [rain], {0.009:middle, 0.030:far})
 	mesh.surface_set_material(0, _fibre())
 	mesh.surface_set_name(0, "KaelsCrownAndNape")
 	mesh.resource_name = "Kael's short, tousled road hair"
@@ -147,10 +155,21 @@ func _rank(rank: int, count: int, start: float, stop: float, width: float, turn:
 
 func _lock(rank: int, id: int, theta: float, start: float, end: float, width: float, turn: float) -> void:
 	var points := PackedVector3Array()
+	var damp_points := PackedVector3Array()
 	for j in ROWS:
 		var t := float(j)/(ROWS-1)
 		var rake := turn*(1.0-pow(1.0-t,1.48)) + .054*sin(PI*t)*sin(theta*2.0+rank)
-		points.append(_at(theta+rake, lerpf(start,end,t)))
+		var angle := theta + rake
+		var fraction := lerpf(start,end,t)
+		points.append(_at(angle, fraction))
+		# Water brings neighbouring ends into little groups. Each root stays
+		# where it grew, and the groups follow the surface of his own scalp.
+		var ends := smoothstep(.10, 1.0, t)
+		var gather := -.105 * sin(7.0 * angle + .36 * sin(angle * 3.0))
+		var lower := .020 if rank >= 3 else .008
+		if rank == 4 and cos(angle) > .40:
+			lower = minf(lower, maxf(0.0, .996 - fraction))
+		damp_points.append(_at(angle + gather * ends, fraction + lower * ends))
 	var first := vertices.size()
 	var seed := .5+.5*sin(id*1.91+rank*2.3)
 	var tone := Color("#493d32").lerp(Color("#655545"),seed*.67)
@@ -160,6 +179,10 @@ func _lock(rank: int, id: int, theta: float, start: float, end: float, width: fl
 		var direction := (points[mini(j+1,ROWS-1)]-points[maxi(j-1,0)]).normalized()
 		var outward := (points[j]-ORIGIN).slide(direction).normalized()
 		var across := direction.cross(outward).normalized()
+		var damp_direction := (damp_points[mini(j+1,ROWS-1)]-damp_points[maxi(j-1,0)]).normalized()
+		var damp_out := (damp_points[j]-ORIGIN).slide(damp_direction).normalized()
+		var damp_across := damp_direction.cross(damp_out).normalized()
+		var soaked := smoothstep(.05, .86, t)
 		var spread := maxf(.025, pow(maxf(0,sin(PI*pow(t,.80))),.68))
 		var high := (.0048 + seed*.0025 + (.0015 if rank>2 else 0.0))*spread
 		for k in WIDTHS.size():
@@ -168,8 +191,15 @@ func _lock(rank: int, id: int, theta: float, start: float, end: float, width: fl
 			var normal := (outward + across*w*1.12).normalized() if k!=7 else -outward
 			var curl := .0027 * smoothstep(.70,.94,t) * (1.0-.70*smoothstep(.95,1.0,t))
 			var embed := lerpf(-.0016, .0008, smoothstep(0,.23,t))
-			vertices.append(points[j] + across*(w*width*spread) + outward*(embed+h*high+curl - .0017*w*w*spread))
+			var dry_point := points[j] + across*(w*width*spread) + outward*(embed+h*high+curl - .0017*w*w*spread)
+			var damp_width := w * width * spread * lerpf(1.0, .56 + .12*seed, soaked)
+			var damp_lift := embed + h*high*lerpf(1.0,.44,soaked) + curl*(1.0-soaked) - .0017*w*w*spread
+			var damp_point := damp_points[j] + damp_across*damp_width + damp_out*damp_lift
+			var damp_normal := (damp_out + damp_across*w*lerpf(1.12,.81,soaked)).normalized() if k!=7 else -damp_out
+			vertices.append(dry_point)
 			normals.append(normal)
+			rain_offsets.append(damp_point - dry_point)
+			rain_normals.append(damp_normal - normal)
 			var color := tone.lerp(Color("#302a26"), 0.42 if k in [0,6,7] else 0.05)
 			color = color.lerp(Color("#796c5b"), (0.19 if k==3 else 0.04)*spread)
 			colors.append(color)

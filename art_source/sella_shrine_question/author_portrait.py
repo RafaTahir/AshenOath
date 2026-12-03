@@ -13,7 +13,7 @@ GATE = HERE.parent / "narrative_props/prologue"
 sys.path.insert(0, str(GATE))
 from author_sella_gate import (
     FRONT, GAME, SCALE, SIDE, SOURCE, UP, Figure, Pose, Source, V,
-    body_parts, clothes, gathered_hair, materials, sculpt_head, turn,
+    body_parts, clothes, finish_portraits, gathered_hair, materials, sculpt_head, turn,
 )
 
 OUTPUT = GAME / "assets/narrative_props/prologue/sella_asks_anwen.res"
@@ -134,6 +134,7 @@ def bake(work):
     subprocess.run(["godot", "--headless", "--audio-driver", "Dummy", "--path", str(work),
                     "--script", "res://cook.gd", "--", str(work/OUTPUT.name)], check=True, timeout=180)
     shutil.copyfile(work / OUTPUT.name, OUTPUT)
+    finish_portraits()
     print("Baked eye landmarks:", marks["Hand"]["SellaEyes"], marks["Keeper"]["SellaEyes"],
           "crown", marks["Keeper"]["SellaCrown"], "collar", marks["Keeper"]["SellaCollar"], flush=True)
 
