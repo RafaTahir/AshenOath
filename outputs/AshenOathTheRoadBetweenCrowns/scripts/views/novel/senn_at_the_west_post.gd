@@ -81,7 +81,7 @@ func _ring() -> Node3D:
 	if is_instance_valid(held):
 		var wire: Node3D = held.marker("FailedWire")
 		if wire != null and wire.is_visible_in_tree(): return wire
-	var stool := game.zone_root.get_node_or_null(Post.POST)
+	var stool: Node = game.zone_root.get_node_or_null(Post.POST)
 	return stool.find_child("LooseRing", true, false) as Node3D if is_instance_valid(stool) and stool.is_visible_in_tree() else null
 
 func _process(delta: float) -> void:
