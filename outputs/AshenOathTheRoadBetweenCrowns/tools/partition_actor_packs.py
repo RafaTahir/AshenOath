@@ -111,6 +111,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     resources.setdefault("res://assets/characters/kael_hunter_hair.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_travel_cloak.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_mira_dressing.res", set()).add("actor_p01")
+    resources.setdefault("res://assets/characters/kael_eastern_crossing_wrist.res", set()).add("actor_p01")
     for path in ("kael_travel_pack.res", "kael_travel_pack_ground.res"):
         resources.setdefault("res://assets/characters/" + path, set()).add("actor_p01")
     for name in ("kael_hand_exam_body.res", "kael_uncovered_right_hand.res", "kael_oath_scars.res",
@@ -141,6 +142,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c07", "res://assets_external/characters_prepared/characters/senn_cut_oath_ribbon.res"),
         ("actor_c07", "res://assets/characters/senn_healed_little_finger.scn"),
         ("actor_c07", "res://assets/characters/senn_account_hand.res"),
+        ("actor_c07", "res://assets/characters/senn_tower_eyes.res"),
         ("actor_m01", "res://assets/characters/wychwood_hunters/m01_wrist_iron.res"),
         ("actor_c08", "res://assets/characters/edric_court_coat.res"),
         ("actor_c09", "res://assets/characters/vale_silver_coils.res"),
@@ -152,6 +154,8 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c11", "res://assets/characters/nessa_oven_cuffs.res"),
         ("actor_c12", "res://assets/characters/nera_crossing_scarf.res"),
         ("actor_c12", "res://assets/characters/nera_blue_belt_strip.res"),
+        ("actor_c12", "res://assets/characters/nera_drawn_back_hair.res"),
+        ("actor_c12", "res://assets/characters/nera_lower_lip_scar.res"),
     ):
         resources.setdefault(path, set()).add(owner)
     for owner, wardrobe, motion in (

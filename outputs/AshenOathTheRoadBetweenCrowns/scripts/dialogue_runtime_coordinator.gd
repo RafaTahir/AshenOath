@@ -9,6 +9,9 @@ const RookSign = preload("res://scripts/views/novel/rook_carters_sign.gd")
 const RookLedger = preload("res://scripts/views/novel/rook_reaches_for_brams_ledger.gd")
 const TomaLatch = preload("res://scripts/views/novel/toma_at_the_latch.gd")
 const AnwenThread = preload("res://scripts/views/novel/anwen_caught_thread.gd")
+const ElnaEyeline = preload("res://scripts/views/novel/elna_meets_kaels_eyes.gd")
+const NeraRecognition = preload("res://scripts/views/novel/nera_recognizes_kael.gd")
+const SennWatch = preload("res://scripts/views/novel/senn_at_the_west_post.gd")
 const PLAYER_SPEAKERS = DialoguePage.PLAYER_SPEAKERS
 
 var _focus_actor: WeakRef
@@ -25,6 +28,9 @@ var _carters_sign: RookSign
 var _ledger_reaction: RookLedger
 var _fold_gesture: TomaLatch
 var _keeper_hand: AnwenThread
+var _hearth_eyeline: ElnaEyeline
+var _recognition: NeraRecognition
+var _senn_watch: SennWatch
 
 func get_focus_actor() -> Node3D:
 	return _focus_actor.get_ref() as Node3D if _focus_actor != null else null
@@ -82,7 +88,9 @@ func _supported_step(player: Node3D, candidate: Vector3) -> Variant:
 	return DialoguePage.supported_step(player, candidate)
 
 func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, settings: Node = null) -> void:
-	var leaving_hands := _has_hand_performance()
+	var leaving_hands := _has_hand_performance() or is_instance_valid(_hearth_eyeline) or is_instance_valid(_recognition) or is_instance_valid(_senn_watch)
+	_release_recognition()
+	_release_hearth_eyeline()
 	_release_hands()
 	var previous_actor := get_page_actor()
 	var speaker_id := str(page.get("speaker_id", "")).to_lower()
@@ -96,6 +104,7 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 			StoryPerformance.begin(actor, player)
 	_page_actor = weakref(actor) if is_instance_valid(actor) else null
 	if not is_instance_valid(player) or not is_instance_valid(actor):
+		_release_senn_watch()
 		_release_carters_sign()
 		_release_ledger_reaction()
 		_release_fold_gesture()
@@ -136,6 +145,18 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 			framing = "authored_close"
 		else:
 			count.free()
+	if page.get("scene_id") == ElnaEyeline.SCENE:
+		_hearth_eyeline = ElnaEyeline.for_page(page, _topic_context, get_focus_actor(), speaker, player, settings)
+		if is_instance_valid(_hearth_eyeline): framing = "authored_close"
+	if page.has(NeraRecognition.TAG) and actor == get_focus_actor():
+		page.erase("dialogue_insert")
+		_recognition = NeraRecognition.for_page(page, actor, player, settings)
+		if is_instance_valid(_recognition): framing = "authored_close"
+	if page.has(SennWatch.TAG) and actor == get_focus_actor():
+		_senn_watch = SennWatch.for_page(page, actor, player, settings, _senn_watch)
+		if is_instance_valid(_senn_watch): framing = "authored_close"
+	else:
+		_release_senn_watch()
 	var insert: Callable = page.get("dialogue_insert", Callable())
 	if insert.is_valid() and is_instance_valid(camera_rig) and camera_rig.has_method("frame_dialogue_insert") and camera_rig.frame_dialogue_insert(actor, insert): return
 	if camera_rig != null and camera_rig.has_method("frame_dialogue_beat"):
@@ -144,13 +165,26 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		_frame_camera(camera_rig, actor)
 
 func present_page(player: Node3D, page: Dictionary, audio: Node) -> void:
-	if _has_hand_performance():
+	if _has_hand_performance() or is_instance_valid(_hearth_eyeline):
 		page = page.duplicate(true)
 		page.performance.gesture = ""
+		if is_instance_valid(_hearth_eyeline): page.performance.emotion = "resolute" if _hearth_eyeline.reduced else "neutral"
 	DialoguePage.present(player, get_focus_actor(), get_page_actor(), _supporting_actors, page, audio)
 
 func _has_hand_performance() -> bool:
 	return is_instance_valid(_salve) or is_instance_valid(_shortfall) or is_instance_valid(_carters_sign) or is_instance_valid(_fold_gesture) or is_instance_valid(_keeper_hand) or is_instance_valid(_ledger_reaction)
+
+func _release_recognition() -> void:
+	if is_instance_valid(_recognition): _recognition.retire()
+	_recognition = null
+
+func _release_senn_watch() -> void:
+	if is_instance_valid(_senn_watch): _senn_watch.retire()
+	_senn_watch = null
+
+func _release_hearth_eyeline() -> void:
+	if is_instance_valid(_hearth_eyeline): _hearth_eyeline.retire()
+	_hearth_eyeline = null
 
 func _release_ledger_reaction() -> void:
 	if is_instance_valid(_ledger_reaction): _ledger_reaction.retire()
@@ -183,6 +217,9 @@ func face_actor(actor: Node3D, player: Node3D) -> void:
 		actor.global_rotation.y = atan2(-to_player.x, -to_player.z) + (PI if bool(actor.get_meta("source_forward_positive_z", false)) else 0.0)
 
 func release(player: Node3D) -> void:
+	_release_senn_watch()
+	_release_recognition()
+	_release_hearth_eyeline()
 	_release_hands()
 	_release_carters_sign()
 	_release_ledger_reaction()

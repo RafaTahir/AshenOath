@@ -1,0 +1,30 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/views/novel/senns_west_post.gd" id="1_post"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/bandit_road/senn_west_post.res" id="2_stool"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/bandit_road/senn_loose_ring.res" id="3_iron"]
+
+[node name="SennWestPost" type="Node3D"]
+script = ExtResource("1_post")
+
+[node name="StoolAndWashbowl" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2_stool")
+
+[node name="DustSeat" type="Marker3D" parent="."]
+position = Vector3(0.211, 0, 0.205)
+rotation = Vector3(0, -0.29, 0)
+
+[node name="StoolSeat" type="Marker3D" parent="."]
+position = Vector3(0.145, 0.407, 0.046)
+rotation = Vector3(0, 0.28, 0)
+
+[node name="StoolEdge" type="Marker3D" parent="."]
+position = Vector3(0.159, 0.404, 0.127)
+
+[node name="LooseRing" type="MeshInstance3D" parent="."]
+position = Vector3(0.211, 0, 0.205)
+rotation = Vector3(0, -0.29, 0)
+mesh = ExtResource("3_iron")
+
+[node name="RubbedIron" type="Marker3D" parent="LooseRing"]
+position = Vector3(0, 0.0058, 0.024)

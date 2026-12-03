@@ -1126,6 +1126,7 @@
   "widow_elna": {
     "name": "Widow Elna",
     "greeting": "Harl used to warm my shoes by the fire. Burned one once. Hid it for a week.",
+    "greeting_delivery": {"domestic_memory": "harl_warmed_her_shoes"},
     "lines": [
       "Elna: You can know that and still hear what I ask next.",
       "Elna: His grave bell rings with the rope cut. He helped close Greyfen's gate in the war. I told our children he held it for their safety.",

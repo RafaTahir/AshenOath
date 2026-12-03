@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/anwen_and_sellas_forearm.res" id="1_tmguy"]
+
+[node name="AnwenAndSellasForearm" type="MeshInstance3D" unique_id=518725050]
+mesh = ExtResource("1_tmguy")
+
+[node name="ThumbCrescent" type="Marker3D" parent="." unique_id=557227056]
+transform = Transform3D(0.99928844, 0.01852742, -0.03285206, 0, 0.8710296, 0.49123043, 0.03771635, -0.49088088, 0.8704099, 0.04431798, 0.020184012, 0.02701307)
+
+[node name="ForearmContact" type="Marker3D" parent="." unique_id=1770423228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.064, 0.029595524, 0.028447177)
+
+[node name="CuffStitch" type="Marker3D" parent="." unique_id=1358034525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.101054974, 0.019705856, 0.021689912)
+
+[node name="PairFocus" type="Marker3D" parent="." unique_id=280160711]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0044251103, 0.024419192, 0.027658418)
+
+[node name="PairView" type="Marker3D" parent="." unique_id=922671721]
+transform = Transform3D(0.9957851, -0.06339538, 0.06628004, 0, 0.72265774, 0.6912061, -0.09171705, -0.68829274, 0.7196118, 0.011150697, 0.18685262, 0.1967672)
+
+[node name="CrescentView" type="Marker3D" parent="." unique_id=189245751]
+transform = Transform3D(0.9671966, 0.112152174, -0.2279314, 0, 0.8972646, 0.44149327, 0.25402918, -0.42701077, 0.86783123, 0.021524841, 0.064333335, 0.11379619)

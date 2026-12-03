@@ -1,0 +1,19 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/bandit_road/senn_command_rod.res" id="1_rod"]
+
+[node name="SennCommandRod" type="Node3D"]
+
+[node name="TimberAndIron" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1_rod")
+
+[node name="HandGrip" type="Marker3D" parent="."]
+
+[node name="FirstRing" type="Marker3D" parent="."]
+position = Vector3(0.01860, 0.1605, 0.01957)
+
+[node name="SecondRing" type="Marker3D" parent="."]
+position = Vector3(-0.02342, 0.1699, 0.01343)
+
+[node name="FailedWire" type="Marker3D" parent="."]
+position = Vector3(0.00087, 0.202, 0.03616)

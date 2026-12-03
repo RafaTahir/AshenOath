@@ -8,6 +8,7 @@ const Layout = preload("res://scripts/hud_layout_policy.gd")
 const Style = preload("res://scripts/hud_visual_style.gd")
 const Breakfast = preload("res://scripts/views/novel/bram_breakfast.gd")
 const Porch = preload("res://scripts/views/novel/oren_on_the_porch.gd")
+const SellaAtShrine = preload("res://scripts/views/novel/sella_at_the_shrine.gd")
 const OldStones = preload("res://scripts/views/novel/mare_at_the_old_stones.gd")
 const SHOTS := [
 	{"setting": "yard", "form": "OrenPaintedCrow", "light": Color("#f1dfc5"), "energy": 0.88},
@@ -34,6 +35,7 @@ var daylight: DirectionalLight3D
 var card_header: HBoxContainer
 var title: Label
 var earlier: Button
+var closer: Button
 var subtitle: Label
 var next: Button
 var skip: Button
@@ -49,6 +51,7 @@ var cursor := 0
 var reread_card := -1
 var looking_across_yard := false
 var looking_at_knot := false
+var shrine_detail := SellaAtShrine.KNOT
 var on_porch := false
 var done := false
 
@@ -115,12 +118,15 @@ func _build_cards() -> void:
 	earlier.accessibility_name = "Read the previous card"
 	earlier.tooltip_text = earlier.accessibility_name
 	earlier.pressed.connect(_previous_or_yard)
+	closer = Button.new()
+	closer.visible = false
+	closer.pressed.connect(_look_closer)
 	next = Button.new()
 	next.pressed.connect(_next_view_or_card)
 	skip = Button.new()
 	skip.text = "Continue to Greyfen"
 	skip.pressed.connect(_close.bind(true))
-	for button: Button in [earlier, next, skip]:
+	for button: Button in [earlier, closer, next, skip]:
 		# Keep the native accessible name while allowing the visible verb to wrap
 		# independently of the previous card's width and minimum button height.
 		button.clip_text = true
@@ -139,6 +145,8 @@ func _build_cards() -> void:
 		game.hud._hide_native_button_text(button)
 		if button == earlier:
 			card_header.add_child(button)
+		elif button == closer:
+			words.add_child(button)
 		else:
 			shade.add_child(button)
 	_show_frame()
@@ -179,7 +187,7 @@ func _reflow() -> void:
 	for label: Label in [title, subtitle]:
 		label.add_theme_constant_override("line_spacing", 0)
 	card_header.add_theme_constant_override("separation", roundi(gap))
-	for button: Button in [earlier, next, skip]:
+	for button: Button in [earlier, closer, next, skip]:
 		var label: Label = button.get_node("Verb")
 		label.text = button.text
 		label.add_theme_font_size_override("font_size", int(metrics.fonts.button))
@@ -197,6 +205,8 @@ func _reflow() -> void:
 		# Beside the keepsake there is room for a full-height page on short
 		# landscape screens. Stack the actions under the art in the other column.
 		var art_width := floorf(safe.size.x / 3.0)
+		if closer.visible:
+			closer.custom_minimum_size.y = _button_height(closer, maxf(1.0, safe.size.x - art_width - 3.0 * gap), metrics)
 		var bottom := safe.end.y
 		for button: Button in [skip, next]:
 			var height := _button_height(button, art_width, metrics)
@@ -212,6 +222,9 @@ func _reflow() -> void:
 	var reader_width := minf(safe.size.x, 900.0 * unit)
 	var text_width := maxf(1.0, reader_width - 2.0 * gap)
 	var text_height := gap * 3.0
+	if closer.visible:
+		closer.custom_minimum_size.y = _button_height(closer, text_width, metrics)
+		text_height += closer.custom_minimum_size.y + gap
 	for label: Label in [title, subtitle]:
 		var font := label.get_theme_font("font")
 		var line_width := text_width
@@ -263,7 +276,7 @@ func _input(event: InputEvent) -> void:
 	if done or not is_instance_valid(reader) or game.input_router.get_context() != "dialogue": return
 	if event is InputEventJoypadButton and event.is_action_pressed("ui_accept"):
 		var focused := get_viewport().gui_get_focus_owner() as Button
-		if focused in [earlier, next, skip] and focused.is_visible_in_tree() and not focused.disabled:
+		if focused in _available_actions():
 			get_viewport().set_input_as_handled()
 			if game.input_router.accept_event(event, &"ui_accept", "dialogue"): focused.pressed.emit()
 		return
@@ -293,7 +306,9 @@ func _make_stage() -> void:
 	stage.add_child(daylight)
 
 func _redraw() -> void:
-	if looking_across_yard and is_instance_valid(setting):
+	if shrine_detail != SellaAtShrine.KNOT and is_instance_valid(setting):
+		SellaAtShrine.frame(setting, shrine_detail)
+	elif looking_across_yard and is_instance_valid(setting):
 		Breakfast.frame(setting)
 	elif on_porch and is_instance_valid(setting):
 		Porch.frame(setting)
@@ -305,6 +320,7 @@ func _show_frame(keep_angle: bool = false) -> void:
 	if not keep_angle:
 		looking_across_yard = false
 		looking_at_knot = false
+		shrine_detail = SellaAtShrine.KNOT
 	if is_instance_valid(setting):
 		stage.remove_child(setting)
 		setting.queue_free()
@@ -313,17 +329,27 @@ func _show_frame(keep_angle: bool = false) -> void:
 	var shot: Dictionary = SHOTS[card]
 	on_porch = card==2 and not looking_at_knot and Porch.available()
 	var scene_path: String = SCENERY + shot.setting + ".tscn"
-	if on_porch: scene_path=Porch.SCENE
+	if shrine_detail != SellaAtShrine.KNOT: scene_path = SellaAtShrine.scene_path(shrine_detail)
+	elif on_porch: scene_path=Porch.SCENE
 	elif looking_across_yard: scene_path=Breakfast.SCENE
 	var scene := load(scene_path) as PackedScene
 	if scene != null:
 		setting = scene.instantiate() as Node3D
 		stage.add_child(setting)
-		var camera: Camera3D = setting.get_node("Shot")
+		var camera := setting.get_node_or_null("Shot") as Camera3D
+		if camera == null and shrine_detail != SellaAtShrine.KNOT:
+			camera = Camera3D.new()
+			camera.name = "Shot"
+			setting.add_child(camera)
 		camera.make_current()
 		daylight.light_color = shot.light
 		daylight.light_energy = shot.energy
-		if shot.setting=="old_stones":
+		if shrine_detail != SellaAtShrine.KNOT:
+			var preferences: Node = game.input_router.settings_manager
+			var reduced: bool = preferences != null and preferences.settings.get("reduced_motion", false)
+			daylight.directional_shadow_max_distance = 1.8
+			SellaAtShrine.begin(setting, view, shrine_detail, reduced)
+		elif shot.setting=="old_stones":
 			var preferences: Node = game.input_router.settings_manager
 			var reduced: bool=preferences!=null and preferences.settings.get("reduced_motion",false)
 			daylight.directional_shadow_max_distance=8.
@@ -350,7 +376,9 @@ func _show_frame(keep_angle: bool = false) -> void:
 	title.text = "%d/%d · %s" % [card + 1, CAPTIONS.size(), CAPTIONS[card][0]]
 	title.accessibility_name = "Card %d of %d. %s" % [card + 1, CAPTIONS.size(), CAPTIONS[card][0]]
 	subtitle.text = CAPTIONS[card][1]
-	if on_porch:
+	if shrine_detail != SellaAtShrine.KNOT:
+		subtitle.text = SellaAtShrine.caption(shrine_detail)
+	elif on_porch:
 		subtitle.text=Porch.CAPTION
 	elif looking_across_yard:
 		title.text = "1/%d · Across the yard" % CAPTIONS.size()
@@ -358,10 +386,19 @@ func _show_frame(keep_angle: bool = false) -> void:
 		subtitle.text = "“Bram’s eating,” says Oren. Across the yard, Bram raises the heel of his loaf. There are crumbs in his beard."
 	var previous_held_focus := earlier.has_focus()
 	var next_held_focus := next.has_focus()
+	var detail_held_focus := closer.has_focus()
 	_set_card_actions(card)
+	closer.visible = card == 2 and looking_at_knot and SellaAtShrine.available(SellaAtShrine.HAND)
+	if closer.visible:
+		closer.text = SellaAtShrine.offered_label(shrine_detail)
+		closer.accessibility_name = closer.text
 	if on_porch:
 		next.text=Porch.TO_KNOT
 		next.accessibility_name=next.text
+	elif shrine_detail != SellaAtShrine.KNOT:
+		earlier.text = "Back to the knot"
+		earlier.accessibility_name = "Return to Anwen tying Oren’s cord"
+		earlier.tooltip_text = earlier.accessibility_name
 	elif card==2 and looking_at_knot:
 		earlier.text="Back to Oren"
 		earlier.accessibility_name="Look back at Oren and Sella on the porch"
@@ -383,6 +420,7 @@ func _show_frame(keep_angle: bool = false) -> void:
 		button.focus_next = right
 	if previous_held_focus and earlier.disabled: next.grab_focus()
 	if next_held_focus and next.disabled: skip.grab_focus()
+	if detail_held_focus and not closer.visible: next.grab_focus()
 	reader.scroll_vertical = 0
 	_reflow()
 	_redraw()
@@ -398,7 +436,7 @@ func _set_card_actions(card: int) -> void:
 
 func _available_actions() -> Array[Button]:
 	var available: Array[Button] = []
-	for button: Button in [earlier, next, skip]:
+	for button: Button in [earlier, closer, next, skip]:
 		if button.visible and not button.disabled: available.append(button)
 	return available
 
@@ -427,7 +465,10 @@ func _previous_or_yard() -> void:
 	if done: return
 	var card := cursor if reread_card < 0 else reread_card
 	if card==2 and looking_at_knot:
-		looking_at_knot=false
+		if shrine_detail != SellaAtShrine.KNOT:
+			shrine_detail = SellaAtShrine.KNOT
+		else:
+			looking_at_knot=false
 		_show_frame(true)
 		return
 	if card == 0 and Breakfast.available():
@@ -435,6 +476,15 @@ func _previous_or_yard() -> void:
 		_show_frame(true)
 		return
 	_read_earlier()
+
+func _look_closer() -> void:
+	var card := cursor if reread_card < 0 else reread_card
+	if done or card != 2 or not looking_at_knot: return
+	shrine_detail = SellaAtShrine.following(shrine_detail)
+	_show_frame(true)
+	if game.input_router.get_context() == "dialogue" and reread_card < 0 and shrine_detail != SellaAtShrine.KNOT:
+		var entry := "scene:painted_crow:shrine_" + str(shrine_detail)
+		_record_caption(entry, "Sella’s memory · At the shrine", SellaAtShrine.caption(shrine_detail))
 
 func _next_view_or_card() -> void:
 	if done: return

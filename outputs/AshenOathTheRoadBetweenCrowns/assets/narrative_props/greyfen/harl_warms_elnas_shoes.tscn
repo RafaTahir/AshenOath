@@ -1,0 +1,28 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/harl_warms_elnas_shoes.res" id="1"]
+[ext_resource type="Script" path="res://scripts/views/novel/harl_warms_elnas_shoes.gd" id="2"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/harl_warms_elnas_shoes_left.res" id="3"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/harl_warms_elnas_shoes_right.res" id="4"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/harl_warms_elnas_shoes_stone.res" id="5"]
+
+[node name="HarlWarmsElnasShoes" type="MeshInstance3D"]
+mesh = ExtResource("1")
+script = ExtResource("2")
+custom_aabb = AABB(-0.62,-0.04,-0.48,1.24,1.45,1.03)
+
+[node name="HarlFace" type="Marker3D" parent="."]
+
+[node name="HarlFingers" type="Marker3D" parent="."]
+
+[node name="LeftHeel" type="Marker3D" parent="."]
+
+[node name="LeftShoe" type="MeshInstance3D" parent="."]
+mesh = ExtResource("3")
+
+[node name="RightShoe" type="MeshInstance3D" parent="."]
+mesh = ExtResource("4")
+
+[node name="HearthStone" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.093,0.307)
+mesh = ExtResource("5")

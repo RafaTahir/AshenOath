@@ -8,6 +8,7 @@ const Direction = preload("res://scripts/views/novel/cinematic_direction.gd")
 const VisitHistory = preload("res://scripts/models/novel_visit_history.gd")
 const ResultPages = preload("res://scripts/views/novel/novel_result_pages.gd")
 const Tableau = preload("res://scripts/builders/novel/tabletop.gd")
+const WestPost = preload("res://scripts/views/novel/west_post_ring.gd")
 const LAYER := "NovelScenes"
 static var books: Dictionary = {}
 var owner_director: Node
@@ -222,6 +223,8 @@ func refresh() -> void:
 		preload("res://scripts/views/novel/pell_at_the_fold_window.gd").project(game)
 	for act in range(1, 5):
 		for scene: Dictionary in _book(act):
+			if zone == "bandit_road" and scene.id == "west_relief" and _allows(scene.get("when", {})):
+				WestPost.place(game, scene.beats[0])
 			if scene.id == visit_id and visit_id not in Edition.SEPARATE_ROUTES and Edition.owning_quest(visit_id).is_empty():
 				var step := int(game.story_state.get_flag("novel_step_" + visit_id, 0))
 				if not game.story_state.get_flag("novel_done_" + visit_id, false):
@@ -356,6 +359,8 @@ func _station(key: String, index: int, beat: Dictionary, scene_title: String = "
 		prop = CabbageUnload.dress(self, area)
 	elif id == BramsPurse.STATION:
 		BramsPurse.dress_body(BramsPurse.roadside(game.zone_root), game.story_state)
+	elif id == WestPost.STATION:
+		WestPost.place(game, beat)
 	elif key == "under_the_bracket" and index == 0:
 		prop = Node3D.new()
 		prop.name = "Workpiece"
