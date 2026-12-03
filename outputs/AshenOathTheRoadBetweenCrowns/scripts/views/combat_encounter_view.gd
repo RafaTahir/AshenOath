@@ -78,6 +78,7 @@ func _on_enemy_died(enemy: Variant) -> void:
 		if _actor.wychwood_pack_kills >= 5:
 			_actor.quests.complete_objective("main_road_of_crows", "fight_ghoulkin")
 			_actor.story_state.set_flag("wychwood_pack_cleared", true)
+			preload("res://scripts/views/kael_after_the_wychwood_brute.gd").begin(_actor._host)
 			_actor.audio.play_event("victory", 0.03)
 			_actor.audio.play_music_cue("victory_return_cue")
 			_actor.audio.set_music_state("return_report")
@@ -178,6 +179,8 @@ func _record_encounter_knowledge(enemy: Variant) -> void:
 	if _actor.story_state == null or not is_instance_valid(enemy):
 		return
 	var enemy_id: Variant = str(enemy.enemy_id)
+	if enemy_id == "ghoulkin" and _actor.current_zone_id == "wychwood" and int(_actor.read_presentation_tag(enemy, "wychwood_wave", -1)) == 0:
+		_actor.story_state.set_flag("wychwood_ditch_hand_seen", true)
 	if enemy_id == "wychwood_stalker" and _actor.current_zone_id == "wychwood" and int(_actor.read_presentation_tag(enemy, "wychwood_wave", -1)) == 2:
 		_actor.story_state.set_flag("wychwood_cart_stalker_seen", true)
 	var evidence_id: Variant = "creature:" + enemy_id

@@ -749,11 +749,15 @@ static func creature_entries(campaign: Dictionary, quests, state) -> Array[Dicti
 		if advice.is_empty(): advice = str(note.get("approach", "Leave room to retreat and watch a committed attack before answering."))
 		var cart_study := id == "wychwood_stalker" and _has_seen_cart_stalker(quests, state)
 		var field_plate := "stalker" if cart_study else ""
+		if id == "ghoulkin" and (_flag_bool(state, "wychwood_ditch_hand_seen") or _has_seen_cart_stalker(quests, state)):
+			field_plate = "ditch_hand"
 		if id == "bog_wretch" and memory.get("fallen", false) == true: field_plate = "fallen_fork"
 		var observed: bool = not field_plate.is_empty() or _has_evidence(state, "creature:" + id)
 		var body: String = "Observed: Kael has faced this creature." if observed else "Known from a recovered account or a recorded encounter outcome."
 		if cart_study:
 			body = "At Bram’s cart, a pale seam crossed the Stalker’s left socket. Its other eye sat deep under the brow."
+		elif field_plate == "ditch_hand":
+			body = "The first Ghoulkin at the ditch wore a rusted band on its right wrist. I counted five fingers. The forefinger and the middle finger each bent once more than mine."
 		elif field_plate == "fallen_fork":
 			body = "Silt darkened the ground beneath the weed. The weed held together all the way to the fork, where one end had torn shorter than the other."
 		if not observed and _has_evidence(state, "saga_approach:" + id):

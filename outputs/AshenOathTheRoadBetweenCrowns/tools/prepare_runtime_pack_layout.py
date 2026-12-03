@@ -24,8 +24,9 @@ PROJECT = Path(__file__).resolve().parent.parent
 ROOT_NAMES = {"Web Browser", "Web QA Browser", "Runtime Pack Base"}
 SAGA_OPENING_RECORD = "assets_external/environment/props/CampaignRecord_register_mira_Authored.res"
 CHAPTER_ART = "assets/ui/story_chapters_atlas.png"
-# Both are reachable on a return visit without the original encounter pack.
+# Journal studies and keepsakes are reachable away from the original encounter.
 PERSISTENT_CHARACTER_ART = {
+    "assets/characters/wychwood_hunters/ditch_hand_study.png",
     "assets/characters/wychwood_hunters/stalker_field_sketch.png",
     "assets/characters/bog_wretch/shed_marsh_weed.res",
     "assets/characters/bog_wretch/fallen_fork_study.png",

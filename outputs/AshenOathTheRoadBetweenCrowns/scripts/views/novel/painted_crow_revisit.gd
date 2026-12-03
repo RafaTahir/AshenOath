@@ -37,7 +37,7 @@ func begin() -> void:
 
 
 func _forward_labels() -> Array:
-	return ["Next",Porch.TO_KNOT]
+	return ["Next", VERBS[1], Porch.TO_KNOT, Departure.ROAD]
 
 
 func _set_card_actions(card: int) -> void:
@@ -46,8 +46,8 @@ func _set_card_actions(card: int) -> void:
 	earlier.tooltip_text = earlier.accessibility_name
 	earlier.visible = true
 	earlier.disabled = card == 0
-	next.text = "Next"
-	next.accessibility_name = "Next card"
+	next.text = VERBS[1] if card == 1 and Departure.available() else "Next"
+	next.accessibility_name = next.text if next.text != "Next" else "Next card"
 	next.disabled = card + 1 >= CAPTIONS.size()
 	skip.text = "Done"
 	skip.accessibility_name = "Done. Return to the Journal."

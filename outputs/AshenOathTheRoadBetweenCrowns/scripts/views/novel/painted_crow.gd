@@ -7,6 +7,7 @@ const CROW := "res://assets/narrative_props/crow/"
 const Layout = preload("res://scripts/hud_layout_policy.gd")
 const Style = preload("res://scripts/hud_visual_style.gd")
 const Breakfast = preload("res://scripts/views/novel/bram_breakfast.gd")
+const Departure = preload("res://scripts/views/novel/oren_waves_goodbye.gd")
 const Porch = preload("res://scripts/views/novel/oren_on_the_porch.gd")
 const SellaAtShrine = preload("res://scripts/views/novel/sella_at_the_shrine.gd")
 const OldStones = preload("res://scripts/views/novel/mare_at_the_old_stones.gd")
@@ -53,6 +54,8 @@ var looking_across_yard := false
 var looking_at_knot := false
 var shrine_detail := SellaAtShrine.KNOT
 var on_porch := false
+var leaving_yard := false
+var looking_at_cuff := false
 var done := false
 
 static func present(host: Node) -> bool:
@@ -264,7 +267,7 @@ func _place_buttons(safe: Rect2, metrics: Dictionary) -> float:
 	return safe.end.y - height
 
 func _forward_labels() -> Array:
-	return VERBS+[Porch.TO_KNOT]
+	return VERBS+[Porch.TO_KNOT, Departure.ROAD]
 
 func _button_height(button: Button, width: float, metrics: Dictionary) -> float:
 	var label: Label = button.get_node("Verb")
@@ -306,7 +309,9 @@ func _make_stage() -> void:
 	stage.add_child(daylight)
 
 func _redraw() -> void:
-	if shrine_detail != SellaAtShrine.KNOT and is_instance_valid(setting):
+	if leaving_yard and is_instance_valid(setting):
+		(setting as Departure).reframe()
+	elif shrine_detail != SellaAtShrine.KNOT and is_instance_valid(setting):
 		SellaAtShrine.frame(setting, shrine_detail)
 	elif looking_across_yard and is_instance_valid(setting):
 		Breakfast.frame(setting)
@@ -319,21 +324,27 @@ func _redraw() -> void:
 func _show_frame(keep_angle: bool = false) -> void:
 	if not keep_angle:
 		looking_across_yard = false
+		leaving_yard = false
+		looking_at_cuff = false
 		looking_at_knot = false
 		shrine_detail = SellaAtShrine.KNOT
-	if is_instance_valid(setting):
+	var same_wagon := leaving_yard and is_instance_valid(setting) and setting is Departure
+	if is_instance_valid(setting) and not same_wagon:
 		stage.remove_child(setting)
 		setting.queue_free()
 	token = null
 	var card := cursor if reread_card < 0 else reread_card
-	var shot: Dictionary = SHOTS[card]
+	var shot: Dictionary = SHOTS[0 if leaving_yard else card]
 	on_porch = card==2 and not looking_at_knot and Porch.available()
 	var scene_path: String = SCENERY + shot.setting + ".tscn"
-	if shrine_detail != SellaAtShrine.KNOT: scene_path = SellaAtShrine.scene_path(shrine_detail)
+	if leaving_yard: scene_path = Departure.SCENE
+	elif shrine_detail != SellaAtShrine.KNOT: scene_path = SellaAtShrine.scene_path(shrine_detail)
 	elif on_porch: scene_path=Porch.SCENE
 	elif looking_across_yard: scene_path=Breakfast.SCENE
-	var scene := load(scene_path) as PackedScene
-	if scene != null:
+	var scene := load(scene_path) as PackedScene if not same_wagon else null
+	if same_wagon:
+		(setting as Departure).show_sleeve(looking_at_cuff)
+	elif scene != null:
 		setting = scene.instantiate() as Node3D
 		stage.add_child(setting)
 		var camera := setting.get_node_or_null("Shot") as Camera3D
@@ -344,7 +355,12 @@ func _show_frame(keep_angle: bool = false) -> void:
 		camera.make_current()
 		daylight.light_color = shot.light
 		daylight.light_energy = shot.energy
-		if shrine_detail != SellaAtShrine.KNOT:
+		if leaving_yard:
+			var preferences: Node = game.input_router.settings_manager
+			var reduced: bool = preferences != null and preferences.settings.get("reduced_motion", false)
+			daylight.directional_shadow_max_distance = 8.
+			(setting as Departure).begin(view, reduced, game.audio)
+		elif shrine_detail != SellaAtShrine.KNOT:
 			var preferences: Node = game.input_router.settings_manager
 			var reduced: bool = preferences != null and preferences.settings.get("reduced_motion", false)
 			daylight.directional_shadow_max_distance = 1.8
@@ -376,7 +392,12 @@ func _show_frame(keep_angle: bool = false) -> void:
 	title.text = "%d/%d · %s" % [card + 1, CAPTIONS.size(), CAPTIONS[card][0]]
 	title.accessibility_name = "Card %d of %d. %s" % [card + 1, CAPTIONS.size(), CAPTIONS[card][0]]
 	subtitle.text = CAPTIONS[card][1]
-	if shrine_detail != SellaAtShrine.KNOT:
+	if leaving_yard:
+		var heading := "Oren’s cuff" if looking_at_cuff else "Leaving the yard"
+		title.text = "2/%d · %s" % [CAPTIONS.size(), heading]
+		title.accessibility_name = "Card 2 of %d. %s." % [CAPTIONS.size(), heading]
+		subtitle.text = Departure.CUFF_CAPTION if looking_at_cuff else Departure.CAPTION
+	elif shrine_detail != SellaAtShrine.KNOT:
 		subtitle.text = SellaAtShrine.caption(shrine_detail)
 	elif on_porch:
 		subtitle.text=Porch.CAPTION
@@ -389,10 +410,20 @@ func _show_frame(keep_angle: bool = false) -> void:
 	var detail_held_focus := closer.has_focus()
 	_set_card_actions(card)
 	closer.visible = card == 2 and looking_at_knot and SellaAtShrine.available(SellaAtShrine.HAND)
-	if closer.visible:
+	if leaving_yard:
+		closer.visible = not looking_at_cuff
+		closer.text = "Look at his sleeve"
+		closer.accessibility_name = "Look at Sella’s hand on Oren’s sleeve"
+	elif closer.visible:
 		closer.text = SellaAtShrine.offered_label(shrine_detail)
 		closer.accessibility_name = closer.text
-	if on_porch:
+	if leaving_yard:
+		earlier.text = "Back to the window" if looking_at_cuff else "Back to the washbasin"
+		earlier.accessibility_name = earlier.text
+		earlier.tooltip_text = earlier.text
+		next.text = Departure.ROAD
+		next.accessibility_name = next.text
+	elif on_porch:
 		next.text=Porch.TO_KNOT
 		next.accessibility_name=next.text
 	elif shrine_detail != SellaAtShrine.KNOT:
@@ -420,7 +451,9 @@ func _show_frame(keep_angle: bool = false) -> void:
 		button.focus_next = right
 	if previous_held_focus and earlier.disabled: next.grab_focus()
 	if next_held_focus and next.disabled: skip.grab_focus()
-	if detail_held_focus and not closer.visible: next.grab_focus()
+	if detail_held_focus and not closer.visible:
+		if looking_at_cuff: earlier.grab_focus()
+		else: next.grab_focus()
 	reader.scroll_vertical = 0
 	_reflow()
 	_redraw()
@@ -464,6 +497,11 @@ func _read_earlier() -> void:
 func _previous_or_yard() -> void:
 	if done: return
 	var card := cursor if reread_card < 0 else reread_card
+	if leaving_yard:
+		if looking_at_cuff: looking_at_cuff = false
+		else: leaving_yard = false
+		_show_frame(true)
+		return
 	if card==2 and looking_at_knot:
 		if shrine_detail != SellaAtShrine.KNOT:
 			shrine_detail = SellaAtShrine.KNOT
@@ -479,6 +517,12 @@ func _previous_or_yard() -> void:
 
 func _look_closer() -> void:
 	var card := cursor if reread_card < 0 else reread_card
+	if not done and leaving_yard and not looking_at_cuff:
+		looking_at_cuff = true
+		_show_frame(true)
+		if game.input_router.get_context() == "dialogue" and reread_card < 0:
+			_record_caption("scene:painted_crow:turned_cuff", "Sella’s memory · Oren’s cuff", Departure.CUFF_CAPTION)
+		return
 	if done or card != 2 or not looking_at_knot: return
 	shrine_detail = SellaAtShrine.following(shrine_detail)
 	_show_frame(true)
@@ -488,7 +532,12 @@ func _look_closer() -> void:
 
 func _next_view_or_card() -> void:
 	if done: return
-	if on_porch:
+	if cursor == 1 and reread_card < 0 and not leaving_yard and Departure.available():
+		leaving_yard = true
+		_show_frame(true)
+		if game.input_router.get_context() == "dialogue":
+			_record_caption("scene:painted_crow:leaving_the_yard", "Sella’s memory · Leaving the yard", Departure.CAPTION)
+	elif on_porch:
 		looking_at_knot=true
 		_show_frame(true)
 	else:

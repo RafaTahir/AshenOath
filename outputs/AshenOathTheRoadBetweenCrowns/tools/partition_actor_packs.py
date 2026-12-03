@@ -155,6 +155,8 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c07", "res://assets/characters/senn_tower_eyes.res"),
         ("actor_c07", "res://assets/characters/senn_shaving_nick.res"),
         ("actor_m01", "res://assets/characters/wychwood_hunters/m01_wrist_iron.res"),
+        ("actor_m01", "res://assets/characters/wychwood_hunters/m01_extra_knuckles.res"),
+        ("actor_m01", "res://assets/characters/wychwood_hunters/m01_ditch_stones.res"),
         ("actor_m19", "res://assets/characters/wychwood_raider_freight_boards.res"),
         ("actor_m03", "res://assets/characters/bog_wretch/bog_wretch_marsh_arm.res"),
         ("actor_m05", "res://assets/characters/bell_eaters_swinging_clapper.res"),

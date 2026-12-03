@@ -516,6 +516,8 @@ func _build_encounter_wave(context: ZoneBuildContext, wave: int) -> void:
 			enemy.set_meta("wychwood_wave", wave)
 			if wave == 0:
 				preload("res://scripts/views/novel/ghoulkin_clerks_hand.gd").install(enemy, context.settings)
+				preload("res://scripts/views/ghoulkin_extra_knuckles.gd").install(enemy, context.settings)
+				preload("res://scripts/views/ghoulkin_ditch_stones.gd").install(enemy, context.settings)
 			elif wave == 2 and enemy.enemy_id == "wychwood_stalker":
 				preload("res://scripts/views/stalker_at_the_cart.gd").install(enemy, context.settings)
 			elif wave == 3 and enemy.enemy_id == "wychwood_raider":
