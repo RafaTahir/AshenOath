@@ -43,7 +43,7 @@ static func for_page(page: Dictionary, witness: Node3D, settings: Node):
 	var source := page[TAG] as WeakRef
 	var host := source.get_ref() as Node
 	if host == null or not host.zone_root.is_ancestor_of(witness) or witness.get("interaction_id") != "halvern": return null
-	var remembered := page.get("beat") == "halvern.preserved_road"
+	var remembered: bool = page.get("beat") == "halvern.preserved_road"
 	if not (preserved(host) if remembered else pending(host)): return null
 	var performance := witness.get_node_or_null("StoryPerformance")
 	if performance == null or not performance.active or performance.listener != host.player: return null
