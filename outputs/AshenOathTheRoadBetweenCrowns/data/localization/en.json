@@ -2692,6 +2692,36 @@
       "speaker": "",
       "context": "conversation_topics.topics.halvern_preserved_words"
     },
+    "conversation_topics.topics.hart_still_hears.lines.0.text": {
+      "source": "When you remember the road, what do you still hear?",
+      "text": "When you remember the road, what do you still hear?",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.hart_still_hears.lines.0"
+    },
+    "conversation_topics.topics.hart_still_hears.lines.1.text": {
+      "source": "A pan knocking against a child’s knee. They were still talking about where they would sleep.",
+      "text": "A pan knocking against a child’s knee. They were still talking about where they would sleep.",
+      "speaker": "The White Hart",
+      "context": "conversation_topics.topics.hart_still_hears.lines.1"
+    },
+    "conversation_topics.topics.hart_still_hears.name": {
+      "source": "The White Hart",
+      "text": "The White Hart",
+      "speaker": "",
+      "context": "conversation_topics.topics.hart_still_hears"
+    },
+    "conversation_topics.topics.hart_still_hears.summary": {
+      "source": "Stay with the witness after you have walked the old road.",
+      "text": "Stay with the witness after you have walked the old road.",
+      "speaker": "",
+      "context": "conversation_topics.topics.hart_still_hears"
+    },
+    "conversation_topics.topics.hart_still_hears.title": {
+      "source": "What do you still hear?",
+      "text": "What do you still hear?",
+      "speaker": "",
+      "context": "conversation_topics.topics.hart_still_hears"
+    },
     "conversation_topics.topics.life2_anwen_bad_stew.lines.0.text": {
       "source": "Does anyone ever refuse your help?",
       "text": "Does anyone ever refuse your help?",
@@ -3987,6 +4017,48 @@
       "text": "A sentence nobody commissioned",
       "speaker": "",
       "context": "conversation_topics.topics.life2_vale_weather_sentence"
+    },
+    "conversation_topics.topics.merrow_told_rook.lines.0.text": {
+      "source": "Did you expect seizures?",
+      "text": "Did you expect seizures?",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.merrow_told_rook.lines.0"
+    },
+    "conversation_topics.topics.merrow_told_rook.lines.1.text": {
+      "source": "Yes.",
+      "text": "Yes.",
+      "speaker": "Merrow",
+      "context": "conversation_topics.topics.merrow_told_rook.lines.1"
+    },
+    "conversation_topics.topics.merrow_told_rook.lines.2.text": {
+      "source": "Did you tell Rook?",
+      "text": "Did you tell Rook?",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.merrow_told_rook.lines.2"
+    },
+    "conversation_topics.topics.merrow_told_rook.lines.3.text": {
+      "source": "I said there might be a delay.",
+      "text": "I said there might be a delay.",
+      "speaker": "Merrow",
+      "context": "conversation_topics.topics.merrow_told_rook.lines.3"
+    },
+    "conversation_topics.topics.merrow_told_rook.name": {
+      "source": "Merrow",
+      "text": "Merrow",
+      "speaker": "",
+      "context": "conversation_topics.topics.merrow_told_rook"
+    },
+    "conversation_topics.topics.merrow_told_rook.summary": {
+      "source": "Return to the warning Merrow gave before the culvert.",
+      "text": "Return to the warning Merrow gave before the culvert.",
+      "speaker": "",
+      "context": "conversation_topics.topics.merrow_told_rook"
+    },
+    "conversation_topics.topics.merrow_told_rook.title": {
+      "source": "What did you tell Rook?",
+      "text": "What did you tell Rook?",
+      "speaker": "",
+      "context": "conversation_topics.topics.merrow_told_rook"
     },
     "conversation_topics.topics.mira_medicine_labels.name": {
       "source": "Mira",
