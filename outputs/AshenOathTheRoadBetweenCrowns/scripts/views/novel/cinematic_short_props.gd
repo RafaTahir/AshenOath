@@ -5,6 +5,7 @@ const Places = preload("res://scripts/builders/novel/working_places.gd")
 const Paper = preload("res://scripts/views/novel/cinematic_paper_props.gd")
 const Artist = preload("res://scripts/views/novel/field_cast.gd")
 const ActorMark = preload("res://scripts/views/novel/field_actor_mark.gd")
+const CARTER_AT_THE_DOORS := "res://assets/narrative_props/greyfen/carter_at_the_doors.tscn"
 const INK := Color("#382c29")
 const CLOTH := Color("#756653")
 const LIGHT_WOOD := Color("#967350")
@@ -26,6 +27,10 @@ static func stage(layer: Node, scene: String, beat: int, _phase: String, shot: i
 			_door(middle, -1.12)
 			_door(middle, 0)
 			mark(middle, "DoorLatch", Vector3(-1.43, 0.095, 0.16))
+			if shot == 1 and ResourceLoader.exists(CARTER_AT_THE_DOORS):
+				var carter := load(CARTER_AT_THE_DOORS) as PackedScene
+				if carter != null:
+					root.add_child(carter.instantiate())
 		"loaned_bell": _bell(layer, root, shot)
 		"bell_return": _returned_bell(layer, root, shot)
 		"tally_house": Paper.receipt(root)

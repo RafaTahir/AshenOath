@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/gate_carter.res" id="1"]
+
+[node name="CarterAtTheDoors" type="MeshInstance3D"]
+position = Vector3(-1.02, 0, -1.43)
+rotation = Vector3(0, 0.36, 0)
+mesh = ExtResource("1")
+blend_shapes/CapInHands = 1.0
+custom_aabb = AABB(-0.53, -0.025, -0.36, 1.06, 1.83, 1.27)

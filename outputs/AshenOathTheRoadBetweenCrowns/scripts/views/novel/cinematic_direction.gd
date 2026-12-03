@@ -68,7 +68,10 @@ static func _play_entry(layer: Node, game: Node, id: String, index: int, when: S
 	if not is_instance_valid(game.camera_rig) or not is_instance_valid(game.camera_rig.camera) or not is_instance_valid(game.hud): return false
 	if entry.get("speaker_reaction", false) and not Composition.prepare_speaker_reaction(game.zone_root, site, shots[0]): return false
 	var arrangement = shots[0].get("site_arrangement")
-	if arrangement != null and not arrangement.bind_site(game, site, shots[0]): return false
+	if arrangement != null:
+		if not arrangement.bind_site(game, site, shots[0]): return false
+		if arrangement.has_method("followup_shots"):
+			shots = shots + arrangement.followup_shots()
 	var direction := new()
 	direction.name = "CinematicDirection"
 	direction.process_mode = Node.PROCESS_MODE_ALWAYS

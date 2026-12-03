@@ -23,16 +23,41 @@ func bind_site(game: Node, area: Node3D, shot: Dictionary) -> bool:
 	still = settings != null and bool(settings.settings.get("reduced_motion", false))
 	return true
 
+func followup_shots() -> Array:
+	if not is_instance_valid(cart.carter) or not cart.carter.is_visible_in_tree(): return []
+	var return_to_driver := CarterCut.new()
+	return_to_driver.cart = cart
+	return [{"site_arrangement":return_to_driver, "subject":"node:CarterAtTheShafts",
+			"include_player":false, "framing":"reaction", "distance":1.94,
+			"axis":cart.global_basis*Vector3(.72,0,.88), "seconds":2.1,
+			"caption":"The carter watches the pin hold."}]
+
 func dress(stage: Node3D) -> void:
 	var aim := Marker3D.new()
 	aim.name = "WheelUnderLoad"
 	stage.add_child(aim)
 	aim.global_position = target
-	if still: return
+	if still:
+		if is_instance_valid(cart.carter) and cart.carter.is_visible_in_tree():
+			CarterCut.mark(stage, cart)
+		return
 	var work := Settling.new()
 	work.cart = cart
 	stage.add_child(work)
 	cart.start_weight(work.get_instance_id())
+
+class CarterCut extends RefCounted:
+	var cart: Cart
+
+	func dress(stage: Node3D) -> void:
+		if is_instance_valid(cart): mark(stage,cart)
+
+	static func mark(stage: Node3D, wagon: Cart) -> void:
+		var focus := Marker3D.new()
+		focus.name = "CarterAtTheShafts"
+		stage.add_child(focus)
+		# Include the driver's face, his grip and the handle ends.
+		focus.global_position = wagon.to_global(Vector3(-.91,.87,.015))
 
 class Settling extends Node:
 	var cart: Cart

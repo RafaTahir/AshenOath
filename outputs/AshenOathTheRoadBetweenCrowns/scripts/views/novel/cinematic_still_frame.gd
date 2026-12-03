@@ -28,6 +28,9 @@ func _init(scene_id: String, beat: int, shots: Array) -> void:
 		_tableau(1, 0, 0.09, maxf(2.38, float(shots[1].get("distance", 2.38))))
 		return
 	match "%s/%d" % [scene_id, beat]:
+		"gate_hub/1":
+			# Keep the driver and the repaired rim together for both captions.
+			_tableau(0, 1, .48, 2.7)
 		"lantern_first_meal_central/0", "lantern_first_meal_households/0":
 			# Keep both the food and its book or basket in one stationary view.
 			_tableau(0, 1, 0.5, 1.55)

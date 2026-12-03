@@ -99,6 +99,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         resources.setdefault("res://assets/characters/" + name, set()).add("actor_m04")
     resources.setdefault("res://assets/characters/roadbound_retainer.res", set()).add("actor_m04")
     resources.setdefault("res://assets/characters/ashwing_membranes.res", set()).add("actor_m07")
+    resources.setdefault("res://assets/characters/wychwood_hunters/m02_healed_shin.res", set()).add("actor_m02")
     resources.setdefault("res://assets/characters/millback_wheel_wear.res", set()).add("actor_m10")
     resources.setdefault("res://assets/characters/glassmoth_wing_windows.res", set()).add("actor_m11")
     # The companion and enemy share a pack, while only the companion binds this material.

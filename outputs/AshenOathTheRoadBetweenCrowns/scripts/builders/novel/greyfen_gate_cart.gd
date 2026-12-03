@@ -2,6 +2,7 @@ extends Node3D
 
 const Joinery = preload("res://scripts/prop_craft_geometry.gd")
 const CART := "GreyfenGateHandcart"
+const CARTER := "res://assets/narrative_props/greyfen/gate_carter.tscn"
 const BASKET := "novel_gate_hub_0"
 const REPAIR := "novel_gate_hub_1"
 const YARD := Vector3(-7.9, 0.0, 6.6)
@@ -21,6 +22,8 @@ var rim: Node3D
 var pin: Node3D
 var chock: Node3D
 var pin_seat: Marker3D
+var carter: MeshInstance3D
+var _viewer_settings: Node
 var _working := false
 var _still := false
 var _shot := 0
@@ -49,7 +52,9 @@ static func project(layer: Node) -> void:
 	var fixed := repaired(layer.game.story_state)
 	if turn.is_empty() and not fixed:
 		var previous = zone_root.get_node_or_null(CART)
-		if previous != null: previous._locate(Place.YARD, YARD)
+		if previous != null:
+			previous.show_carter(false)
+			previous._locate(Place.YARD, YARD)
 		return
 	var scene: Dictionary = turn.get("scene", {})
 	if scene.is_empty():
@@ -65,8 +70,50 @@ static func project(layer: Node) -> void:
 	var cart = ensure(zone_root)
 	var layout := Place.MENDED if fixed else (Place.BASKET if int(turn.index) == 0 else Place.REPAIR)
 	cart._locate(layout, lane - Vector3(0, 0, 0.70))
+	cart.show_carter(not turn.is_empty() and not layer.game.story_state.get_flag("novel_done_gate_hub",false), layer.game.input_router.settings_manager)
+
+func show_carter(wanted: bool, viewer_settings: Node = null) -> void:
+	if carter == null and wanted:
+		if not ResourceLoader.exists(CARTER, "PackedScene"): return
+		var packed := load(CARTER) as PackedScene
+		if packed == null: return
+		carter = packed.instantiate() as MeshInstance3D
+		add_child(carter)
+		carter.visibility_changed.connect(_watch_the_hub)
+	if viewer_settings != null and viewer_settings != _viewer_settings:
+		if is_instance_valid(_viewer_settings) and _viewer_settings.changed.is_connected(_watch_the_hub):
+			_viewer_settings.changed.disconnect(_watch_the_hub)
+		_viewer_settings = viewer_settings
+		_viewer_settings.changed.connect(_watch_the_hub)
+	if carter != null:
+		carter.visible = wanted
+		if wanted: _load_handles(carriage.position.y, carriage.position.x)
+		_watch_the_hub()
+
+func _watch_the_hub(_changed: Variant = null) -> void:
+	if not is_instance_valid(carter): return
+	var attention := carter.get_node_or_null("Attention") as AnimationPlayer
+	if attention == null: return
+	var reduced := is_instance_valid(_viewer_settings) and bool(_viewer_settings.settings.get("reduced_motion", false))
+	if not carter.is_visible_in_tree() or reduced:
+		attention.stop()
+		carter.set_blend_shape_value(4,.73 if reduced else .06)
+	elif not attention.is_playing():
+		attention.play(&"WatchTheHub")
+
+func _load_handles(lift: float, roll: float) -> void:
+	if carter == null or not carter.visible: return
+	var high := clampf(lift/LIFT,0.0,1.0)
+	var forward := clampf(roll/TRAVEL,0.0,1.0)
+	# Complete two-handed grips were fitted at each corner of this motion.
+	# Blend the loads about his planted feet as the shafts rise and advance.
+	carter.set_blend_shape_value(0,clampf(-lift/.028,0.0,1.0))
+	carter.set_blend_shape_value(1,high*(1.0-forward))
+	carter.set_blend_shape_value(2,forward*(1.0-high))
+	carter.set_blend_shape_value(3,high*forward)
 
 func _locate(layout: Place, at: Vector3) -> void:
+	preload("res://scripts/builders/novel/greyfen_gate_siv.gd").project(self, layout == Place.BASKET, layout == Place.REPAIR)
 	if place == layout and position.is_equal_approx(at): return
 	place = layout
 	position = at
@@ -119,6 +166,7 @@ func finish_weight(owner_id: int) -> void:
 
 func _pose(seated: float, lift: float, roll: float) -> void:
 	carriage.position = Vector3(roll, lift, 0)
+	_load_handles(lift,roll)
 	wheel.rotation.x = deg_to_rad(6.0) * (1.0 - smoothstep(0.0, 0.62, seated))
 	wheel.position.z = (1.0 - seated) * 0.025
 	rim.rotation.z = -roll / RADIUS
