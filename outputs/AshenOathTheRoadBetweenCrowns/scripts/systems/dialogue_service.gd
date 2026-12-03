@@ -434,6 +434,10 @@ func _on_dialogue_topic_requested(context_id: String, topic_id: String, revision
 	topic["topic_context_id"] = context_id
 	if topic_id=="nessa_oven_sleeve":
 		preload("res://scripts/views/novel/nessa_at_the_oven.gd").bind_pages(topic,_host)
+	if topic_id == "rook_repaired_boots":
+		preload("res://scripts/views/novel/rook_at_the_cart.gd").bind_pages(topic, _host)
+	elif topic_id == "rook_carters_sign":
+		preload("res://scripts/views/novel/rook_carters_sign.gd").bind_pages(topic, _host)
 	hud.show_dialogue_topic(topic)
 
 func _face_npc_toward_player(npc: Node3D) -> void:

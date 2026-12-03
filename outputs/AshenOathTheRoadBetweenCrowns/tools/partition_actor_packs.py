@@ -122,6 +122,8 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c01", "res://assets_external/characters_prepared/opening/anwen_shawl_mend.res"),
         ("actor_c01", "res://assets_external/characters_prepared/opening/anwen_keeper_groom.res"),
         ("actor_c02", "res://assets/characters/rook_cart_coat.res"),
+        ("actor_c02", "res://assets/characters/rook_boot_repairs.res"),
+        ("actor_c02", "res://assets/characters/rook_travel_curls.res"),
         ("actor_c03", "res://assets/characters/mira_stillroom_apron.res"),
         ("actor_c03", "res://assets/characters/mira_work_braid.res"),
         ("actor_c03", "res://assets/characters/mira_pot_mark.res"),

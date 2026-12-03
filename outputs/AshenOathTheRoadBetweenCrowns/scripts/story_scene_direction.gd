@@ -80,6 +80,8 @@ const TOPICS := {
 	"anwen_basket_handles":{"emotion":"concerned", "gesture":"offer"},
 	"mira_medicine_labels":{"emotion":"concerned", "gesture":"remember"},
 	"rook_bram_axle":{"emotion":"wry", "gesture":"acknowledge"},
+	"rook_repaired_boots":{"emotion":"wry", "gesture":"acknowledge"},
+	"rook_carters_sign":{"emotion":"guarded", "gesture":"remember"},
 	"elna_harls_boot_laces":{"emotion":"wry", "gesture":"remember"},
 	"nessa_oven_sleeve":{"emotion":"wry", "gesture":"offer"},
 	"rook_road_questions":{"emotion":"guarded", "gesture":"remember"},

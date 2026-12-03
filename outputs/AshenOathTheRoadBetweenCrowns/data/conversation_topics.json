@@ -228,6 +228,48 @@
       "variants": []
     },
     {
+      "id": "rook_repaired_boots",
+      "revision": "1",
+      "actor_ids": ["rook"],
+      "zones": ["greyfen"],
+      "speaker_id": "rook",
+      "name": "Rook",
+      "title": "Who mended your boots?",
+      "summary": "Look at the two repairs on Rook’s travelling boots.",
+      "conditions": {"novel_edition": 1},
+      "known_evidence": [],
+      "require_variant": false,
+      "lines": [
+        {"speaker":"Kael","speaker_id":"player","beat":"toe","text":"New leather on that toe?"},
+        {"speaker":"Rook","speaker_id":"rook","beat":"toe","text":"It was, three winters ago. The woman who sewed it told me to keep it greased."},
+        {"speaker":"Kael","speaker_id":"player","beat":"heel","text":"Different stitching on the heel."},
+        {"speaker":"Rook","speaker_id":"rook","text":"That was me, in a ditch. You can tell which of us had a stool."}
+      ],
+      "variants": []
+    },
+    {
+      "id": "rook_carters_sign",
+      "revision": "1",
+      "actor_ids": ["rook"],
+      "zones": ["greyfen"],
+      "speaker_id": "rook",
+      "name": "Rook",
+      "title": "Show me the carters’ sign",
+      "summary": "Ask Rook to show you what he did on the Wychwood road.",
+      "conditions": {"novel_edition": 1},
+      "known_evidence": [],
+      "require_variant": false,
+      "lines": [
+        {"speaker":"Kael","speaker_id":"player","text":"What was that sign you made on the road?"},
+        {"speaker":"Rook","speaker_id":"rook","beat":"show","text":"Here. Both hands where the other fellow can see them."},
+        {"speaker":"Rook","speaker_id":"rook","beat":"cross","text":"Cross them at the wrists."},
+        {"speaker":"Rook","speaker_id":"rook","beat":"open","text":"Then open them. Slowly."},
+        {"speaker":"Kael","speaker_id":"player","text":"And it stopped?"},
+        {"speaker":"Rook","speaker_id":"rook","text":"Once. Tor thought it was deciding which part of me to eat. I didn’t stay to ask."}
+      ],
+      "variants": []
+    },
+    {
       "id": "rook_bram_axle",
       "revision": "1",
       "actor_ids": [

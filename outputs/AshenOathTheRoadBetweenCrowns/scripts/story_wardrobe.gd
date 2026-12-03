@@ -48,6 +48,7 @@ static func attach(owner: Node3D, role: String, seed: String = "") -> void:
 			preload("res://scripts/views/nessa_oven_cuffs.gd").attach(owner)
 		"rook", "rook_campaign", "rook_human", "rook_smuggler":
 			preload("res://scripts/rook_cart_coat.gd").attach(owner)
+			preload("res://scripts/views/rook_boot_repairs.gd").attach(owner)
 		"mira", "mira_fen", "mira_campaign", "mira_human", "mira_herbalist":
 			preload("res://scripts/mira_stillroom_apron.gd").attach(owner)
 	if bool(owner.get_meta("character_authored_silhouette", false)):

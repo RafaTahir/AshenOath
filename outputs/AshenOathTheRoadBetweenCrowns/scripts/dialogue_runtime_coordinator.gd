@@ -5,6 +5,7 @@ const StoryPerformance = preload("res://scripts/story_performance.gd")
 const DialoguePage = preload("res://scripts/views/dialogue_page_performance.gd")
 const MiraHands = preload("res://scripts/views/mira_salve_hands.gd")
 const NessaHands = preload("res://scripts/views/nessa_short_measure.gd")
+const RookSign = preload("res://scripts/views/novel/rook_carters_sign.gd")
 const PLAYER_SPEAKERS = DialoguePage.PLAYER_SPEAKERS
 
 var _focus_actor: WeakRef
@@ -17,6 +18,7 @@ var _page_actor: WeakRef
 var _supporting_actors: Array[WeakRef] = []
 var _salve: MiraHands
 var _shortfall: NessaHands
+var _carters_sign: RookSign
 
 func get_focus_actor() -> Node3D:
 	return _focus_actor.get_ref() as Node3D if _focus_actor != null else null
@@ -74,7 +76,7 @@ func _supported_step(player: Node3D, candidate: Vector3) -> Variant:
 	return DialoguePage.supported_step(player, candidate)
 
 func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, settings: Node = null) -> void:
-	var leaving_hands := is_instance_valid(_salve) or is_instance_valid(_shortfall)
+	var leaving_hands := is_instance_valid(_salve) or is_instance_valid(_shortfall) or is_instance_valid(_carters_sign)
 	_release_hands()
 	var previous_actor := get_page_actor()
 	var speaker_id := str(page.get("speaker_id", "")).to_lower()
@@ -88,12 +90,17 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 			StoryPerformance.begin(actor, player)
 	_page_actor = weakref(actor) if is_instance_valid(actor) else null
 	if not is_instance_valid(player) or not is_instance_valid(actor):
+		_release_carters_sign()
 		return
 	if actor != previous_actor:
 		_face_pair(actor, player)
 	var framing := str(page.get("performance", {}).get("framing", "speaker"))
 	if leaving_hands and framing not in ["authored_close", "authored_two_shot"]:
 		framing = "authored_two_shot"
+	if page.get("topic_id") == "rook_carters_sign" and actor == get_focus_actor() and _topic_context.get("zone_id") == "greyfen" and _topic_context.get("actor_id") == "rook":
+		_carters_sign = RookSign.apply_page(actor, settings, page, _carters_sign)
+	else:
+		_release_carters_sign()
 	if actor == get_focus_actor() and _topic_context.get("zone_id") == "greyfen" and _topic_context.get("actor_id") == "mira" and MiraHands.matches(page):
 		var hands := MiraHands.new()
 		if hands.begin(actor, settings):
@@ -116,7 +123,7 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		_frame_camera(camera_rig, actor)
 
 func present_page(player: Node3D, page: Dictionary, audio: Node) -> void:
-	if is_instance_valid(_salve) or is_instance_valid(_shortfall):
+	if is_instance_valid(_salve) or is_instance_valid(_shortfall) or is_instance_valid(_carters_sign):
 		page = page.duplicate(true)
 		page.performance.gesture = ""
 	DialoguePage.present(player, get_focus_actor(), get_page_actor(), _supporting_actors, page, audio)
@@ -126,6 +133,10 @@ func _release_hands() -> void:
 	if is_instance_valid(_shortfall): _shortfall.retire()
 	_salve = null
 	_shortfall = null
+
+func _release_carters_sign() -> void:
+	if is_instance_valid(_carters_sign): _carters_sign.retire()
+	_carters_sign = null
 
 func face_actor(actor: Node3D, player: Node3D) -> void:
 	if not is_instance_valid(actor) or not is_instance_valid(player):
@@ -137,6 +148,7 @@ func face_actor(actor: Node3D, player: Node3D) -> void:
 
 func release(player: Node3D) -> void:
 	_release_hands()
+	_release_carters_sign()
 	for ref: WeakRef in _supporting_actors:
 		var supporting: Node3D = ref.get_ref() as Node3D
 		if is_instance_valid(supporting):
