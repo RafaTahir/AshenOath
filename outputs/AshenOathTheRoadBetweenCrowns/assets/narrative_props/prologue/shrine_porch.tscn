@@ -1,0 +1,24 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/oren_at_the_porch.res" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/sella_at_the_porch.res" id="2"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/shrine_porch_setting.res" id="3"]
+[ext_resource type="PackedScene" path="res://assets/narrative_props/crow/OrenPaintedCrow.tscn" id="4"]
+
+[node name="AtTheShrinePorch" type="Node3D"]
+
+[node name="Oren" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1")
+
+[node name="Sella" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2")
+
+[node name="Threshold" type="MeshInstance3D" parent="."]
+mesh = ExtResource("3")
+
+[node name="PaintedCrow" parent="." instance=ExtResource("4")]
+
+[node name="Shot" type="Camera3D" parent="."]
+near = 0.035
+far = 15
+fov = 43

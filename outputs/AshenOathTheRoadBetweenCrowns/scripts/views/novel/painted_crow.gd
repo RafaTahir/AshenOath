@@ -7,6 +7,7 @@ const CROW := "res://assets/narrative_props/crow/"
 const Layout = preload("res://scripts/hud_layout_policy.gd")
 const Style = preload("res://scripts/hud_visual_style.gd")
 const Breakfast = preload("res://scripts/views/novel/bram_breakfast.gd")
+const Porch = preload("res://scripts/views/novel/oren_on_the_porch.gd")
 const SHOTS := [
 	{"setting": "yard", "form": "OrenPaintedCrow", "light": Color("#f1dfc5"), "energy": 0.88},
 	{"setting": "basin", "form": "OrenPaintedCrow", "light": Color("#d9e4ef"), "energy": 0.62},
@@ -44,6 +45,8 @@ var cursor := 0
 # A negative index displays the journey’s furthest reached card.
 var reread_card := -1
 var looking_across_yard := false
+var looking_at_knot := false
+var on_porch := false
 var done := false
 
 static func present(host: Node) -> bool:
@@ -110,7 +113,7 @@ func _build_cards() -> void:
 	earlier.tooltip_text = earlier.accessibility_name
 	earlier.pressed.connect(_previous_or_yard)
 	next = Button.new()
-	next.pressed.connect(_advance)
+	next.pressed.connect(_next_view_or_card)
 	skip = Button.new()
 	skip.text = "Continue to Greyfen"
 	skip.pressed.connect(_close.bind(true))
@@ -245,7 +248,7 @@ func _place_buttons(safe: Rect2, metrics: Dictionary) -> float:
 	return safe.end.y - height
 
 func _forward_labels() -> Array:
-	return VERBS
+	return VERBS+[Porch.TO_KNOT]
 
 func _button_height(button: Button, width: float, metrics: Dictionary) -> float:
 	var label: Label = button.get_node("Verb")
@@ -289,17 +292,25 @@ func _make_stage() -> void:
 func _redraw() -> void:
 	if looking_across_yard and is_instance_valid(setting):
 		Breakfast.frame(setting)
+	elif on_porch and is_instance_valid(setting):
+		Porch.frame(setting)
 	view.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 func _show_frame(keep_angle: bool = false) -> void:
-	if not keep_angle: looking_across_yard = false
+	if not keep_angle:
+		looking_across_yard = false
+		looking_at_knot = false
 	if is_instance_valid(setting):
 		stage.remove_child(setting)
 		setting.queue_free()
 	token = null
 	var card := cursor if reread_card < 0 else reread_card
 	var shot: Dictionary = SHOTS[card]
-	var scene := load(Breakfast.SCENE if looking_across_yard else SCENERY + shot.setting + ".tscn") as PackedScene
+	on_porch = card==2 and not looking_at_knot and Porch.available()
+	var scene_path: String = SCENERY + shot.setting + ".tscn"
+	if on_porch: scene_path=Porch.SCENE
+	elif looking_across_yard: scene_path=Breakfast.SCENE
+	var scene := load(scene_path) as PackedScene
 	if scene != null:
 		setting = scene.instantiate() as Node3D
 		stage.add_child(setting)
@@ -307,11 +318,16 @@ func _show_frame(keep_angle: bool = false) -> void:
 		camera.make_current()
 		daylight.light_color = shot.light
 		daylight.light_energy = shot.energy
-		if looking_across_yard:
-			daylight.directional_shadow_max_distance = 5.5
-			Breakfast.frame(setting)
+		if looking_across_yard or on_porch:
 			var preferences: Node = game.input_router.settings_manager
-			Breakfast.greet(setting,view,preferences != null and preferences.settings.get("reduced_motion",false))
+			var reduced: bool=preferences!=null and preferences.settings.get("reduced_motion",false)
+			daylight.directional_shadow_max_distance=5.5
+			if on_porch:
+				Porch.frame(setting)
+				Porch.greet(setting,view,reduced)
+			else:
+				Breakfast.frame(setting)
+				Breakfast.greet(setting,view,reduced)
 		else:
 			var seat: Marker3D = setting.get_node("TokenSeat")
 			daylight.directional_shadow_max_distance = maxf(0.55, 2.5 * camera.global_position.distance_to(seat.global_position))
@@ -323,13 +339,22 @@ func _show_frame(keep_angle: bool = false) -> void:
 	title.text = "%d/%d · %s" % [card + 1, CAPTIONS.size(), CAPTIONS[card][0]]
 	title.accessibility_name = "Card %d of %d. %s" % [card + 1, CAPTIONS.size(), CAPTIONS[card][0]]
 	subtitle.text = CAPTIONS[card][1]
-	if looking_across_yard:
+	if on_porch:
+		subtitle.text=Porch.CAPTION
+	elif looking_across_yard:
 		title.text = "1/4 · Across the yard"
 		title.accessibility_name = "Card 1 of 4. Across the yard."
 		subtitle.text = "“Bram’s eating,” says Oren. Across the yard, Bram raises the heel of his loaf. There are crumbs in his beard."
 	var previous_held_focus := earlier.has_focus()
 	var next_held_focus := next.has_focus()
 	_set_card_actions(card)
+	if on_porch:
+		next.text=Porch.TO_KNOT
+		next.accessibility_name=next.text
+	elif card==2 and looking_at_knot:
+		earlier.text="Back to Oren"
+		earlier.accessibility_name="Look back at Oren and Sella on the porch"
+		earlier.tooltip_text=earlier.accessibility_name
 	if card == 0 and Breakfast.available():
 		earlier.visible = true
 		earlier.disabled = false
@@ -356,6 +381,7 @@ func _set_card_actions(card: int) -> void:
 	earlier.accessibility_name = "Read the previous card"
 	earlier.tooltip_text = earlier.accessibility_name
 	next.text = "Return to card %d" % (cursor + 1) if reread_card >= 0 else VERBS[cursor]
+	next.accessibility_name = next.text
 	earlier.visible = cursor > 0
 	earlier.disabled = card == 0
 
@@ -367,13 +393,17 @@ func _available_actions() -> Array[Button]:
 
 func _record_current_card() -> void:
 	if not is_instance_valid(game.hud) or not game.hud.has_method("record_scene_caption"): return
-	var source_id := "scene:painted_crow:%d" % cursor
+	var caption_title := "Sella’s memory · "+str(CAPTIONS[cursor][0])
+	if on_porch: _record_caption("scene:painted_crow:porch",caption_title,Porch.CAPTION)
+	_record_caption("scene:painted_crow:%d" % cursor,caption_title,str(CAPTIONS[cursor][1]))
+
+func _record_caption(source_id: String, caption_title: String, caption: String) -> void:
 	# Continue can reopen the same card after other text was recorded.
 	var history = game.hud.get("text_history")
 	if history != null:
 		for entry: Dictionary in history.entries:
 			if entry.get("kind") == "scene" and entry.get("source_id") == source_id: return
-	game.hud.record_scene_caption("Sella’s memory · " + str(CAPTIONS[cursor][0]), str(CAPTIONS[cursor][1]), source_id)
+	game.hud.record_scene_caption(caption_title,caption,source_id)
 
 func _read_earlier() -> void:
 	if done: return
@@ -385,11 +415,23 @@ func _read_earlier() -> void:
 func _previous_or_yard() -> void:
 	if done: return
 	var card := cursor if reread_card < 0 else reread_card
+	if card==2 and looking_at_knot:
+		looking_at_knot=false
+		_show_frame(true)
+		return
 	if card == 0 and Breakfast.available():
 		looking_across_yard = not looking_across_yard
 		_show_frame(true)
 		return
 	_read_earlier()
+
+func _next_view_or_card() -> void:
+	if done: return
+	if on_porch:
+		looking_at_knot=true
+		_show_frame(true)
+	else:
+		_advance()
 
 func _place_token(seat: Marker3D, form: String, card: int) -> void:
 	var path := CROW + form + ".tscn"

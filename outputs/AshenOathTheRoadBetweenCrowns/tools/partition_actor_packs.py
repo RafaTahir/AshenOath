@@ -102,12 +102,17 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     resources.setdefault("res://assets/characters/ashwing_membranes.res", set()).add("actor_m07")
     resources.setdefault("res://assets/characters/wychwood_hunters/m02_healed_shin.res", set()).add("actor_m02")
     resources.setdefault("res://assets/characters/millback_wheel_wear.res", set()).add("actor_m10")
+    for piece in ("wychwood_brute_root_body", "wychwood_brute_root_grip", "wychwood_broken_shaft"):
+        resources.setdefault("res://assets/characters/" + piece + ".res", set()).add("actor_m20")
     resources.setdefault("res://assets/characters/glassmoth_wing_windows.res", set()).add("actor_m11")
     # The companion and enemy share a pack, while only the companion binds this material.
     resources.setdefault("res://assets/companions/bracken_warmstone_scales.res", set()).add("actor_m13")
     resources.setdefault("res://assets/characters/kael_field_quiver.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_hunter_hair.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_travel_cloak.res", set()).add("actor_p01")
+    for name in ("kael_hand_exam_body.res", "kael_uncovered_right_hand.res", "kael_oath_scars.res",
+                 "kael_oath_heat_mark.res", "kael_right_glove.res"):
+        resources.setdefault("res://assets/characters/" + name, set()).add("actor_p01")
     resources.setdefault("res://assets/characters/rook_boot_polish.tres", set()).add("actor_c02")
     # These garments are fitted to their named actors after the prepared body loads.
     for owner, path in (

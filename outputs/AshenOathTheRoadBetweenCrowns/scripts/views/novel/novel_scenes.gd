@@ -47,6 +47,7 @@ var station_work
 const CabbageUnload = preload("res://scripts/views/novel/gate_cabbage_unload.gd")
 var cabbage_unload: CabbageUnload
 const GateCart = preload("res://scripts/builders/novel/greyfen_gate_cart.gd")
+const PalmExamination = preload("res://scripts/views/novel/mira_examines_kael.gd")
 var gate_hub_work: GateCart
 const HelmSketchWork = preload("res://scripts/views/novel/helm_sketch_work.gd")
 const CoveredStepRehearsal = preload("res://scripts/views/novel/covered_step_rehearsal.gd")
@@ -367,6 +368,8 @@ func invitations(area: Node3D, content: Dictionary) -> void:
 			fresh.append(invitation)
 	content.actions.append_array(resumed)
 	content.actions.append_array(fresh)
+	if actor=="mira" and PalmExamination.offered(game,area):
+		content.actions.append({"type":PalmExamination.ACTION,"label":PalmExamination.LABEL,"record_in_history":false,"source":area.get_instance_id()})
 
 func _valid(key: String, index: int, area: Node3D) -> bool:
 	if not is_instance_valid(area) or area.is_queued_for_deletion() or not is_instance_valid(game.player) or not turns.has(key): return false
@@ -406,7 +409,11 @@ static func use_station(host: Node, area: Node3D) -> void:
 
 static func choose(host: Node, action: Dictionary) -> void:
 	var layer := current(host)
-	if str(action.type)=="novel_visit":
+	if str(action.type)==PalmExamination.ACTION:
+		var source := instance_from_id(int(action.source)) as Node3D
+		host._resume_game()
+		PalmExamination.show_palm.call_deferred(layer,host,source)
+	elif str(action.type)=="novel_visit":
 		host._resume_game()
 		if layer != null: layer.activate(str(action.id),int(action.index),instance_from_id(int(action.source)) as Node3D)
 	elif layer != null: layer.reply(action)
@@ -676,6 +683,8 @@ func _finish() -> void:
 		if is_instance_valid(bowl): game.audio.play_cinematic_detail(bowl, "mira_bowl_set_down", bowl.global_position)
 	var words := str(option.get("result",beat.get("result","")))
 	var receipt := {"key":request.key, "scene":turn.scene, "step":int(request.index) + 1, "action":generation, "flags":state.flags, "hint":game.hud.raw_hint}
+	if request.key=="mira_basin" and int(request.index)==1 and PalmExamination.offered(game,request.area.get_ref()):
+		receipt["palm_offer"]=true
 	if not Direction.play(self, request.key, request.index, "after", request.area.get_ref(), _show_result.bind(receipt, words), str(turn.scene.title)):
 		_show_result(receipt, words)
 
@@ -684,6 +693,8 @@ func _show_result(receipt: Dictionary, words: String) -> void:
 	if game.hud.raw_hint != "" and game.hud.raw_hint != receipt.hint: return
 	var next: Dictionary = turns.get(receipt.key, {})
 	var prompt := str(next.beat.prompt).trim_suffix(".") + "." if next.get("index", -1) == receipt.step else ""
+	if prompt.is_empty() and receipt.get("palm_offer",false):
+		prompt="Speak to Mira again to show her your right palm."
 	if prompt.is_empty():
 		var visit := _visit_entry(receipt.scene, int(receipt.step), game.story_state, game.quests, zone)
 		if not visit.is_empty() and visit.zone != zone:

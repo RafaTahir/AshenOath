@@ -9,7 +9,7 @@ func _handle_dialogue_action(action: Dictionary) -> void:
 	if action.get("type") == "wychwood_road_reply":
 		preload("res://scripts/views/monster_road_signs_view.gd").answer_road_sign(_host, action)
 		return
-	if str(action.get("type", "")) in ["novel_visit", "novel_reply"]:
+	if str(action.get("type", "")) in ["novel_visit", "novel_reply", "mira_examine_palm"]:
 		preload("res://scripts/views/novel/novel_scenes.gd").choose(_host,action)
 		return
 	if str(action.get("type", "")) == "community_action":

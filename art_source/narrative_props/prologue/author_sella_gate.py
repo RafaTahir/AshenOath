@@ -257,13 +257,59 @@ class Figure:
         self.rings(name, points)
 
 
+def mouth_corner(fig, body, rest, posed):
+    # On the original face atlas, the upper and lower lips meet at this
+    # corner of the sculpted cheek. A few dry millimetres continue the seam.
+    guide = V([[.02465, 1.58520], [.02525, 1.58513], [.02591, 1.58495],
+               [.02647, 1.58468], [.02697, 1.58467], [.02749, 1.58442],
+               [.02804, 1.58417]])
+    half_width = [.00003, .00021, .00033, .00027, .00019, .00013, .00002]
+    tri = body["tri"]
+    vertices = rest[tri]
+    lo, hi = guide.min(axis=0)-.00045, guide.max(axis=0)+.00045
+    near = ((vertices[:, :, :2].max(axis=1) >= lo).all(axis=1) &
+            (vertices[:, :, :2].min(axis=1) <= hi).all(axis=1) &
+            (vertices[:, :, 2].min(axis=1) > .045))
+    tri = tri[near]
+    a, b, c = rest[tri].transpose(1, 0, 2)
+    ab, ac = b-a, c-a
+    det = ab[:,0]*ac[:,1] - ab[:,1]*ac[:,0]
+    inv = np.divide(1., det, out=np.zeros_like(det), where=np.abs(det)>1e-10)
+    points, uvs, faces = [], [], []
+    for i, xy in enumerate(guide):
+        tangent = unit(guide[min(i+1,len(guide)-1)] - guide[max(0,i-1)])
+        across = V([-tangent[1], tangent[0]])
+        for side in (-1, 0, 1):
+            x, y = xy + across*side*half_width[i]
+            v = ((x-a[:,0])*ac[:,1] - (y-a[:,1])*ac[:,0])*inv
+            w = (ab[:,0]*(y-a[:,1]) - ab[:,1]*(x-a[:,0]))*inv
+            inside = (np.abs(det)>1e-10) & (v>=-1e-7) & (w>=-1e-7) & (v+w<=1.0000001)
+            if not inside.any():
+                raise ValueError("Sella's lip corner lost its supporting cheek triangle")
+            j = np.argmax(np.where(inside, a[:,2]+v*ab[:,2]+w*ac[:,2], -np.inf))
+            weights = V([1-v[j]-w[j], v[j], w[j]])
+            face = posed[tri[j]]
+            normal = unit(np.cross(face[1]-face[0], face[2]-face[0]))*np.sign(det[j])
+            # The middle remains close to the cheek. The dry edge catches
+            # ordinary daylight. Both UV and pose match the underlying lip.
+            points.append(weights@face + normal*(.00011 if side<=0 else .00021))
+            uvs.append(weights@body["TEXCOORD_0"][tri[j]])
+        if i:
+            for j in range(2):
+                k = 3*(i-1)+j
+                faces.extend([(k,k+3,k+4),(k,k+4,k+1)])
+    fig.add("mouth_split",points,faces,uvs)
+
+
 def body_parts(fig, pose, female, peasant):
     body = female.parts["Superhero_Female"]
     points = sculpt_head(body["POSITION"])
+    posed = pose.skin(body, points)
     tri = body["tri"]
     for name, keep in [("face", (np.abs(points[:,0]) < .124) & (points[:,1] > 1.459)),
                        ("hands", (np.abs(points[:,0]) > .596) & (points[:,1] > 1.25))]:
-        fig.add(name, pose.skin(body, points), tri[np.all(keep[tri],axis=1)], body["TEXCOORD_0"])
+        fig.add(name, posed, tri[np.all(keep[tri],axis=1)], body["TEXCOORD_0"])
+    mouth_corner(fig, body, points, posed)
     for donor, name in [("Eyebrows","brows"),("Eyes","eyes")]:
         part = female.parts[donor]
         fig.add(name, pose.skin(part, sculpt_head(part["POSITION"])), part["tri"], part["TEXCOORD_0"])

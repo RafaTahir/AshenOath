@@ -3,6 +3,7 @@ extends SceneTree
 
 const FABRICS := {
 	"face": ["#f8e9df", "skin", 0.72],
+	"mouth_split": ["#c5aa9b", "skin", 0.91],
 	"hands": ["#f5e5d6", "skin", 0.69],
 	"brows": ["#392922", "", 0.89],
 	"eyes": ["#e3d6c9", "eyes", 0.44],

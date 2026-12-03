@@ -76,4 +76,7 @@ static func install(actor: CharacterBody3D, mapped: Node3D) -> bool:
 		guard.name = "RoadWardGuardPose"
 		guard.configure(actor,rig)
 		rig.add_child(guard)
+	elif id == "wychwood_brute":
+		preload("res://scripts/views/wychwood_brute_root_hand.gd").install(body,rig)
+		preload("res://scripts/views/novel/brute_cart_shaft.gd").install(actor,rig,body)
 	return true

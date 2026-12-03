@@ -160,6 +160,7 @@ func _on_player_beam(charge_ratio: float, direction: Vector3) -> void:
 	var practice: Node = preload("res://scripts/greyfen_village_details.gd").current(_host)
 	if practice != null: practice.oathfire_contact(cast)
 	_host.set_meta("last_oathfire_cast", cast)
+	preload("res://scripts/models/kael_oathfire_mark.gd").record_release(story_state,day_night)
 	_host.set_meta("last_oathfire_hit_count", hits.size())
 	_make_oathfire_beam(origin, endpoint, charge_ratio, not _performance_mode())
 	CombatFeedback.beam_endpoint(zone_root, endpoint, locked_direction, not _performance_mode())

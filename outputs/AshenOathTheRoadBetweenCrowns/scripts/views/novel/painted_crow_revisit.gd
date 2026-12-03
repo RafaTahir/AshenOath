@@ -37,7 +37,7 @@ func begin() -> void:
 
 
 func _forward_labels() -> Array:
-	return ["Next"]
+	return ["Next",Porch.TO_KNOT]
 
 
 func _set_card_actions(card: int) -> void:
