@@ -514,11 +514,11 @@
       "speaker": "",
       "context": "campaign_dialogue.captain_senn.variants.0"
     },
-    "campaign_dialogue.captain_senn.variants.0.lines.0": {
+    "campaign_dialogue.captain_senn.variants.0.lines.0.text": {
       "source": "Senn: I will speak. I am not asking the account to wipe the road clean.",
       "text": "Senn: I will speak. I am not asking the account to wipe the road clean.",
       "speaker": "",
-      "context": "campaign_dialogue.captain_senn.variants.0.lines"
+      "context": "campaign_dialogue.captain_senn.variants.0.lines.0"
     },
     "campaign_dialogue.captain_senn.variants.0.lines.1": {
       "source": "Kael: Your name is under your own words. The others can give me theirs themselves.",
@@ -4432,6 +4432,48 @@
       "speaker": "Rook",
       "context": "conversation_topics.topics.rook_road_questions.variants.public.lines.3"
     },
+    "conversation_topics.topics.senn_began_the_account.lines.0.text": {
+      "source": "When did you begin the account?",
+      "text": "When did you begin the account?",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.senn_began_the_account.lines.0"
+    },
+    "conversation_topics.topics.senn_began_the_account.lines.1.text": {
+      "source": "In the tent. I began it when the men left.",
+      "text": "In the tent. I began it when the men left.",
+      "speaker": "Senn",
+      "context": "conversation_topics.topics.senn_began_the_account.lines.1"
+    },
+    "conversation_topics.topics.senn_began_the_account.lines.2.text": {
+      "source": "An account of what?",
+      "text": "An account of what?",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.senn_began_the_account.lines.2"
+    },
+    "conversation_topics.topics.senn_began_the_account.lines.3.text": {
+      "source": "The gate. And what I did after.",
+      "text": "The gate. And what I did after.",
+      "speaker": "Senn",
+      "context": "conversation_topics.topics.senn_began_the_account.lines.3"
+    },
+    "conversation_topics.topics.senn_began_the_account.name": {
+      "source": "Senn",
+      "text": "Senn",
+      "speaker": "",
+      "context": "conversation_topics.topics.senn_began_the_account"
+    },
+    "conversation_topics.topics.senn_began_the_account.summary": {
+      "source": "Ask about the first words Senn put on the page.",
+      "text": "Ask about the first words Senn put on the page.",
+      "speaker": "",
+      "context": "conversation_topics.topics.senn_began_the_account"
+    },
+    "conversation_topics.topics.senn_began_the_account.title": {
+      "source": "When did you begin the account?",
+      "text": "When did you begin the account?",
+      "speaker": "",
+      "context": "conversation_topics.topics.senn_began_the_account"
+    },
     "conversation_topics.topics.senn_reading_refusal.name": {
       "source": "Senn",
       "text": "Senn",
@@ -4689,6 +4731,54 @@
       "text": "How I held the hammer",
       "speaker": "",
       "context": "conversation_topics.topics.tor_hammer_grip"
+    },
+    "conversation_topics.topics.tor_two_turns.lines.0.text": {
+      "source": "Rest your finger here. The little flat is where the tool went over it the first time.",
+      "text": "Rest your finger here. The little flat is where the tool went over it the first time.",
+      "speaker": "Tor",
+      "context": "conversation_topics.topics.tor_two_turns.lines.0"
+    },
+    "conversation_topics.topics.tor_two_turns.lines.1.text": {
+      "source": "I pull on this end and the other turn holds.",
+      "text": "I pull on this end and the other turn holds.",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.tor_two_turns.lines.1"
+    },
+    "conversation_topics.topics.tor_two_turns.lines.2.text": {
+      "source": "Now ease off. Feel it slip under my thumb? That’s the second pass.",
+      "text": "Now ease off. Feel it slip under my thumb? That’s the second pass.",
+      "speaker": "Tor",
+      "context": "conversation_topics.topics.tor_two_turns.lines.2"
+    },
+    "conversation_topics.topics.tor_two_turns.name": {
+      "source": "Tor",
+      "text": "Tor",
+      "speaker": "",
+      "context": "conversation_topics.topics.tor_two_turns"
+    },
+    "conversation_topics.topics.tor_two_turns.summary": {
+      "source": "Handle the fastening from Bram’s cart with Tor.",
+      "text": "Handle the fastening from Bram’s cart with Tor.",
+      "speaker": "",
+      "context": "conversation_topics.topics.tor_two_turns"
+    },
+    "conversation_topics.topics.tor_two_turns.title": {
+      "source": "Show me the two turns again",
+      "text": "Show me the two turns again",
+      "speaker": "",
+      "context": "conversation_topics.topics.tor_two_turns"
+    },
+    "conversation_topics.topics.tor_two_turns.variants.wrist.lines.0.text": {
+      "source": "You do it. This wrist has had enough for one day.",
+      "text": "You do it. This wrist has had enough for one day.",
+      "speaker": "Tor",
+      "context": "conversation_topics.topics.tor_two_turns.variants.wrist.lines.0"
+    },
+    "conversation_topics.topics.tor_two_turns.variants.wrist.lines.1.text": {
+      "source": "Find the first flat with your thumb. Follow it round. There’s the second pass, just where you felt it last time.",
+      "text": "Find the first flat with your thumb. Follow it round. There’s the second pass, just where you felt it last time.",
+      "speaker": "Tor",
+      "context": "conversation_topics.topics.tor_two_turns.variants.wrist.lines.1"
     },
     "decision_contexts.contexts.final_covenant.options.0.commitment": {
       "source": "Choose Witness: make the account public and accept the work of preserving it.",
