@@ -35,6 +35,7 @@ const NorthCupboard = preload("res://scripts/builders/novel/vargan_north_cupboar
 const NorthDrainClearance = preload("res://scripts/views/novel/north_drain_clearance.gd")
 const BramsPurse = preload("res://scripts/views/novel/brams_purse_work.gd")
 # These fittings all follow the station's original timer and release on cancel.
+const RookLoaf = preload("res://scripts/views/novel/rook_offers_the_loaf.gd")
 const BrackenParcel = preload("res://scripts/views/novel/bracken_brick_parcel.gd")
 const TIMED_STATIONS := {
 	BrackenParcel.STATION: BrackenParcel,
@@ -409,6 +410,8 @@ func invitations(area: Node3D, content: Dictionary) -> void:
 			fresh.append(invitation)
 	content.actions.append_array(resumed)
 	content.actions.append_array(fresh)
+	if actor == "rook" and RookLoaf.offered(game, area):
+		content.actions.append({"type":RookLoaf.ASK,"label":"Ask about the loaf for the north road","source":area.get_instance_id(),"record_in_history":false})
 	if actor=="mira" and PalmExamination.offered(game,area):
 		content.actions.append({"type":PalmExamination.ACTION,"label":PalmExamination.LABEL,"record_in_history":false,"source":area.get_instance_id()})
 	if actor == "blacksmith_tor" and PinDemonstration.offered(game, area):

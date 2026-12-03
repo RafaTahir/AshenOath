@@ -163,7 +163,7 @@ func _next_shot() -> void:
 	var caption := str(shot.get("caption", ""))
 	_controls.set_caption(caption)
 	if not caption.is_empty() and not _history_title.is_empty() and _game.hud.has_method("record_scene_caption"):
-		var source_id := "scene:%s:%d:%s:%d" % [scene_id, beat_index, phase, shot_index]
+		var source_id := "scene:%s:%d:%s:%d" % [scene_id, beat_index, phase, int(shot.get("history_index", shot_index))]
 		_game.hud.record_scene_caption(_history_title, caption, source_id)
 	var cue := str(shot.get("cue", ""))
 	if not cue.is_empty():

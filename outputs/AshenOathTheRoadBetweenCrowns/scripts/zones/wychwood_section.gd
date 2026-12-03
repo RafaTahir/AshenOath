@@ -519,7 +519,7 @@ func _build_encounter_wave(context: ZoneBuildContext, wave: int) -> void:
 				preload("res://scripts/views/ghoulkin_extra_knuckles.gd").install(enemy, context.settings)
 				preload("res://scripts/views/ghoulkin_ditch_stones.gd").install(enemy, context.settings)
 			elif wave == 2 and enemy.enemy_id == "wychwood_stalker":
-				preload("res://scripts/views/stalker_at_the_cart.gd").install(enemy, context.settings)
+				preload("res://scripts/views/stalker_at_the_cart.gd").install(enemy, context.settings, context.story_state)
 			elif wave == 3 and enemy.enemy_id == "wychwood_raider":
 				preload("res://scripts/views/raiders_freight_boards.gd").install(enemy)
 			# Every retained wave is constructed before readiness; only the earned

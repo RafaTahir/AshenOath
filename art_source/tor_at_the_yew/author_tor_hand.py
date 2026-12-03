@@ -265,6 +265,11 @@ class Body:
         self.orient("foot_"+side,align(Z,X,toe,lateral))
 
 
+def share_costume(resource):
+    subprocess.run(["godot", "--headless", "--audio-driver", "Dummy", "--path", str(GAME),
+                    "--script", str(HERE/"share_portrait_textures.gd"), "--", resource], check=True)
+
+
 def main():
     smith=Smith();grip=Grasp(smith)
     data={"poses":{},"marks":{}}
@@ -281,6 +286,7 @@ def main():
         path.write_text(json.dumps(data,separators=(",",":")))
         subprocess.run(["godot","--headless","--audio-driver","Dummy","--path",str(GAME),
                         "--script",str(HERE/"author_tor_cook.gd"),"--",str(path)],check=True)
+        share_costume("res://assets/narrative_props/greyfen/tor_at_the_yew.res")
 
 
 if __name__=="__main__":

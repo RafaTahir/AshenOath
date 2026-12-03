@@ -11,9 +11,10 @@ var rig: Skeleton3D
 var samples: Array[Dictionary] = []
 var marks: Array[Marker3D] = []
 
-static func install(enemy: CharacterBody3D, _settings: Node) -> void:
+static func install(enemy: CharacterBody3D, settings: Node, state: Node = null) -> void:
 	if not is_instance_valid(enemy) or enemy.get("enemy_id") != "wychwood_stalker" or enemy.get_meta("wychwood_wave", -1) != 2: return
 	var body := enemy.find_child("Body_lod0", true, false) as MeshInstance3D
+	preload("res://scripts/views/stalker_caught_midstep.gd").install(enemy,body,settings,state)
 	if body == null or body.mesh == null or body.skin == null or body.has_node(NodePath(PIECE)): return
 	var skeleton_node := body.get_node_or_null(body.skeleton) as Skeleton3D
 	if skeleton_node == null or not ResourceLoader.exists(ART, "ArrayMesh"): return

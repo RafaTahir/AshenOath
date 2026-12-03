@@ -5,6 +5,7 @@ extends RefCounted
 const Props = preload("res://scripts/builders/novel/cinematic_memory_props.gd")
 const Field = preload("res://scripts/views/novel/field_performances.gd")
 const BurialCoat = preload("res://scripts/builders/novel/oren_grave_coat.gd")
+const Graveside = preload("res://scripts/views/novel/mira_beside_the_graves.gd")
 const WILLOW_ART := "res://assets/narrative_props/field/willow.tscn"
 
 static func resolve(scene_id: String, beat_index: int, phase: String, state: Node) -> Dictionary:
@@ -44,7 +45,16 @@ static func resolve(scene_id: String, beat_index: int, phase: String, state: Nod
 							coat.caption = "Three crooked red stitches. Kael knows this cuff from Anwen’s bench."
 							coat.axis = Vector3(-0.17, 0, 0.53)
 							coat.distance = 0.54
-						shots = [_cut("ThreeGraves", "pair", 4.7, "Bram. Sella. Oren."), coat]
+						shots = [_cut("ThreeGraves", "pair", 4.7, "Bram. Sella. Oren.")]
+						if Graveside.available() and ResourceLoader.exists(WILLOW_ART, "PackedScene"):
+							var touch := _cut("MirasFingersAtTheGraves", "insert", 4.2, "Mira’s fingers brush Kael’s uninjured right hand. He lets his hand stay.")
+							touch.history_index = 2
+							touch.axis = Vector3(.18,0,1)
+							touch.distance = .82
+							touch.elevation_degrees = 12.0
+							shots.append(touch)
+						coat.history_index = 1
+						shots.append(coat)
 		"omitted_return":
 			match [beat_index, phase]:
 				[0, "after"]:
@@ -156,7 +166,7 @@ static func apply(layer: Node, scene_id: String, beat_index: int, phase: String,
 				root.add_child(props)
 				props.mill_action(subject, hand, cast)
 		"willow_frame":
-			_willow(root, field, stage, subject)
+			_willow(root, field, stage, subject, layer.game)
 		"omitted_return", "old_gate_memory":
 			var props := Props.new()
 			props.name = "MemoryProps"
@@ -167,6 +177,7 @@ static func apply(layer: Node, scene_id: String, beat_index: int, phase: String,
 static func set_progress(root: Node3D, progress: float) -> void:
 	var props := root.get_node_or_null("MemoryProps") as Props
 	if props != null: props.pose(clampf(progress, 0.0, 1.0))
+	Graveside.pose(root, progress)
 
 static func _mark(root: Node3D, label: String, reference: Node3D, at: Vector3) -> void:
 	var marker := Marker3D.new()
@@ -189,7 +200,7 @@ static func _mill(root: Node3D, stage: Node3D, subject: String) -> void:
 		"Square": _mark(root, subject, stage, Vector3(.29,.90,-1.06))
 		"ReceivingHands": _contact(root, stage, subject, "Actors/saga_nera/LeftHand", Vector3(-.40,.91,-1.08))
 
-static func _willow(root: Node3D, field: Field, stage: Node3D, subject: String) -> void:
+static func _willow(root: Node3D, field: Field, stage: Node3D, subject: String, game: Node) -> void:
 	match subject:
 		"Coil": _mark(root, subject, stage, Vector3(-.29,.04,.35))
 		"Knot": _mark(root, subject, stage, Vector3(-1.04,.34,1.79))
@@ -216,7 +227,7 @@ static func _willow(root: Node3D, field: Field, stage: Node3D, subject: String) 
 			props.name = "MemoryProps"
 			root.add_child(props)
 			props.shrine_door()
-		"ThreeGraves", "CoatButton", "RememberedCuff":
+		"ThreeGraves", "CoatButton", "RememberedCuff", "MirasFingersAtTheGraves":
 			# The source stage usually retires with the last receipt. Reuse the
 			# actual graves and coat mesh for this cut without replaying burial.
 			if stage == null and ResourceLoader.exists(WILLOW_ART):
@@ -226,7 +237,13 @@ static func _willow(root: Node3D, field: Field, stage: Node3D, subject: String) 
 				graves.set_beat(4)
 				stage = graves
 			var graves_mesh := stage.get_node_or_null("Graves") as MeshInstance3D if is_instance_valid(stage) else null
-			if subject == "ThreeGraves":
+			if subject == "MirasFingersAtTheGraves":
+				Graveside.place(root, graves_mesh, game)
+				_mark(root, "ThreeGraves", graves_mesh, Vector3(-.16,.23,-.70))
+				for label: String in ["RememberedCuff", "CoatButton"]:
+					var original := BurialCoat.feature(graves_mesh, label == "RememberedCuff")
+					if original != null: _mark(root, label, original, Vector3.ZERO)
+			elif subject == "ThreeGraves":
 				_mark(root, subject, graves_mesh if graves_mesh != null else stage, Vector3(-.16,.23,-.70))
 			else:
 				var detail := BurialCoat.feature(graves_mesh, subject == "RememberedCuff")

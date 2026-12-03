@@ -3,6 +3,10 @@ extends "res://scripts/systems/game_bindings.gd"
 signal dialogue_action_completed(action: Dictionary)
 
 func _handle_dialogue_action(action: Dictionary) -> void:
+	const RoadLoaf = preload("res://scripts/views/novel/rook_offers_the_loaf.gd")
+	if action.get("type", "") in [RoadLoaf.ASK, RoadLoaf.TAKE]:
+		RoadLoaf.choose(_host, action)
+		return
 	if action.get("type") == "mira_field_directions":
 		preload("res://scripts/models/field_herb_directions.gd").learn_at_counter(_host, str(action.get("item_id", "")))
 		return

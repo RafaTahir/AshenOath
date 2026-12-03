@@ -3,6 +3,7 @@ extends SkeletonModifier3D
 ## over the sword already in Kael's hand. Only the original P01 bones move.
 
 const IK = preload("res://scripts/views/character_arm_ik.gd")
+const BrowWipe = preload("res://scripts/views/kael_wipes_his_brow.gd")
 const LABEL := &"KaelAfterTheWychwoodBrute"
 const FOLLOW_THROUGH := 1.35
 const BREATH := 2.12
@@ -19,6 +20,7 @@ var body: MeshInstance3D
 var spine := PackedInt32Array()
 var sword_arm: Dictionary
 var held_sword := false
+var brow_wipe: BrowWipe
 var finishing_oathfire := false
 var lowering_bow := false
 var attack_id := 0
@@ -82,6 +84,8 @@ func _read_weapon() -> void:
 		sword_arm = IK.bind_gripping_hand(rig,"r",1.)
 		held_sword = not sword_arm.is_empty() and is_instance_valid(player.rig_sword_visual) and player.rig_sword_visual.is_visible_in_tree()
 
+	brow_wipe = BrowWipe.prepare(player,rig,body,held_sword)
+
 
 func _free_to_settle() -> bool:
 	if not is_instance_valid(game) or not is_instance_valid(zone) or game.zone_root != zone or game.player != player or game.zone_transition_pending: return false
@@ -129,7 +133,7 @@ func _process_modification_with_delta(delta: float) -> void:
 
 func _breathe() -> void:
 	# A short intake, a longer lowering of the chest, and the return to the
-	# ordinary guarded idle. Both boots, the hips and all fingers keep their pose.
+	# ordinary guarded idle. His hips and both boots keep their planted pose.
 	var lower := smoothstep(.20,.90,elapsed)*(1.-smoothstep(1.30,BREATH,elapsed))
 	var inhale := smoothstep(0.,.28,elapsed)*(1.-smoothstep(.28,.76,elapsed))
 	var front: Vector3 = driver.get_visible_forward().slide(Vector3.UP).normalized()
@@ -161,6 +165,8 @@ func _breathe() -> void:
 		if pole.length_squared() > .00001:
 			IK.solve(rig,sword_arm,wrist.origin,front.cross(Vector3.UP),wrist.basis.orthonormalized(),pole,1.)
 
+	if brow_wipe != null: brow_wipe.apply(elapsed)
+
 
 func _redrawing() -> bool:
 	return finishing_oathfire and elapsed < 0. and player.beam_cast_state == player.BEAM_STATE_REDRAWING
@@ -177,5 +183,10 @@ func _notification(what: int) -> void:
 func retire() -> void:
 	if ended: return
 	ended = true
+	if brow_wipe != null: brow_wipe.finish()
 	active = false
 	queue_free()
+
+
+func _exit_tree() -> void:
+	if brow_wipe != null: brow_wipe.finish()

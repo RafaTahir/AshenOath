@@ -106,6 +106,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     resources.setdefault("res://assets/characters/white_hart_rain.res", set()).add("actor_m08")
     resources.setdefault("res://assets/characters/wychwood_hunters/m02_healed_shin.res", set()).add("actor_m02")
     resources.setdefault("res://assets/characters/wychwood_hunters/m02_closed_eye.res", set()).add("actor_m02")
+    resources.setdefault("res://assets/characters/wychwood_hunters/m02_interrupted_step.res", set()).add("actor_m02")
     resources.setdefault("res://assets/characters/millback_wheel_wear.res", set()).add("actor_m10")
     for piece in ("wychwood_brute_root_body", "wychwood_brute_root_grip", "wychwood_broken_shaft"):
         resources.setdefault("res://assets/characters/" + piece + ".res", set()).add("actor_m20")
@@ -117,6 +118,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     resources.setdefault("res://assets/companions/brackens_spring_plates.res", set()).add("actor_m13")
     resources.setdefault("res://assets/characters/kael_field_quiver.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_hunter_hair.res", set()).add("actor_p01")
+    resources.setdefault("res://assets/characters/kaels_wychwood_sweat.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_travel_cloak.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_mira_dressing.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kaels_bakery_boot.res", set()).add("actor_p01")

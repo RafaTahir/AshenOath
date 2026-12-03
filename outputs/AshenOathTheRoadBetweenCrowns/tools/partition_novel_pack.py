@@ -35,7 +35,8 @@ FIELD_PACK_FILES = {
         "willow_surface.res", "willow_bank.res", "willow_loose.res",
         "willow_rigged.res", "willow_frame.res", "willow_oren.res",
         "willow_rest.res", "willow_porch.res", "willow_graves.res",
-        "willow_lift_cloth.res",
+        "willow_lift_cloth.res", "willow_hands.tscn",
+        "willow_kael_at_the_graves.res", "willow_mira_at_the_graves.res",
     },
     "novel_field_gallery": {"gallery.tscn", "gallery.gd", "gallery_art.scn"},
     "novel_field_culvert": {

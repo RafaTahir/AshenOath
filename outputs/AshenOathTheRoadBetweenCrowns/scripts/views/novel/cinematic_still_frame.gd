@@ -32,6 +32,11 @@ func _init(scene_id: String, beat: int, shots: Array) -> void:
 		_tableau(1, 0, 0.09, maxf(2.38, float(shots[1].get("distance", 2.38))))
 		return
 	match "%s/%d" % [scene_id, beat]:
+		"willow_frame/4":
+			if shots.size() == 3 and shots[1].get("subject") == "node:MirasFingersAtTheGraves":
+				# Hold their hands, the real folded coat and the graves in one view.
+				_tableau(1, 2, .26, 3.50)
+			else: _wide = true
 		"gate_hub/1":
 			# Keep the driver and the repaired rim together for both captions.
 			_tableau(0, 1, .48, 2.7)

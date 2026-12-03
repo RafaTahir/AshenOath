@@ -685,6 +685,7 @@ static func _preparation_entries(quests, state) -> Array[Dictionary]:
 	return entries
 
 static func _has_seen_cart_stalker(quests, state) -> bool:
+	if _flag_bool(state,"wychwood_stalker_held_step"): return true
 	return _flag_bool(state, "wychwood_cart_stalker_seen") or _flag_bool(state, "wychwood_pack_cleared") or _gate({"quest":"main_road_of_crows", "objective":"fight_ghoulkin", "include_saved_receipt":true}, quests, state)
 
 static func _known_creatures(quests, state) -> Dictionary:
@@ -756,6 +757,8 @@ static func creature_entries(campaign: Dictionary, quests, state) -> Array[Dicti
 		var body: String = "Observed: Kael has faced this creature." if observed else "Known from a recovered account or a recorded encounter outcome."
 		if cart_study:
 			body = "At Bram’s cart, a pale seam crossed the Stalker’s left socket. Its other eye sat deep under the brow."
+			if _flag_bool(state,"wychwood_stalker_held_step"):
+				body += " Its right shoulder sat high and the long wrist hung crooked. The foreleg held that shape while I watched."
 		elif field_plate == "ditch_hand":
 			body = "The first Ghoulkin at the ditch wore a rusted band on its right wrist. I counted five fingers. The forefinger and the middle finger each bent once more than mine."
 		elif field_plate == "fallen_fork":

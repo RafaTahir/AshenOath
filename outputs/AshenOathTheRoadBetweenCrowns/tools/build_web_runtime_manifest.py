@@ -64,9 +64,48 @@ def retained_gzip(decoded: bytes, relative: str) -> bytes | None:
     return best
 
 
+def try_libdeflate_gzip(payload: bytes, incumbent: bytes) -> bytes:
+    """Try Mint's optional gzip encoder with room only for a strictly smaller stream."""
+    if not sys.platform.startswith("linux"):
+        return incumbent
+    try:
+        import ctypes
+        lib = ctypes.CDLL("libdeflate.so.0")
+        allocate = lib.libdeflate_alloc_compressor
+        encode = lib.libdeflate_gzip_compress
+        release = lib.libdeflate_free_compressor
+    except (ImportError, OSError, AttributeError):
+        return incumbent
+    allocate.argtypes, allocate.restype = [ctypes.c_int], ctypes.c_void_p
+    encode.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t]
+    encode.restype = ctypes.c_size_t
+    release.argtypes, release.restype = [ctypes.c_void_p], None
+    compressor = allocate(12)
+    if not compressor:  # Includes older encoders that do not support this level.
+        return incumbent
+    try:
+        capacity = len(incumbent) - 1
+        buffer = ctypes.create_string_buffer(capacity)
+        written = encode(compressor, payload, len(payload), buffer, capacity)
+        if not 0 < written <= capacity:
+            return incumbent
+        candidate = ctypes.string_at(buffer, written)
+    except (MemoryError, OverflowError):
+        return incumbent
+    finally:
+        release(compressor)
+    try:
+        if candidate[4:8] == bytes(4) and gzip.decompress(candidate) == payload:
+            return candidate
+    except (OSError, EOFError, zlib.error):
+        pass
+    return incumbent
+
+
 def lossless_gzip(payload: bytes, optimize_large: bool = False) -> bytes:
-    """Spend packaging CPU, never image/audio quality, on compact code packs."""
+    """Select the shortest verified encoding of the original payload."""
     packed = gzip.compress(payload, compresslevel=9, mtime=0)
+    packed = try_libdeflate_gzip(payload, packed)
     # Optional build dependency; runtime clients still receive standard gzip.
     # Large already-compressed art packs do not benefit from this slow pass.
     if optimize_large or len(payload) <= 8 * 1024 * 1024:
@@ -301,7 +340,7 @@ def retain_pck_gzip(decoded: bytes, packed: bytes) -> bytes:
     return packed
 
 
-def compress_pck_transport(export_dir: Path) -> None:
+def compress_pck_transport(export_dir: Path, *, fresh_pack_inputs: bool = False) -> None:
     pck_files = [export_dir / "index.pck"]
     packs_dir = export_dir / "packs"
     if packs_dir.is_dir():
@@ -318,6 +357,10 @@ def compress_pck_transport(export_dir: Path) -> None:
             raise ValueError(f"{path.name} is not a valid Godot PCK payload")
         retained = retained_gzip(decoded, path.relative_to(export_dir).as_posix())
         if payload.startswith(b"\x1f\x8b"):
+            # --pack-dir also accepts precompressed candidate artifacts. An
+            # uncached external pack gets the same comparison as a raw export.
+            if retained is None and fresh_pack_inputs and path.parent == packs_dir:
+                retained = lossless_gzip(decoded)
             packed = min((item for item in (payload, retained) if item is not None), key=len)
         else:
             packed = retained or lossless_gzip(decoded)
@@ -602,7 +645,7 @@ def main() -> int:
         if args.compress_wasm:
             compress_wasm(export_dir / "index.wasm")
         compress_engine_script(export_dir / "index.js")
-        compress_pck_transport(export_dir)
+        compress_pck_transport(export_dir, fresh_pack_inputs=args.pack_dir is not None)
         engine = prepare_engine_transport(export_dir)
         manifest = build_manifest(export_dir, runtime_manifest, source_commit, engine)
     except (OSError, ValueError, TypeError, json.JSONDecodeError) as error:

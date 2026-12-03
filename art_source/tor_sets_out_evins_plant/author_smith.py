@@ -10,7 +10,7 @@ import numpy as np
 
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/"tor_at_the_yew"))
-from author_tor_hand import Body, Smith, align, gl, turn, unit, X, Y, Z
+from author_tor_hand import Body, Smith, align, gl, share_costume, turn, unit, X, Y, Z
 from author_plant import GAME, PROFILE, HELD, SET, pot_point
 
 V=np.asarray
@@ -191,6 +191,7 @@ def main():
         path=Path(tmp)/"poses.json";path.write_text(json.dumps(data,separators=(",",":")))
         subprocess.run(["godot","--headless","--audio-driver","Dummy","--path",str(GAME),
                         "--script",str(HERE/"bake_smith.gd"),"--",str(path)],check=True)
+        share_costume("res://assets/narrative_props/greyfen/tor_sets_out_evins_plant.res")
 
 
 if __name__=="__main__":main()
