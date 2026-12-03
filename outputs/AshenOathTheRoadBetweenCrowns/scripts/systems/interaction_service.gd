@@ -2,13 +2,15 @@ extends "res://scripts/systems/game_bindings.gd"
 ## Owns interaction operations; configure() injects dependencies.
 const SellaInTheBracken = preload("res://scripts/views/novel/sella_in_the_bracken.gd")
 const PellWindow = preload("res://scripts/views/novel/pell_at_the_fold_window.gd")
+const BramsReturnedPurse = preload("res://scripts/views/novel/brams_purse_at_the_shrine.gd")
+const HenAndChildren = preload("res://scripts/views/novel/greyfen_bench_hen.gd")
 const Greyfen = preload("res://scripts/views/novel/greyfen_interactions.gd")
 signal interaction_focus_updated(target: Node)
 
 func _handle_interaction(area) -> void:
 	if is_instance_valid(area) and area.interaction_id=="sister_anwen":
 		if preload("res://scripts/views/novel/anwens_first_patient.gd").before_greeting(_host,area): return
-	if area is SellaInTheBracken or area is PellWindow:
+	if area is SellaInTheBracken or area is PellWindow or area is HenAndChildren or area is BramsReturnedPurse:
 		area.look(_host)
 		return
 	if area != null and area.interaction_type == "road_status":

@@ -47,6 +47,8 @@ static func _shot(subject: String, framing: String, seconds: float, caption: Str
 
 static func resolve(scene_id: String, beat_index: int, phase: String, state: Node) -> Dictionary:
 	if state == null or state.get_flag("novel_edition", 0) != 1: return {}
+	if scene_id == "vale_splinter" and beat_index == 0:
+		return preload("res://scripts/views/novel/vale_shows_her_cuff.gd").passage(state, phase)
 	if scene_id == "open_road_ferry":
 		return _ferry(beat_index, phase, state)
 	var step: int = int(state.get_flag("novel_step_" + scene_id, 0))
@@ -69,6 +71,8 @@ static func resolve(scene_id: String, beat_index: int, phase: String, state: Nod
 		return preload("res://scripts/views/novel/bracken_at_the_fork.gd").passage()
 	if scene_id == "pell_drawing" and beat_index == 0:
 		return preload("res://scripts/views/novel/pell_drinks_half.gd").after_drawing(state)
+	if scene_id == "brush_and_button" and beat_index == 0:
+		return preload("res://scripts/views/novel/brams_purse_work.gd").passage(state)
 	if scene_id == "coast_money" and beat_index == 0:
 		return preload("res://scripts/builders/novel/mira_locum_roster.gd").passage()
 	if scene_id == "wooden_spoon" and beat_index == 0:
@@ -178,14 +182,6 @@ static func resolve(scene_id: String, beat_index: int, phase: String, state: Nod
 		"culvert/1":
 			if state.get_flag("novel_rook_ribs", false) != true: return {}
 			return {"shots":[_shot("node:LineGrip", "insert", 2.6, "The hauling line runs through one grip and catches in the next."), _shot("actor:rook", "reaction", 3.4, "Rook holds his ribs. The patrolman is clear.")]}
-		"vale_splinter/0":
-			if state.get_flag("novel_done_vale_splinter", false) != true or state.get_flag("novel_vale_splinter", "") != "asked": return {}
-			var answer := _shot("actor:vargan_record_keeper", "reaction", 2.65, "“Now,” Vale says.")
-			# The head modifier gives a small nod while the eyes attend to Kael.
-			# The full-body speaking clip stays out of this quiet signal.
-			answer.gesture = "nod"
-			answer.distance = 1.46
-			return {"speaker_reaction":true, "shots":[answer]}
 		"seals/0":
 			return {"shots":[_shot("node:ClosureSeal", "insert", 3.0, "Thirty-two years ago."), _shot("node:ClosureDate", "insert", 3.3, "The office seal is on the old closure order. Edric was a child.")]}
 		"seals/2":

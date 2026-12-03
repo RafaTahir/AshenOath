@@ -168,6 +168,7 @@ func _bake_body() -> ArrayMesh:
 		result.surface_set_material(index, sources[index].material)
 		result.surface_set_name(index, "BramCompleteBody_%d" % index)
 	BramBeard.bake_into(result, sources[0].arrays, vertices[0])
+	preload("res://tools/author_bram_shirt_opening.gd").bake_into(result, sources[0].arrays, vertices[0], normal_sets[0], true)
 	grip.bake_into(result, shift)
 	actor.free()
 	await process_frame

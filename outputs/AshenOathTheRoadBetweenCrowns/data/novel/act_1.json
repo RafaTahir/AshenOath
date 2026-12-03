@@ -92,11 +92,11 @@
         {
           "zone": "wychwood",
           "at": [
-            -4.2,
-            6.4
+            -0.2,
+            8.7
           ],
           "object": "linen",
-          "prompt": "Ease the purse from beneath the cart board",
+          "prompt": "Ease the purse from Bram’s shirt",
           "seconds": 1.8,
           "result": "Three coins and a button, together as if they were worth the same."
         },

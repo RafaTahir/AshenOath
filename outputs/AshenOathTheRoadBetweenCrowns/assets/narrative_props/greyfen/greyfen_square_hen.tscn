@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/greyfen_square_hen.res" id="1"]
+[ext_resource type="Script" path="res://scripts/views/novel/greyfen_square_hen.gd" id="2"]
+
+[node name="GreyfenSquareHen" type="MeshInstance3D"]
+mesh = ExtResource("1")
+script = ExtResource("2")
+custom_aabb = AABB(-0.130, -0.005, -0.260, 0.300, 0.395, 0.575)
+
+[node name="HenEye" type="Marker3D" parent="."]
+
+[node name="Beak" type="Marker3D" parent="."]
+
+[node name="Ground" type="Marker3D" parent="."]

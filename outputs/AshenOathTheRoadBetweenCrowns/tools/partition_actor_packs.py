@@ -144,6 +144,8 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_m01", "res://assets/characters/wychwood_hunters/m01_wrist_iron.res"),
         ("actor_c08", "res://assets/characters/edric_court_coat.res"),
         ("actor_c09", "res://assets/characters/vale_silver_coils.res"),
+        ("actor_c09", "res://assets/characters/vale_archive_ink.res"),
+        ("actor_c09", "res://assets/characters/vale_torn_cuff.res"),
         ("actor_c10", "res://assets/characters/merrow_counting_cuffs.res"),
         ("actor_c10", "res://assets/characters/merrow_flour_boots.res"),
         ("actor_c11", "res://assets/characters/nessa_flour_canvas.res"),

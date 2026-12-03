@@ -1,0 +1,29 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/wychwood/brams_little_purse.res" id="1"]
+[ext_resource type="Script" path="res://scripts/views/novel/brams_little_purse.gd" id="2"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/wychwood/brams_little_purse_broad_coin.res" id="3"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/wychwood/brams_little_purse_clipped_coin.res" id="4"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/wychwood/brams_little_purse_little_coin.res" id="5"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/wychwood/brams_little_purse_horn_button.res" id="6"]
+
+[node name="BramsLittlePurse" type="MeshInstance3D"]
+mesh = ExtResource("1")
+script = ExtResource("2")
+custom_aabb = AABB(-0.102, -0.003, -0.068, 0.186, 0.081, 0.144)
+
+[node name="BroadCoin" type="MeshInstance3D" parent="."]
+mesh = ExtResource("3")
+
+[node name="ClippedCoin" type="MeshInstance3D" parent="."]
+mesh = ExtResource("4")
+
+[node name="LittleCoin" type="MeshInstance3D" parent="."]
+mesh = ExtResource("5")
+
+[node name="HornButton" type="MeshInstance3D" parent="."]
+mesh = ExtResource("6")
+
+[node name="Mouth" type="Marker3D" parent="."]
+
+[node name="ThreeCoinsAndButton" type="Marker3D" parent="."]

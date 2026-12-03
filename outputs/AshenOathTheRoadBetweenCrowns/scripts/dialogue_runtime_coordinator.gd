@@ -6,6 +6,7 @@ const DialoguePage = preload("res://scripts/views/dialogue_page_performance.gd")
 const MiraHands = preload("res://scripts/views/mira_salve_hands.gd")
 const NessaHands = preload("res://scripts/views/nessa_short_measure.gd")
 const RookSign = preload("res://scripts/views/novel/rook_carters_sign.gd")
+const RookLedger = preload("res://scripts/views/novel/rook_reaches_for_brams_ledger.gd")
 const TomaLatch = preload("res://scripts/views/novel/toma_at_the_latch.gd")
 const AnwenThread = preload("res://scripts/views/novel/anwen_caught_thread.gd")
 const PLAYER_SPEAKERS = DialoguePage.PLAYER_SPEAKERS
@@ -21,6 +22,7 @@ var _supporting_actors: Array[WeakRef] = []
 var _salve: MiraHands
 var _shortfall: NessaHands
 var _carters_sign: RookSign
+var _ledger_reaction: RookLedger
 var _fold_gesture: TomaLatch
 var _keeper_hand: AnwenThread
 
@@ -95,6 +97,7 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 	_page_actor = weakref(actor) if is_instance_valid(actor) else null
 	if not is_instance_valid(player) or not is_instance_valid(actor):
 		_release_carters_sign()
+		_release_ledger_reaction()
 		_release_fold_gesture()
 		_release_keeper_hand()
 		return
@@ -107,6 +110,10 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		_carters_sign = RookSign.apply_page(actor, settings, page, _carters_sign)
 	else:
 		_release_carters_sign()
+	if page.get("topic_id") == RookLedger.TOPIC and actor == get_focus_actor() and _topic_context.get("zone_id") == "greyfen" and _topic_context.get("actor_id") == "rook":
+		_ledger_reaction = RookLedger.apply_page(actor, settings, page, _ledger_reaction)
+	else:
+		_release_ledger_reaction()
 	if page.get("topic_id") == TomaLatch.TOPIC and actor == get_focus_actor() and _topic_context.get("zone_id") == "greyfen" and _topic_context.get("actor_id") == "farmer_toma":
 		_fold_gesture = TomaLatch.apply_page(actor, settings, page, _fold_gesture)
 	else:
@@ -143,7 +150,11 @@ func present_page(player: Node3D, page: Dictionary, audio: Node) -> void:
 	DialoguePage.present(player, get_focus_actor(), get_page_actor(), _supporting_actors, page, audio)
 
 func _has_hand_performance() -> bool:
-	return is_instance_valid(_salve) or is_instance_valid(_shortfall) or is_instance_valid(_carters_sign) or is_instance_valid(_fold_gesture) or is_instance_valid(_keeper_hand)
+	return is_instance_valid(_salve) or is_instance_valid(_shortfall) or is_instance_valid(_carters_sign) or is_instance_valid(_fold_gesture) or is_instance_valid(_keeper_hand) or is_instance_valid(_ledger_reaction)
+
+func _release_ledger_reaction() -> void:
+	if is_instance_valid(_ledger_reaction): _ledger_reaction.retire()
+	_ledger_reaction = null
 
 func _release_keeper_hand() -> void:
 	if is_instance_valid(_keeper_hand): _keeper_hand.retire()
@@ -174,6 +185,7 @@ func face_actor(actor: Node3D, player: Node3D) -> void:
 func release(player: Node3D) -> void:
 	_release_hands()
 	_release_carters_sign()
+	_release_ledger_reaction()
 	_release_fold_gesture()
 	_release_keeper_hand()
 	for ref: WeakRef in _supporting_actors:

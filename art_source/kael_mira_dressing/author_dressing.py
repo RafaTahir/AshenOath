@@ -30,10 +30,11 @@ def unit(vector):
 
 
 class Sleeve:
-    def __init__(self):
-        path = GAME / "assets_external/design_pack_v1/humans/P01_Kael.glb"
+    def __init__(self, actor_file="P01_Kael.glb", body_name="P01_MotionFittedAssembly",
+                 fabric_name="Kael_MI_Ranger", forearm_range=(0., .115)):
+        path = GAME / "assets_external/design_pack_v1/humans" / actor_file
         _, doc, data = gltf._read(path)
-        body = next(node for node in doc["nodes"] if node.get("name") == "P01_MotionFittedAssembly")
+        body = next(node for node in doc["nodes"] if node.get("name") == body_name)
         skin = doc["skins"][body["skin"]]
         self.names = [doc["nodes"][i]["name"] for i in skin["joints"]]
         matrices = doc["accessors"][skin["inverseBindMatrices"]]
@@ -43,7 +44,7 @@ class Sleeve:
                              (view.get("byteStride",64),16,4)).transpose(0,2,1)
         self.elbow, self.wrist = [np.linalg.inv(inverse[self.names.index(j)])[:3,3]
                                   for j in ("lowerarm_l","hand_l")]
-        material = next(m for m in doc["materials"] if m["name"] == "Kael_MI_Ranger")
+        material = next(m for m in doc["materials"] if m["name"] == fabric_name)
         src = next(p for p in doc["meshes"][body["mesh"]]["primitives"]
                    if doc["materials"][p["material"]] is material)
         def attr(key):
@@ -51,8 +52,8 @@ class Sleeve:
         p = attr("POSITION")
         tri = np.asarray(gltf._accessor(doc,data,src["indices"])).reshape(-1,3)
         bounds = p[tri]
-        tri = tri[(bounds[:,:,0].max(1)>self.elbow[0]) &
-                  (bounds[:,:,0].min(1)<self.elbow[0]+.115) &
+        tri = tri[(bounds[:,:,0].max(1)>self.elbow[0]+forearm_range[0]) &
+                  (bounds[:,:,0].min(1)<self.elbow[0]+forearm_range[1]) &
                   (bounds[:,:,1].min(1)<self.elbow[1]+.1) &
                   (bounds[:,:,1].max(1)>self.elbow[1]-.1)]
         self.p, self.n, self.uv = p[tri], attr("NORMAL")[tri], attr("TEXCOORD_0")[tri]
@@ -76,7 +77,7 @@ class Sleeve:
         along = np.einsum("ij,ij->i",self.ac,q)*inv
         good = (abs(det)>1e-11)&(u>=-2e-6)&(v>=-2e-6)&(u+v<=1.000002)&(along>0.)&(along<.15)
         if not good.any():
-            raise ValueError(f"No original P01 left sleeve at {t}, {a}")
+            raise ValueError(f"No left sleeve surface at {t}, {a}")
         i = np.argmax(np.where(good,along,-1.))
         bary = np.array([1-u[i]-v[i],u[i],v[i]])
         weights = np.bincount(self.j[i].ravel(),(self.w[i]*bary[:,None]).ravel(),

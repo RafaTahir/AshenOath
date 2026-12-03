@@ -622,7 +622,8 @@ func _build_gameplay_place(context: ZoneBuildContext, place_index: int) -> void:
 			var apothecary := context.make_village_place("mira_apothecary", "vendor", "Buy remedies from Mira", Vector3(-5.4,0,-1.2), Vector3(1.75,0.78,1.25), Color(0.20,0.34,0.24)) as Area3D
 			preload("res://scripts/views/mira_preserved_fragment.gd").install(apothecary, context.story_state)
 		4:
-			context.make_village_place("shrine_prayer", "village_place", "Sit at the shrine bench", Vector3(8.0,0,-6.2), Vector3(2.4,0.55,0.7), Color(0.22,0.15,0.09))
+			var bench := context.make_village_place("shrine_prayer", "village_place", "Sit at the shrine bench", Vector3(8.0,0,-6.2), Vector3(2.4,0.55,0.7), Color(0.22,0.15,0.09)) as Node3D
+			preload("res://scripts/views/novel/greyfen_bench_hen.gd").install(context.construction_host().coordinator, bench)
 
 func _build_gameplay_side_clues(context: ZoneBuildContext) -> void:
 	if context.is_quest_active("side_widows_bell") and not context.is_objective_done("side_widows_bell", "find_bell"):

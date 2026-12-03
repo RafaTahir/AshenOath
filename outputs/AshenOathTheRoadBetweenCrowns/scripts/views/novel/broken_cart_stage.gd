@@ -169,22 +169,7 @@ func _cut_thorn() -> void:
 
 
 func _lay_ledger() -> void:
-	_box(_subject, Vector3(0.68, 0.045, 0.57), Vector3(0, 0.022, 0), WOOD.lightened(0.11))
-	for layer_index in 5:
-		_box(_subject, Vector3(0.65, 0.004, 0.54), Vector3(0, 0.047 + layer_index * 0.005, 0), PAPER.darkened(layer_index * 0.025))
-	_box(_subject, Vector3(0.018, 0.012, 0.53), Vector3(0, 0.072, 0), PAPER.darkened(0.4))
-	_box(_gesture, Vector3(0.30, 0.006, 0.52), Vector3(0.158, 0.087, 0), PAPER.darkened(0.22))
-	var ink := Label3D.new()
-	ink.text = "Lamp oil   2\nBarley   4\nMallet returned"
-	ink.font_size = 36
-	ink.pixel_size = 0.00101
-	ink.modulate = Color("#392b20")
-	ink.outline_size = 0
-	ink.position = Vector3(0.172, 0.075, 0)
-	ink.rotation_degrees.x = -90
-	_subject.add_child(ink)
-	for line in 5:
-		_box(_subject, Vector3(0.22 - line * 0.019, 0.001, 0.004), Vector3(-0.15, 0.072, -0.17 + line * 0.075), WOOD.lightened(0.1))
+	preload("res://scripts/views/novel/brams_freight_book.gd").lay(_subject, _gesture)
 
 
 func _lay_feathers() -> void:

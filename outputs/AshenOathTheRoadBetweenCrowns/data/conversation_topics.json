@@ -256,7 +256,7 @@
       "name": "Rook",
       "title": "Who mended your boots?",
       "summary": "Look at the two repairs on Rook’s travelling boots.",
-      "conditions": {"novel_edition": 1},
+      "conditions": {},
       "known_evidence": [],
       "require_variant": false,
       "lines": [
@@ -288,6 +288,29 @@
         {"speaker":"Rook","speaker_id":"rook","text":"Once. Tor thought it was deciding which part of me to eat. I didn’t stay to ask."}
       ],
       "variants": []
+    },
+    {
+      "id": "rook_brams_ledger",
+      "revision": "1",
+      "actor_ids": ["rook"],
+      "zones": ["greyfen"],
+      "speaker_id": "rook",
+      "name": "Rook",
+      "title": "Bram’s last freight book",
+      "summary": "Tell Rook where you found the things on the shrine table.",
+      "conditions": {"novel_edition": 1, "quest_completed": "main_road_of_crows", "final_choice_completed": false},
+      "known_evidence": [],
+      "require_variant": true,
+      "lines": [
+        {"speaker":"Kael","speaker_id":"player","text":"I brought his freight book back. His little purse is beside it."},
+        {"speaker":"Rook","speaker_id":"rook","beat":"reach","text":"Bram?"},
+        {"speaker":"Kael","speaker_id":"player","beat":"under_cart","text":"Under the cart."},
+        {"speaker":"Rook","speaker_id":"rook","beat":"nod","text":"He fixed my axle twice. Charged me once."}
+      ],
+      "variants": [
+        {"id":"found","priority":1,"conditions":{"novel_step_brush_and_button":1}},
+        {"id":"recorded","priority":2,"known_evidence":["novel:cart_purse"]}
+      ]
     },
     {
       "id": "rook_bram_axle",
@@ -2124,7 +2147,7 @@
       "name": "Nessa",
       "title": "The singe on your sleeve",
       "summary": "Ask Nessa about the scorched linen at her wrist.",
-      "conditions": {"novel_edition": 1},
+      "conditions": {},
       "known_evidence": [],
       "require_variant": false,
       "lines": [

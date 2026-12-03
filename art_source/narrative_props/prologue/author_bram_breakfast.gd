@@ -63,10 +63,13 @@ func _bake() -> void:
 	mat.albedo_texture = tex
 	figure.surface_set_material(0, mat)
 	Beard.bake_into(figure, original, vertices, true)
+	preload("res://tools/author_bram_shirt_opening.gd").bake_into(figure, original, vertices, posed[Mesh.ARRAY_NORMAL])
+	var purse_seat: Transform3D = figure.get_meta("purse_opening")
 	loaf -= shift
 	var first_bread := figure.get_surface_count()
 	_bread(figure)
 	figure = _lowered_arm(figure,body.skin,original,rig,shift,first_bread)
+	figure.set_meta("purse_opening",purse_seat)
 	var head_delta := rig.global_transform * rig.get_bone_global_pose(head_id) * rig.get_bone_global_rest(head_id).affine_inverse()
 	var forward := (head_delta.basis * Vector3.BACK).normalized()
 	var eyes := (Arm.world(rig, rig.find_bone("Face_Eye_L")) + Arm.world(rig, rig.find_bone("Face_Eye_R"))) * 0.5

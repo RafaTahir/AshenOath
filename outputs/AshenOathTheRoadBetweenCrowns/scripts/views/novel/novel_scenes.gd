@@ -32,8 +32,10 @@ const KitchenWater = preload("res://scripts/builders/novel/kitchen_water_stand.g
 const KitchenChest = preload("res://scripts/builders/novel/vargan_kitchen_lock.gd")
 const NorthCupboard = preload("res://scripts/builders/novel/vargan_north_cupboard.gd")
 const NorthDrainClearance = preload("res://scripts/views/novel/north_drain_clearance.gd")
+const BramsPurse = preload("res://scripts/views/novel/brams_purse_work.gd")
 # These fittings all follow the station's original timer and release on cancel.
 const TIMED_STATIONS := {
+	BramsPurse.STATION: BramsPurse,
 	"novel_boots_and_supper_1": preload("res://scripts/views/novel/bera_at_nessas.gd"),
 	KitchenWater.WATER: KitchenWater, KitchenWater.HOURS: KitchenWater,
 	SpoonCarving.STATION: SpoonCarving,
@@ -53,6 +55,7 @@ const PinDemonstration = preload("res://scripts/views/tor_reads_the_bent_pin.gd"
 const BerasGame = preload("res://scripts/views/novel/bera_takes_the_beans.gd")
 const PellsCup = preload("res://scripts/views/novel/pell_drinks_half.gd")
 const ShrinePatient = preload("res://scripts/views/novel/anwens_first_patient.gd")
+const ValeCuff = preload("res://scripts/views/novel/vale_shows_her_cuff.gd")
 const Dressing = preload("res://scripts/views/kael_mira_dressing.gd")
 var dressed_player: WeakRef
 var dressing_stage := -1
@@ -210,9 +213,11 @@ func refresh() -> void:
 	var active: Dictionary = {}
 	_refresh_burden()
 	_refresh_dressing()
+	if zone == "wychwood": BramsPurse.dress_body(BramsPurse.roadside(game.zone_root), game.story_state)
 	if zone == "lantern_reach": BerasGame.leave_plank(game)
 	if zone == "greyfen":
 		preload("res://scripts/views/anwen_working_hands.gd").project(game)
+		BramsPurse.shrine_table(game)
 		preload("res://scripts/views/novel/toma_at_the_latch.gd").project(game)
 		preload("res://scripts/views/novel/pell_at_the_fold_window.gd").project(game)
 	for act in range(1, 5):
@@ -282,6 +287,9 @@ func refresh() -> void:
 	if zone == "bandit_road": preload("res://scripts/builders/novel/levy_outward_cart.gd").project(self)
 
 static func resolve_beat(base: Dictionary, state: Node, quests: Node, scene_id: String = "", sector: String = "", source_zone: Node3D = null) -> Dictionary:
+	if scene_id == "brush_and_button" and base.get("object") == "linen" and sector == "wychwood" and source_zone != null:
+		var pocket := BramsPurse.near_bram(source_zone)
+		return base.merged({"at":[pocket.x,pocket.y]}, true)
 	if scene_id in StewardVisit.VISITS and base.get("zone") == StewardVisit.APPROACH and base.get("actor") == StewardVisit.STEWARD:
 		return StewardVisit.resolve(base, state, sector, source_zone)
 	# Fresh journeys walk to Greyfen’s cemetery court. A save in the former
@@ -346,6 +354,8 @@ func _station(key: String, index: int, beat: Dictionary, scene_title: String = "
 	var prop: Node3D
 	if id == CabbageUnload.STATION:
 		prop = CabbageUnload.dress(self, area)
+	elif id == BramsPurse.STATION:
+		BramsPurse.dress_body(BramsPurse.roadside(game.zone_root), game.story_state)
 	elif key == "under_the_bracket" and index == 0:
 		prop = Node3D.new()
 		prop.name = "Workpiece"
@@ -397,6 +407,8 @@ func invitations(area: Node3D, content: Dictionary) -> void:
 		content.actions.append({"type":PellsCup.ACTION,"label":"Remember how Pell took her medicine","record_in_history":false,"source":area.get_instance_id()})
 	if actor == "sister_anwen" and zone == "greyfen" and ShrinePatient.can_remember(game, area):
 		content.actions.append({"type":ShrinePatient.ACTION, "label":ShrinePatient.LABEL, "record_in_history":false, "source":area.get_instance_id()})
+	if actor == "vargan_record_keeper" and zone == "record_hall" and ValeCuff.can_revisit(game, area):
+		content.actions.append({"type":ValeCuff.ACTION, "label":ValeCuff.LABEL, "record_in_history":false, "source":area.get_instance_id()})
 
 func _valid(key: String, index: int, area: Node3D) -> bool:
 	if not is_instance_valid(area) or area.is_queued_for_deletion() or not is_instance_valid(game.player) or not turns.has(key): return false
@@ -456,6 +468,10 @@ static func choose(host: Node, action: Dictionary) -> void:
 		var source := instance_from_id(int(action.get("source", 0))) as Node3D
 		host._resume_game()
 		ShrinePatient.remember.call_deferred(layer, host, source)
+	elif str(action.type) == ValeCuff.ACTION:
+		var source := instance_from_id(int(action.get("source", 0))) as Node3D
+		host._resume_game()
+		ValeCuff.revisit.call_deferred(layer, host, source)
 	elif str(action.type)=="novel_visit":
 		host._resume_game()
 		if layer != null: layer.activate(str(action.id),int(action.index),instance_from_id(int(action.source)) as Node3D)

@@ -8,21 +8,22 @@ func _initialize() -> void:
 	var folder := OS.get_cmdline_user_args()[0]
 	var pattern: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("pattern.json")))
 	var actors: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/prepared_actors.json"))
-	var actor: Node = load(str(actors[KAEL].path)).instantiate()
-	var body := actor.find_child("P01_MotionFittedAssembly", true, false) as MeshInstance3D
+	var actor: Node = load(str(actors[pattern.get("actor", KAEL)].path)).instantiate()
+	var body := actor.find_child(str(pattern.get("body", "P01_MotionFittedAssembly")), true, false) as MeshInstance3D
 	var slots := {}
 	for i in body.skin.get_bind_count():
 		slots[str(body.skin.get_bind_name(i))] = i
 	actor.free()
 
 	var mesh := ArrayMesh.new()
-	mesh.resource_name = "Kael's cut ranger sleeve and Mira's linen"
+	mesh.resource_name = str(pattern.get("title", "Kael's cut ranger sleeve and Mira's linen"))
 	var cloth := _texture(folder.path_join("weave.png"), false)
 	var nap := _texture(folder.path_join("weave_normal.png"), true)
-	for title: String in ["MiraDressing", "CleanStrip"]:
+	var labels: Dictionary = pattern.get("materials", {"MiraDressing":"P01 cut sleeve and folded dressing", "CleanStrip":"P01 fresh narrow linen"})
+	for title: String in labels:
 		var part: Dictionary = pattern.surfaces[title]
 		var material := StandardMaterial3D.new()
-		material.resource_name = "P01 cut sleeve and folded dressing" if title == "MiraDressing" else "P01 fresh narrow linen"
+		material.resource_name = str(labels[title])
 		material.vertex_color_use_as_albedo = true
 		material.vertex_color_is_srgb = true
 		material.albedo_texture = cloth
@@ -43,7 +44,7 @@ func _initialize() -> void:
 				if amount <= .000001: continue
 				var joint: String = pattern.joints[int(part.j[index])]
 				if not slots.has(joint):
-					push_error("Missing P01 left sleeve binding " + joint)
+					push_error("Missing left sleeve binding " + joint)
 					quit(1)
 					return
 				bones[k] = slots[joint]
@@ -70,9 +71,10 @@ func _initialize() -> void:
 		mesh.set_meta(key, {"point": point, "normal": normal, "binds": binds, "weights": weights})
 		print(key, " ", point, " ", normal, " ", target.binds)
 	mesh.set_meta("fitted_size",Vector3(pattern.size[0],pattern.size[1],pattern.size[2]))
-	var result := ResourceSaver.save(mesh, OUTPUT, ResourceSaver.FLAG_COMPRESS | ResourceSaver.FLAG_BUNDLE_RESOURCES)
+	var output := str(pattern.get("output", OUTPUT))
+	var result := ResourceSaver.save(mesh, output, ResourceSaver.FLAG_COMPRESS | ResourceSaver.FLAG_BUNDLE_RESOURCES)
 	if result != OK: push_error(error_string(result))
-	else: print("Baked ", OUTPUT)
+	else: print("Baked ", output)
 	quit(result)
 
 
