@@ -4150,6 +4150,102 @@
       "speaker": "",
       "context": "conversation_topics.topics.rook_brams_mare"
     },
+    "conversation_topics.topics.rook_carters_sign.lines.0.text": {
+      "source": "What was that sign you made on the road?",
+      "text": "What was that sign you made on the road?",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.rook_carters_sign.lines.0"
+    },
+    "conversation_topics.topics.rook_carters_sign.lines.1.text": {
+      "source": "Here. Both hands where the other fellow can see them.",
+      "text": "Here. Both hands where the other fellow can see them.",
+      "speaker": "Rook",
+      "context": "conversation_topics.topics.rook_carters_sign.lines.1"
+    },
+    "conversation_topics.topics.rook_carters_sign.lines.2.text": {
+      "source": "Cross them at the wrists.",
+      "text": "Cross them at the wrists.",
+      "speaker": "Rook",
+      "context": "conversation_topics.topics.rook_carters_sign.lines.2"
+    },
+    "conversation_topics.topics.rook_carters_sign.lines.3.text": {
+      "source": "Then open them. Slowly.",
+      "text": "Then open them. Slowly.",
+      "speaker": "Rook",
+      "context": "conversation_topics.topics.rook_carters_sign.lines.3"
+    },
+    "conversation_topics.topics.rook_carters_sign.lines.4.text": {
+      "source": "And it stopped?",
+      "text": "And it stopped?",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.rook_carters_sign.lines.4"
+    },
+    "conversation_topics.topics.rook_carters_sign.lines.5.text": {
+      "source": "Once. Tor thought it was deciding which part of me to eat. I didn’t stay to ask.",
+      "text": "Once. Tor thought it was deciding which part of me to eat. I didn’t stay to ask.",
+      "speaker": "Rook",
+      "context": "conversation_topics.topics.rook_carters_sign.lines.5"
+    },
+    "conversation_topics.topics.rook_carters_sign.name": {
+      "source": "Rook",
+      "text": "Rook",
+      "speaker": "",
+      "context": "conversation_topics.topics.rook_carters_sign"
+    },
+    "conversation_topics.topics.rook_carters_sign.summary": {
+      "source": "Ask Rook to show you what he did on the Wychwood road.",
+      "text": "Ask Rook to show you what he did on the Wychwood road.",
+      "speaker": "",
+      "context": "conversation_topics.topics.rook_carters_sign"
+    },
+    "conversation_topics.topics.rook_carters_sign.title": {
+      "source": "Show me the carters’ sign",
+      "text": "Show me the carters’ sign",
+      "speaker": "",
+      "context": "conversation_topics.topics.rook_carters_sign"
+    },
+    "conversation_topics.topics.rook_repaired_boots.lines.0.text": {
+      "source": "New leather on that toe?",
+      "text": "New leather on that toe?",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.rook_repaired_boots.lines.0"
+    },
+    "conversation_topics.topics.rook_repaired_boots.lines.1.text": {
+      "source": "It was, three winters ago. The woman who sewed it told me to keep it greased.",
+      "text": "It was, three winters ago. The woman who sewed it told me to keep it greased.",
+      "speaker": "Rook",
+      "context": "conversation_topics.topics.rook_repaired_boots.lines.1"
+    },
+    "conversation_topics.topics.rook_repaired_boots.lines.2.text": {
+      "source": "Different stitching on the heel.",
+      "text": "Different stitching on the heel.",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.rook_repaired_boots.lines.2"
+    },
+    "conversation_topics.topics.rook_repaired_boots.lines.3.text": {
+      "source": "That was me, in a ditch. You can tell which of us had a stool.",
+      "text": "That was me, in a ditch. You can tell which of us had a stool.",
+      "speaker": "Rook",
+      "context": "conversation_topics.topics.rook_repaired_boots.lines.3"
+    },
+    "conversation_topics.topics.rook_repaired_boots.name": {
+      "source": "Rook",
+      "text": "Rook",
+      "speaker": "",
+      "context": "conversation_topics.topics.rook_repaired_boots"
+    },
+    "conversation_topics.topics.rook_repaired_boots.summary": {
+      "source": "Look at the two repairs on Rook’s travelling boots.",
+      "text": "Look at the two repairs on Rook’s travelling boots.",
+      "speaker": "",
+      "context": "conversation_topics.topics.rook_repaired_boots"
+    },
+    "conversation_topics.topics.rook_repaired_boots.title": {
+      "source": "Who mended your boots?",
+      "text": "Who mended your boots?",
+      "speaker": "",
+      "context": "conversation_topics.topics.rook_repaired_boots"
+    },
     "conversation_topics.topics.rook_road_questions.name": {
       "source": "Rook",
       "text": "Rook",
