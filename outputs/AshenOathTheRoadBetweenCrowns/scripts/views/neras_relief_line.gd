@@ -22,7 +22,7 @@ static func dress(activities: Node) -> void:
 	if actor == null: actor = Nera.resident(activities, "saga_nera")
 	if actor == null: return
 	var game: Node = activities.host
-	var carried := not game.quests.is_objective_done(CROSSING, "coil_return_rope")
+	var carried: bool = not game.quests.is_objective_done(CROSSING, "coil_return_rope")
 	if activities.zone == "old_mill" and _at_lift(game): carried = false
 	if activities.zone == "marsh_crossing" and (game.quests.is_objective_done(CROSSING, "check_last_load") or game.story_state.get_flag(CROSSING + ":escort_started", false) == true):
 		carried = false
