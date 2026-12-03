@@ -391,7 +391,7 @@ func _show_frame(keep_angle: bool = false) -> void:
 			var preferences: Node = game.input_router.settings_manager
 			var still: bool = preferences != null and preferences.settings.get("reduced_motion",false)
 			var manual: bool = preferences != null and preferences.settings.get("advance_cinematic_captions_manually",false)
-			var automatic := not keep_angle and not manual and reread_card < 0 and game.input_router.get_context() == "dialogue"
+			var automatic: bool = not keep_angle and not manual and reread_card < 0 and game.input_router.get_context() == "dialogue"
 			var ride := setting as FamilyRide
 			daylight.directional_shadow_max_distance = 5.
 			ride.reached_the_stones.connect(_follow_the_mare.bind(ride),CONNECT_ONE_SHOT|CONNECT_DEFERRED)
