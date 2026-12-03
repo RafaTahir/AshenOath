@@ -5,6 +5,8 @@ const Greyfen = preload("res://scripts/views/novel/greyfen_interactions.gd")
 signal interaction_focus_updated(target: Node)
 
 func _handle_interaction(area) -> void:
+	if is_instance_valid(area) and area.interaction_id=="sister_anwen":
+		if preload("res://scripts/views/novel/anwens_first_patient.gd").before_greeting(_host,area): return
 	if area is SellaInTheBracken:
 		area.look(_host)
 		return

@@ -432,6 +432,8 @@ func _on_dialogue_topic_requested(context_id: String, topic_id: String, revision
 		hud.dialogue_topic_unavailable(context_id)
 		return
 	topic["topic_context_id"] = context_id
+	if topic_id=="nessa_oven_sleeve":
+		preload("res://scripts/views/novel/nessa_at_the_oven.gd").bind_pages(topic,_host)
 	hud.show_dialogue_topic(topic)
 
 func _face_npc_toward_player(npc: Node3D) -> void:

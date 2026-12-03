@@ -127,6 +127,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c03", "res://assets/characters/mira_pot_mark.res"),
         ("actor_c04", "res://assets_external/characters_prepared/opening/tor_forge_apron.res"),
         ("actor_c04", "res://assets/characters/tor_silver_beard.res"),
+        ("actor_c04", "res://assets/characters/tor_forge_hair.res"),
         ("actor_c05", "res://assets_external/characters_prepared/opening/elna_linen_band.res"),
         ("actor_c05", "res://assets/characters/elna_worked_hands.res"),
         ("actor_c05", "res://assets/characters/elna_elbow_patch.res"),
@@ -142,6 +143,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c10", "res://assets/characters/merrow_counting_cuffs.res"),
         ("actor_c10", "res://assets/characters/merrow_flour_boots.res"),
         ("actor_c11", "res://assets/characters/nessa_flour_canvas.res"),
+        ("actor_c11", "res://assets/characters/nessa_oven_cuffs.res"),
         ("actor_c12", "res://assets/characters/nera_crossing_scarf.res"),
         ("actor_c12", "res://assets/characters/nera_blue_belt_strip.res"),
     ):

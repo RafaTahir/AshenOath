@@ -1,6 +1,7 @@
 extends RefCounted
 
 const CastProfile = preload("res://scripts/story_cast_profile.gd")
+const ForgeHair = preload("res://scripts/views/tor_forge_hair.gd")
 
 static func attach(owner: Node3D, role: String, seed: String = "") -> void:
 	var profile := CastProfile.get_profile(role, seed)
@@ -21,6 +22,8 @@ static func attach(owner: Node3D, role: String, seed: String = "") -> void:
 		"tor", "blacksmith_tor", "blacksmith_tor_human", "tor_campaign":
 			preload("res://scripts/views/tor_forge_apron.gd").attach(owner)
 			preload("res://scripts/views/tor_silver_beard.gd").attach(owner)
+			ForgeHair.attach(owner)
+			ForgeHair.set_filings_visible(owner, role in ["blacksmith_tor", "blacksmith_tor_human"])
 		"toma", "farmer_toma":
 			preload("res://scripts/views/toma_field_complexion.gd").attach(owner)
 			preload("res://scripts/views/toma_field_forelock.gd").attach(owner)
@@ -42,6 +45,7 @@ static func attach(owner: Node3D, role: String, seed: String = "") -> void:
 			preload("res://scripts/views/nera_blue_belt_strip.gd").attach(owner)
 		"nessa":
 			preload("res://scripts/nessa_flour_canvas.gd").attach(owner)
+			preload("res://scripts/views/nessa_oven_cuffs.gd").attach(owner)
 		"rook", "rook_campaign", "rook_human", "rook_smuggler":
 			preload("res://scripts/rook_cart_coat.gd").attach(owner)
 		"mira", "mira_fen", "mira_campaign", "mira_human", "mira_herbalist":

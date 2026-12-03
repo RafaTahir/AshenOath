@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/tor_bent_linchpin.res" id="1"]
+
+[node name="BentIron" type="MeshInstance3D"]
+mesh = ExtResource("1")
+
+[node name="Eye" type="Marker3D" parent="."]
+position = Vector3(0.003, 0.023, 0)
+
+[node name="Nick" type="Marker3D" parent="."]
+position = Vector3(0.008, -0.088, 0.008)

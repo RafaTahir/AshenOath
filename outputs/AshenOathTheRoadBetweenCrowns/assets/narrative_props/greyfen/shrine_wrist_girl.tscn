@@ -1,0 +1,23 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/shrine_wrist_girl.res" id="1_girl"]
+[ext_resource type="Script" path="res://scripts/views/novel/shrine_wrist_girl.gd" id="2_pose"]
+
+[node name="ShrineWristGirl" type="MeshInstance3D"]
+mesh = ExtResource("1_girl")
+script = ExtResource("2_pose")
+custom_aabb = AABB(-0.48, -0.02, -0.38, 0.96, 1.38, 1.18)
+
+[node name="Body" type="Marker3D" parent="."]
+[node name="Face" type="Marker3D" parent="."]
+[node name="Eyes" type="Marker3D" parent="."]
+[node name="WrappedWrist" type="Marker3D" parent="."]
+[node name="LinenKnot" type="Marker3D" parent="."]
+[node name="ReceivingPalm" type="Marker3D" parent="."]
+[node name="Apple" type="Marker3D" parent="."]
+[node name="AppleContact" type="Marker3D" parent="."]
+[node name="AppleAtPalm" type="Marker3D" parent="."]
+[node name="ContactAtPalm" type="Marker3D" parent="."]
+[node name="LeftFoot" type="Marker3D" parent="."]
+[node name="RightFoot" type="Marker3D" parent="."]
+[node name="Ground" type="Marker3D" parent="."]

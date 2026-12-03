@@ -497,6 +497,7 @@ func _build_boot_anwen(context: ZoneBuildContext) -> void:
 	var anwen_position := context.authored_anchor_position("AnwenAnchor", Vector3(2.0, 0, -5.0))
 	var anwen = context.make_named_interactable("sister_anwen", "dialogue", "Talk to Sister Anwen", anwen_position, Color(0.34, 0.35, 0.48))
 	_defer_boot_interactable_visual(anwen, 0)
+	preload("res://scripts/views/novel/anwens_first_patient.gd").install(context,anwen_position)
 
 func _build_boot_gate(context: ZoneBuildContext, index: int) -> void:
 	var boot_gates := [
@@ -586,6 +587,8 @@ func _build_gameplay_base(context: ZoneBuildContext) -> void:
 	var anwen_prompt := "Meet Sister Anwen at the cemetery gate" if anwen_at_cemetery else ("Report the road evidence privately" if road_ready else "Talk to Sister Anwen")
 	if context.zone_root.find_child("sister_anwen", true, false) == null:
 		context.make_named_interactable("sister_anwen", "dialogue", anwen_prompt, anwen_position, Color(0.34, 0.35, 0.48))
+	if not anwen_at_cemetery:
+		preload("res://scripts/views/novel/anwens_first_patient.gd").install(context,anwen_position)
 	context.make_named_interactable("side_contracts", "dialogue", "Read village requests", NOTICE_BOARD_POSITION + Vector3(0.65, 0, 0), Color(0.42,0.27,0.14), Vector3(0.4,0.4,0.4))
 	if context.is_quest_active("main_names_they_burned") and not context.is_objective_done("main_names_they_burned", "names_choice"):
 		context.make_named_interactable("names_decision", "dialogue", "Decide the fate of the names", Vector3(4.4,0,-5.0), Color(0.36,0.32,0.25), Vector3(0.45,0.45,0.45))

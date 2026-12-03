@@ -2031,6 +2031,26 @@
       "variants": []
     },
     {
+      "id": "nessa_oven_sleeve",
+      "revision": "1",
+      "actor_ids": ["saga_nessa"],
+      "zones": ["greyfen"],
+      "speaker_id": "saga_nessa",
+      "name": "Nessa",
+      "title": "The singe on your sleeve",
+      "summary": "Ask Nessa about the scorched linen at her wrist.",
+      "conditions": {"novel_edition": 1},
+      "known_evidence": [],
+      "require_variant": false,
+      "lines": [
+        {"speaker":"Kael","speaker_id":"player","beat":"singe","text":"Did the oven catch your wrist?"},
+        {"speaker":"Nessa","speaker_id":"saga_nessa","beat":"singe","text":"Only the sleeve. I got the bread out."},
+        {"speaker":"Kael","speaker_id":"player","beat":"mend","text":"The other one’s holding up."},
+        {"speaker":"Nessa","speaker_id":"saga_nessa","text":"That’s my good blue thread. If this one goes again, you can hold the needle while I fetch the next tray."}
+      ],
+      "variants": []
+    },
+    {
       "id": "life2_nessa_carved_animals",
       "revision": "1",
       "actor_ids": [

@@ -55,8 +55,8 @@ static func play_arrangement(layer: Node, game: Node, id: String, site: Node3D, 
 static func look_at_landmark(layer: Node, game: Node, id: String, landmark: Node3D, shot: Dictionary, title: String) -> bool:
 	return play_landmark_sequence(layer, game, id, 0, landmark, [shot], title)
 
-static func play_landmark_sequence(layer: Node, game: Node, id: String, part: int, landmark: Node3D, shots: Array, title: String) -> bool:
-	return _play_entry(layer, game, id, part, "inspect", landmark, {"shots": shots}, Callable(), title)
+static func play_landmark_sequence(layer: Node, game: Node, id: String, part: int, landmark: Node3D, shots: Array, title: String, continue_action := Callable()) -> bool:
+	return _play_entry(layer, game, id, part, "inspect", landmark, {"shots": shots}, continue_action, title)
 
 static func _play_entry(layer: Node, game: Node, id: String, index: int, when: String, site: Node3D, entry: Dictionary, continue_action: Callable, history_title: String) -> bool:
 	if not is_instance_valid(layer) or not layer.is_inside_tree() or layer.get_node_or_null("CinematicDirection") != null: return false

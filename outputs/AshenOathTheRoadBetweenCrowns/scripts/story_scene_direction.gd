@@ -81,6 +81,7 @@ const TOPICS := {
 	"mira_medicine_labels":{"emotion":"concerned", "gesture":"remember"},
 	"rook_bram_axle":{"emotion":"wry", "gesture":"acknowledge"},
 	"elna_harls_boot_laces":{"emotion":"wry", "gesture":"remember"},
+	"nessa_oven_sleeve":{"emotion":"wry", "gesture":"offer"},
 	"rook_road_questions":{"emotion":"guarded", "gesture":"remember"},
 	"tor_grinding_stone":{"emotion":"grieving", "gesture":"remember"},
 	"tor_hammer_grip":{"emotion":"wry", "gesture":"explain"},
