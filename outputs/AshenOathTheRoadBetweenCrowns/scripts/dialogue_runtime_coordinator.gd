@@ -15,6 +15,8 @@ const SennAccount = preload("res://scripts/views/novel/senn_began_the_account.gd
 const SennWatch = preload("res://scripts/views/novel/senn_at_the_west_post.gd")
 const EdricAdmission = preload("res://scripts/views/novel/edrics_admission.gd")
 const HalvernYard = preload("res://scripts/views/novel/halvern_remembers_the_yard.gd")
+const MerrowWarrant = preload("res://scripts/views/novel/merrow_at_the_warrant.gd")
+const HartRoad = preload("res://scripts/views/novel/hart_on_the_road.gd")
 const TorWireLesson = preload("res://scripts/views/novel/tor_at_the_wire.gd")
 const PLAYER_SPEAKERS = DialoguePage.PLAYER_SPEAKERS
 
@@ -39,6 +41,8 @@ var _senn_watch: SennWatch
 var _edric_admission: EdricAdmission
 var _halvern_yard: HalvernYard
 var _tor_wire: TorWireLesson
+var _hart_road: HartRoad
+var _merrow_warrant: MerrowWarrant
 
 func get_focus_actor() -> Node3D:
 	return _focus_actor.get_ref() as Node3D if _focus_actor != null else null
@@ -96,6 +100,8 @@ func _supported_step(player: Node3D, candidate: Vector3) -> Variant:
 	return DialoguePage.supported_step(player, candidate)
 
 func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, settings: Node = null) -> void:
+	_release_merrow_warrant()
+	_release_hart_road()
 	_release_senn_account()
 	_release_halvern_yard()
 	var leaving_hands := _has_hand_performance() or is_instance_valid(_hearth_eyeline) or is_instance_valid(_recognition) or is_instance_valid(_senn_watch)
@@ -179,6 +185,10 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		_tor_wire = TorWireLesson.for_page(page, actor, settings, _tor_wire)
 	else:
 		_release_tor_wire()
+	if page.has(MerrowWarrant.TAG) and actor == get_focus_actor():
+		_merrow_warrant = MerrowWarrant.for_page(page, actor, settings)
+	if page.has(HartRoad.TAG) and actor == get_focus_actor():
+		_hart_road = HartRoad.for_page(page, actor, settings)
 	if page.has(HalvernYard.TAG) and actor == get_focus_actor():
 		_halvern_yard = HalvernYard.for_page(page, actor, settings)
 	var insert: Callable = page.get("dialogue_insert", Callable())
@@ -189,7 +199,8 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		_frame_camera(camera_rig, actor)
 
 func present_page(player: Node3D, page: Dictionary, audio: Node) -> void:
-	if is_instance_valid(_tor_wire) or (is_instance_valid(_halvern_yard) and is_instance_valid(_halvern_yard.gesture)) or (is_instance_valid(_senn_account) and is_instance_valid(_senn_account.gesture)):
+	var holds_detail := is_instance_valid(_tor_wire) or (is_instance_valid(_merrow_warrant) and is_instance_valid(_merrow_warrant.fingers))
+	if holds_detail or (is_instance_valid(_halvern_yard) and is_instance_valid(_halvern_yard.gesture)) or (is_instance_valid(_senn_account) and is_instance_valid(_senn_account.gesture)):
 		page = page.duplicate(true)
 		page.performance.gesture = ""
 		page.performance.erase("body_gesture")
@@ -218,6 +229,14 @@ func _release_senn_account() -> void:
 func _release_senn_watch() -> void:
 	if is_instance_valid(_senn_watch): _senn_watch.retire()
 	_senn_watch = null
+
+func _release_merrow_warrant() -> void:
+	if is_instance_valid(_merrow_warrant): _merrow_warrant.retire()
+	_merrow_warrant = null
+
+func _release_hart_road() -> void:
+	if is_instance_valid(_hart_road): _hart_road.retire()
+	_hart_road = null
 
 func _release_tor_wire() -> void:
 	if is_instance_valid(_tor_wire): _tor_wire.retire()
@@ -266,6 +285,8 @@ func face_actor(actor: Node3D, player: Node3D) -> void:
 		actor.global_rotation.y = atan2(-to_player.x, -to_player.z) + (PI if bool(actor.get_meta("source_forward_positive_z", false)) else 0.0)
 
 func release(player: Node3D) -> void:
+	_release_merrow_warrant()
+	_release_hart_road()
 	_release_senn_account()
 	_release_tor_wire()
 	_release_halvern_yard()

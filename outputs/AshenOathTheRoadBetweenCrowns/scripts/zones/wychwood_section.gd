@@ -518,6 +518,8 @@ func _build_encounter_wave(context: ZoneBuildContext, wave: int) -> void:
 				preload("res://scripts/views/novel/ghoulkin_clerks_hand.gd").install(enemy, context.settings)
 			elif wave == 2 and enemy.enemy_id == "wychwood_stalker":
 				preload("res://scripts/views/stalker_at_the_cart.gd").install(enemy, context.settings)
+			elif wave == 3 and enemy.enemy_id == "wychwood_raider":
+				preload("res://scripts/views/raiders_freight_boards.gd").install(enemy)
 			# Every retained wave is constructed before readiness; only the earned
 			# next wave is active, as on ordinary direct arrival and Continue.
 			enemy.set_encounter_active(wave == context.wychwood_wave_progress())

@@ -108,6 +108,8 @@ func _handle_interaction(area) -> void:
 			preload("res://scripts/views/novel/senn_began_the_account.gd").bind_pages(_host, area, dialogue_data)
 		if area.interaction_id == "edric_campaign" and current_zone_id == "record_hall":
 			preload("res://scripts/views/novel/edrics_admission.gd").bind_pages(_host, area, dialogue_data)
+		if area.interaction_id == "white_hart" and current_zone_id == "hart_glade":
+			preload("res://scripts/views/novel/hart_on_the_road.gd").bind_conversation(_host, area, dialogue_data)
 		if area.interaction_id == "halvern" and current_zone_id == "undercroft":
 			preload("res://scripts/views/novel/halvern_remembers_the_yard.gd").bind_pages(_host, area, dialogue_data)
 		_stage_dialogue_moment(area)

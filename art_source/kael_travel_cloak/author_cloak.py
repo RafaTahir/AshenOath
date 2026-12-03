@@ -1,7 +1,7 @@
 """Cut a short travelling cloak over Kael's retained ranger coat.
 
-The mantle follows the P01 bind surfaces. Its loose hem has two small
-secondary poses for forward travel and sideways turns on the player.
+The mantle follows the P01 bind surfaces. Its loose hem lifts into a run,
+swings around a turn and bunches over each trailing leg in a stride.
 """
 import json
 import math
@@ -130,10 +130,23 @@ class Panel:
             return unit(result)
         base=normals(pts)
         def packed(value): return np.round(value,7).ravel().tolist()
-        return {"pos":packed(pts),"normal":packed(base),"uv":packed(self.uv),
+        result = {"pos":packed(pts),"normal":packed(base),"uv":packed(self.uv),
                 "j":V(self.j,dtype=int).ravel().tolist(),"w":packed(self.w),"i":tri.ravel().tolist(),
                 "lift":packed(self.lift),"sway":packed(self.sway),
                 "nlift":packed(normals(pts+self.lift)-base),"nsway":packed(normals(pts+self.sway)-base)}
+        # Use the cut's existing freedom under the quiver: every seam and
+        # stitch shares the relief of the wool immediately beneath it.
+        freedom = np.clip(-V(self.lift)[:, 2] / .050, 0., 1.)
+        for side, name in ((1., "left_step"), (-1., "right_step")):
+            distance = (pts[:, 0] * side - .088) / .094
+            fullness = np.exp(-distance ** 2) * freedom ** 1.25
+            crease = .5 + .5 * np.cos(distance * 4.1 + (pts[:, 1] - 1.12) * 7.)
+            shift = np.column_stack((side * fullness * (.009 + crease * .007),
+                                     fullness * (.015 + crease * .012),
+                                     -fullness * (.014 + crease * .009)))
+            result[name] = packed(shift)
+            result["n" + name] = packed(normals(pts + shift) - base)
+        return result
 
 
 class Pattern:

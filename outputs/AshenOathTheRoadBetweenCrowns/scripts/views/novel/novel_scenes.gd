@@ -54,6 +54,7 @@ const RestingPack = preload("res://scripts/views/novel/kael_pack_at_work.gd")
 const PalmExamination = preload("res://scripts/views/novel/mira_examines_kael.gd")
 const PinDemonstration = preload("res://scripts/views/tor_reads_the_bent_pin.gd")
 const BerasGame = preload("res://scripts/views/novel/bera_takes_the_beans.gd")
+const MuddyBoot = preload("res://scripts/views/novel/nessa_sees_the_mud.gd")
 const PellsCup = preload("res://scripts/views/novel/pell_drinks_half.gd")
 const ShrinePatient = preload("res://scripts/views/novel/anwens_first_patient.gd")
 const ValeCuff = preload("res://scripts/views/novel/vale_shows_her_cuff.gd")
@@ -408,6 +409,8 @@ func invitations(area: Node3D, content: Dictionary) -> void:
 		content.actions.append({"type":PinDemonstration.ACTION,"label":"Show me the crack in the pin again","record_in_history":false,"source":area.get_instance_id()})
 	if actor == "saga_nessa" and zone == "lantern_reach" and BerasGame.can_recall(game.story_state):
 		content.actions.append({"type":BerasGame.ACTION,"label":"Remember Bera’s winning move","record_in_history":false,"source":area.get_instance_id()})
+	if actor == "saga_nessa" and MuddyBoot.at_kitchen(game, area):
+		content.actions.push_front({"type":MuddyBoot.ACTION, "label":MuddyBoot.LABEL, "record_in_history":false, "source":area.get_instance_id()})
 	if actor == "farmer_toma" and zone == "greyfen" and PellsCup.can_remember(game.story_state):
 		content.actions.append({"type":PellsCup.ACTION,"label":"Remember how Pell took her medicine","record_in_history":false,"source":area.get_instance_id()})
 	if actor == "sister_anwen" and zone == "greyfen" and ShrinePatient.can_remember(game, area):
@@ -461,6 +464,10 @@ static func choose(host: Node, action: Dictionary) -> void:
 		var source := instance_from_id(int(action.get("source", 0))) as Node3D
 		host._resume_game()
 		PinDemonstration.revisit.call_deferred(layer, host, source)
+	elif str(action.type) == MuddyBoot.ACTION:
+		var source := instance_from_id(int(action.get("source", 0))) as Node3D
+		host._resume_game()
+		MuddyBoot.look.call_deferred(layer, host, source)
 	elif str(action.type) == BerasGame.ACTION:
 		var source := instance_from_id(int(action.get("source", 0))) as Node3D
 		host._resume_game()
@@ -520,6 +527,10 @@ func _activate_after(key: String, index: int, source: WeakRef) -> void:
 		if beat.has("actor") and page.speaker_id == beat.actor:
 			game._stage_dialogue_moment(area)
 			preload("res://scripts/story_performance.gd").begin(area,game.player,content,game.story_state)
+			if key == "counterpart" and index == 1:
+				preload("res://scripts/views/novel/merrow_at_the_warrant.gd").bind_page(game, area, page)
+			if key == "hart_invitation":
+				preload("res://scripts/views/novel/hart_on_the_road.gd").bind_page(game, area, page, true)
 			if key == "two_pass":
 				preload("res://scripts/views/novel/cart_witness_prop.gd").prepare(page,area,index,game.hud)
 				if index == 0: preload("res://scripts/views/novel/tor_at_the_wire.gd").bind_first(game, area, page)

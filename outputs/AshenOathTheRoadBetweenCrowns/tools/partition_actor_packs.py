@@ -103,6 +103,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     resources.setdefault("res://assets/characters/halvern_unhelmed/halverns_eyelids.res", set()).add("actor_m04")
     resources.setdefault("res://assets/characters/halvern_unhelmed/dented_sallet.res", set()).add("actor_m04")
     resources.setdefault("res://assets/characters/ashwing_membranes.res", set()).add("actor_m07")
+    resources.setdefault("res://assets/characters/white_hart_rain.res", set()).add("actor_m08")
     resources.setdefault("res://assets/characters/wychwood_hunters/m02_healed_shin.res", set()).add("actor_m02")
     resources.setdefault("res://assets/characters/wychwood_hunters/m02_closed_eye.res", set()).add("actor_m02")
     resources.setdefault("res://assets/characters/millback_wheel_wear.res", set()).add("actor_m10")
@@ -116,6 +117,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     resources.setdefault("res://assets/characters/kael_hunter_hair.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_travel_cloak.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_mira_dressing.res", set()).add("actor_p01")
+    resources.setdefault("res://assets/characters/kaels_bakery_boot.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_eastern_crossing_wrist.res", set()).add("actor_p01")
     for path in ("kael_travel_pack.res", "kael_travel_pack_ground.res"):
         resources.setdefault("res://assets/characters/" + path, set()).add("actor_p01")
@@ -151,6 +153,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c07", "res://assets/characters/senn_tower_eyes.res"),
         ("actor_c07", "res://assets/characters/senn_shaving_nick.res"),
         ("actor_m01", "res://assets/characters/wychwood_hunters/m01_wrist_iron.res"),
+        ("actor_m19", "res://assets/characters/wychwood_raider_freight_boards.res"),
         ("actor_c08", "res://assets/characters/edric_court_coat.res"),
         ("actor_c08", "res://assets/characters/edric/edrics_drinking_cup.res"),
         ("actor_c09", "res://assets/characters/vale_silver_coils.res"),
@@ -158,6 +161,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c09", "res://assets/characters/vale_torn_cuff.res"),
         ("actor_c10", "res://assets/characters/merrow_counting_cuffs.res"),
         ("actor_c10", "res://assets/characters/merrow_flour_boots.res"),
+        ("actor_c10", "res://assets/characters/merrows_worn_key.res"),
         ("actor_c11", "res://assets/characters/nessa_flour_canvas.res"),
         ("actor_c11", "res://assets/characters/nessa_oven_cuffs.res"),
         ("actor_c12", "res://assets/characters/nera_crossing_scarf.res"),

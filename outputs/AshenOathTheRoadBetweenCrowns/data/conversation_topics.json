@@ -899,6 +899,39 @@
       ]
     },
     {
+      "id": "hart_still_hears",
+      "revision": "1",
+      "actor_ids": [
+        "white_hart"
+      ],
+      "zones": [
+        "hart_glade"
+      ],
+      "speaker_id": "white_hart",
+      "name": "The White Hart",
+      "title": "What do you still hear?",
+      "summary": "Stay with the witness after you have walked the old road.",
+      "conditions": {
+        "novel_done_old_gate_memory": true
+      },
+      "known_evidence": [],
+      "require_variant": false,
+      "lines": [
+        {
+          "speaker": "Kael",
+          "speaker_id": "player",
+          "text": "When you remember the road, what do you still hear?"
+        },
+        {
+          "speaker": "The White Hart",
+          "speaker_id": "white_hart",
+          "text": "A pan knocking against a child’s knee. They were still talking about where they would sleep.",
+          "beat": "hart.recollects"
+        }
+      ],
+      "variants": []
+    },
+    {
       "id": "halvern_preserved_words",
       "revision": "1",
       "actor_ids": [
@@ -2112,6 +2145,53 @@
           "text": "I think I'll keep it. It is unmistakably mine.",
           "direction": "Quiet, conversational; let the other person finish.",
           "pause_after": 0.2
+        }
+      ],
+      "variants": []
+    },
+    {
+      "id": "merrow_told_rook",
+      "revision": "1",
+      "actor_ids": [
+        "vargan_steward",
+        "steward_merrow",
+        "merrow",
+        "vargan_gate_guard"
+      ],
+      "zones": [
+        "vargan_approach",
+        "vargan_court"
+      ],
+      "speaker_id": "vargan_steward",
+      "name": "Merrow",
+      "title": "What did you tell Rook?",
+      "summary": "Return to the warning Merrow gave before the culvert.",
+      "conditions": {},
+      "known_evidence": [
+        "novel:warrant_counterpart"
+      ],
+      "require_variant": false,
+      "lines": [
+        {
+          "speaker": "Kael",
+          "speaker_id": "player",
+          "text": "Did you expect seizures?"
+        },
+        {
+          "speaker": "Merrow",
+          "speaker_id": "vargan_steward",
+          "text": "Yes.",
+          "beat": "merrow.expected_seizure"
+        },
+        {
+          "speaker": "Kael",
+          "speaker_id": "player",
+          "text": "Did you tell Rook?"
+        },
+        {
+          "speaker": "Merrow",
+          "speaker_id": "vargan_steward",
+          "text": "I said there might be a delay."
         }
       ],
       "variants": []

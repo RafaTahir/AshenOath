@@ -9,7 +9,7 @@ func _handle_dialogue_action(action: Dictionary) -> void:
 	if action.get("type") == "wychwood_road_reply":
 		preload("res://scripts/views/monster_road_signs_view.gd").answer_road_sign(_host, action)
 		return
-	if str(action.get("type", "")) in ["novel_visit", "novel_reply", "mira_examine_palm", "tor_show_bent_pin", "revisit_beras_winning_move", "remember_pells_half_cup", "remember_anwens_first_patient", "look_at_vales_cuff"]:
+	if str(action.get("type", "")) in ["novel_visit", "novel_reply", "mira_examine_palm", "tor_show_bent_pin", "revisit_beras_winning_move", "remember_pells_half_cup", "remember_anwens_first_patient", "look_at_vales_cuff", "look_at_kaels_muddy_boot"]:
 		preload("res://scripts/views/novel/novel_scenes.gd").choose(_host,action)
 		return
 	if str(action.get("type", "")) == "community_action":
@@ -447,6 +447,10 @@ func _on_dialogue_topic_requested(context_id: String, topic_id: String, revision
 		preload("res://scripts/views/novel/toma_at_the_latch.gd").bind_pages(topic, _host)
 	elif topic_id == "anwen_caught_thread":
 		preload("res://scripts/views/anwen_working_hands.gd").bind_pages(topic, _host)
+	elif topic_id == "merrow_told_rook":
+		preload("res://scripts/views/novel/merrow_at_the_warrant.gd").bind_memory(_host, dialogue_runtime_coordinator.get_focus_actor(), topic)
+	elif topic_id == "hart_still_hears":
+		preload("res://scripts/views/novel/hart_on_the_road.gd").bind_conversation(_host, dialogue_runtime_coordinator.get_focus_actor(), topic)
 	elif topic_id == "senn_began_the_account":
 		preload("res://scripts/views/novel/senn_began_the_account.gd").bind_pages(_host, dialogue_runtime_coordinator.get_focus_actor(), topic)
 	elif topic_id == "tor_two_turns":

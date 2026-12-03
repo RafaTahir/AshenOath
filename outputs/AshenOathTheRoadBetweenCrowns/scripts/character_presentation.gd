@@ -38,6 +38,7 @@ static func make_hart_witness(helper: Node, position: Vector3) -> Node3D:
 		root.free()
 		return null
 	driver.set_update_rate_hz(12.0)
+	root.ready.connect(preload("res://scripts/views/white_hart_rain.gd").attach.bind(root), CONNECT_ONE_SHOT)
 	return root
 
 static func attach_activity_tool(owner: Node3D, style: String, use_measured_grip: bool = true) -> Node3D:
