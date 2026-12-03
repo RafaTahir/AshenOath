@@ -21,7 +21,7 @@ static func attach(owner: Node3D) -> void:
 	var mesh := load(MODEL) as ArrayMesh
 	if mesh == null: return
 	var boots := MeshInstance3D.new()
-	boots.name = PIECE
+	boots.name = PIECE.get_name(0)
 	boots.mesh = mesh
 	boots.skin = body.skin
 	boots.layers = body.layers
