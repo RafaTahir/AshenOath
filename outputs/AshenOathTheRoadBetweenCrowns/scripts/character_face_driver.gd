@@ -252,6 +252,9 @@ func configure(root: Node3D, role: String) -> bool:
 			head_modifier.name = "StoryHeadModifier"
 			skeleton.add_child(head_modifier)
 		head_modifier.configure(skeleton)
+		# Tor's right upper lid rests a little low. His normal blink closes
+		# both eyes fully, including when he turns to speak at the forge.
+		head_modifier.right_upper_lid_rest = .22 if role in ["blacksmith_tor","tor"] and root.find_child("C04_MotionFittedAssembly",true,false)!=null else 0.
 	valid = not eye_meshes.is_empty() or native_face_surface_count > 0
 	next_blink = 1.8 + float(absi(role_id.hash()) % 180) / 100.0
 	update_interval = 0.10 if role_id in ["sister_anwen", "mira", "rook"] else 0.12

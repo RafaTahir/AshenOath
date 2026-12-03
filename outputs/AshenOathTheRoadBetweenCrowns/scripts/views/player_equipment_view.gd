@@ -98,7 +98,7 @@ func _build_bow_visual() -> void:
 	if modeled_arrow != null:
 		_quiver_stock = QuiverStock.new()
 		_quiver_stock.name = "KaelQuiverArrow"
-		_quiver_stock.fit(modeled_arrow)
+		_quiver_stock.fit(modeled_arrow,_actor)
 		modeled_arrow.free()
 		_actor.write_presentation_tag(_quiver_stock, "equipment_visual_source", _actor.MODELED_ARROW_PATH)
 		_actor.bow_quiver_visual.add_child(_quiver_stock)

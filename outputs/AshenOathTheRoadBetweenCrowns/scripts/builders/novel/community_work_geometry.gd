@@ -12,6 +12,8 @@ static func rescue_passenger_visual(game: Object, role: String, ferryman: bool =
 		push_error("Required Open Road character visual is unavailable: "+role)
 		return null
 	game.zone_root.add_child(source)
+	if ferryman:
+		preload("res://scripts/views/lantern_ferrymans_beard.gd").attach(source)
 	if not child.is_empty():
 		preload("res://scripts/views/novel/bera_children_road_clothes.gd").dress_source(source, child)
 	game._configure_npc_animation(source,"open_road_pose:"+role)

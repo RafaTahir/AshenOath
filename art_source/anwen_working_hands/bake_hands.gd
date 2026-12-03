@@ -17,6 +17,7 @@ var mesh := ArrayMesh.new()
 var surface: SurfaceTool
 var count := 0
 var missing := false
+var sleeve_colour: Image
 
 func _initialize() -> void:
 	var ledger: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/prepared_actors.json"))
@@ -39,6 +40,17 @@ func _initialize() -> void:
 	_abrasion()
 	_loose_thread()
 	_fresh_strip()
+	var fabric := body.get_active_material(0) as BaseMaterial3D
+	if fabric != null and fabric.albedo_texture != null:
+		sleeve_colour = fabric.albedo_texture.get_image()
+		if sleeve_colour != null and sleeve_colour.is_compressed():
+			if sleeve_colour.decompress() != OK: sleeve_colour = null
+	var hands := mesh
+	mesh = ArrayMesh.new()
+	_cemetery_sleeves()
+	mesh.resource_name = "Anwen’s tied-back chapel sleeves"
+	hands.set_meta(&"chapel_sleeves", mesh)
+	mesh = hands
 	keeper.free()
 	if missing:
 		push_error("A part of Anwen's pattern fell outside her original skin or sleeve.")
@@ -46,7 +58,7 @@ func _initialize() -> void:
 		return
 	mesh.resource_name = "Anwen’s working hands"
 	var result := ResourceSaver.save(mesh, OUT, ResourceSaver.FLAG_COMPRESS | ResourceSaver.FLAG_BUNDLE_RESOURCES)
-	if result == OK: print("Baked ", OUT)
+	if result == OK: print("Baked ", OUT, ", ", mesh.get_surface_count(), " hand pieces and the separate chapel stays, ", FileAccess.get_file_as_bytes(OUT).size(), " bytes")
 	else: push_error(error_string(result))
 	quit(result)
 
@@ -116,7 +128,13 @@ func _on_body(inside: Vector3, outward: Vector3) -> Dictionary:
 		total += weights[k]
 	for k in 4: weights[k] /= total
 	if normal.dot(outward) < 0.: normal = -normal
-	return {"position":hit,"normal":normal.normalized(),"bones":bones,"weights":weights}
+	var sample := {"position":hit,"normal":normal.normalized(),"bones":bones,"weights":weights}
+	if sleeve_colour != null:
+		var uv: PackedVector2Array = original[Mesh.ARRAY_TEX_UV]
+		var coord := uv[indices[0]]*bary.x + uv[indices[1]]*bary.y + uv[indices[2]]*bary.z
+		var pixel := Vector2i((coord*Vector2(sleeve_colour.get_size())).floor()).clamp(Vector2i.ZERO,sleeve_colour.get_size()-Vector2i.ONE)
+		sample["wool"] = sleeve_colour.get_pixelv(pixel)
+	return sample
 
 func _vertex(sample: Dictionary, offset: Vector3, normal: Vector3, color: Color) -> void:
 	if sample.is_empty(): return
@@ -201,3 +219,89 @@ func _fresh_strip() -> void:
 			_vertex(s, s.normal*lift, s.normal, color)
 		if i > 0: _join(count-18, count-9, 9)
 	_finish("FreshLinen")
+
+## In Chapter Five the turned linen is still visible beyond the stay. The
+## sleeve itself bunches against the tie; hands, bandaged knuckle, and the
+## loose gray yarn on the far hem are outside this part of the pattern.
+func _cemetery_sleeves() -> void:
+	_begin("Anwen’s gathered work sleeves and woven stays", .94)
+	var triangles: PackedInt32Array = original[Mesh.ARRAY_INDEX]
+	var points: PackedVector3Array = original[Mesh.ARRAY_VERTEX]
+	for side: float in [-1.0,1.0]:
+		var wrist: Vector3 = fingers.hand_l if side > 0 else fingers.hand_r
+		nearby.clear()
+		for i in range(0,triangles.size(),3):
+			var x1 := side*points[triangles[i]].x
+			var x2 := side*points[triangles[i+1]].x
+			var x3 := side*points[triangles[i+2]].x
+			if maxf(x1,maxf(x2,x3)) > .482 and minf(x1,minf(x2,x3)) < .559:
+				nearby.append_array(triangles.slice(i,i+3))
+		var centre := .534 if side > 0 else .529
+		_fold(wrist, side, centre)
+		if missing: return
+		_stay(wrist, side, centre)
+		if missing: return
+	_finish("ChapelSleeveStays")
+
+func _wrist_contact(wrist: Vector3, side: float, x: float, a: float) -> Dictionary:
+	var centre := Vector3(x*side, wrist.y, wrist.z)
+	return _on_body(centre, Vector3(0.,cos(a),sin(a)))
+
+func _fold(wrist: Vector3, side: float, centre: float) -> void:
+	var spans := [-.038,-.032,-.026,-.019,-.013,-.008,-.003,.001,.005,.008,.011,.013]
+	for i in 65:
+		var a := TAU*i/64.
+		var drift := .0017*sin(a*2.+side*.4)+.0008*cos(a*5.)
+		for d: float in spans:
+			var x := centre+drift+d
+			var sample := _wrist_contact(wrist,side,x,a)
+			if sample.is_empty(): return
+			var furrow := .5+.5*cos(11.*a+side*.57+.62*sin(a*3.)+d*101.)
+			var bead := exp(-pow((d+.014)/.010,2.))+.51*exp(-pow((d-.008)/.0034,2.))
+			var loft := .00036+bead*(.0023+.0048*furrow*furrow)
+			var along := Vector3(0,-sin(a),cos(a))
+			var pleat := (Vector3(sample.normal)+along*.24*sin(11.*a+side*.57+d*101.)*bead).normalized()
+			var pigment: Color = sample.get("wool",Color("#4c5054"))
+			_vertex(sample,sample.normal*loft,pleat,pigment.darkened(.065*(1.-furrow)*bead))
+		if i > 0: _join(count-2*spans.size(),count-spans.size(),spans.size())
+
+func _stay(wrist: Vector3, side: float, centre: float) -> void:
+	# A narrow, flat tabby braid makes one turn. Its ends cross in a reef
+	# knot on the outside; both lie back along the wool toward the elbow.
+	var knot_angle := .90 if side > 0 else 1.10
+	for i in 73:
+		var t := i/72.
+		var a := knot_angle+TAU*t
+		var x := centre+.0017*sin(a*2.+side*.4)+.0008*cos(a*5.)+.0022*(t-.5)
+		for lane in 7:
+			var v := lane/6.
+			var sample := _wrist_contact(wrist,side,x+(v-.5)*.012,a)
+			if sample.is_empty(): return
+			var edge := .0007 if lane in [0,6] else 0.
+			var relief := .0020+edge+.00032*sin(PI*v)
+			var flax := Color("#a28e70").darkened(.08*((i+lane)%3)+.12*absf(v-.5))
+			_vertex(sample,sample.normal*relief,sample.normal,flax)
+		if i > 0: _join(count-14,count-7,7)
+	# Two continuous ends. Each takes its turn over the other, with one
+	# tail tucked short and the longer one lying flat against the sleeve.
+	for end: float in [-1.,1.]:
+		for i in 31:
+			var t := i/30.
+			var wrap := minf(t/.53,1.)
+			var tail := maxf(0.,(t-.53)/.47)
+			var x := centre+end*(.0035*cos(wrap*TAU)+.004*sin(PI*wrap)) - (.029 if end>0 else .020)*tail
+			var a := knot_angle+end*(.192*sin(wrap*PI)+.075*wrap+.18*tail)
+			var roll := end*.83*sin(wrap*TAU)
+			var loft := .0048+.0052*pow(sin(wrap*PI),2.)+.0025*sin(wrap*TAU)*end+.0016*sin(tail*PI)
+			var width := lerpf(.0076,.0058,tail)
+			for k in 5:
+				var v := k/4.-.5
+				var sample := _wrist_contact(wrist,side,x+v*width*cos(roll)*(1.-tail),a+v*.15*tail)
+				if sample.is_empty(): return
+				var rib := .00038*(1.-absf(2.*v))
+				var height := loft+v*width*sin(roll)+rib
+				# Once laid down, follow the actual raised sleeve fold.
+				height+=.005*smoothstep(.08,.78,tail)
+				var colour := Color("#9e8970").lightened(.08*(1.-absf(2.*v))).darkened(.06*float((i+k)%2))
+				_vertex(sample,sample.normal*height,sample.normal,colour)
+			if i>0: _join(count-10,count-5,5)

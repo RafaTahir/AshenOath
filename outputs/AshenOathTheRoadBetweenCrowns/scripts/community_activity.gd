@@ -35,6 +35,7 @@ var gesture := ""
 var menu_view_generation := -1
 var crossing_entered := false
 var first_load_hand: CargoHand
+var first_load_hand_ashore: Node3D
 var ferry_control := true
 var ferry_safe := Vector3.ZERO
 var published_shift := ""
@@ -151,7 +152,21 @@ func _berth_first_load_hand() -> void:
 	if zone != "lantern_reach": return
 	var state = game.story_state
 	var boat := game.zone_root.get_node_or_null(FERRY_PATH) as Node3D
-	var waiting := LoadFacts.route(state) == "ferry" and LoadFacts.ready(state) and LoadFacts.carrying(state) and not LoadFacts.delivered(state) and not Ending.journey_open(state)
+	var public_ferry := LoadFacts.route(state) == "ferry" and not LoadFacts.delivered(state) and not Ending.journey_open(state)
+	var ready := LoadFacts.ready(state)
+	var carried := LoadFacts.carrying(state)
+	var waiting := public_ferry and ready and carried
+	var objective := Rules.current_objective(LoadFacts.QUEST, game.quests)
+	var ashore := boat != null and public_ferry and not carried and objective in ["secure_route", "open_route"]
+	if not ashore and is_instance_valid(first_load_hand_ashore):
+		first_load_hand_ashore.free()
+		first_load_hand_ashore = null
+	elif ashore:
+		const Groom = preload("res://scripts/views/lantern_ferrymans_beard.gd")
+		if not is_instance_valid(first_load_hand_ashore):
+			first_load_hand_ashore = Groom.wait_at_lighter(game, boat, not ready)
+		else:
+			Groom.attach(first_load_hand_ashore, not ready)
 	if boat == null or not waiting:
 		if is_instance_valid(first_load_hand): first_load_hand.retire()
 		first_load_hand = null

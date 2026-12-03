@@ -1,6 +1,10 @@
 extends RefCounted
 
 const PLATES := {
+	"ashwing_bill": {
+		"path":"res://assets/characters/ashwing/ash_at_the_bill.png",
+		"description":"Two pencil drawings of Ashwing at the Old Mill. The side view shows the swollen folds below its jaw. On the right, a closer view looks across the upper bill at the pale ash crust around its dark nostrils.",
+	},
 	"bell_hollow": {
 		"path":"res://assets/characters/bell_eater/chest_hollow_study.png",
 		"description":"Two graphite drawings of the Bell-Eater from the same angle. On the left, the clay chest rests above the bronze bell. On the right, the ribs pull apart around a hollow. The two leather straps sit in the same place.",

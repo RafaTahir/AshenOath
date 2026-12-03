@@ -6,6 +6,7 @@ const FITTED_WINGS := "res://assets/characters/ashwing_membranes.res"
 const ART := "res://assets/characters/ashwings_breath_pouch.res"
 const PIECE := ^"AshwingBreathPouch"
 const BREATH := "ash_breath"
+const JawSmoke := preload("res://scripts/views/ashwing_smoke_at_the_jaw.gd")
 static var _remaining_body: WeakRef
 
 var _enemy: CharacterBody3D
@@ -13,6 +14,7 @@ var _driver: Node
 var _settings: Node
 var _finish: ShaderMaterial
 var _fill := 0.
+var _smoke: JawSmoke
 
 static func attach(mapped: Node3D,actor: CharacterBody3D) -> void:
 	if not is_instance_valid(mapped) or not is_instance_valid(actor) or actor.enemy_id!="ashwing": return
@@ -131,6 +133,7 @@ static func _keep(raw: PackedByteArray,recipe: Dictionary) -> PackedByteArray:
 func _windup(actor: Node) -> void:
 	_retire()
 	if actor!=_enemy or not _owns_breath(): return
+	if _smoke==null: _smoke=JawSmoke.attach(self)
 	_driver=_enemy.animation_driver
 	if is_instance_valid(_driver):
 		_driver.action_started.connect(_retire.unbind(1),CONNECT_ONE_SHOT)
@@ -155,7 +158,9 @@ func _tick_breath() -> void:
 	var still: bool=is_instance_valid(_settings) and _settings.settings.get("reduced_motion",false)==true
 	# One held, recognizable outline for reduced motion. In ordinary play,
 	# folds open early enough to see the gathering breath before the release.
-	_shape(.91 if still else .14+.86*smoothstep(0.,.83,elapsed))
+	var intake := .91 if still else .14+.86*smoothstep(0.,.83,elapsed)
+	_shape(intake)
+	if _smoke!=null: _smoke.draw_breath(intake,.57 if still else elapsed)
 
 func _visibility_changed() -> void:
 	if not is_visible_in_tree(): _retire()
@@ -166,6 +171,7 @@ func _retire() -> void:
 		_driver.action_started.disconnect(_retire.unbind(1))
 	_driver=null
 	_settings=null
+	if _smoke!=null: _smoke.hide()
 	_shape(0.)
 
 func _shape(value: float) -> void:

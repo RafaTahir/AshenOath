@@ -1,10 +1,16 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://assets/narrative_props/field/gallery.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/narrative_props/field/gallery_art.scn" id="2"]
 
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/field/wheelkeepers_caught_coat.res" id="3"]
+
+[ext_resource type="Resource" path="res://assets/narrative_props/field/sill_measuring_hands.res" id="4"]
+
 [node name="GalleryAccident" type="Node3D"]
 script = ExtResource("1")
+metadata/keeper_coat = ExtResource("3")
+metadata/sill_hands = ExtResource("4")
 
 [node name="Mill" type="Node3D" parent="."]
 

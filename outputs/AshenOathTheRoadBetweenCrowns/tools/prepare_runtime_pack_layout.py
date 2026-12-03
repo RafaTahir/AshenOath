@@ -33,6 +33,7 @@ PERSISTENT_CHARACTER_ART = {
     "assets/characters/bog_wretch/shed_marsh_weed.res",
     "assets/characters/bog_wretch/fallen_fork_study.png",
     "assets/characters/bell_eater/chest_hollow_study.png",
+    "assets/characters/ashwing/ash_at_the_bill.png",
 }
 FORGE_HAMMER = "assets/characters/forge_hammer.tscn"
 HUNTING_ARROW = "assets/characters/kael_arrow.glb"

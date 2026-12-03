@@ -762,6 +762,7 @@ static func creature_entries(campaign: Dictionary, quests, state) -> Array[Dicti
 			field_plate = "ditch_hand"
 		if id == "wychwood_raider" and _raider_gave_way(state): field_plate = "raider_bound_foot"
 		if id == "bell_eater" and _flag_bool(state,"bell_eater_defeated"): field_plate = "bell_hollow"
+		if id == "ashwing" and _flag_bool(state,"ashwing_defeated"): field_plate = "ashwing_bill"
 		if id == "bog_wretch" and memory.get("fallen", false) == true: field_plate = "fallen_fork"
 		var observed: bool = not field_plate.is_empty() or _has_evidence(state, "creature:" + id)
 		var body: String = "Observed: Kael has faced this creature." if observed else "Known from a recovered account or a recorded encounter outcome."
@@ -777,6 +778,8 @@ static func creature_entries(campaign: Dictionary, quests, state) -> Array[Dicti
 			body = "I saw the left foot through the spokes. Two strips of hide wound round the ankle. A third crossed the instep. When I showed my empty hands, the Raider turned and left me room."
 		elif field_plate == "bell_hollow":
 			body = "The straps ran up past the old bronze. Between them the clay narrowed to a hollow and opened again. The leather stayed against the ribs."
+		elif field_plate == "ashwing_bill":
+			body = "The skin under the drake’s jaw swelled until the folds nearly disappeared. Fine pale ash had caught around its nostrils. I could see the dark openings through it."
 		elif field_plate == "fallen_fork":
 			body = "Silt darkened the ground beneath the weed. The weed held together all the way to the fork, where one end had torn shorter than the other."
 		if not observed and _has_evidence(state, "saga_approach:" + id):

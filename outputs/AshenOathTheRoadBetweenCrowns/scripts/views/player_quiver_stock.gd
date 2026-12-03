@@ -16,8 +16,18 @@ const MOUTH_HEIGHT := .30
 
 var inventory: Node
 var nocked_family := ""
+var carrier: CharacterBody3D
+var resting_stock: Array[Transform3D] = []
+var sampled := false
+var previous_velocity := Vector3.ZERO
+var previous_height := 0.
+var lean := Vector2.ZERO
+var lean_velocity := Vector2.ZERO
 
-func fit(model: Node3D) -> void:
+func fit(model: Node3D, traveller: CharacterBody3D = null) -> void:
+	carrier = traveller
+	set_physics_process(false)
+	resting_stock.clear()
 	var shaft := ArrowVisual.shaft_mesh(model)
 	if shaft==null or not shaft.mesh is ArrayMesh: return
 	var source := shaft.mesh as ArrayMesh
@@ -43,7 +53,9 @@ func fit(model: Node3D) -> void:
 		var right:=Vector3.RIGHT.rotated(Vector3.UP,deg_to_rad(VANE_TURNS[i])).slide(rise).normalized()
 		var axes:=Basis(right,-rise,right.cross(-rise)).scaled(Vector3.ONE*size_ratio)
 		var tip:=Vector3(seat.x,MOUTH_HEIGHT,seat.z)+rise*((seat.y-MOUTH_HEIGHT)/rise.y)
-		group.set_instance_transform(i,Transform3D(axes,tip-axes*Vector3(0,bounds.end.y,0)))
+		var resting := Transform3D(axes,tip-axes*Vector3(0,bounds.end.y,0))
+		resting_stock.append(resting)
+		group.set_instance_transform(i,resting)
 	group.visible_instance_count=0
 	multimesh=group
 
@@ -77,3 +89,49 @@ func _refresh() -> void:
 				if filled==SEATS.size(): break
 			if filled==SEATS.size(): break
 	multimesh.visible_instance_count=filled
+	if filled == 0: _seat_stock()
+	set_physics_process(filled > 0 and is_instance_valid(carrier))
+
+func _physics_process(delta: float) -> void:
+	var input: Node = carrier.get("input_source")
+	var settings: Node = input.get("settings_manager") if input != null else null
+	if not is_visible_in_tree() or layers == 0 or not carrier.can_control or delta <= 0. or delta > .10 or (settings != null and settings.settings.get("reduced_motion",false)):
+		_seat_stock()
+		return
+	var velocity := carrier.get_real_velocity().slide(Vector3.UP)
+	var shoulder_height := global_position.y - carrier.global_position.y
+	var impetus := Vector2.ZERO
+	if sampled:
+		# The rolled mouth rides the upper spine. A step lifts it before the
+		# loose ends catch up. Braking shifts the bundle toward Kael's shoulder.
+		var acceleration := global_basis.orthonormalized().inverse()*((velocity-previous_velocity)/delta)
+		var step := clampf((shoulder_height-previous_height)/delta,-1.3,1.3)*smoothstep(.2,2.3,velocity.length())
+		impetus = Vector2(-acceleration.x*.0011+.024*step,-acceleration.z*.0017+.013*step)
+		impetus = impetus.limit_length(.068)
+	previous_height = shoulder_height
+	previous_velocity = velocity
+	sampled = true
+	if impetus.is_zero_approx() and lean == Vector2.ZERO: return
+	var steps := maxi(1,ceili(delta/.012))
+	var dt := delta/steps
+	for i in steps:
+		lean_velocity += ((impetus-lean)*215.-lean_velocity*15.)*dt
+		lean += lean_velocity*dt
+	if impetus.length_squared() < .00000004 and lean.length_squared() < .00000004 and lean_velocity.length_squared() < .000004:
+		_seat_stock()
+		return
+	for i in multimesh.visible_instance_count:
+		var seat: Vector3 = SEATS[i]
+		var rim := Vector3(seat.x,MOUTH_HEIGHT,seat.z)
+		var looseness := .76 + 2.*(seat.z+.05) + float(i%3)*.07
+		var tilt := Basis(Vector3.BACK,-lean.x*looseness)*Basis(Vector3.RIGHT,lean.y*looseness)
+		var rest := resting_stock[i]
+		multimesh.set_instance_transform(i,Transform3D(tilt*rest.basis,rim+tilt*(rest.origin-rim)))
+
+func _seat_stock() -> void:
+	sampled = false
+	if lean == Vector2.ZERO and lean_velocity == Vector2.ZERO: return
+	lean = Vector2.ZERO
+	lean_velocity = Vector2.ZERO
+	for i in resting_stock.size():
+		multimesh.set_instance_transform(i,resting_stock[i])

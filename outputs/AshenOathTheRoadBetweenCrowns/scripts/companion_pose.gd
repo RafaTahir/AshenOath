@@ -2,7 +2,9 @@ extends SkeletonModifier3D
 
 ## Additive performance on the prepared Hearthscale rig, after native animation.
 const GroundRest := preload("res://scripts/views/bracken_settles_to_rest.gd")
+const RestingFlanks := preload("res://scripts/views/brackens_resting_flanks.gd")
 var ground_rest: GroundRest
+var resting_flanks: RestingFlanks
 var quiet_rest := false
 var head := -1
 var neck := -1
@@ -89,6 +91,7 @@ func settle_for_rest(body: Node3D, seconds: float) -> void:
 	var preferences: Node = body.game.input_router.settings_manager
 	quiet_rest = is_instance_valid(preferences) and bool(preferences.settings.get("reduced_motion", false))
 	if ground_rest != null and is_instance_valid(body.visual):
+		resting_flanks = RestingFlanks.fit(body.visual)
 		resting_eyes = body.visual.find_child("BrackensJawHollow",true,false)
 		if is_instance_valid(resting_eyes): resting_eyes.use_sleeping_lids(true)
 
@@ -100,6 +103,7 @@ func welcome_hand(body: Node3D, seconds: float) -> void:
 	quiet_touch = is_instance_valid(preferences) and bool(preferences.settings.get("reduced_motion", false))
 
 func clear() -> void:
+	if is_instance_valid(resting_flanks): resting_flanks.hide()
 	if is_instance_valid(resting_eyes):
 		resting_eyes.set_lid_settle(0.0)
 		resting_eyes.hush()
@@ -118,6 +122,7 @@ func _process_modification() -> void:
 			return
 		var progress := clampf(float(look_body.care_elapsed)/duration,0.,1.)
 		ground_rest.perform(progress, quiet_rest)
+		if is_instance_valid(resting_flanks): resting_flanks.rest(progress,quiet_rest)
 		if is_instance_valid(resting_eyes):
 			# His chin settles first. Both eyes open before his legs untuck.
 			var closed := smoothstep(.32,.54,progress)*(1.-smoothstep(.70,.82,progress))

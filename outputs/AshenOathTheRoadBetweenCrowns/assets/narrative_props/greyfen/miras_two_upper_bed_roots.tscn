@@ -1,6 +1,9 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/miras_two_upper_bed_roots.res" id="1_roots"]
 
+[ext_resource type="Resource" path="res://assets/narrative_props/greyfen/miras_rootbed_earth.res" id="2_soil"]
+
 [node name="TwoRootsFromTheUpperBed" type="MeshInstance3D"]
 mesh = ExtResource("1_roots")
+metadata/fingertip_earth = ExtResource("2_soil")

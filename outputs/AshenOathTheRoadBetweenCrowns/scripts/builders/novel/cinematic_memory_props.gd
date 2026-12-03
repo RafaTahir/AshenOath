@@ -8,6 +8,7 @@ const Work = preload("res://scripts/builders/novel/tabletop.gd")
 const Paper = preload("res://scripts/views/novel/cinematic_paper_props.gd")
 const FieldCast = preload("res://scripts/views/novel/field_cast.gd")
 const ActorMark = preload("res://scripts/views/novel/field_actor_mark.gd")
+const Writing = preload("res://scripts/views/novel/vale_waits_to_write.gd")
 const GateRefusal = preload("res://scripts/builders/novel/old_gate_refusal.gd")
 const WOOD := Color("#68503a")
 const LINEN := Color("#968976")
@@ -16,6 +17,7 @@ const IRON := Color("#545450")
 var action := ""
 var moving: Node3D
 var traveler_pivots: Array[Node3D] = []
+var recorder: Writing
 var nera: FieldCast
 var source_work: Node3D
 var left_grip: WeakRef
@@ -93,6 +95,9 @@ func _exit_tree() -> void:
 		if is_instance_valid(grip):
 			grip.active = false
 			grip.queue_free()
+	if recorder != null:
+		recorder.release()
+		recorder = null
 	if nera != null:
 		nera.release()
 		nera = null
@@ -142,17 +147,16 @@ func _conversation(layer: Node, beat: int) -> void:
 	board.rotation.y = -.04
 	if beat < 2:
 		_seat_nera(layer, place)
+		if beat == 1:
+			var sheet := Paper.leaf(board,Vector3(-.17,.028,0),-.05)
+			recorder = Writing.seat(layer,place,sheet)
+			_mark(place,"BlankBoard",place.to_local(sheet.global_position))
+			_mark(place,"PenWaits",place.to_local(sheet.to_global(Vector3(.026,.052,.020))))
+			_mark(place,"NeraTurns",Vector3(.83,1.23,.27))
+			return
 		match action:
 			"Stools": _mark(place, action, Vector3(.04,.59,-.05))
 			"OpenSide": _mark(place, action, Vector3(1.10,.58,.42))
-			"NeraTurns": _mark(place, action, Vector3(.83,1.23,.27))
-			"BlankBoard", "PenWaits":
-				var sheet := Paper.leaf(board, Vector3(-.17,.028,0), -.05)
-				var rest := _mark(board, "Nib", Vector3(-.36,.082,.11))
-				rest.rotation.z = -.51
-				_rod(rest, Vector3.ZERO, Vector3(0,.29,0),.012, WOOD.lightened(.38))
-				_rod(rest, Vector3(0,-.043,0), Vector3.ZERO,.006,IRON)
-				_mark(place, action, place.to_local(rest.global_position if action == "PenWaits" else sheet.global_position))
 		return
 	var correction := str(layer.game.story_state.get_flag("novel_kael_correction", ""))
 	var own_sheet := Paper.leaf(board, Vector3(-.30,.028,-.02), -.12)
@@ -187,7 +191,7 @@ func _seat_nera(layer: Node, place: Node3D) -> void:
 	seat.pose = "seated"
 	place.add_child(seat)
 	seat.position = Vector3(.83,.46,.27)
-	seat.rotation.y = 1.40
+	seat.rotation.y = .57 if action == "PenWaits" else 1.40
 	var performance := FieldCast.new()
 	if performance.take(layer.game, self, seat, seat.identity, seat.role, {}, true):
 		nera = performance
@@ -287,6 +291,7 @@ func shrine_door() -> void:
 	_mark(self, action, Vector3(0,.93,-1.10))
 
 func pose(t: float) -> void:
+	if recorder != null: recorder.present(t if action == "PenWaits" else 0.)
 	match action:
 		"LooseGrip":
 			if left_grip != null:

@@ -91,7 +91,9 @@ func configure() -> void:
 	actor.parry_window_opened.connect(_on_parry_window)
 	actor.special_attack_interrupted.connect(_on_interruption)
 	actor.died.connect(_on_death)
-	if actor.enemy_id == "rootbound_colossus": preload("res://scripts/views/rootbound_cart_iron.gd").fit(self)
+	if actor.enemy_id == "rootbound_colossus":
+		preload("res://scripts/views/rootbound_shoulder_axle.gd").attach(actor.visual_root)
+		preload("res://scripts/views/rootbound_cart_iron.gd").fit(self)
 	_refresh_preparation()
 	call_deferred("_build_arena")
 	if actor.enemy_id == "halvern_boss" and bool(host.story_state.get_flag("halvern_surrender_protected", false)):

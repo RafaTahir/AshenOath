@@ -250,6 +250,7 @@ func _build_kitchen() -> void:
 	stock.get_node("PropState").bind_visual(lid,"position",lid.position,lid.position + Vector3(0,0.22,-0.30))
 	for x in [-0.18,0.0,0.18]: Work._rod(game,stock,Vector3(x,0.47,0),0.065,0.06,Color(0.57,0.40,0.22))
 	var pot := _point("kitchen_lid", "Lift the kitchen pot lid", Vector3(-3.05,0,7.35), "container", "Warm broth, a clean ladle, and enough set aside for the late arrivals. Nothing here is a repeatable source of provisions.")
+	preload("res://scripts/views/nessas_bakery_complexion.gd").mark_counter(pot)
 	pot.set_meta("interaction_anchor",Vector3(0,0.98,0))
 	_table(pot,Vector3.ZERO,Vector3(0.75,0.72,0.55))
 	_model(pot,"Pot_1.obj",0.24,Vector3(0,0.75,0))

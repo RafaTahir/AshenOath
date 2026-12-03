@@ -10,6 +10,7 @@ var mira: Node3D
 var talk: Node
 var skin: MeshInstance3D
 var sample_roots: MeshInstance3D
+var fingertip_earth: MeshInstance3D
 var arm: Dictionary
 var wrist_point: Vector3
 var palm_frame: Basis
@@ -52,6 +53,7 @@ static func show_page(game: Node, actor: Node3D, page: Dictionary) -> void:
 	prop.hide()
 	hands.add_child(prop)
 	hands.rig.add_child(hands)
+	hands._fit_earth()
 	var performance: Dictionary = page.get("performance",{}).duplicate()
 	performance["gesture"] = ""
 	performance.erase("body_gesture")
@@ -87,6 +89,45 @@ func _choose_palm() -> bool:
 	return false
 
 
+# The root basket brings both variants with it. Bind only the hand that
+# actually took the roots, using this C03 instance's original skin matrices.
+func _fit_earth() -> void:
+	var bank := sample_roots.get_meta(&"fingertip_earth", null) as Resource
+	if bank == null or not bank.has_meta(hand_name): return
+	var mesh := bank.get_meta(hand_name) as ArrayMesh
+	if mesh == null: return
+	var palette: PackedStringArray = mesh.get_meta(&"finger_binds")
+	var original := skin.skin
+	var fitted := Skin.new()
+	var slots := {}
+	for i in original.get_bind_count():
+		var label := original.get_bind_name(i)
+		if label == &"":
+			var bone := original.get_bind_bone(i)
+			if bone < 0 or bone >= rig.get_bone_count(): continue
+			label = rig.get_bone_name(bone)
+		slots[label] = i
+	for label: String in palette:
+		var key := StringName(label)
+		if not slots.has(key) or rig.find_bone(key) < 0: return
+		fitted.add_named_bind(key, original.get_bind_pose(slots[key]))
+	fingertip_earth = MeshInstance3D.new()
+	fingertip_earth.name = "EarthFromTheUpperBed"
+	fingertip_earth.hide()
+	fingertip_earth.mesh = mesh
+	fingertip_earth.skin = fitted
+	fingertip_earth.layers = skin.layers
+	fingertip_earth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	fingertip_earth.visibility_range_begin = skin.visibility_range_begin
+	fingertip_earth.visibility_range_end = skin.visibility_range_end
+	fingertip_earth.visibility_range_begin_margin = skin.visibility_range_begin_margin
+	fingertip_earth.visibility_range_end_margin = skin.visibility_range_end_margin
+	fingertip_earth.visibility_range_fade_mode = skin.visibility_range_fade_mode
+	fingertip_earth.custom_aabb = skin.custom_aabb if skin.custom_aabb.has_volume() else skin.get_aabb()
+	skin.add_child(fingertip_earth)
+	fingertip_earth.skeleton = fingertip_earth.get_path_to(rig)
+
+
 func _occupied() -> bool:
 	for child: Node in rig.get_children():
 		var socket := child as BoneAttachment3D
@@ -114,7 +155,8 @@ func compose(camera: Node, person: Node3D) -> Dictionary:
 	avoid[host.player] = .19
 	# Look onto the palm from her fingertips. The hand comes to rest here
 	# while she speaks; the same camera also fits its lower, initial hold.
-	return Frame.compose(host,camera,_target(.75),(forward + Vector3.UP*1.40 + across*float(arm.side)*.27).normalized(),
+	var along := (forward - across*float(arm.side)*.42).normalized()
+	return Frame.compose(host,camera,_target(.75) + along*.016,(forward + Vector3.UP*1.26 + across*float(arm.side)*.27).normalized(),
 		Vector2(.132,.107),.40,"miras_upper_bed_roots_%d" % mira.get_instance_id(),avoid)
 
 
@@ -153,6 +195,9 @@ func _process_modification() -> void:
 		return
 	sample_roots.global_transform = Transform3D(Basis(out.cross(along),out,along),touch)
 	sample_roots.show()
+	if is_instance_valid(fingertip_earth):
+		fingertip_earth.layers = skin.layers
+		fingertip_earth.show()
 
 
 func _visibility_changed() -> void:
@@ -163,4 +208,14 @@ func retire() -> void:
 	retired = true
 	active = false
 	if is_instance_valid(sample_roots): sample_roots.hide()
+	_clear_earth()
 	queue_free()
+
+func _clear_earth() -> void:
+	if is_instance_valid(fingertip_earth):
+		fingertip_earth.hide()
+		fingertip_earth.queue_free()
+	fingertip_earth = null
+
+func _exit_tree() -> void:
+	_clear_earth()

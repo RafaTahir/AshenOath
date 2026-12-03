@@ -35,6 +35,9 @@ func _init(scene_id: String, beat: int, shots: Array) -> void:
 		"bera_and_the_sword/0":
 			# Stay on Bera with her two parcels of work visible from the brow down.
 			_tableau(1, -1, 0., 1.05)
+		"tor_wrist/2":
+			# Tor's square and both ends of Nera's grip share the same sill.
+			_tableau(0, 2, .49, 2.0)
 		"willow_frame/4":
 			if shots.size() == 3 and shots[1].get("subject") == "node:MirasFingersAtTheGraves":
 				# Hold their hands, the real folded coat and the graves in one view.
@@ -70,6 +73,9 @@ func _init(scene_id: String, beat: int, shots: Array) -> void:
 		"graves_in_spring/1":
 			_tableau(0, 1, 0.08, 1.85)
 			stage_index = 1 # The settled light reaches the third flower.
+		"omitted_return/1":
+			# Keep Vale’s poised hand, the unmarked sheet and Nera’s open side in one view.
+			if shots.size() >= 3: _tableau(2,1,.37,2.40)
 		"north_drain/2":
 			# Hold the edge of Vale’s real copy desk and the stool in one frame.
 			_tableau(1, 0, 0.12, 2.08)

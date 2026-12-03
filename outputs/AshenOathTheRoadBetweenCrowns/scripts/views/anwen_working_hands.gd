@@ -9,6 +9,8 @@ var keeper_body: MeshInstance3D
 var rig: Skeleton3D
 var host: Node
 var stage := -1
+var tied_for_chapel := false
+var chapel_sleeves: MeshInstance3D
 
 static func attach(owner: Node3D) -> void:
 	var body := owner.find_child("Anwen_Review_body", true, false) as MeshInstance3D
@@ -49,7 +51,10 @@ static func project(game: Node) -> void:
 	if hand != null: hand._bind_game(game)
 
 func _bind_game(game: Node) -> void:
-	if game == host or game == null or not is_instance_valid(game.get("story_state")) or not is_instance_valid(game.get("quests")): return
+	if game == null or not is_instance_valid(game.get("story_state")) or not is_instance_valid(game.get("quests")): return
+	if game == host:
+		_dress()
+		return
 	if is_instance_valid(host):
 		if host.story_state.changed.is_connected(_dress): host.story_state.changed.disconnect(_dress)
 		if host.quests.changed.is_connected(_dress): host.quests.changed.disconnect(_dress)
@@ -67,14 +72,38 @@ func _dress() -> void:
 		next_stage = 3
 	elif int(host.story_state.get_flag("novel_step_chain_wedge", 0)) >= 1 or host.quests.is_objective_done("main_bell_beneath_greyfen", "cemetery_ambush") or host.quests.is_completed("main_bell_beneath_greyfen"):
 		next_stage = 2
-	if stage == next_stage: return
+	var at_chapel: bool = next_stage == 2 and host.current_zone_id in ["greyfen", "cemetery"] and host.quests.is_active("main_bell_beneath_greyfen")
+	if stage == next_stage and tied_for_chapel == at_chapel: return
 	stage = next_stage
+	tied_for_chapel = at_chapel
+	_set_cemetery_sleeves(at_chapel)
 	visible = stage > 0
 	if not visible: return
 	for i in mesh.get_surface_count():
 		var part := (mesh as ArrayMesh).surface_get_name(i)
 		var show_part := part == "CaughtGrayThread" or (part == "OpenKnuckle" and stage == 1) or (part == "FreshLinen" and stage == 2)
 		set_surface_override_material(i, mesh.surface_get_material(i) if show_part else _off())
+
+func _set_cemetery_sleeves(worn: bool) -> void:
+	if chapel_sleeves == null and worn:
+		var cut := mesh.get_meta(&"chapel_sleeves", null) as ArrayMesh
+		if cut == null: return
+		chapel_sleeves = MeshInstance3D.new()
+		chapel_sleeves.name = &"SleevesTiedForTheChapel"
+		chapel_sleeves.mesh = cut
+		chapel_sleeves.skin = skin
+		chapel_sleeves.layers = layers
+		chapel_sleeves.cast_shadow = cast_shadow
+		chapel_sleeves.lod_bias = lod_bias
+		chapel_sleeves.custom_aabb = custom_aabb
+		chapel_sleeves.visibility_range_begin = visibility_range_begin
+		chapel_sleeves.visibility_range_end = visibility_range_end
+		chapel_sleeves.visibility_range_begin_margin = visibility_range_begin_margin
+		chapel_sleeves.visibility_range_end_margin = visibility_range_end_margin
+		chapel_sleeves.visibility_range_fade_mode = visibility_range_fade_mode
+		add_child(chapel_sleeves)
+		chapel_sleeves.skeleton = chapel_sleeves.get_path_to(rig)
+	if chapel_sleeves != null: chapel_sleeves.visible = worn
 
 static func _off() -> Material:
 	if _hidden == null:

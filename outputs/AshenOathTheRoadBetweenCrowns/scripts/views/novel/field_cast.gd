@@ -8,6 +8,8 @@ const ActorMark = preload("res://scripts/views/novel/field_actor_mark.gd")
 const AnimationDriver = preload("res://scripts/character_animation_driver.gd")
 const Injury = preload("res://scripts/views/novel_cast_injury_view.gd")
 const Pose = preload("res://scripts/views/novel/field_body_pose.gd")
+const MeasuringSill = preload("res://scripts/views/novel/mark_the_gallery_sill.gd")
+const CaughtCoat = preload("res://scripts/views/novel/wheelkeepers_caught_coat.gd")
 
 var actor: Node3D
 var driver: AnimationDriver
@@ -140,7 +142,10 @@ func take(game: Node, parent: Node3D, point: ActorMark, identity: String, role: 
 		alias_relay.update_scale = false
 		alias_relay.remote_path = alias_relay.get_path_to(alias_area)
 		alias_area.global_position = actor.global_position
-	pose = Pose.new()
+	match point.support:
+		"mill_keeper", "mill_belt": pose = CaughtCoat.new()
+		"mill_square", "mill_timber": pose = MeasuringSill.new()
+		_: pose = Pose.new()
 	pose.name = "FieldContactPose"
 	driver.skeleton.add_child(pose)
 	pose.bind(point, driver)

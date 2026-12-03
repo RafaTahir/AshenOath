@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/narrative_props/prologue/yard.tscn" id="1_yard"]
 [ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/oren_under_the_wagon.res" id="2_boy"]
 [ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/bram_breakfast_yard.res" id="3_ground"]
 [ext_resource type="Script" path="res://scripts/views/novel/oren_under_the_wagon.gd" id="4_view"]
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/prologue/sella_offers_her_palm.res" id="5_sella"]
 
 [node name="OrenAtThePaintboard" instance=ExtResource("1_yard")]
 script = ExtResource("4_view")
@@ -20,3 +21,7 @@ mesh = ExtResource("3_ground")
 
 [node name="Dust" type="MeshInstance3D" parent="."]
 visible = false
+
+[node name="SellaBesideTheBoard" type="MeshInstance3D" parent="."]
+visible = false
+mesh = ExtResource("5_sella")

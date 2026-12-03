@@ -63,7 +63,7 @@ static func resolve(scene_id: String, beat_index: int, phase: String, state: Nod
 				[1, "before"]:
 					shots = [_cut("BlankBoard", "insert", 4.3, "Kael remembers writing, “We withdrew under orders.”", "record_page"),
 						_cut("NeraTurns", "reaction", 5.3, "At the word “retreat,” Nera looks toward the road."),
-						_cut("PenWaits", "insert", 4.1, "Vale waits with the pen clear of the paper.")]
+						_cut("PenWaits", "insert", 4.1, "Vale waits with the pen clear of the paper." if ResourceLoader.exists("res://assets/characters/vale_waits_to_write.res", "ArrayMesh") else "The page stays blank.")]
 				[2, "before"]:
 					var correction := str(state.get_flag("novel_kael_correction", ""))
 					match correction:
@@ -113,7 +113,10 @@ static func _cut(subject: String, framing: String, seconds: float, caption: Stri
 		"FarShoe": shot.axis = Vector3(-.68,0,1)
 		"Knot": shot.axis = Vector3(1,0,.52)
 		"Stools", "OpenSide", "NeraTurns": shot.axis = Vector3(-.82,0,-.76)
-		"BlankBoard", "PenWaits": shot.axis = Vector3(1,0,.20)
+		"BlankBoard": shot.axis = Vector3(1,0,.20)
+		"PenWaits":
+			shot.axis = Vector3(.54,0,.84)
+			shot.elevation_degrees = 21.0
 		"Workpiece":
 			shot.distance = .69
 			shot.target_height = .35
@@ -122,8 +125,13 @@ static func _cut(subject: String, framing: String, seconds: float, caption: Stri
 			shot.target_height = .42
 		"HalvernRefuses", "RanksClose": shot.axis = Vector3(.04,0,1)
 		"LoadedHand": shot.axis = Vector3(1,0,.22)
-		"LooseGrip", "MeasureHand": shot.axis = Vector3(-.72,0,.90)
-		"ReceivingHands": shot.axis = Vector3(.78,0,-.40)
+		"LooseGrip": shot.axis = Vector3(-.72,0,.90)
+		"MeasureHand", "Square":
+			shot.axis = Vector3(-.28,0,1)
+			shot.elevation_degrees = 31.
+		"ReceivingHands":
+			shot.axis = Vector3(.72,0,.60)
+			shot.elevation_degrees = 34.
 	# The Avel call and Halvern's refusal move in opposite directions:
 	# show who turns, then bring the attention to the person refusing.
 	match subject:
@@ -139,7 +147,9 @@ static func _cut(subject: String, framing: String, seconds: float, caption: Stri
 		"RanksClose": shot.distance = 1.58
 		"LoadedHand", "LooseGrip": shot.distance = .82
 		"BlankBoard", "PenWaits", "OwnAccount", "NamedPage", "CrewFold", "BlankSheet": shot.distance = .64
-		"BindingHands", "MeasureHand", "ReceivingHands": shot.distance = 1.78
+		"BindingHands": shot.distance = 1.78
+		"MeasureHand": shot.distance = 1.15
+		"ReceivingHands": shot.distance = 1.20
 		"TwoSheets", "ClearPlace": shot.distance = 1.63
 		"Crossbar": shot.distance = .97
 		"CalledName", "ShrineDoor", "ThreeGraves": shot.distance = 2.70
@@ -191,14 +201,16 @@ static func _contact(root: Node3D, stage: Node3D, subject: String, path: String,
 
 static func _mill(root: Node3D, stage: Node3D, subject: String) -> void:
 	match subject:
-		"MillFloor": _mark(root, subject, stage, Vector3(.30,.64,-1.10))
-		"LoadedHand": _contact(root, stage, subject, "Actors/blacksmith_tor/RightHand", Vector3(-.03,1.01,-1.369))
+		"MillFloor": _mark(root, subject, stage, Vector3(.74,.71,-.92))
+		"LoadedHand": _contact(root, stage, subject, "Actors/blacksmith_tor/RightHand", Vector3(.78,.765,-.85))
 		"LooseGrip": _contact(root, stage, subject, "Actors/blacksmith_tor/LeftHand", Vector3(.20,.89,-.98))
 		"Cratewood": _mark(root, subject, stage, Vector3(.65,.51,-1.24))
 		"BindingHands": _contact(root, stage, subject, "Actors/mira/RightHand", Vector3(.18,.91,-.93))
-		"MeasureHand": _contact(root, stage, subject, "Actors/blacksmith_tor/RightHand", Vector3(.67,1.15,-.90))
-		"Square": _mark(root, subject, stage, Vector3(.29,.90,-1.06))
-		"ReceivingHands": _contact(root, stage, subject, "Actors/saga_nera/LeftHand", Vector3(-.40,.91,-1.08))
+		"MeasureHand", "Square", "ReceivingHands":
+			# Both hands are available in the same stationary Reduced Motion frame.
+			_contact(root, stage, "MeasureHand", "Actors/blacksmith_tor/RightHand", Vector3(.23,.914,-.94))
+			_contact(root, stage, "Square", "Mill/Art/MarkingHorses/BladeAtStock", Vector3(.09,.896,-.958))
+			_contact(root, stage, "ReceivingHands", "Mill/Art/MarkingHorses/HeldSill", Vector3(-.75,.875,-1.06))
 
 static func _willow(root: Node3D, field: Field, stage: Node3D, subject: String, game: Node) -> void:
 	match subject:

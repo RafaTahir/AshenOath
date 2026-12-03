@@ -93,6 +93,7 @@ func _try_build_mapped_body() -> bool:
 	elif _actor.enemy_id == "ashwing" and native_design:
 		_fit_ashwing_membranes(mapped)
 		preload("res://scripts/views/ashwings_breath_pouch.gd").attach(mapped, _actor)
+		preload("res://scripts/views/ashwing_draws_air.gd").attach(mapped, _actor)
 	if _actor._is_wychwood_pack():
 		# Variant identity is carried by the imported skeleton, role material,
 		# scale, locomotion profile, and attack spacing. Do not add detached

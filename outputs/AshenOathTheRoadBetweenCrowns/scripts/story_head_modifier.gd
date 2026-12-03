@@ -17,6 +17,7 @@ var gesture_kind := ""
 var emotion := "neutral"
 var enabled := true
 var blink_closure := 0.0
+var right_upper_lid_rest := 0.0
 var look_pitch := 0.0
 var attention_pitch := 0.0
 var facial_bones: Dictionary = {}
@@ -132,7 +133,8 @@ func _process_modification() -> void:
 	for side: String in ["L", "R"]:
 		var sign_value := 1.0 if side == "L" else -1.0
 		_face_pose(skeleton, "Eye_" + side, Vector3.ZERO, Vector3(clampf(look_pitch, -0.15, 0.15), clampf(-look_yaw * 0.9, -0.18, 0.18), 0))
-		_face_pose(skeleton, "LidUpper_" + side, Vector3(0, -0.018 * blink_closure, 0.004 * blink_closure))
+		var upper := lerpf(right_upper_lid_rest,1.,blink_closure) if side=="R" else blink_closure
+		_face_pose(skeleton, "LidUpper_" + side, Vector3(0, -0.018 * upper, 0.004 * upper))
 		_face_pose(skeleton, "LidLower_" + side, Vector3(0, 0.010 * blink_closure, 0.003 * blink_closure))
 		_face_pose(skeleton, "Brow_" + side, Vector3(0, brow_raise, 0), Vector3(0, 0, brow_tension * sign_value))
 		var warmth := expression_weights.z * (0.7 if emotion == "wry" and side == "R" else 1.0)

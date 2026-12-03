@@ -53,6 +53,7 @@ func _fit(game, hauling: Node3D) -> bool:
 	stance.position = Vector3(0.17, 0.24, 0.46)
 	add_child(stance)
 	stance.add_child(body)
+	preload("res://scripts/views/lantern_ferrymans_beard.gd").attach(body)
 	game._configure_npc_animation(body, "first_load_ferry_hand")
 	var driver = body.get_node_or_null("CharacterAnimationDriver")
 	if driver == null or not driver.is_valid(): return false

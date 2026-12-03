@@ -30,6 +30,7 @@ static func attach(owner: Node3D, role: String, seed: String = "") -> void:
 		"toma", "farmer_toma":
 			preload("res://scripts/views/toma_field_complexion.gd").attach(owner)
 			preload("res://scripts/views/toma_field_forelock.gd").attach(owner)
+			preload("res://scripts/views/toma_field_forelock.gd").attach(owner, "res://assets/characters/tomas_field_trousers.res", &"TomasFieldTrousers")
 		"senn", "captain_senn":
 			preload("res://scripts/views/senn_cut_oath_ribbon.gd").attach(owner)
 			preload("res://scripts/views/senn_mail_under_coat.gd").attach(owner)
@@ -46,6 +47,7 @@ static func attach(owner: Node3D, role: String, seed: String = "") -> void:
 			preload("res://scripts/views/vale_archive_ink.gd").attach(owner)
 			preload("res://scripts/views/vale_torn_cuff.gd").attach(owner)
 			preload("res://scripts/views/vales_reading_brow.gd").attach(owner)
+			preload("res://scripts/views/vales_three_pens.gd").attach(owner)
 		"elna", "widow_elna":
 			preload("res://scripts/views/elna_linen_band.gd").attach(owner)
 			preload("res://scripts/views/elna_worked_hands.gd").attach(owner)
@@ -58,6 +60,7 @@ static func attach(owner: Node3D, role: String, seed: String = "") -> void:
 			preload("res://scripts/views/nera_drawn_back_hair.gd").attach(owner)
 			preload("res://scripts/views/nera_lower_lip_scar.gd").attach(owner)
 		"nessa":
+			preload("res://scripts/views/nessas_bakery_complexion.gd").attach(owner)
 			preload("res://scripts/nessa_flour_canvas.gd").attach(owner)
 			preload("res://scripts/views/nessa_oven_cuffs.gd").attach(owner)
 			preload("res://scripts/views/nessas_baking_kerchief.gd").attach(owner)

@@ -6,12 +6,13 @@ signal subject_changed
 
 const BASE := "res://assets/narrative_props/prologue/"
 const SCENE := BASE + "oren_at_the_paintboard.tscn"
-const CAPTION := "Oren looks up, black paint on his nose. “It’s a crow.” “I can see it’s a crow,” Sella says. He smiles."
+const CAPTION := "Sella puts out her hand. Oren looks up, black paint on his nose. “It’s a crow.” “I can see it’s a crow,” she says. He smiles."
 const OPENING := 1.15
 const EXPRESSION := 1.86
 const CrowEye = preload("res://scripts/views/novel/crow_eye_composition.gd")
 
 @onready var boy: MeshInstance3D = $Boy
+@onready var sella: MeshInstance3D = $SellaBesideTheBoard
 @onready var camera: Camera3D = $Shot
 var viewport: SubViewport
 var crow: Node3D
@@ -37,6 +38,14 @@ func begin(screen: SubViewport, painted: Node3D, light: DirectionalLight3D, redu
 	_extend_dust()
 	look = boy.find_blend_shape_by_name("LookUp")
 	smile = boy.find_blend_shape_by_name("Smile")
+	var sight := _mark(&"eyes_look").direction_to(_mark(&"sella_eye"))
+	var across := Vector3.UP.cross(sight.rotated(Vector3.UP,-.20)).normalized()
+	var outward := across.cross(Vector3.UP).normalized()
+	var hand_frame := Basis(across,Vector3.UP,outward)
+	# She waits with her palm below his line of sight. Her cuff enters the
+	# edge of his portrait from the same quarter as his mother's eyes.
+	var waiting := _mark(&"eyes_look")+across*.144-Vector3.UP*.093+outward*.106
+	sella.global_transform = Transform3D(hand_frame,waiting-hand_frame*Vector3(sella.mesh.get_meta(&"offered_palm")))
 	still = reduced
 	portrait = still and not hold_crow
 	opening = 0. if automatic and not hold_crow and not still else -1.
@@ -94,6 +103,8 @@ func _process(delta: float) -> void:
 
 
 func _pose(raised: float, pleased: float) -> void:
+	# The hand opens before the boy smiles. He keeps hold of his brush.
+	sella.set_blend_shape_value(0,smoothstep(0.,.71,raised))
 	if look >= 0: boy.set_blend_shape_value(look,raised*(1.-pleased))
 	if smile >= 0: boy.set_blend_shape_value(smile,raised*pleased)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
@@ -101,6 +112,7 @@ func _pose(raised: float, pleased: float) -> void:
 
 func _apply_view() -> void:
 	boy.visible = portrait
+	sella.visible = portrait
 	$FreightYard.visible = portrait
 	$Dust.visible = portrait
 	sun.directional_shadow_max_distance = 3.2 if portrait else macro_shadow
@@ -156,6 +168,9 @@ func reframe() -> void:
 		lens = lens.normalized()
 		var focus := eyes.lerp(paint,.45).lerp(mouth,.25)
 		var points: Array[Vector3] = [eyes+Vector3.UP*.096, mouth-Vector3.UP*.047, _mark(&"eyes_rest"), paint]
+		var palm := sella.to_global(sella.mesh.get_meta(&"offered_palm"))
+		points.append(palm)
+		focus = focus.lerp(palm,.14)
 		if still:
 			focus = focus.lerp(pin,.43)
 			points.append(pin)
