@@ -32,7 +32,7 @@ var last_target := Vector3.ZERO
 
 # Regional work points and their living-cast aliases can have different node
 # names. Give every spoken line its actual Nera before the HUD resolves voices.
-static func _person(activities: Node, id: String) -> Node3D:
+static func resident(activities: Node, id: String) -> Node3D:
 	if id not in ["saga_maren", "saga_nera"]: return null
 	var point: Node3D = activities.points.get(id)
 	if not is_instance_valid(point) or not point.is_visible_in_tree(): return null
@@ -49,10 +49,10 @@ static func _person(activities: Node, id: String) -> Node3D:
 static func can_remember(activities: Node, id: String) -> bool:
 	if id not in ["saga_maren", "saga_nera"]: return false
 	var heard: bool = activities._flag("escort_abandonment_acknowledged") or activities.host.quests.is_completed("side_escort_01")
-	return heard and _person(activities, id) != null
+	return heard and resident(activities, id) != null
 
 static func bind_pages(activities: Node, id: String, pages: Array, recollection := false) -> void:
-	var actor := _person(activities, id)
+	var actor := resident(activities, id)
 	if actor == null: return
 	var seen_nera := false
 	var heard_reply := false

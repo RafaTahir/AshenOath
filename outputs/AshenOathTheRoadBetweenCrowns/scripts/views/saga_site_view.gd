@@ -199,6 +199,7 @@ func refresh() -> void:
 			_activities.host._remove_interaction_candidate(point)
 	if _activities.zone == "vargan_court":
 		preload("res://scripts/views/toma_pells_knit_cap.gd").project(_activities)
+	preload("res://scripts/views/neras_relief_line.gd").dress(_activities)
 	_activities._sync_carried_work()
 	var companion: Node = _activities.host.zone_root.get_node_or_null("Bracken")
 	if companion != null and _activities.supports(companion, "refresh_regional_scents"):

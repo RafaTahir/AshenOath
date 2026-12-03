@@ -1,5 +1,6 @@
 extends RefCounted
 
+const NeraLineAccount = preload("res://scripts/views/novel/neras_line_account.gd")
 const NeraRecognition = preload("res://scripts/views/novel/nera_recognizes_kael.gd")
 
 var _activities: Node3D
@@ -11,6 +12,7 @@ func append_cast_topics(actor: Node3D, content: Dictionary, exclude_id: String =
 		return
 	var actions: Array = content.get("actions", [])
 	var offered_recognition := false
+	var offered_line := false
 	for id: String in _activities.Catalog.PEOPLE:
 		if id == exclude_id or _activities.CastProfile.canonical_identity(id) != identity_id:
 			continue
@@ -20,6 +22,9 @@ func append_cast_topics(actor: Node3D, content: Dictionary, exclude_id: String =
 		if exclude_id.is_empty() and not offered_recognition and NeraRecognition.can_remember(_activities, id):
 			offered_recognition = true
 			actions.append(_activities._action(point, "remember_eastern_crossing", "", "When did you recognize me?"))
+		if exclude_id.is_empty() and not offered_line and NeraLineAccount.can_ask(_activities, id):
+			offered_line = true
+			actions.append(_activities._action(point, NeraLineAccount.TOPIC, "", NeraLineAccount.LABEL))
 		var title: Variant = "The work here"
 		for quest_id: String in _activities.Catalog.QUESTS:
 			var quest: Dictionary = _activities.Catalog.quest_row(quest_id,_activities.host.story_state)
@@ -127,6 +132,8 @@ func activate(id: String) -> void:
 		var speaker: String = _activities._nearby_speaker(quest_id) if mode in ["talk", "homecoming"] else "narrator"
 		if quest_id == "side_escort_01" and step[0] == "hear_recognition":
 			NeraRecognition.bind_pages(_activities, speaker, pages)
+		if quest_id == "side_escort_03" and step[0] == "hear_lift_plan" and _activities.zone == "old_mill":
+			NeraLineAccount.bind_page(_activities, speaker, pages, 2)
 		if quest_id == "saga_gre_q01" and step[0] == "hear_shortfall" and speaker == "saga_nessa" and pages.is_empty():
 			pages.append({"speaker":str(_activities.Catalog.PEOPLE[speaker].name), "speaker_id":speaker, "text":account, "nessa_short_measure":true})
 		_activities._open(area, str(quest.title), account, [action], speaker, "", pages)
@@ -153,6 +160,8 @@ func _open_person(area: Node3D, id: String) -> void:
 	var written: bool = (id=="saga_odran" and _activities.Catalog.Garden.active("saga_var_q03",_activities.host.story_state) and _activities.host.story_state.get_flag("novel_pell_care","")!="elna") or (bool(person.get("alias", false)) and not bool(_activities.read_tag(area, "saga_alias_present", false))) or (id == "saga_odran" and _activities.host.quests.is_completed("saga_var_q03") and str(_activities.host.story_state.get_flag("saga_var_q03_outcome", "")) == "departed")
 	if not written and NeraRecognition.can_remember(_activities, id):
 		actions.append(_activities._action(area, "remember_eastern_crossing", "", "When did you recognize me?"))
+	if not written and NeraLineAccount.can_ask(_activities, id):
+		actions.append(_activities._action(area, NeraLineAccount.TOPIC, "", NeraLineAccount.LABEL))
 	if not written and bool(_activities.host.story_state.honor_view(id).known):
 		actions.append(_activities._action(area, "honor", "", "How do things stand between us?"))
 	var words: Variant = str(_activities.Catalog.GREETINGS.get(id, person.line)) if finished else str(person.line)
@@ -241,6 +250,15 @@ func choose(action: Dictionary) -> void:
 		_activities.host._resume_game()
 		return
 	var operation: Variant = str(action.get("operation", ""))
+	if operation == NeraLineAccount.TOPIC:
+		var person_id := str(area.get("interaction_id"))
+		if NeraLineAccount.can_ask(_activities, person_id):
+			var pages: Array = _activities.host.dialogue._build_pages({"name":"Nera", "lines":NeraLineAccount.LINES})
+			NeraLineAccount.bind_page(_activities, person_id, pages, 3)
+			_activities._open(area, "The spare line", "", [], person_id, "", pages)
+		else:
+			_activities.host._resume_game()
+		return
 	if operation == "remember_eastern_crossing":
 		var person_id := str(area.get("interaction_id"))
 		if NeraRecognition.can_remember(_activities, person_id):

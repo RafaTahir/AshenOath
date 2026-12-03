@@ -159,6 +159,8 @@ func _on_windup(_enemy) -> void:
 	windup_length = maxf(float(actor.pending_attack_time), 0.01)
 	last_beat = -1
 	blocked_this_attack = false
+	if actor.enemy_id == "bell_eater":
+		preload("res://scripts/views/bell_eaters_first_stroke.gd").stroke(actor, host.input_router.settings_manager)
 	if bool(actor.get_meta("story_prepared_reading_pending", false)):
 		actor.set_meta("story_prepared_reading_pending", false)
 		if actor.enemy_id == "bog_wretch" and int(actor.boss_phase) == 1:

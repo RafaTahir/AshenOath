@@ -28,6 +28,7 @@ CHAPTER_ART = "assets/ui/story_chapters_atlas.png"
 PERSISTENT_CHARACTER_ART = {
     "assets/characters/wychwood_hunters/stalker_field_sketch.png",
     "assets/characters/bog_wretch/shed_marsh_weed.res",
+    "assets/characters/bog_wretch/fallen_fork_study.png",
 }
 FORGE_HAMMER = "assets/characters/forge_hammer.tscn"
 HUNTING_ARROW = "assets/characters/kael_arrow.glb"

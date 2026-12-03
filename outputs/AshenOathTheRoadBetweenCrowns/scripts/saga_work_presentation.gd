@@ -36,7 +36,8 @@ static func build(game, parent: Node3D, id: String, completed: bool, outcome: St
 		"side_escort_03":
 			for x in [-0.55,0.55]:
 				_plank(game,assembly,Vector3(x,0.8,0),Vector3(0.10,1.6,0.10))
-			_plank(game,assembly,Vector3(0,1.6,0),Vector3(1.25,0.12,0.12))
+			var head := _plank(game,assembly,Vector3(0,1.6,0),Vector3(1.25,0.12,0.12))
+			head.name = "ReliefLiftHead"
 			var foot := _plank(game,assembly,Vector3(-0.40,0.16,0),Vector3(0.35,0.10,0.55))
 			foot.name = "ReliefLiftBrace"
 			_rod(game,assembly,Vector3(0,1.22,0),0.015,0.70,LINEN)
@@ -338,7 +339,9 @@ static func sync_progress(assembly: Node3D, game, id: String) -> void:
 	var foot := assembly.get_node_or_null("ReliefLiftBrace") as Node3D
 	if foot != null: foot.rotation.z = 0.0 if _progress(game,id,"brace_lift") > 0.0 else -0.25
 	var relief_load := assembly.get_node_or_null("ReliefLoad") as Node3D
-	if relief_load != null: relief_load.position.y = lerpf(0.85, 0.23, _progress(game,id,"lower_load"))
+	if relief_load != null:
+		relief_load.position.y = lerpf(0.85, 0.23, _progress(game,id,"lower_load"))
+		preload("res://scripts/views/neras_relief_line.gd").sync(assembly, game)
 	var received := assembly.get_node_or_null("ReliefReceivedLoad") as Node3D
 	if received != null: received.visible = complete or _progress(game,id,"handover_relief") >= 1.0
 	var beam := assembly.get_node_or_null("ScaleBeam") as Node3D
@@ -391,6 +394,7 @@ static func animate_work(assembly: Node3D, mode: String, part: int, amount: floa
 	if load != null and mode == "work":
 		if quest == "side_escort_03" and bool(assembly.get_meta("lowering", false)):
 			load.position.y = lerpf(0.85, 0.23, (float(part) + amount) / 3.0)
+			preload("res://scripts/views/neras_relief_line.gd").lower(assembly, load.position.y)
 	if mode == "door" and part < 2:
 		var hinge := assembly.get_node_or_null("DoorHinge") as Node3D
 		if hinge != null:

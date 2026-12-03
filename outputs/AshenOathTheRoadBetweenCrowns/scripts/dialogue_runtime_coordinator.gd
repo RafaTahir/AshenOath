@@ -10,6 +10,7 @@ const RookLedger = preload("res://scripts/views/novel/rook_reaches_for_brams_led
 const TomaLatch = preload("res://scripts/views/novel/toma_at_the_latch.gd")
 const AnwenThread = preload("res://scripts/views/novel/anwen_caught_thread.gd")
 const ElnaEyeline = preload("res://scripts/views/novel/elna_meets_kaels_eyes.gd")
+const NeraLine = preload("res://scripts/views/novel/nera_steadies_her_line.gd")
 const NeraRecognition = preload("res://scripts/views/novel/nera_recognizes_kael.gd")
 const SennAccount = preload("res://scripts/views/novel/senn_began_the_account.gd")
 const SennWatch = preload("res://scripts/views/novel/senn_at_the_west_post.gd")
@@ -36,6 +37,7 @@ var _fold_gesture: TomaLatch
 var _keeper_hand: AnwenThread
 var _hearth_eyeline: ElnaEyeline
 var _recognition: NeraRecognition
+var _nera_line: NeraLine
 var _senn_account: SennAccount
 var _senn_watch: SennWatch
 var _edric_admission: EdricAdmission
@@ -104,7 +106,7 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 	_release_hart_road()
 	_release_senn_account()
 	_release_halvern_yard()
-	var leaving_hands := _has_hand_performance() or is_instance_valid(_hearth_eyeline) or is_instance_valid(_recognition) or is_instance_valid(_senn_watch)
+	var leaving_hands := is_instance_valid(_nera_line) or _has_hand_performance() or is_instance_valid(_hearth_eyeline) or is_instance_valid(_recognition) or is_instance_valid(_senn_watch)
 	_release_recognition()
 	_release_hearth_eyeline()
 	_release_hands()
@@ -170,6 +172,13 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		page.erase("dialogue_insert")
 		_recognition = NeraRecognition.for_page(page, actor, player, settings)
 		if is_instance_valid(_recognition): framing = "authored_close"
+	if page.has("nera_lift_line") and actor == get_focus_actor() and actor == speaker:
+		var host := (page.nera_lift_line as WeakRef).get_ref() as Node
+		if is_instance_valid(host) and is_instance_valid(host.zone_root) and host.zone_root.is_ancestor_of(actor):
+			_nera_line = NeraLine.begin(actor, settings)
+			if is_instance_valid(_nera_line):
+				page["dialogue_insert"] = _nera_line.compose.bind(host)
+				framing = "authored_close"
 	if page.has(SennWatch.TAG) and actor == get_focus_actor():
 		_senn_watch = SennWatch.for_page(page, actor, player, settings, _senn_watch)
 		if is_instance_valid(_senn_watch): framing = "authored_close"
@@ -199,7 +208,7 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		_frame_camera(camera_rig, actor)
 
 func present_page(player: Node3D, page: Dictionary, audio: Node) -> void:
-	var holds_detail := is_instance_valid(_tor_wire) or (is_instance_valid(_merrow_warrant) and is_instance_valid(_merrow_warrant.fingers))
+	var holds_detail := is_instance_valid(_nera_line) or is_instance_valid(_tor_wire) or (is_instance_valid(_merrow_warrant) and is_instance_valid(_merrow_warrant.fingers))
 	if holds_detail or (is_instance_valid(_halvern_yard) and is_instance_valid(_halvern_yard.gesture)) or (is_instance_valid(_senn_account) and is_instance_valid(_senn_account.gesture)):
 		page = page.duplicate(true)
 		page.performance.gesture = ""
@@ -267,6 +276,8 @@ func _release_fold_gesture() -> void:
 	_fold_gesture = null
 
 func _release_hands() -> void:
+	if is_instance_valid(_nera_line): _nera_line.retire()
+	_nera_line = null
 	if is_instance_valid(_salve): _salve.retire()
 	if is_instance_valid(_shortfall): _shortfall.retire()
 	_salve = null

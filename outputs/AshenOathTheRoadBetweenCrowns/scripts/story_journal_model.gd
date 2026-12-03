@@ -748,10 +748,14 @@ static func creature_entries(campaign: Dictionary, quests, state) -> Array[Dicti
 		var advice := str(memory.get("advice", ""))
 		if advice.is_empty(): advice = str(note.get("approach", "Leave room to retreat and watch a committed attack before answering."))
 		var cart_study := id == "wychwood_stalker" and _has_seen_cart_stalker(quests, state)
-		var observed: bool = cart_study or _has_evidence(state, "creature:" + id)
+		var field_plate := "stalker" if cart_study else ""
+		if id == "bog_wretch" and memory.get("fallen", false) == true: field_plate = "fallen_fork"
+		var observed: bool = not field_plate.is_empty() or _has_evidence(state, "creature:" + id)
 		var body: String = "Observed: Kael has faced this creature." if observed else "Known from a recovered account or a recorded encounter outcome."
 		if cart_study:
 			body = "At Bram’s cart, a pale seam crossed the Stalker’s left socket. Its other eye sat deep under the brow."
+		elif field_plate == "fallen_fork":
+			body = "Silt darkened the ground beneath the weed. The weed held together all the way to the fork, where one end had torn shorter than the other."
 		if not observed and _has_evidence(state, "saga_approach:" + id):
 			body = "Approach signs inspected. The creature itself has not been recorded as directly observed."
 			var trace: Dictionary = state.evidence.get("saga_approach:" + id, {})
@@ -793,7 +797,7 @@ static func creature_entries(campaign: Dictionary, quests, state) -> Array[Dicti
 		if weakness in ["iron_trap", "ash_bomb"]:
 			suggested.append(weakness)
 		if memory.get("fallen", false) == true: suggested.clear()
-		entries.append({"id":"creature:" + id, "title":str(definition.get("name", id)), "body":body, "cart_study":cart_study, "links":links, "suggested_items":suggested, "resolved":resolved, "encounter_finished":memory.get("fallen", false), "approach":advice, "preferred_blade":"" if memory.get("fallen", false) == true else blade, "zones":_preparation_data.get("encounter_zones", {}).get(id, [])})
+		entries.append({"id":"creature:" + id, "title":str(definition.get("name", id)), "body":body, "field_plate":field_plate, "links":links, "suggested_items":suggested, "resolved":resolved, "encounter_finished":memory.get("fallen", false), "approach":advice, "preferred_blade":"" if memory.get("fallen", false) == true else blade, "zones":_preparation_data.get("encounter_zones", {}).get(id, [])})
 	if _ecology_data.is_empty():
 		_ecology_data = _catalog("res://data/design_pack_ecology.json")
 	for sighting: Dictionary in _ecology_data.get("sightings", []):

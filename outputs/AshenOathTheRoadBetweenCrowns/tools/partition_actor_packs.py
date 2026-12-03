@@ -157,6 +157,8 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_m01", "res://assets/characters/wychwood_hunters/m01_wrist_iron.res"),
         ("actor_m19", "res://assets/characters/wychwood_raider_freight_boards.res"),
         ("actor_m03", "res://assets/characters/bog_wretch/bog_wretch_marsh_arm.res"),
+        ("actor_m05", "res://assets/characters/bell_eaters_swinging_clapper.res"),
+        ("actor_m07", "res://assets/characters/ashwings_breath_pouch.res"),
         ("actor_c08", "res://assets/characters/edric_court_coat.res"),
         ("actor_c08", "res://assets/characters/edric/edrics_drinking_cup.res"),
         ("actor_c09", "res://assets/characters/vale_silver_coils.res"),
@@ -170,6 +172,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c11", "res://assets/characters/nessas_baking_kerchief.res"),
         ("actor_c12", "res://assets/characters/nera_crossing_scarf.res"),
         ("actor_c12", "res://assets/characters/nera_blue_belt_strip.res"),
+        ("actor_c12", "res://assets/characters/neras_spare_line.res"),
         ("actor_c12", "res://assets/characters/nera_drawn_back_hair.res"),
         ("actor_c12", "res://assets/characters/nera_lower_lip_scar.res"),
     ):
