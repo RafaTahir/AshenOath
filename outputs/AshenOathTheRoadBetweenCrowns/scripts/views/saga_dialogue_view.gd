@@ -153,6 +153,8 @@ func _open_person(area: Node3D, id: String) -> void:
 			remembered = _activities._aftermath_text("saga_wyc_q05")
 	if id == "saga_odran" and _activities.Catalog.Garden.active("saga_var_q03",_activities.host.story_state):
 		words = "Three marks from three hired hands. I can show the duplicated charges and the tool bond. The choice of work is theirs." if not written else "Toma’s filed petition carries three marks. The workers’ tool bonds have been settled."
+		if not written and not bool(_activities.host.story_state.honor_view(id).grievance):
+			preload("res://scripts/views/toma_pells_knit_cap.gd").offer_petition(_activities)
 	if id == "saga_maren":
 		words = _activities._maren_greeting()
 	if not written and bool(_activities.host.story_state.honor_view(id).grievance):

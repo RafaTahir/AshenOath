@@ -45,6 +45,8 @@ static func rescue_passenger_visual(game: Object, role: String, ferryman: bool =
 		preload("res://scripts/builders/novel/ferryman_pole.gd").dress(posed, pole)
 	if not family_grip.is_empty():
 		preload("res://scripts/views/novel/bera_grandchildren.gd").dress(posed, family_grip)
+	if role == "villager_human" and not ferryman:
+		preload("res://scripts/views/novel/siv_crossing.gd").remember_coat(driver, posed, world_to_zone)
 	source.free()
 	var packed := PackedScene.new()
 	var valid := posed.get_child_count() > 0 and packed.pack(posed) == OK

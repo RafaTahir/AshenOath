@@ -4,6 +4,8 @@ const ROOT := "res://assets_external/environment/forest/"
 const BODY := "res://assets_external/characters_universal/runtime/Villager_Male_Atlas.gltf"
 const LIBRARY := "res://assets_external/animations/AnimationLibrary_Godot_Opening.tres"
 const Fusion = preload("res://scripts/character_animation_fusion.gd")
+const BramGrip = preload("res://tools/author_bram_road_grip.gd")
+const BramBeard = preload("res://tools/author_bram_road_beard.gd")
 const COLORS := {"leather": Color(0.34, 0.20, 0.13), "paper": Color(0.73, 0.63, 0.44), "feather": Color(0.08, 0.10, 0.09), "thread": Color(0.46, 0.12, 0.10), "bone": Color(0.57, 0.50, 0.35), "iron": Color(0.30, 0.33, 0.30), "mud": Color(0.16, 0.12, 0.08)}
 var parts: Dictionary = {}
 var body_mesh: ArrayMesh
@@ -16,7 +18,8 @@ func _build() -> void:
 	if body_mesh == null:
 		quit(1)
 		return
-	for id in ["corpse", "black_feathers", "oren_token", "claw_marks", "tracks"]:
+	var clues := ["corpse"] if "--bram" in OS.get_cmdline_user_args() else ["corpse", "black_feathers", "oren_token", "claw_marks", "tracks"]
+	for id in clues:
 		parts.clear()
 		var mesh := body_mesh.duplicate() as ArrayMesh if id == "corpse" else ArrayMesh.new()
 		match id:
@@ -102,6 +105,8 @@ func _bake_body() -> ArrayMesh:
 	animation.play("Death01")
 	animation.seek(animation.get_animation("Death01").length, true)
 	skeleton.force_update_all_bone_transforms()
+	var grip := BramGrip.new()
+	grip.fit(skeleton)
 	var vertices: Array[PackedVector3Array] = []
 	var normal_sets: Array[PackedVector3Array] = []
 	var sources: Array[Dictionary] = []
@@ -162,6 +167,8 @@ func _bake_body() -> ArrayMesh:
 		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		result.surface_set_material(index, sources[index].material)
 		result.surface_set_name(index, "BramCompleteBody_%d" % index)
+	BramBeard.bake_into(result, sources[0].arrays, vertices[0])
+	grip.bake_into(result, shift)
 	actor.free()
 	await process_frame
 	return result

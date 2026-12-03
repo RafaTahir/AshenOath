@@ -106,6 +106,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     resources.setdefault("res://assets/companions/bracken_warmstone_scales.res", set()).add("actor_m13")
     resources.setdefault("res://assets/characters/kael_field_quiver.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_hunter_hair.res", set()).add("actor_p01")
+    resources.setdefault("res://assets/characters/kael_travel_cloak.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/rook_boot_polish.tres", set()).add("actor_c02")
     # These garments are fitted to their named actors after the prepared body loads.
     for owner, path in (
@@ -120,7 +121,12 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         ("actor_c05", "res://assets_external/characters_prepared/opening/elna_linen_band.res"),
         ("actor_c05", "res://assets/characters/elna_worked_hands.res"),
         ("actor_c06", "res://assets/characters/toma_field_complexion.res"),
+        ("actor_c06", "res://assets/characters/toma_pells_knit_cap.res"),
+        ("actor_c06", "res://assets/characters/toma_field_forelock.res"),
         ("actor_c07", "res://assets_external/characters_prepared/characters/senn_cut_oath_ribbon.res"),
+        ("actor_c07", "res://assets/characters/senn_healed_little_finger.scn"),
+        ("actor_c07", "res://assets/characters/senn_account_hand.res"),
+        ("actor_m01", "res://assets/characters/wychwood_hunters/m01_wrist_iron.res"),
         ("actor_c08", "res://assets/characters/edric_court_coat.res"),
         ("actor_c09", "res://assets/characters/vale_silver_coils.res"),
         ("actor_c10", "res://assets/characters/merrow_counting_cuffs.res"),

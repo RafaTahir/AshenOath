@@ -7,7 +7,7 @@ const RoadAccount = preload("res://scripts/core/novel/road_account.gd")
 const NODE_NAME := "BrokenCartInspection"
 const SHOTS := {
 	"corpse": ["Bram’s ledger", [
-		["Lift the page", "Rain has stuck the freight pages together."],
+		["Lift the page", "Bram’s fingers are still hooked around the brake. Rain has stuck his freight pages together."],
 		["", "Lamp oil, barley, a borrowed mallet. Bram kept a ledger of ordinary things. [Wet paper separates.]"],
 	]],
 	"black_feathers": ["Red-thread feathers", [

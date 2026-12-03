@@ -13,6 +13,7 @@ static func attach(owner: Node3D, role: String, seed: String = "") -> void:
 		"player_kael":
 			preload("res://scripts/views/kael_hunter_cuff.gd").attach(owner)
 			preload("res://scripts/views/kael_hunter_hair.gd").attach(owner)
+			preload("res://scripts/views/kael_travel_cloak.gd").attach(owner)
 		"anwen", "anwen_campaign", "sister_anwen", "sister_anwen_human":
 			preload("res://scripts/views/anwen_shawl_mend.gd").attach(owner)
 		"tor", "blacksmith_tor", "blacksmith_tor_human", "tor_campaign":
@@ -20,6 +21,7 @@ static func attach(owner: Node3D, role: String, seed: String = "") -> void:
 			preload("res://scripts/views/tor_silver_beard.gd").attach(owner)
 		"toma", "farmer_toma":
 			preload("res://scripts/views/toma_field_complexion.gd").attach(owner)
+			preload("res://scripts/views/toma_field_forelock.gd").attach(owner)
 		"senn", "captain_senn":
 			preload("res://scripts/views/senn_cut_oath_ribbon.gd").attach(owner)
 		"edric", "lord_edric", "lord_edric_vargan", "edric_vargan", "edric_castle", "edric_campaign":

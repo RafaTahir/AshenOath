@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/narrative_props/greyfen/pell_feed_bill.res" id="1"]
+
+[node name="PellsFeedBill" type="MeshInstance3D"]
+mesh = ExtResource("1")

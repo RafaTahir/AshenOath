@@ -83,8 +83,15 @@ static func wrap_hand(rig: Skeleton3D, arm: Dictionary, center: Vector3, shaft: 
 	var pole := across * side * 0.60 - Vector3.UP * 0.80
 	var solved := solve(rig, arm, goal, across, wrist, pole, 1.0)
 	if not solved.is_finite(): return solved
-	# Close each digit around the held surface from its native rest frame.
-	var curl_axis := frame.y.cross(frame.z * side)
+	var held := solved + wrist * (scale_at_wrist * Vector3(arm.palm)) + inward * radius
+	close_gripping_fingers(rig, arm, held + shaft * 0.022 - z.cross(shaft) * 0.012 - inward * 0.010, curl)
+	return held
+
+
+## The wrist can also belong to a previously posed, stationary figure.
+static func close_gripping_fingers(rig: Skeleton3D, arm: Dictionary, thumb_contact: Vector3, curl: float) -> void:
+	var frame: Basis = arm.frame
+	var curl_axis := frame.y.cross(frame.z * float(arm.side))
 	var wrist_rest := rig.get_bone_global_rest(int(arm.hand))
 	for digit: String in ["index", "middle", "ring", "pinky"]:
 		for joint: int in [1, 2, 3]:
@@ -93,9 +100,7 @@ static func wrap_hand(rig: Skeleton3D, arm: Dictionary, center: Vector3, shaft: 
 			var local := (rig.get_bone_global_rest(bone).basis.inverse() * wrist_rest.basis * curl_axis).normalized()
 			var angle := 0.91 if joint == 1 else (1.10 if joint == 2 else 0.47)
 			rig.set_bone_pose_rotation(bone, rig.get_bone_rest(bone).basis.orthonormalized().get_rotation_quaternion() * Quaternion(local, angle * curl))
-	var held := solved + wrist * (scale_at_wrist * Vector3(arm.palm)) + inward * radius
-	_close_thumb(rig, str(arm.suffix), held + shaft * 0.022 - z.cross(shaft) * 0.012 - inward * 0.010)
-	return held
+	_close_thumb(rig, str(arm.suffix), thumb_contact)
 
 
 static func _close_thumb(rig: Skeleton3D, suffix: String, contact: Vector3) -> void:

@@ -513,6 +513,8 @@ func _build_encounter_wave(context: ZoneBuildContext, wave: int) -> void:
 		var enemy = context.spawn_enemy(preload("res://scripts/core/route_destination_resources.gd").WYCHWOOD_OPENING_WAVES[wave], positions[wave])
 		if enemy != null:
 			enemy.set_meta("wychwood_wave", wave)
+			if wave == 0:
+				preload("res://scripts/views/novel/ghoulkin_clerks_hand.gd").install(enemy, context.settings)
 			# Every retained wave is constructed before readiness; only the earned
 			# next wave is active, as on ordinary direct arrival and Continue.
 			enemy.set_encounter_active(wave == context.wychwood_wave_progress())

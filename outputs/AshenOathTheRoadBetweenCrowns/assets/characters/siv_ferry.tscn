@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/characters/siv_at_the_ferry.res" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/characters/siv_shoulder_yoke.res" id="2"]
+
+[node name="SivCrossing" type="MeshInstance3D"]
+mesh = ExtResource("1")
+custom_aabb = AABB(-0.49, -0.025, -0.35, 1.03, 1.82, 1.02)
+
+[node name="CarryingPole" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2")

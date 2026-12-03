@@ -4,6 +4,7 @@ signal frame_changed
 
 const CROW := "res://assets/narrative_props/crow/OrenShrineCrow.tscn"
 const WIRE := "res://assets/narrative_props/crow/TwoWireTurns.res"
+const BramRoad = preload("res://scripts/views/novel/bram_at_the_brake.gd")
 const WOOD := Color("#372d23")
 const PAPER := Color("#aa9470")
 const IRON := Color("#605b50")
@@ -17,6 +18,7 @@ var _subject: Node3D
 var _gesture: Node3D
 var _knife: Node3D
 var _move: Tween
+var _bram: BramRoad
 
 
 func build(clue: String, still: bool) -> void:
@@ -50,7 +52,10 @@ func build(clue: String, still: bool) -> void:
 	add_child(_gesture)
 	match _clue:
 		"oren_token": _mount_crow()
-		"corpse": _lay_ledger()
+		"corpse":
+			_lay_ledger()
+			_bram = BramRoad.mount(self,_camera)
+			if _bram != null: get_viewport().size_changed.connect(_bram.frame)
 		"black_feathers": _lay_feathers()
 		"claw_marks": _lay_wire()
 		"tracks": _lay_tracks()
@@ -75,6 +80,13 @@ func compose(step: int) -> void:
 			if step == 1:
 				_cut_thorn()
 		"corpse":
+			if _bram != null:
+				_bram.visible = step == 0
+				_subject.visible = step != 0
+				_gesture.visible = false
+				if step == 0:
+					_bram.frame()
+					return
 			eye = Vector3(0.12, 1.23, 1.05)
 			_gesture.visible = step == 0
 			if step > 0:

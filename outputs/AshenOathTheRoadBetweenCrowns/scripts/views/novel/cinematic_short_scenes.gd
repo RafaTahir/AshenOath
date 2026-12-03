@@ -50,6 +50,12 @@ static func resolve(scene_id: String, beat_index: int, phase: String, state: Nod
 	if scene_id == "open_road_ferry":
 		return _ferry(beat_index, phase, state)
 	var step: int = int(state.get_flag("novel_step_" + scene_id, 0))
+	if scene_id == "mira_basin" and beat_index == 0 and phase == "before" and step == 0:
+		return preload("res://scripts/views/novel/pell_fever_bed.gd").passage(state)
+	if scene_id == "pell_drawing" and beat_index == 0 and phase == "before" and step == 0:
+		return preload("res://scripts/views/novel/pell_kitchen_insert.gd").passage(state)
+	if scene_id == "weather_paragraph" and beat_index == 1 and phase == "before" and step == 1:
+		return preload("res://scripts/views/novel/senn_account_hand.gd").passage(state)
 	if scene_id == "weekly_count" and beat_index == 1 and phase == "before" and step == 1:
 		if state.get_flag("novel_done_weekly_count", false) or state.has_evidence("novel:refusal_glimpse"): return {}
 		return preload("res://scripts/views/novel/weekly_count_insert.gd").passage()

@@ -121,6 +121,11 @@ def partition_novel_pack(project, config, sections, manifest):
         for path in (project / PROP_DIRECTORY).rglob("*.tscn")
         if path.is_file() and not path.relative_to(project).as_posix().startswith(FIELD_DIRECTORY)
     }
+    # Each visit has a native binary scene containing Pell and the bedding.
+    for name in ("pell_kitchen_pallet", "pell_fever_pallet"):
+        pallet = PROP_DIRECTORY + "greyfen/" + name + ".scn"
+        if (project / pallet).is_file():
+            props.add(pallet)
     catalog = {PROP_CATALOG} if (project / PROP_CATALOG).is_file() else set()
     providers = {path for path in DIRECTION_PROVIDERS if (project / path).is_file()}
     other_novel_files = {
