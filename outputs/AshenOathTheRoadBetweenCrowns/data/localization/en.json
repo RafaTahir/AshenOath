@@ -4354,6 +4354,18 @@
       "speaker": "Rook",
       "context": "conversation_topics.topics.rook_carters_sign.lines.5"
     },
+    "conversation_topics.topics.rook_carters_sign.lines.6.text": {
+      "source": "Why would it know a carters’ sign?",
+      "text": "Why would it know a carters’ sign?",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.rook_carters_sign.lines.6"
+    },
+    "conversation_topics.topics.rook_carters_sign.lines.7.text": {
+      "source": "I don’t know.",
+      "text": "I don’t know.",
+      "speaker": "Rook",
+      "context": "conversation_topics.topics.rook_carters_sign.lines.7"
+    },
     "conversation_topics.topics.rook_carters_sign.name": {
       "source": "Rook",
       "text": "Rook",
