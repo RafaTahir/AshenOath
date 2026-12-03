@@ -21,7 +21,7 @@ var cached_frame: Dictionary = {}
 
 static func apply_page(person: Node3D, settings: Node, page: Dictionary, previous = null):
 	var which := str(page.get("beat", ""))
-	var keeper_page := page.get("topic_id") == TOPIC and page.get("speaker_id") == KEEPER and which in ["yarn", "knuckle"]
+	var keeper_page: bool = page.get("topic_id") == TOPIC and page.get("speaker_id") == KEEPER and which in ["yarn", "knuckle"]
 	if is_instance_valid(previous):
 		if keeper_page and previous.actor == person and previous.beat == which and previous._available(): return previous
 		previous.retire()

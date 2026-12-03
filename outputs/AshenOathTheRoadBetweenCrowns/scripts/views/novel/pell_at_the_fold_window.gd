@@ -141,7 +141,7 @@ func look(game: Node) -> void:
 	if viewpoint.z < 0.14 or absf(viewpoint.x) > 1.48: return
 	if game.story_action_in_progress or not str(game.pending_ending).is_empty() or game._story_has_active_combat(): return
 	if game.get_tree().paused or not game.input_router.is_gameplay_context() or game.hud._gameplay_surface_blocked(): return
-	var novel := game.zone_root.get_node_or_null("StoryActivities/NovelScenes")
+	var novel: Node = game.zone_root.get_node_or_null("StoryActivities/NovelScenes")
 	if novel==null or not novel.pending.is_empty(): return
 	var axis := (window.global_basis.z + window.global_basis.x*.09).slide(Vector3.UP).normalized()
 	var shot := {"subject":"part:DrawingAndEyes","framing":"insert","axis":axis,"distance":.59,"interior_eye":^"FoldLaneEye",
