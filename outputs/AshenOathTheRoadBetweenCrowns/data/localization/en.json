@@ -2374,6 +2374,48 @@
       "speaker": "",
       "context": "conversation_topics.topics.anwen_basket_handles"
     },
+    "conversation_topics.topics.anwen_caught_thread.lines.0.text": {
+      "source": "You’ve got a thread caught there.",
+      "text": "You’ve got a thread caught there.",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.anwen_caught_thread.lines.0"
+    },
+    "conversation_topics.topics.anwen_caught_thread.lines.1.text": {
+      "source": "Gray? That’s mine. There’s a whole spool of it by the cupboard.",
+      "text": "Gray? That’s mine. There’s a whole spool of it by the cupboard.",
+      "speaker": "Anwen",
+      "context": "conversation_topics.topics.anwen_caught_thread.lines.1"
+    },
+    "conversation_topics.topics.anwen_caught_thread.lines.2.text": {
+      "source": "Shall I get it for you?",
+      "text": "Shall I get it for you?",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.anwen_caught_thread.lines.2"
+    },
+    "conversation_topics.topics.anwen_caught_thread.lines.3.text": {
+      "source": "Leave it. Next time a child brings me a button I’ll know where to find the end.",
+      "text": "Leave it. Next time a child brings me a button I’ll know where to find the end.",
+      "speaker": "Anwen",
+      "context": "conversation_topics.topics.anwen_caught_thread.lines.3"
+    },
+    "conversation_topics.topics.anwen_caught_thread.name": {
+      "source": "Anwen",
+      "text": "Anwen",
+      "speaker": "",
+      "context": "conversation_topics.topics.anwen_caught_thread"
+    },
+    "conversation_topics.topics.anwen_caught_thread.summary": {
+      "source": "Tell Anwen what she has caught on her cuff.",
+      "text": "Tell Anwen what she has caught on her cuff.",
+      "speaker": "",
+      "context": "conversation_topics.topics.anwen_caught_thread"
+    },
+    "conversation_topics.topics.anwen_caught_thread.title": {
+      "source": "The gray thread on your sleeve",
+      "text": "The gray thread on your sleeve",
+      "speaker": "",
+      "context": "conversation_topics.topics.anwen_caught_thread"
+    },
     "conversation_topics.topics.anwen_orens_coat.lines.0.text": {
       "source": "You still have Oren's coat.",
       "text": "You still have Oren's coat.",
@@ -4401,6 +4443,66 @@
       "text": "I recognized the way they complain. I used to interrupt before they reached the point.",
       "speaker": "Senn",
       "context": "conversation_topics.topics.senn_reading_refusal.variants.testimony.lines.3"
+    },
+    "conversation_topics.topics.toma_about_the_fold.lines.0.text": {
+      "source": "What has it hurt?",
+      "text": "What has it hurt?",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.toma_about_the_fold.lines.0"
+    },
+    "conversation_topics.topics.toma_about_the_fold.lines.1.text": {
+      "source": "Foxes. Something bigger. A ewe went missing. I don't know if that was it.",
+      "text": "Foxes. Something bigger. A ewe went missing. I don't know if that was it.",
+      "speaker": "Toma",
+      "context": "conversation_topics.topics.toma_about_the_fold.lines.1"
+    },
+    "conversation_topics.topics.toma_about_the_fold.lines.2.text": {
+      "source": "When did Pell meet it?",
+      "text": "When did Pell meet it?",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.toma_about_the_fold.lines.2"
+    },
+    "conversation_topics.topics.toma_about_the_fold.lines.3.text": {
+      "source": "She followed a lamb down to the water. The bank gave way. I heard her calling, but I couldn't get to her from the path. There was something in the reeds. It brought her up.",
+      "text": "She followed a lamb down to the water. The bank gave way. I heard her calling, but I couldn't get to her from the path. There was something in the reeds. It brought her up.",
+      "speaker": "Toma",
+      "context": "conversation_topics.topics.toma_about_the_fold.lines.3"
+    },
+    "conversation_topics.topics.toma_about_the_fold.lines.4.text": {
+      "source": "Brought her how?",
+      "text": "Brought her how?",
+      "speaker": "Kael",
+      "context": "conversation_topics.topics.toma_about_the_fold.lines.4"
+    },
+    "conversation_topics.topics.toma_about_the_fold.lines.5.text": {
+      "source": "I didn't ask it.",
+      "text": "I didn't ask it.",
+      "speaker": "Toma",
+      "context": "conversation_topics.topics.toma_about_the_fold.lines.5"
+    },
+    "conversation_topics.topics.toma_about_the_fold.lines.6.text": {
+      "source": "I was glad she was alive. That's what I knew. She was coughing water into my coat, and the thing went back where it came from.",
+      "text": "I was glad she was alive. That's what I knew. She was coughing water into my coat, and the thing went back where it came from.",
+      "speaker": "Toma",
+      "context": "conversation_topics.topics.toma_about_the_fold.lines.6"
+    },
+    "conversation_topics.topics.toma_about_the_fold.name": {
+      "source": "Toma",
+      "text": "Toma",
+      "speaker": "",
+      "context": "conversation_topics.topics.toma_about_the_fold"
+    },
+    "conversation_topics.topics.toma_about_the_fold.summary": {
+      "source": "Ask Toma what he saw at the fold and how Pell came out of the water.",
+      "text": "Ask Toma what he saw at the fold and how Pell came out of the water.",
+      "speaker": "",
+      "context": "conversation_topics.topics.toma_about_the_fold"
+    },
+    "conversation_topics.topics.toma_about_the_fold.title": {
+      "source": "Ask what the creature has hurt",
+      "text": "Ask what the creature has hurt",
+      "speaker": "",
+      "context": "conversation_topics.topics.toma_about_the_fold"
     },
     "conversation_topics.topics.tor_grinding_stone.name": {
       "source": "Tor",
