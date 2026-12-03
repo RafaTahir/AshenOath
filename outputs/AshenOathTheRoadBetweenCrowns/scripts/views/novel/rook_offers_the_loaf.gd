@@ -5,7 +5,7 @@ const TAKE := "rook_take_north_loaf"
 const RECEIPT := "rook_north_loaf_taken"
 const ART := "res://assets/narrative_props/greyfen/rook_offers_the_loaf.tscn"
 const Direction := preload("res://scripts/views/novel/cinematic_direction.gd")
-const Performance := preload("res://scripts/story_performance.gd")
+const DialogueActing := preload("res://scripts/story_performance.gd")
 const CAST_ID := "C02_MotionFittedAssembly"
 const RESULT := "The loaf is warm against Kael’s palm."
 const AIM := "LoafChangingHands"
@@ -58,7 +58,7 @@ static func _open(game: Node, rook: Node3D) -> void:
 		{"type":TAKE,"label":"Take the warm loaf","source":rook.get_instance_id(),"record_in_history":false},
 		{"type":"close","label":"Leave it for now","record_in_history":false}]}
 	game._stage_dialogue_moment(rook)
-	Performance.begin(rook,game.player,content,game.story_state)
+	DialogueActing.begin(rook,game.player,content,game.story_state)
 	game.get_tree().paused=true
 	game.audio.set_game_paused(true)
 	game.hud.show_dialogue(content)
@@ -69,7 +69,7 @@ static func _accept(game: Node, rook: Node3D) -> void:
 	game.story_state.set_flag(RECEIPT,true)
 	game.story_save_pending=true
 	game.call_deferred("_persist_story_action")
-	var layer:=game.zone_root.get_node_or_null("StoryActivities/NovelScenes")
+	var layer: Node = game.zone_root.get_node_or_null("StoryActivities/NovelScenes")
 	var detail:=new()
 	var shot:={"site_arrangement":detail,"subject":"node:"+AIM,"framing":"insert","target_height":0.,
 		"include_player":false,"distance":.47,"elevation_degrees":19.,"seconds":3.35,
