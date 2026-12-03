@@ -8,6 +8,7 @@ const NessaCup = preload("res://scripts/views/novel/nessas_cold_cup.gd")
 const NessaHands = preload("res://scripts/views/nessa_short_measure.gd")
 const RookSign = preload("res://scripts/views/novel/rook_carters_sign.gd")
 const RookLedger = preload("res://scripts/views/novel/rook_reaches_for_brams_ledger.gd")
+const TomaBracken = preload("res://scripts/views/novel/toma_greets_bracken.gd")
 const TomaLatch = preload("res://scripts/views/novel/toma_at_the_latch.gd")
 const AnwenReport = preload("res://scripts/views/novel/anwen_hears_the_report.gd")
 const AnwenThread = preload("res://scripts/views/novel/anwen_caught_thread.gd")
@@ -36,6 +37,7 @@ var _cold_cup: NessaCup
 var _shortfall: NessaHands
 var _carters_sign: RookSign
 var _ledger_reaction: RookLedger
+var _toma_greeting: TomaBracken
 var _fold_gesture: TomaLatch
 var _report_reaction: AnwenReport
 var _keeper_hand: AnwenThread
@@ -132,6 +134,7 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		_release_carters_sign()
 		_release_ledger_reaction()
 		_release_fold_gesture()
+		_release_toma_greeting()
 		_release_keeper_hand()
 		_release_report_reaction()
 		_release_cold_cup()
@@ -149,6 +152,11 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		_ledger_reaction = RookLedger.apply_page(actor, settings, page, _ledger_reaction)
 	else:
 		_release_ledger_reaction()
+	if page.has(TomaBracken.TAG) and actor == get_focus_actor():
+		_toma_greeting = TomaBracken.for_page(actor, page, settings, _toma_greeting)
+		if is_instance_valid(_toma_greeting): framing = "authored_two_shot"
+	else:
+		_release_toma_greeting()
 	if page.get("topic_id") == TomaLatch.TOPIC and actor == get_focus_actor() and _topic_context.get("zone_id") == "greyfen" and _topic_context.get("actor_id") == "farmer_toma":
 		_fold_gesture = TomaLatch.apply_page(actor, settings, page, _fold_gesture)
 	else:
@@ -295,6 +303,10 @@ func _release_keeper_hand() -> void:
 	if is_instance_valid(_keeper_hand): _keeper_hand.retire()
 	_keeper_hand = null
 
+func _release_toma_greeting() -> void:
+	if is_instance_valid(_toma_greeting): _toma_greeting.retire()
+	_toma_greeting = null
+
 func _release_fold_gesture() -> void:
 	if is_instance_valid(_fold_gesture): _fold_gesture.retire()
 	_fold_gesture = null
@@ -320,6 +332,7 @@ func face_actor(actor: Node3D, player: Node3D) -> void:
 		actor.global_rotation.y = atan2(-to_player.x, -to_player.z) + (PI if bool(actor.get_meta("source_forward_positive_z", false)) else 0.0)
 
 func release(player: Node3D) -> void:
+	_release_toma_greeting()
 	_release_cold_cup()
 	_release_report_reaction()
 	_release_merrow_warrant()

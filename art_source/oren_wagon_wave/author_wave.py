@@ -223,6 +223,15 @@ def shape(donor, clothes, phase, seat_height=None):
              "gaze": forward, "palm": palm-pos, "palm_out": normal,
              "elbow":pose.origin("lowerarm_r")-pos}
     if phase=="rest":
+        # Each socket keeps its original posed centre. Fit the globe to the
+        # donor's whole eye surface, including its back underneath the lid.
+        for name, mask in (("eye_left", eye_side), ("eye_right", ~eye_side)):
+            globe = np.unique(eye_skin[mask], axis=0)
+            mean = globe.mean(axis=0)
+            centered = globe - mean
+            radius_sq = np.sum(centered**2, axis=1)
+            center_offset = np.linalg.lstsq(2*centered, radius_sq-radius_sq.mean(), rcond=None)[0]
+            marks[name] = mean + center_offset - pos
         pants = V(fig.surfaces["Breeches"]["p"]).reshape(-1,3)
         on_board = pants[(pants[:,1]<.00001)&(pants[:,2]<.135)&(abs(pants[:,0])<.125)]
         marks["seat"] = np.mean(on_board,axis=0)

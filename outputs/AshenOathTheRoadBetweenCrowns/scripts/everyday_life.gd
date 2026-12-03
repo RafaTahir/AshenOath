@@ -90,6 +90,8 @@ func register_ecology(area: Area3D) -> void:
 		preload("res://scripts/views/reed_choir_bank_attention.gd").install(area, driver, motion, host)
 	elif area.interaction_id == WeaverSilk.STATION:
 		WeaverSilk.install(area, driver, motion, host)
+	elif area.interaction_id == "design_ecology:silt_maw":
+		preload("res://scripts/views/silt_maw_sluice_sortings.gd").install(area, driver, host)
 	ecology.append({"actor":weakref(area), "driver":weakref(driver), "motion":motion,
 		"phase":-1, "visible_time":0.0, "event_clip":"", "event_phase":-1.0})
 	var ambient: Node = area.find_child("NpcAmbient", true, false)
