@@ -3,7 +3,7 @@ extends SkeletonModifier3D
 ## One touch of the clean patch before the captain speaks of his account.
 ## His speaking jaw and fingertip are sampled from C07's current skinned pose.
 const IK = preload("res://scripts/views/character_arm_ik.gd")
-const Skin = preload("res://scripts/views/senn_shaving_nick.gd")
+const ShavingNick = preload("res://scripts/views/senn_shaving_nick.gd")
 const LABEL := &"SennTouchesHisChin"
 const ARRIVAL := 0.87
 const LIFT_OFF := 1.53
@@ -32,7 +32,7 @@ static func begin(actor: Node3D, preferences: Node, chin_mark: Marker3D, index_p
 	if not is_instance_valid(actor) or actor.get("interaction_id") != "captain_senn": return null
 	if not is_instance_valid(chin_mark) or not is_instance_valid(index_pad): return null
 	if not actor.is_ancestor_of(chin_mark) or not actor.is_ancestor_of(index_pad): return null
-	if Skin.marker(actor) != chin_mark or Skin.index_pad(actor) != index_pad: return null
+	if ShavingNick.marker(actor) != chin_mark or ShavingNick.index_pad(actor) != index_pad: return null
 	var conversation := actor.get_node_or_null(^"StoryPerformance")
 	if conversation == null or not conversation.active or conversation.actor != actor: return null
 	var animation: Node = conversation.driver
@@ -125,7 +125,7 @@ func _process_modification_with_delta(_delta: float) -> void:
 		return
 	var fraction := 1.0 if still else smoothstep(0.02, ARRIVAL, time) * (1.0 - smoothstep(LIFT_OFF, REST, time))
 	if fraction < 0.001: return
-	var chin_frame := Skin.sample(chin) as Transform3D
+	var chin_frame := ShavingNick.sample(chin) as Transform3D
 	var shoulder := IK.world(rig, int(arm.upper))
 	var right := (shoulder - IK.world(rig, other_shoulder)).slide(Vector3.UP).normalized()
 	var forward := (driver.get_visible_forward() as Vector3).slide(Vector3.UP).slide(right).normalized()
@@ -148,7 +148,7 @@ func _process_modification_with_delta(_delta: float) -> void:
 
 
 func _reach(target: Vector3, outward: Vector3, right: Vector3, forward: Vector3, fraction: float) -> bool:
-	var pad := Skin.sample(pulp) as Transform3D
+	var pad := ShavingNick.sample(pulp) as Transform3D
 	var skin_out := pad.basis.z.normalized()
 	var along_pad := (pad.origin - IK.world(rig, index_middle)).slide(skin_out).normalized()
 	var along_chin := (Vector3.UP * 0.83 - right * 0.35 + forward * 0.07).slide(outward).normalized()
@@ -171,7 +171,7 @@ func _reach(target: Vector3, outward: Vector3, right: Vector3, forward: Vector3,
 	var lower_pose := rig.get_bone_pose_rotation(int(arm.lower))
 	var wrist_pose := rig.get_bone_pose_rotation(int(arm.hand))
 	var solved := IK.solve(rig, arm, wrist_goal, right, turned, pole, 1.0)
-	var actual := Skin.sample(pulp) as Transform3D
+	var actual := ShavingNick.sample(pulp) as Transform3D
 	if not solved.is_finite() or not actual.origin.is_finite() or actual.origin.distance_squared_to(tip_goal) > 0.009 * 0.009:
 		rig.set_bone_pose_rotation(int(arm.upper), upper_pose)
 		rig.set_bone_pose_rotation(int(arm.lower), lower_pose)
