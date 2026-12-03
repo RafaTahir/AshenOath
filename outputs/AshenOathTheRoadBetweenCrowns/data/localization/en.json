@@ -466,23 +466,23 @@
       "speaker": "",
       "context": "campaign_dialogue.captain_senn.lines"
     },
-    "campaign_dialogue.captain_senn.lines.1": {
+    "campaign_dialogue.captain_senn.lines.1.text": {
       "source": "Kael: You put the bound dead back on watch.",
       "text": "Kael: You put the bound dead back on watch.",
       "speaker": "",
-      "context": "campaign_dialogue.captain_senn.lines"
+      "context": "campaign_dialogue.captain_senn.lines.1"
     },
-    "campaign_dialogue.captain_senn.lines.2": {
+    "campaign_dialogue.captain_senn.lines.2.text": {
       "source": "Senn: The living left. I called this keeping the crossing safe. An old command is easy to use when you refuse to ask what keeps obeying it.",
       "text": "Senn: The living left. I called this keeping the crossing safe. An old command is easy to use when you refuse to ask what keeps obeying it.",
       "speaker": "",
-      "context": "campaign_dialogue.captain_senn.lines"
+      "context": "campaign_dialogue.captain_senn.lines.2"
     },
-    "campaign_dialogue.captain_senn.lines.3": {
+    "campaign_dialogue.captain_senn.lines.3.text": {
       "source": "Senn: Halvern refused to close the retreat. They hanged him. I closed it after him.",
       "text": "Senn: Halvern refused to close the retreat. They hanged him. I closed it after him.",
       "speaker": "",
-      "context": "campaign_dialogue.captain_senn.lines"
+      "context": "campaign_dialogue.captain_senn.lines.3"
     },
     "campaign_dialogue.captain_senn.lines.4": {
       "source": "Kael: Now you take grain from travelers and call it repayment.",
