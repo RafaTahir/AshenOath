@@ -11,9 +11,11 @@ const TomaLatch = preload("res://scripts/views/novel/toma_at_the_latch.gd")
 const AnwenThread = preload("res://scripts/views/novel/anwen_caught_thread.gd")
 const ElnaEyeline = preload("res://scripts/views/novel/elna_meets_kaels_eyes.gd")
 const NeraRecognition = preload("res://scripts/views/novel/nera_recognizes_kael.gd")
+const SennAccount = preload("res://scripts/views/novel/senn_began_the_account.gd")
 const SennWatch = preload("res://scripts/views/novel/senn_at_the_west_post.gd")
 const EdricAdmission = preload("res://scripts/views/novel/edrics_admission.gd")
 const HalvernYard = preload("res://scripts/views/novel/halvern_remembers_the_yard.gd")
+const TorWireLesson = preload("res://scripts/views/novel/tor_at_the_wire.gd")
 const PLAYER_SPEAKERS = DialoguePage.PLAYER_SPEAKERS
 
 var _focus_actor: WeakRef
@@ -32,9 +34,11 @@ var _fold_gesture: TomaLatch
 var _keeper_hand: AnwenThread
 var _hearth_eyeline: ElnaEyeline
 var _recognition: NeraRecognition
+var _senn_account: SennAccount
 var _senn_watch: SennWatch
 var _edric_admission: EdricAdmission
 var _halvern_yard: HalvernYard
+var _tor_wire: TorWireLesson
 
 func get_focus_actor() -> Node3D:
 	return _focus_actor.get_ref() as Node3D if _focus_actor != null else null
@@ -92,6 +96,7 @@ func _supported_step(player: Node3D, candidate: Vector3) -> Variant:
 	return DialoguePage.supported_step(player, candidate)
 
 func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, settings: Node = null) -> void:
+	_release_senn_account()
 	_release_halvern_yard()
 	var leaving_hands := _has_hand_performance() or is_instance_valid(_hearth_eyeline) or is_instance_valid(_recognition) or is_instance_valid(_senn_watch)
 	_release_recognition()
@@ -109,6 +114,7 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 			StoryPerformance.begin(actor, player)
 	_page_actor = weakref(actor) if is_instance_valid(actor) else null
 	if not is_instance_valid(player) or not is_instance_valid(actor):
+		_release_tor_wire()
 		_release_edric_admission()
 		_release_senn_watch()
 		_release_carters_sign()
@@ -163,10 +169,16 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		if is_instance_valid(_senn_watch): framing = "authored_close"
 	else:
 		_release_senn_watch()
+	if page.has(SennAccount.TAG) and actor == get_focus_actor():
+		_senn_account = SennAccount.for_page(page, actor, settings)
 	if page.has(EdricAdmission.TAG) and actor == get_focus_actor():
 		_edric_admission = EdricAdmission.for_page(page, actor, settings, _edric_admission)
 	else:
 		_release_edric_admission()
+	if page.has(TorWireLesson.TAG) and actor == get_focus_actor():
+		_tor_wire = TorWireLesson.for_page(page, actor, settings, _tor_wire)
+	else:
+		_release_tor_wire()
 	if page.has(HalvernYard.TAG) and actor == get_focus_actor():
 		_halvern_yard = HalvernYard.for_page(page, actor, settings)
 	var insert: Callable = page.get("dialogue_insert", Callable())
@@ -177,7 +189,7 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		_frame_camera(camera_rig, actor)
 
 func present_page(player: Node3D, page: Dictionary, audio: Node) -> void:
-	if is_instance_valid(_halvern_yard) and is_instance_valid(_halvern_yard.gesture):
+	if is_instance_valid(_tor_wire) or (is_instance_valid(_halvern_yard) and is_instance_valid(_halvern_yard.gesture)) or (is_instance_valid(_senn_account) and is_instance_valid(_senn_account.gesture)):
 		page = page.duplicate(true)
 		page.performance.gesture = ""
 		page.performance.erase("body_gesture")
@@ -199,9 +211,17 @@ func _release_recognition() -> void:
 	if is_instance_valid(_recognition): _recognition.retire()
 	_recognition = null
 
+func _release_senn_account() -> void:
+	if is_instance_valid(_senn_account): _senn_account.retire()
+	_senn_account = null
+
 func _release_senn_watch() -> void:
 	if is_instance_valid(_senn_watch): _senn_watch.retire()
 	_senn_watch = null
+
+func _release_tor_wire() -> void:
+	if is_instance_valid(_tor_wire): _tor_wire.retire()
+	_tor_wire = null
 
 func _release_edric_admission() -> void:
 	if is_instance_valid(_edric_admission): _edric_admission.retire()
@@ -246,6 +266,8 @@ func face_actor(actor: Node3D, player: Node3D) -> void:
 		actor.global_rotation.y = atan2(-to_player.x, -to_player.z) + (PI if bool(actor.get_meta("source_forward_positive_z", false)) else 0.0)
 
 func release(player: Node3D) -> void:
+	_release_senn_account()
+	_release_tor_wire()
 	_release_halvern_yard()
 	_release_edric_admission()
 	_release_senn_watch()

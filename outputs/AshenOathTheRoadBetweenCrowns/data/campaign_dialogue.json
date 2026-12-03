@@ -216,7 +216,7 @@
         },
         "greeting": "My men have the custody terms. No levy can take their children for what I ordered.",
         "lines": [
-          "Senn: I will speak. I am not asking the account to wipe the road clean.",
+          {"text": "Senn: I will speak. I am not asking the account to wipe the road clean.", "beat": "senn.voluntary_account"},
           "Kael: Your name is under your own words. The others can give me theirs themselves."
         ]
       },

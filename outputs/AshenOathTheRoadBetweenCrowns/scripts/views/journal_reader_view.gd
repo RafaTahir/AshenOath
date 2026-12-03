@@ -117,7 +117,13 @@ func show_inventory(inventory: Variant, quests: Variant, story_state: Variant = 
 		reading += str(entry.get("title", "")) + "\n" + _entry_body(entry)
 	_evidence_position_key = ""
 	if linked:
-		inventory_text.text = str(current_section.get("title", "Journal")).to_upper() + "\n\n" + str(reference.get("title", "")) + "\n\n" + str(reference.get("body", ""))
+		var heading := str(current_section.get("title", "Journal")).to_upper() + "\n\n" + str(reference.get("title", ""))
+		if reference.get("cart_study", false):
+			inventory_text.text = heading
+			preload("res://scripts/views/stalker_sketch_insert.gd").add_to_record(inventory_text)
+			inventory_text.add_text("\n\n" + str(reference.get("body", "")))
+		else:
+			inventory_text.text = heading + "\n\n" + str(reference.get("body", ""))
 		_evidence_position_key = "reference:" + _evidence_reference_section + ":" + _evidence_reference_entry
 		_add_evidence_return_controls()
 		for link: Dictionary in reference.get("links", []):

@@ -24,6 +24,7 @@ PROJECT = Path(__file__).resolve().parent.parent
 ROOT_NAMES = {"Web Browser", "Web QA Browser", "Runtime Pack Base"}
 SAGA_OPENING_RECORD = "assets_external/environment/props/CampaignRecord_register_mira_Authored.res"
 CHAPTER_ART = "assets/ui/story_chapters_atlas.png"
+STALKER_FIELD_SKETCH = "assets/characters/wychwood_hunters/stalker_field_sketch.png"
 FORGE_HAMMER = "assets/characters/forge_hammer.tscn"
 HUNTING_ARROW = "assets/characters/kael_arrow.glb"
 SILHOUETTE_DIRECTORY = "assets/characters/silhouette/"
@@ -300,6 +301,7 @@ def compile_layout(defer_environment=False, require_prepared_forest=False):
     # dependencies need explicit resource selection for Godot to emit bytecode.
     files["Runtime Pack Base"].add("res://scripts/views/dialogue_button_dispatch.gd")
     files[adjacent].add("res://scripts/builders/wychwood_cart_sites.gd")
+    files[adjacent].add("res://assets/landscape/oren_at_the_crossing.png")
     # The compiler proves identical arrays, bounds and effective flat materials.
     # Keep raw authoring files locally, but never load their obsolete imported
     # materials through a later pack after their prepared replacement is owned.
@@ -346,6 +348,12 @@ def compile_layout(defer_environment=False, require_prepared_forest=False):
     # Loading artwork belongs to the boot PCK, not a later campaign download.
     # Select the imported texture explicitly; keep just one mounted owner.
     for name in sections:
+        # The journal can be opened from a save in any zone.
+        includes[name].discard(STALKER_FIELD_SKETCH)
+        if name in ROOT_NAMES:
+            files[name].add("res://" + STALKER_FIELD_SKETCH)
+        else:
+            files[name].discard("res://" + STALKER_FIELD_SKETCH)
         includes[name].discard(CHAPTER_ART)
         files[name].discard("res://" + CHAPTER_ART)
         if name in {"Web Browser", "Web QA Browser"}:
@@ -613,6 +621,10 @@ def compile_layout(defer_environment=False, require_prepared_forest=False):
             exclusions.add("data/prepared_forest_trees.json")
         else:
             exclusions.discard("data/native_attack_profiles.json")
+        if name in ROOT_NAMES:
+            exclusions.discard(STALKER_FIELD_SKETCH)
+        else:
+            exclusions.add(STALKER_FIELD_SKETCH)
         if name in {"Web Browser", "Web QA Browser"}:
             exclusions.discard(CHAPTER_ART)
         else:

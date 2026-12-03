@@ -684,6 +684,9 @@ static func _preparation_entries(quests, state) -> Array[Dictionary]:
 		entries.append({"id": "preparation:blade:" + enemy_id, "title": str(definition.get("name", enemy_id)) + " - blade preparation", "body": "%s gains %d%% blade damage against this foe's nature: %s. The other blade still deals normal damage. Oils and existing openings remain useful; no blade is compulsory." % [blade_name, percent, basis]})
 	return entries
 
+static func _has_seen_cart_stalker(quests, state) -> bool:
+	return _flag_bool(state, "wychwood_cart_stalker_seen") or _flag_bool(state, "wychwood_pack_cleared") or _gate({"quest":"main_road_of_crows", "objective":"fight_ghoulkin", "include_saved_receipt":true}, quests, state)
+
 static func _known_creatures(quests, state) -> Dictionary:
 	if _enemy_data.is_empty():
 		_enemy_data = _catalog(ENEMIES_PATH)
@@ -695,6 +698,8 @@ static func _known_creatures(quests, state) -> Dictionary:
 		var outcome_flag: String = str(note.get("outcome_flag", ""))
 		if _has_evidence(state, "creature:" + id) or _has_evidence(state, "saga_approach:" + id) or _gate(note.get("known_gate", {}), quests, state) or (outcome_flag != "" and _gate({"flag":outcome_flag}, quests, state)):
 			known[id] = true
+	if _has_seen_cart_stalker(quests, state):
+		known["wychwood_stalker"] = true
 	if state != null and (state.get_flag("bog_core_exposed", false) == true or state.get_flag("bog_memory_core_revealed", false) == true):
 		known["bog_wretch"] = true
 	var graves: int = 0
@@ -742,8 +747,11 @@ static func creature_entries(campaign: Dictionary, quests, state) -> Array[Dicti
 		var memory: Dictionary = _bog_memory_note(quests, state) if id == "bog_wretch" else {}
 		var advice := str(memory.get("advice", ""))
 		if advice.is_empty(): advice = str(note.get("approach", "Leave room to retreat and watch a committed attack before answering."))
-		var observed: bool = _has_evidence(state, "creature:" + id)
+		var cart_study := id == "wychwood_stalker" and _has_seen_cart_stalker(quests, state)
+		var observed: bool = cart_study or _has_evidence(state, "creature:" + id)
 		var body: String = "Observed: Kael has faced this creature." if observed else "Known from a recovered account or a recorded encounter outcome."
+		if cart_study:
+			body = "At Bram’s cart, a pale seam crossed the Stalker’s left socket. Its other eye sat deep under the brow."
 		if not observed and _has_evidence(state, "saga_approach:" + id):
 			body = "Approach signs inspected. The creature itself has not been recorded as directly observed."
 			var trace: Dictionary = state.evidence.get("saga_approach:" + id, {})
@@ -785,7 +793,7 @@ static func creature_entries(campaign: Dictionary, quests, state) -> Array[Dicti
 		if weakness in ["iron_trap", "ash_bomb"]:
 			suggested.append(weakness)
 		if memory.get("fallen", false) == true: suggested.clear()
-		entries.append({"id":"creature:" + id, "title":str(definition.get("name", id)), "body":body, "links":links, "suggested_items":suggested, "resolved":resolved, "encounter_finished":memory.get("fallen", false), "approach":advice, "preferred_blade":"" if memory.get("fallen", false) == true else blade, "zones":_preparation_data.get("encounter_zones", {}).get(id, [])})
+		entries.append({"id":"creature:" + id, "title":str(definition.get("name", id)), "body":body, "cart_study":cart_study, "links":links, "suggested_items":suggested, "resolved":resolved, "encounter_finished":memory.get("fallen", false), "approach":advice, "preferred_blade":"" if memory.get("fallen", false) == true else blade, "zones":_preparation_data.get("encounter_zones", {}).get(id, [])})
 	if _ecology_data.is_empty():
 		_ecology_data = _catalog("res://data/design_pack_ecology.json")
 	for sighting: Dictionary in _ecology_data.get("sightings", []):

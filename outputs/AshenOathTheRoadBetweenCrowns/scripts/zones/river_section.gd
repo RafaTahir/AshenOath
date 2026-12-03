@@ -18,6 +18,7 @@ func build(context: ZoneBuildContext, center_z: float, width: float, span: float
 	root.name = "LivingRiverSection"
 	root.set_meta("river_center_z", center_z)
 	root.set_meta("river_span", span)
+	root.set_meta("wychwood", context.zone_id == "wychwood")
 	root.set_meta("bridge_half_width", BridgeSurfaceContract.HALF_WIDTH)
 	root.set_meta("ground_owns_bank_surface", context.zone_id == "greyfen")
 	context.add_node(root)
@@ -81,14 +82,21 @@ func _make_water(root: Node3D, center_z: float, width: float, span: float) -> vo
 	water.position = Vector3(0,-0.24,center_z)
 	var material := ShaderMaterial.new()
 	var shader := Shader.new()
-	shader.code = """
-shader_type spatial;
+	var memory_define := "#define WYCHWOOD_WATER\n" if root.get_meta("wychwood", false) else ""
+	shader.code = "shader_type spatial;\n" + memory_define + """
 render_mode blend_mix, depth_draw_opaque, cull_back;
 uniform vec4 deep_color : source_color = vec4(0.018, 0.075, 0.100, 0.96);
 uniform vec4 shallow_color : source_color = vec4(0.045, 0.180, 0.215, 0.92);
 uniform vec4 foam_color : source_color = vec4(0.32, 0.58, 0.52, 0.64);
 uniform float flow_speed = 0.62;
 uniform float river_time = 0.0;
+#ifdef WYCHWOOD_WATER
+uniform sampler2D boy_in_water : filter_linear_mipmap, repeat_disable;
+uniform vec2 memory_centre = vec2(0.0);
+uniform vec2 memory_size = vec2(1.0);
+uniform float memory_light = 0.0;
+uniform bool quiet_water = false;
+#endif
 varying vec2 river_position;
 
 void vertex() {
@@ -112,6 +120,22 @@ void fragment() {
 	float foam = shore * smoothstep(0.62, 0.90, current);
 	vec3 water = mix(shallow_color.rgb, deep_color.rgb, depth * 0.88);
 	water += current * vec3(0.018, 0.040, 0.038) + ripple * vec3(0.025, 0.052, 0.048);
+#ifdef WYCHWOOD_WATER
+	if (memory_light > 0.0) {
+		vec2 portrait = vec2(0.5) - (river_position - memory_centre) / memory_size;
+		if (all(greaterThan(portrait, vec2(0.0))) && all(lessThan(portrait, vec2(1.0)))) {
+			float phase = quiet_water ? 0.65 : river_time * 0.58;
+			float bend = sin(portrait.y * 29.0 + phase) + 0.31 * sin(portrait.y * 78.0 - phase);
+			portrait.x += bend * 0.015;
+			vec4 impression = texture(boy_in_water, portrait);
+			float light = dot(impression.rgb, vec3(0.24, 0.61, 0.15));
+			float wave = sin(portrait.y * 62.0 + phase + 1.4 * sin(portrait.x * 6.0));
+			float breaks = 0.47 + 0.53 * smoothstep(-0.76, 0.43, wave);
+			vec3 glint = mix(water * 0.46, vec3(0.33, 0.42, 0.38), light);
+			water = mix(water, glint, impression.a * memory_light * breaks);
+		}
+	}
+#endif
 	ALBEDO = mix(water, foam_color.rgb, foam * 0.32);
 	ROUGHNESS = mix(0.44, 0.26, depth);
 	METALLIC = 0.02;

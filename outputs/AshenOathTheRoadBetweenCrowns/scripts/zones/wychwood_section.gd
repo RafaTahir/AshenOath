@@ -488,6 +488,7 @@ func _build_gameplay_content(context: ZoneBuildContext) -> void:
 	context.make_zone_gate("Back to Greyfen", Vector3(0, 0, 15), "greyfen", Vector3(0, 1, -13))
 	var sites := context.zone_root.get_node("WychwoodAuthoredPresentation/WychwoodClueSightlines")
 	CartSites.build_sites(context, sites)
+	preload("res://scripts/views/novel/oren_in_the_water.gd").install(context)
 	if context.is_quest_active("main_teeth_in_rain") and context.is_objective_done("main_teeth_in_rain", "read_chapel_names"):
 		if not context.is_objective_done("main_teeth_in_rain", "name_the_dead"):
 			context.make_clue("ritual_stones", "Speak Oren's name at the ritual stones", Vector3(8, 0, -10), "main_teeth_in_rain", "name_the_dead", Color(0.38, 0.38, 0.36))
@@ -515,6 +516,8 @@ func _build_encounter_wave(context: ZoneBuildContext, wave: int) -> void:
 			enemy.set_meta("wychwood_wave", wave)
 			if wave == 0:
 				preload("res://scripts/views/novel/ghoulkin_clerks_hand.gd").install(enemy, context.settings)
+			elif wave == 2 and enemy.enemy_id == "wychwood_stalker":
+				preload("res://scripts/views/stalker_at_the_cart.gd").install(enemy, context.settings)
 			# Every retained wave is constructed before readiness; only the earned
 			# next wave is active, as on ordinary direct arrival and Continue.
 			enemy.set_encounter_active(wave == context.wychwood_wave_progress())

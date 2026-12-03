@@ -10,7 +10,7 @@ signal interaction_focus_updated(target: Node)
 func _handle_interaction(area) -> void:
 	if is_instance_valid(area) and area.interaction_id=="sister_anwen":
 		if preload("res://scripts/views/novel/anwens_first_patient.gd").before_greeting(_host,area): return
-	if area is SellaInTheBracken or area is PellWindow or area is HenAndChildren or area is BramsReturnedPurse or (is_instance_valid(area) and area.get("interaction_id") == "halverns_lantern_star"):
+	if area is SellaInTheBracken or area is PellWindow or area is HenAndChildren or area is BramsReturnedPurse or (is_instance_valid(area) and area.get("interaction_id") in ["halverns_lantern_star", "oren_in_the_water"]):
 		area.look(_host)
 		return
 	if area != null and area.interaction_type == "road_status":
@@ -105,6 +105,7 @@ func _handle_interaction(area) -> void:
 				option["unavailable_reason"] = _systems["dialogue"]._dialogue_action_unavailable_reason(option)
 		if area.interaction_id == "captain_senn" and current_zone_id == "bandit_road":
 			preload("res://scripts/views/novel/senn_at_the_west_post.gd").bind_pages(_host, area, dialogue_data)
+			preload("res://scripts/views/novel/senn_began_the_account.gd").bind_pages(_host, area, dialogue_data)
 		if area.interaction_id == "edric_campaign" and current_zone_id == "record_hall":
 			preload("res://scripts/views/novel/edrics_admission.gd").bind_pages(_host, area, dialogue_data)
 		if area.interaction_id == "halvern" and current_zone_id == "undercroft":
@@ -172,7 +173,10 @@ func _handle_interaction(area) -> void:
 			quests.complete_objective("main_teeth_in_rain", "name_the_dead")
 			story_state.set_flag("oren_name_spoken", true)
 			_try_complete_oren_thread_trace()
-			hud.toast("Kael speaks Oren's name. Something deeper in Wychwood answers.")
+			if story_state.get_flag("novel_edition", 0) == 1:
+				hud.toast("Kael speaks Oren’s name. Something deeper in Wychwood answers. On the way back, look into the river just east of the bridge.", 6.0)
+			else:
+				hud.toast("Kael speaks Oren's name. Something deeper in Wychwood answers.")
 			_show_current_objective_guidance(6.0)
 			audio.play_event("reveal", 0.03)
 			if current_zone_id == "wychwood" and not _has_interactable("deep_wood_gate"):

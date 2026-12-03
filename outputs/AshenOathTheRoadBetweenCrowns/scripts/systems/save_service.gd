@@ -179,6 +179,8 @@ func load_world_state(state: Dictionary) -> void:
 	removed_interactions = state.get("removed_interactions", {}).duplicate(true) if typeof(state.get("removed_interactions", {})) == TYPE_DICTIONARY else {}
 	pending_ending = str(state.get("pending_ending", ""))
 	wychwood_pack_kills = int(state.get("wychwood_pack_kills", state.get("ghoulkin_kills", wychwood_pack_kills)))
+	if wychwood_pack_kills >= 3 and story_state != null:
+		story_state.set_flag("wychwood_cart_stalker_seen", true)
 	var encounter: Variant = state.get("wychwood_encounter", {})
 	wychwood_encounter_started = bool(encounter.get("started", wychwood_pack_kills > 0)) if encounter is Dictionary else wychwood_pack_kills > 0
 	tutorial_flags.erase("combat")

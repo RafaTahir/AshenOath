@@ -522,6 +522,7 @@ func _activate_after(key: String, index: int, source: WeakRef) -> void:
 			preload("res://scripts/story_performance.gd").begin(area,game.player,content,game.story_state)
 			if key == "two_pass":
 				preload("res://scripts/views/novel/cart_witness_prop.gd").prepare(page,area,index,game.hud)
+				if index == 0: preload("res://scripts/views/novel/tor_at_the_wire.gd").bind_first(game, area, page)
 		game.get_tree().paused = true
 		game.audio.set_game_paused(true)
 		game.hud.show_dialogue(content)

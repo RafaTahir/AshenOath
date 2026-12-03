@@ -178,6 +178,8 @@ func _record_encounter_knowledge(enemy: Variant) -> void:
 	if _actor.story_state == null or not is_instance_valid(enemy):
 		return
 	var enemy_id: Variant = str(enemy.enemy_id)
+	if enemy_id == "wychwood_stalker" and _actor.current_zone_id == "wychwood" and int(_actor.read_presentation_tag(enemy, "wychwood_wave", -1)) == 2:
+		_actor.story_state.set_flag("wychwood_cart_stalker_seen", true)
 	var evidence_id: Variant = "creature:" + enemy_id
 	if _actor.story_state.has_evidence(evidence_id):
 		return

@@ -459,6 +459,66 @@
       ]
     },
     {
+      "id": "tor_two_turns",
+      "revision": "1",
+      "actor_ids": [
+        "blacksmith_tor"
+      ],
+      "zones": [
+        "greyfen"
+      ],
+      "speaker_id": "blacksmith_tor",
+      "name": "Tor",
+      "title": "Show me the two turns again",
+      "summary": "Handle the fastening from Bram’s cart with Tor.",
+      "conditions": {},
+      "known_evidence": [
+        "novel:two_pass"
+      ],
+      "require_variant": false,
+      "lines": [
+        {
+          "speaker": "Tor",
+          "speaker_id": "blacksmith_tor",
+          "text": "Rest your finger here. The little flat is where the tool went over it the first time.",
+          "beat": "hold"
+        },
+        {
+          "speaker": "Kael",
+          "speaker_id": "player",
+          "text": "I pull on this end and the other turn holds.",
+          "beat": "draw"
+        },
+        {
+          "speaker": "Tor",
+          "speaker_id": "blacksmith_tor",
+          "text": "Now ease off. Feel it slip under my thumb? That’s the second pass.",
+          "beat": "ease"
+        }
+      ],
+      "variants": [
+        {
+          "id": "wrist",
+          "priority": 1,
+          "conditions": {
+            "novel_tor_braced": true
+          },
+          "lines": [
+            {
+              "speaker": "Tor",
+              "speaker_id": "blacksmith_tor",
+              "text": "You do it. This wrist has had enough for one day."
+            },
+            {
+              "speaker": "Tor",
+              "speaker_id": "blacksmith_tor",
+              "text": "Find the first flat with your thumb. Follow it round. There’s the second pass, just where you felt it last time."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "tor_grinding_stone",
       "revision": "1",
       "actor_ids": [
@@ -713,6 +773,51 @@
           ]
         }
       ]
+    },
+    {
+      "id": "senn_began_the_account",
+      "revision": "1",
+      "actor_ids": [
+        "captain_senn"
+      ],
+      "zones": [
+        "bandit_road"
+      ],
+      "speaker_id": "senn",
+      "name": "Senn",
+      "title": "When did you begin the account?",
+      "summary": "Ask about the first words Senn put on the page.",
+      "conditions": {
+        "senn_fate": "testimony",
+        "senn_account_recovered": true
+      },
+      "known_evidence": [],
+      "require_variant": false,
+      "lines": [
+        {
+          "speaker": "Kael",
+          "speaker_id": "player",
+          "text": "When did you begin the account?"
+        },
+        {
+          "speaker": "Senn",
+          "speaker_id": "senn",
+          "text": "In the tent. I began it when the men left.",
+          "beat": "senn.washing_bowl"
+        },
+        {
+          "speaker": "Kael",
+          "speaker_id": "player",
+          "text": "An account of what?"
+        },
+        {
+          "speaker": "Senn",
+          "speaker_id": "senn",
+          "text": "The gate. And what I did after.",
+          "beat": "senn.voluntary_account"
+        }
+      ],
+      "variants": []
     },
     {
       "id": "senn_reading_refusal",
