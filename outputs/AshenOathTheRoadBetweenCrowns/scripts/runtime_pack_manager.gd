@@ -67,7 +67,7 @@ func _ready() -> void:
 	_load_manifest()
 	_load_cache_index()
 	if OS.has_feature("web"):
-		download_limit = int(JavaScriptBridge.eval("window.matchMedia('(pointer: coarse)').matches ? 2 : 3", true))
+		download_limit = int(JavaScriptBridge.eval("window.__ashenOathTouchBrowser ? 1 : 3", true))
 		download_limit = clampi(download_limit, 1, MAX_CONCURRENT_DOWNLOADS)
 
 func _downloader_for(id: String) -> HTTPRequest:

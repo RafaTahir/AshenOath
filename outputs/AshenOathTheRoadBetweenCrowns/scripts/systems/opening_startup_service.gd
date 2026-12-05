@@ -634,11 +634,12 @@ func _prewarm_greyfen_after_menu_frame(generation: int = -1) -> void:
 	if DisplayServer.get_name().to_lower() != "headless":
 		_publish_web_opening_state("first_view", "Preparing Greyfen's first view...")
 		var previous_draw := Engine.get_frames_drawn()
+		var draw_wait := PackWait.new(PackWait.clock_msec())
 		while _opening_attempt_current(generation):
 			await _host.get_tree().process_frame
 			first_draw_finished_usec = Time.get_ticks_usec()
 			if Engine.get_frames_drawn() > previous_draw: break
-			if first_draw_finished_usec - opening_phase_started_usec >= 120_000_000:
+			if draw_wait.stalled(PackWait.clock_msec()):
 				_abort_opening_prewarm(prewarm_root, prewarm_service, "Greyfen's first view did not draw. Select Retry to try again.")
 				return
 		if not _opening_attempt_current(generation): return

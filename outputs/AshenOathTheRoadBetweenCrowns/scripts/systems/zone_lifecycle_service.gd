@@ -258,10 +258,11 @@ func _start_new_game_world() -> void:
 		return
 	var prepared_root := route_zone_cache.get("greyfen") as Node3D
 	if not is_instance_valid(prepared_root) or not ZoneInstanceScope.for_root(prepared_root).opening_presentation_ready:
+		_host._opening_prepare_failed("Greyfen's prepared view is no longer available. Select Retry to prepare it again.")
 		return
 	var revision := preload("res://scripts/campaign_revision.gd").new_journey_revision()
 	if not quests.can_load_campaign_revision(revision):
-		hud.set_new_game_status("The campaign chapters could not be prepared. Please retry the download.")
+		_host._opening_prepare_failed("The campaign chapters could not be prepared. Select Retry to prepare them again.")
 		return
 	new_game_start_pending = false
 	save_manager.begin_new_journey()
@@ -329,6 +330,8 @@ func _start_new_game_world() -> void:
 	print("LOADING: new_game_stage=zone_dispatch elapsed=%.1f" % (float(Time.get_ticks_usec() - loading_started_usec) / 1000.0))
 	print("LOADING: handoff_phase=load_zone_begin")
 	journey_loading.begin_arrival(_host, "new_journey", "greyfen")
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.dispatchEvent(new CustomEvent('ashen-oath-journey-starting'));", false)
 	opening_scene_pending = true
 	_load_zone("greyfen", Vector3(0, 1, 9.8))
 	print("LOADING: handoff_phase=load_zone_end")

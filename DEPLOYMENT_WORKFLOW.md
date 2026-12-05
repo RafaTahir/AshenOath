@@ -58,6 +58,7 @@ write access before pushing. A completed push awaits Vercel publication.
 
 ## Build and publish on Windows
 
+Keep the Windows checkout, project tools, build output and temporary project files on D:.
 Use `outputs/AshenOathTheRoadBetweenCrowns/tools/build_story_release.ps1` for
 necessary production compilation. It does not launch gameplay.
 Use a fresh output directory under `.release-gate`; preserve previous artifacts.

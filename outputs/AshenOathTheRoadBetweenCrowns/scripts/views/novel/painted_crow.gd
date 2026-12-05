@@ -92,7 +92,17 @@ func begin() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	cursor = clampi(int(game.story_state.get_flag("novel_prologue_cursor",0)),0,CAPTIONS.size()-1)
 	_build_cards()
-	_record_current_card()
+
+func _present_first_frame() -> void:
+	await get_tree().process_frame
+	if done or not is_inside_tree(): return
+	next.disabled = false
+	_show_frame()
+	if skip.has_focus(): next.grab_focus()
+	if name == &"PaintedCrowMemory":
+		_record_current_card()
+		if OS.has_feature("web"):
+			JavaScriptBridge.eval("window.dispatchEvent(new CustomEvent('ashen-oath-opening-reader-ready'));", false)
 
 func _build_cards() -> void:
 	var shade := ColorRect.new()
@@ -166,8 +176,14 @@ func _build_cards() -> void:
 			words.add_child(button)
 		else:
 			shade.add_child(button)
-	_show_frame()
-	next.grab_focus()
+	# Put the reader and its exit on screen before building the first 3D shot.
+	_set_card_actions(cursor)
+	title.text = CAPTIONS[cursor][0]
+	subtitle.text = CAPTIONS[cursor][1]
+	_reflow()
+	next.disabled = true
+	skip.grab_focus()
+	call_deferred("_present_first_frame")
 	image.resized.connect(_redraw)
 	get_viewport().size_changed.connect(_reflow)
 	game.input_router.device_changed.connect(_reflow.unbind(1))
@@ -306,6 +322,10 @@ func _button_height(button: Button, width: float, metrics: Dictionary) -> float:
 
 func _input(event: InputEvent) -> void:
 	if done or not is_instance_valid(reader) or game.input_router.get_context() != "dialogue": return
+	if not event.is_echo() and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		if game.input_router.accept_event(event, &"ui_cancel", "dialogue"): _close(true)
+		return
 	if event is InputEventJoypadButton and event.is_action_pressed("ui_accept"):
 		var focused := get_viewport().gui_get_focus_owner() as Button
 		if focused in _available_actions():
@@ -400,6 +420,12 @@ func _show_frame(keep_angle: bool = false) -> void:
 			camera = Camera3D.new()
 			camera.name = "Shot"
 			setting.add_child(camera)
+		if camera == null:
+			# Leave the text and continuation available if a shot is incomplete.
+			setting.queue_free()
+			setting = null
+			_reflow()
+			return
 		camera.make_current()
 		daylight.light_color = shot.light
 		daylight.light_energy = shot.energy
@@ -836,5 +862,7 @@ func _close(skipped: bool) -> void:
 	game.story_save_pending = true
 	game.call_deferred("_persist_story_action")
 	queue_free()
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.dispatchEvent(new CustomEvent('ashen-oath-journey-starting'));", false)
 	game._resume_game()
 	Input.mouse_mode = previous_mouse

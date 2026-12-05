@@ -60,8 +60,8 @@ func start_session() -> void:
 	session_started.emit()
 
 func _prepare_opening_after_menu_render() -> void:
-	if DisplayServer.get_name().to_lower() != "headless":
-		await RenderingServer.frame_post_draw
+	# A suspended compositor must not own the menu's state transition.
+	await _host.get_tree().process_frame
 	if not _host.is_inside_tree() or resource_shutdown_prepared:
 		return
 	if OS.has_feature("web"):
@@ -69,7 +69,8 @@ func _prepare_opening_after_menu_render() -> void:
 	opening_startup_metrics["loading_view_ready_ms"] = Time.get_ticks_msec()
 	await _host.get_tree().process_frame
 	if resource_shutdown_prepared or game_started or new_game_start_pending or _journey_load_pending(): return
-	if not bool(hud._journey_models.get("continue", {}).get("available", false)):
+	var mobile_web := OS.has_feature("web") and bool(JavaScriptBridge.eval("window.__ashenOathTouchBrowser === true", true))
+	if not mobile_web and not bool(hud._journey_models.get("continue", {}).get("available", false)):
 		_on_launch_accepted()
 		return
 	# The selected journey owns its destination. New Game still starts the
@@ -408,10 +409,7 @@ func _new_game() -> void:
 	_publish_web_opening_state("ready", "Greyfen is ready.", 1.0)
 	# Paint the accepted request before the synchronous cached-world handoff.
 	# Otherwise even a prepared scene makes the menu appear inert for that work.
-	if DisplayServer.get_name().to_lower() == "headless":
-		await _host.get_tree().process_frame
-	else:
-		await RenderingServer.frame_post_draw
+	await _host.get_tree().process_frame
 	if not new_game_start_pending or generation != opening_prepare_generation or game_started or _journey_load_pending() or resource_shutdown_prepared:
 		return
 	if loading_started_usec <= 0:
