@@ -348,6 +348,13 @@ def compile_layout(defer_environment=False, require_prepared_forest=False):
             "res://shaders/monster_pigment_clearcoat.gdshader",
             "res://shaders/monster_pigment_common.gdshaderinc",
             "res://shaders/monster_pigment_surface.gdshaderinc",
+            "res://scripts/views/kaels_damp_road_boots.gdshader",
+            "res://scripts/views/kaels_road_fletching.gdshader",
+            "res://scripts/views/novel/orens_window_gaze.gdshader",
+            "res://scripts/views/novel/pell_covered_foot.gdshader",
+            "res://scripts/views/novel/siv_pail_water.gdshader",
+            "res://scripts/views/wychwood_brute_oathfire.gdshader",
+            "res://shaders/ashwing_jaw_smoke.gdshader",
             "res://data/monster_material_profiles.json",
         })
         includes[name].update({"data/runtime_dialogue_index.json", "data/runtime_dialogue/*.json"})
