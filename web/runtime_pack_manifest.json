@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "program": "SOUL-REBUILD",
-  "release_id": "story-20261203T153306Z-266d6e14583e",
+  "release_id": "web-startup-ccf5a19201ae",
   "artifact_policy": "external_runtime_packs",
   "candidate_manifest": "res://runtime_pack_candidates.json",
   "pack_presets": {
@@ -59,7 +59,7 @@
   "max_deployment_bytes": 268435456,
   "packs": {
     "base": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "",
       "sha256": "",
       "bytes": 0,
@@ -68,24 +68,31 @@
       "preload_priority": 0,
       "status": "embedded_current_pck",
       "candidate_artifact": "base.pck",
-      "candidate_bytes": 7944956,
-      "candidate_sha256": "5c02b14b8113635cb9b43e8767bac75ffb98a19216a58e6c814005b21a44ccb6",
+      "candidate_bytes": 16980612,
+      "candidate_sha256": "c8de370ebeec74b8a08f8521a8111e89f75c641c2f1a5f34279f06103bc032e2",
       "contents": [
         "greyfen_critical",
         "managers",
         "menu",
         "player",
         "res://data/runtime_story_campaign.json",
-        "res://scripts/community_campaign.gd"
+        "res://scripts/community_campaign.gd",
+        "res://scripts/views/kaels_damp_road_boots.gdshader",
+        "res://scripts/views/kaels_road_fletching.gdshader",
+        "res://scripts/views/novel/orens_window_gaze.gdshader",
+        "res://scripts/views/novel/pell_covered_foot.gdshader",
+        "res://scripts/views/novel/siv_pail_water.gdshader",
+        "res://scripts/views/wychwood_brute_oathfire.gdshader",
+        "res://shaders/ashwing_jaw_smoke.gdshader"
       ],
       "embedded_artifact": "index.pck",
       "embedded_source_artifact": "base.pck",
-      "embedded_source_bytes": 7944956,
-      "embedded_source_sha256": "5c02b14b8113635cb9b43e8767bac75ffb98a19216a58e6c814005b21a44ccb6",
-      "embedded_source_kind": "standalone_pack_candidate"
+      "embedded_source_bytes": 16980612,
+      "embedded_source_sha256": "c8de370ebeec74b8a08f8521a8111e89f75c641c2f1a5f34279f06103bc032e2",
+      "embedded_source_kind": "web_boot_pack_before_manifest_binding"
     },
     "opening": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/opening.pck?sha256=010372f6dfe6e56829c4d936c5282fd9b6ba6075f8a5187c93f9d3cc427f795c",
       "sha256": "010372f6dfe6e56829c4d936c5282fd9b6ba6075f8a5187c93f9d3cc427f795c",
       "bytes": 86361188,
@@ -192,7 +199,7 @@
       "cache_key": "010372f6dfe6e56829c4d936c5282fd9b6ba6075f8a5187c93f9d3cc427f795c"
     },
     "campaign": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/campaign.pck?sha256=ccc090e62c8256494759a56007e13f872a903a823894c9676683f0561779d201",
       "sha256": "ccc090e62c8256494759a56007e13f872a903a823894c9676683f0561779d201",
       "bytes": 7449560,
@@ -219,7 +226,7 @@
       "cache_key": "ccc090e62c8256494759a56007e13f872a903a823894c9676683f0561779d201"
     },
     "characters": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/characters.pck?sha256=8feaf82dcd8a25d55e85bd365a57217ebb5cb5e4cce4956313dfaa8d1359e422",
       "sha256": "8feaf82dcd8a25d55e85bd365a57217ebb5cb5e4cce4956313dfaa8d1359e422",
       "bytes": 56528,
@@ -240,7 +247,7 @@
       "cache_key": "8feaf82dcd8a25d55e85bd365a57217ebb5cb5e4cce4956313dfaa8d1359e422"
     },
     "monsters": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/monsters.pck?sha256=7c350ab6bafd1c1636f26d51f0eb7ef430f4c77d7913e1ddbfe83f15051959af",
       "sha256": "7c350ab6bafd1c1636f26d51f0eb7ef430f4c77d7913e1ddbfe83f15051959af",
       "bytes": 148220,
@@ -262,7 +269,7 @@
       "cache_key": "7c350ab6bafd1c1636f26d51f0eb7ef430f4c77d7913e1ddbfe83f15051959af"
     },
     "audio": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/audio.pck?sha256=f89649878ff89edeaa048905bff570da1e21e866956657f9175b98aa04b8ff70",
       "sha256": "f89649878ff89edeaa048905bff570da1e21e866956657f9175b98aa04b8ff70",
       "bytes": 21122816,
@@ -283,7 +290,7 @@
       "cache_key": "f89649878ff89edeaa048905bff570da1e21e866956657f9175b98aa04b8ff70"
     },
     "quality_materials": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/quality_materials.pck?sha256=ba6883162cab55716e6a49545a62b7a48a1c1dac1d562e28f0ccc3316c377b62",
       "sha256": "ba6883162cab55716e6a49545a62b7a48a1c1dac1d562e28f0ccc3316c377b62",
       "bytes": 7172164,
@@ -304,7 +311,7 @@
       "cache_key": "ba6883162cab55716e6a49545a62b7a48a1c1dac1d562e28f0ccc3316c377b62"
     },
     "adjacent": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/adjacent.pck?sha256=0bdaaedcdeff5f6c300d78d3aef826631c9943ced3226ffe9b42e7a6578226c1",
       "sha256": "0bdaaedcdeff5f6c300d78d3aef826631c9943ced3226ffe9b42e7a6578226c1",
       "bytes": 3801072,
@@ -326,7 +333,7 @@
       "cache_key": "0bdaaedcdeff5f6c300d78d3aef826631c9943ced3226ffe9b42e7a6578226c1"
     },
     "actor_c01": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_c01.pck?sha256=cf05458e9a9d2850b971606186338e70cb1142e3e1c4a504dbcd7965fd69db99",
       "bytes": 5414964,
       "sha256": "cf05458e9a9d2850b971606186338e70cb1142e3e1c4a504dbcd7965fd69db99",
@@ -361,7 +368,7 @@
       "cache_key": "cf05458e9a9d2850b971606186338e70cb1142e3e1c4a504dbcd7965fd69db99"
     },
     "actor_c02": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_c02.pck?sha256=fe5f1e3b1069ab8f55a0858f7519ad971267ee156c516ab96ba386d2d8b0e1dd",
       "bytes": 2649400,
       "sha256": "fe5f1e3b1069ab8f55a0858f7519ad971267ee156c516ab96ba386d2d8b0e1dd",
@@ -390,7 +397,7 @@
       "cache_key": "fe5f1e3b1069ab8f55a0858f7519ad971267ee156c516ab96ba386d2d8b0e1dd"
     },
     "actor_c03": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_c03.pck?sha256=65cc6953c1fa3e3beeb73994cbb3e6887dfb46763c281da1639ca23933c57239",
       "bytes": 2217680,
       "sha256": "65cc6953c1fa3e3beeb73994cbb3e6887dfb46763c281da1639ca23933c57239",
@@ -418,7 +425,7 @@
       "cache_key": "65cc6953c1fa3e3beeb73994cbb3e6887dfb46763c281da1639ca23933c57239"
     },
     "actor_c04": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_c04.pck?sha256=91a8e196f632a337d732f643cbbb553cee6c78505aad78ae5bbcac2e5da8c2b4",
       "bytes": 3822304,
       "sha256": "91a8e196f632a337d732f643cbbb553cee6c78505aad78ae5bbcac2e5da8c2b4",
@@ -448,7 +455,7 @@
       "cache_key": "91a8e196f632a337d732f643cbbb553cee6c78505aad78ae5bbcac2e5da8c2b4"
     },
     "actor_c05": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_c05.pck?sha256=3125e482827fd46e5f552d9e526a08971500b309bcbf9f623e8a2a71192e5b09",
       "bytes": 3599360,
       "sha256": "3125e482827fd46e5f552d9e526a08971500b309bcbf9f623e8a2a71192e5b09",
@@ -480,7 +487,7 @@
       "cache_key": "3125e482827fd46e5f552d9e526a08971500b309bcbf9f623e8a2a71192e5b09"
     },
     "actor_c06": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_c06.pck?sha256=8458e7a2872a5209acac432e1fdbda7f490f62f6ff999fe1962d7cb43d1624fe",
       "bytes": 2619520,
       "sha256": "8458e7a2872a5209acac432e1fdbda7f490f62f6ff999fe1962d7cb43d1624fe",
@@ -519,7 +526,7 @@
       "cache_key": "8458e7a2872a5209acac432e1fdbda7f490f62f6ff999fe1962d7cb43d1624fe"
     },
     "actor_c07": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_c07.pck?sha256=53be255904827f762b3b276c4a0976f83a1e2cabb93b70aecada2f371122c1fc",
       "bytes": 4513408,
       "sha256": "53be255904827f762b3b276c4a0976f83a1e2cabb93b70aecada2f371122c1fc",
@@ -550,7 +557,7 @@
       "cache_key": "53be255904827f762b3b276c4a0976f83a1e2cabb93b70aecada2f371122c1fc"
     },
     "actor_c08": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_c08.pck?sha256=45130c08b4fa348dfdef6b561d970e0bcd7a76504781a8efe1dcec2d968cc886",
       "bytes": 2787688,
       "sha256": "45130c08b4fa348dfdef6b561d970e0bcd7a76504781a8efe1dcec2d968cc886",
@@ -583,7 +590,7 @@
       "cache_key": "45130c08b4fa348dfdef6b561d970e0bcd7a76504781a8efe1dcec2d968cc886"
     },
     "actor_c09": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_c09.pck?sha256=b7930a702a913aed94dedf469bdb20f3c4564771280c34351b36a4d5b5c54467",
       "bytes": 2381628,
       "sha256": "b7930a702a913aed94dedf469bdb20f3c4564771280c34351b36a4d5b5c54467",
@@ -627,7 +634,7 @@
       "cache_key": "b7930a702a913aed94dedf469bdb20f3c4564771280c34351b36a4d5b5c54467"
     },
     "actor_c10": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_c10.pck?sha256=988e46726e347ca7a1b914e95c3e0d247404f82a2ab36c9cbcb2cd6dc0d549c3",
       "bytes": 2504720,
       "sha256": "988e46726e347ca7a1b914e95c3e0d247404f82a2ab36c9cbcb2cd6dc0d549c3",
@@ -668,7 +675,7 @@
       "cache_key": "988e46726e347ca7a1b914e95c3e0d247404f82a2ab36c9cbcb2cd6dc0d549c3"
     },
     "actor_c11": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_c11.pck?sha256=15cca77085eede82c97a0170bdda98cfcbb6f934bfbaa6f6df1cb3d460e5586e",
       "bytes": 2809032,
       "sha256": "15cca77085eede82c97a0170bdda98cfcbb6f934bfbaa6f6df1cb3d460e5586e",
@@ -702,7 +709,7 @@
       "cache_key": "15cca77085eede82c97a0170bdda98cfcbb6f934bfbaa6f6df1cb3d460e5586e"
     },
     "actor_c12": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_c12.pck?sha256=49b959a1719358f431c620095fcbf93d31489adcf3a1be0a7622aea7d8daee58",
       "bytes": 2866112,
       "sha256": "49b959a1719358f431c620095fcbf93d31489adcf3a1be0a7622aea7d8daee58",
@@ -736,7 +743,7 @@
       "cache_key": "49b959a1719358f431c620095fcbf93d31489adcf3a1be0a7622aea7d8daee58"
     },
     "actor_m01": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_m01.pck?sha256=524d2b54a216083b63a4f63a2d4eb56954966d2fa4d226059f1261dd37edc7e7",
       "bytes": 2038416,
       "sha256": "524d2b54a216083b63a4f63a2d4eb56954966d2fa4d226059f1261dd37edc7e7",
@@ -774,7 +781,7 @@
       "cache_key": "524d2b54a216083b63a4f63a2d4eb56954966d2fa4d226059f1261dd37edc7e7"
     },
     "actor_m02": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_m02.pck?sha256=31e08a249d7e4a81a94f480b201438d288f6c26ff611b515d4c20915e0127d25",
       "bytes": 4175468,
       "sha256": "31e08a249d7e4a81a94f480b201438d288f6c26ff611b515d4c20915e0127d25",
@@ -801,7 +808,7 @@
       "cache_key": "31e08a249d7e4a81a94f480b201438d288f6c26ff611b515d4c20915e0127d25"
     },
     "actor_m03": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_m03.pck?sha256=791a40345bc4de1aeba943472e1bd3b300a03d385e0aec1040391efa5e9e7021",
       "bytes": 1239724,
       "sha256": "791a40345bc4de1aeba943472e1bd3b300a03d385e0aec1040391efa5e9e7021",
@@ -837,7 +844,7 @@
       "cache_key": "791a40345bc4de1aeba943472e1bd3b300a03d385e0aec1040391efa5e9e7021"
     },
     "actor_m04": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_m04.pck?sha256=449e832859f3024fc0ef9e95c2dec145ee96eced0544488fbe83cdc9d389c807",
       "bytes": 3801016,
       "sha256": "449e832859f3024fc0ef9e95c2dec145ee96eced0544488fbe83cdc9d389c807",
@@ -872,7 +879,7 @@
       "cache_key": "449e832859f3024fc0ef9e95c2dec145ee96eced0544488fbe83cdc9d389c807"
     },
     "actor_m05": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_m05.pck?sha256=ccd41f7c8779a2874303e44b586a2687565ae350982e2e15f7d363998a948c51",
       "bytes": 1557184,
       "sha256": "ccd41f7c8779a2874303e44b586a2687565ae350982e2e15f7d363998a948c51",
@@ -909,7 +916,7 @@
       "cache_key": "ccd41f7c8779a2874303e44b586a2687565ae350982e2e15f7d363998a948c51"
     },
     "actor_m06": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_m06.pck?sha256=3f2cfe327d1a1d84545faef0fcc9306f8a0601b1ac26ce4c18aca1bb77fdc712",
       "bytes": 2261124,
       "sha256": "3f2cfe327d1a1d84545faef0fcc9306f8a0601b1ac26ce4c18aca1bb77fdc712",
@@ -936,7 +943,7 @@
       "cache_key": "3f2cfe327d1a1d84545faef0fcc9306f8a0601b1ac26ce4c18aca1bb77fdc712"
     },
     "actor_m07": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_m07.pck?sha256=9b715d05b04d9bc6ed2886ebfaa5aef9e61378ddcb613dbeb7cf52d1791ad296",
       "bytes": 3196336,
       "sha256": "9b715d05b04d9bc6ed2886ebfaa5aef9e61378ddcb613dbeb7cf52d1791ad296",
@@ -959,7 +966,7 @@
       "cache_key": "9b715d05b04d9bc6ed2886ebfaa5aef9e61378ddcb613dbeb7cf52d1791ad296"
     },
     "actor_m08": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_m08.pck?sha256=6d9cffda7041d2298937576069a1d1d93ac323a053260618599809827d2fedbb",
       "bytes": 2197600,
       "sha256": "6d9cffda7041d2298937576069a1d1d93ac323a053260618599809827d2fedbb",
@@ -981,7 +988,7 @@
       "cache_key": "6d9cffda7041d2298937576069a1d1d93ac323a053260618599809827d2fedbb"
     },
     "actor_m09": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_m09.pck?sha256=d7807813e28ee4136848bcae4641d326267f8a6658c367caee64df1b9857e0cc",
       "bytes": 1095644,
       "sha256": "d7807813e28ee4136848bcae4641d326267f8a6658c367caee64df1b9857e0cc",
@@ -1002,7 +1009,7 @@
       "cache_key": "d7807813e28ee4136848bcae4641d326267f8a6658c367caee64df1b9857e0cc"
     },
     "actor_m10": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_m10.pck?sha256=98c1f96b22cac0cd0251a668c6b43becbc2e22ffed744e5facb36b2138f68530",
       "bytes": 1056680,
       "sha256": "98c1f96b22cac0cd0251a668c6b43becbc2e22ffed744e5facb36b2138f68530",
@@ -1023,7 +1030,7 @@
       "cache_key": "98c1f96b22cac0cd0251a668c6b43becbc2e22ffed744e5facb36b2138f68530"
     },
     "actor_m11": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_m11.pck?sha256=3fbff55872942d365c10b157baf493666faf99f787d76c55b1f21c9b4c8ea641",
       "bytes": 1547328,
       "sha256": "3fbff55872942d365c10b157baf493666faf99f787d76c55b1f21c9b4c8ea641",
@@ -1045,7 +1052,7 @@
       "cache_key": "3fbff55872942d365c10b157baf493666faf99f787d76c55b1f21c9b4c8ea641"
     },
     "actor_m12": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_m12.pck?sha256=83f474554d55e1998d9a8c131c4beba35ec41b12e4f9db6b012cf8b0701ed368",
       "bytes": 964900,
       "sha256": "83f474554d55e1998d9a8c131c4beba35ec41b12e4f9db6b012cf8b0701ed368",
@@ -1065,7 +1072,7 @@
       "cache_key": "83f474554d55e1998d9a8c131c4beba35ec41b12e4f9db6b012cf8b0701ed368"
     },
     "actor_m13": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_m13.pck?sha256=25f8883dd511f7c18cdaf0bdb6c7c7b53d3782e6f74373558cde32b1a6333165",
       "bytes": 4445628,
       "sha256": "25f8883dd511f7c18cdaf0bdb6c7c7b53d3782e6f74373558cde32b1a6333165",
@@ -1096,7 +1103,7 @@
       "cache_key": "25f8883dd511f7c18cdaf0bdb6c7c7b53d3782e6f74373558cde32b1a6333165"
     },
     "actor_m14": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_m14.pck?sha256=0c8411a0c53e90bbba4a07a2bee803c5bb7b0a03e613b6d9818f4a6f177b6b0c",
       "bytes": 1163668,
       "sha256": "0c8411a0c53e90bbba4a07a2bee803c5bb7b0a03e613b6d9818f4a6f177b6b0c",
@@ -1117,7 +1124,7 @@
       "cache_key": "0c8411a0c53e90bbba4a07a2bee803c5bb7b0a03e613b6d9818f4a6f177b6b0c"
     },
     "actor_m15": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_m15.pck?sha256=4aff45a480afb9a40f672f063ce26accd70b0ad4797ee329487a442e5341b0d2",
       "bytes": 3992920,
       "sha256": "4aff45a480afb9a40f672f063ce26accd70b0ad4797ee329487a442e5341b0d2",
@@ -1138,7 +1145,7 @@
       "cache_key": "4aff45a480afb9a40f672f063ce26accd70b0ad4797ee329487a442e5341b0d2"
     },
     "actor_m16": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_m16.pck?sha256=b24257ec2f3332ec4de3cb187054c0dda3c6fa255fb21b7d4c0850bbc4fef638",
       "bytes": 1610972,
       "sha256": "b24257ec2f3332ec4de3cb187054c0dda3c6fa255fb21b7d4c0850bbc4fef638",
@@ -1159,7 +1166,7 @@
       "cache_key": "b24257ec2f3332ec4de3cb187054c0dda3c6fa255fb21b7d4c0850bbc4fef638"
     },
     "actor_m17": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_m17.pck?sha256=77649a3c491daf7dc292e68f4331270036c2f4197fed280796677959cf45d716",
       "bytes": 1528896,
       "sha256": "77649a3c491daf7dc292e68f4331270036c2f4197fed280796677959cf45d716",
@@ -1180,7 +1187,7 @@
       "cache_key": "77649a3c491daf7dc292e68f4331270036c2f4197fed280796677959cf45d716"
     },
     "actor_m18": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_m18.pck?sha256=9fee0bf02689c82df8a80abb7adf0e1ea38871d93885bdd8a16065d0e6fbbf93",
       "bytes": 1247116,
       "sha256": "9fee0bf02689c82df8a80abb7adf0e1ea38871d93885bdd8a16065d0e6fbbf93",
@@ -1201,7 +1208,7 @@
       "cache_key": "9fee0bf02689c82df8a80abb7adf0e1ea38871d93885bdd8a16065d0e6fbbf93"
     },
     "actor_m19": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_m19.pck?sha256=cfc8627c349f14f460c4321733c6fa45e7bdccba157cd3c7e9a35b328db7998c",
       "bytes": 1917764,
       "sha256": "cfc8627c349f14f460c4321733c6fa45e7bdccba157cd3c7e9a35b328db7998c",
@@ -1240,7 +1247,7 @@
       "cache_key": "cfc8627c349f14f460c4321733c6fa45e7bdccba157cd3c7e9a35b328db7998c"
     },
     "actor_m20": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_m20.pck?sha256=0da160906a7a33bb8c436f947ea2642fe1e24632f96ebc0ba0727455cccd5ea7",
       "bytes": 2376976,
       "sha256": "0da160906a7a33bb8c436f947ea2642fe1e24632f96ebc0ba0727455cccd5ea7",
@@ -1280,7 +1287,7 @@
       "cache_key": "0da160906a7a33bb8c436f947ea2642fe1e24632f96ebc0ba0727455cccd5ea7"
     },
     "actor_p01": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_p01.pck?sha256=5f989daa71d2b597ab04f1c75851bf50b14155c132a8ac886074d3c715b612e5",
       "bytes": 5474572,
       "sha256": "5f989daa71d2b597ab04f1c75851bf50b14155c132a8ac886074d3c715b612e5",
@@ -1324,7 +1331,7 @@
       "cache_key": "5f989daa71d2b597ab04f1c75851bf50b14155c132a8ac886074d3c715b612e5"
     },
     "actor_shared": {
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "url": "packs/actor_shared.pck?sha256=3a2612f8a56447dcc64633c05d3ffb879162894cd68d9b14d7ded307fa113789",
       "bytes": 5928656,
       "sha256": "3a2612f8a56447dcc64633c05d3ffb879162894cd68d9b14d7ded307fa113789",
@@ -1362,7 +1369,7 @@
       "id": "leisure",
       "filename": "leisure.pck",
       "url": "packs/leisure.pck?sha256=d93e8fdcd7214426f9ad9b3cef9a8175c9da3784fe0ea1eacc6a4cddf556db3e",
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "sha256": "d93e8fdcd7214426f9ad9b3cef9a8175c9da3784fe0ea1eacc6a4cddf556db3e",
       "bytes": 210356,
       "entry_scene": "",
@@ -1384,7 +1391,7 @@
       "id": "community",
       "filename": "community.pck",
       "url": "packs/community.pck?sha256=20496e0b2d84867ad7353c5268958ae0e9102036ca05d91fd282ea50458a1703",
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "sha256": "20496e0b2d84867ad7353c5268958ae0e9102036ca05d91fd282ea50458a1703",
       "bytes": 1649940,
       "entry_scene": "",
@@ -1422,7 +1429,7 @@
       "id": "community_voice",
       "filename": "community_voice.pck",
       "url": "packs/community_voice.pck?sha256=3b33f6de5f39007a5a900ee9cd4cf8c7c3749af94bdc2d8393f59dc74b45403b",
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "sha256": "3b33f6de5f39007a5a900ee9cd4cf8c7c3749af94bdc2d8393f59dc74b45403b",
       "bytes": 5078892,
       "entry_scene": "",
@@ -1565,7 +1572,7 @@
       "id": "living_cast_voice",
       "filename": "living_cast_voice.pck",
       "url": "packs/living_cast_voice.pck?sha256=6e1eb5a58610dfd63996772fe7458d984b582494ba5a43f224447176aad8c072",
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "sha256": "6e1eb5a58610dfd63996772fe7458d984b582494ba5a43f224447176aad8c072",
       "bytes": 8545604,
       "entry_scene": "",
@@ -1889,7 +1896,7 @@
       "id": "masonry",
       "filename": "masonry.pck",
       "url": "packs/masonry.pck?sha256=db7c16997f6c3b9007c48cdcdc4f429bf86b14dc591879985cca713fb2d2e885",
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "sha256": "db7c16997f6c3b9007c48cdcdc4f429bf86b14dc591879985cca713fb2d2e885",
       "bytes": 18953564,
       "entry_scene": "",
@@ -1922,7 +1929,7 @@
       "id": "novel_field_willow",
       "filename": "novel_field_willow.pck",
       "url": "packs/novel_field_willow.pck?sha256=7c866156a1a878b540d97233c0d5c5ff5aba9449af49917a4655d333d3f49fa2",
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "sha256": "7c866156a1a878b540d97233c0d5c5ff5aba9449af49917a4655d333d3f49fa2",
       "bytes": 3254028,
       "entry_scene": "",
@@ -1959,7 +1966,7 @@
       "id": "novel_field_gallery",
       "filename": "novel_field_gallery.pck",
       "url": "packs/novel_field_gallery.pck?sha256=bf074e3d77246d86962b8c537bc75ae14a15d52e139ace467c6af0318ad993ac",
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "sha256": "bf074e3d77246d86962b8c537bc75ae14a15d52e139ace467c6af0318ad993ac",
       "bytes": 233812,
       "entry_scene": "",
@@ -1984,7 +1991,7 @@
       "id": "novel_field_culvert",
       "filename": "novel_field_culvert.pck",
       "url": "packs/novel_field_culvert.pck?sha256=24f9a8dea17b3d31dcdad0c10209664b755a7e613d4d26edd1f08e57bab0944b",
-      "version": "story-20261203T153306Z-266d6e14583e",
+      "version": "web-startup-ccf5a19201ae",
       "sha256": "24f9a8dea17b3d31dcdad0c10209664b755a7e613d4d26edd1f08e57bab0944b",
       "bytes": 210532,
       "entry_scene": "",
@@ -2012,9 +2019,9 @@
       "cache_key": "24f9a8dea17b3d31dcdad0c10209664b755a7e613d4d26edd1f08e57bab0944b"
     }
   },
-  "build_id": "story-20261203T153306Z-266d6e14583e",
-  "generated_from_commit": "266d6e14583e7ff090585300afb13b5b9a9c4cae",
-  "generated_at_utc": "2026-12-03T15:49:46.226405Z",
+  "build_id": "web-startup-ccf5a19201ae",
+  "generated_from_commit": "ccf5a19201ae9222c8f42b3163c83f6d2e62ee16",
+  "generated_at_utc": "2026-12-05T06:30:53.917721Z",
   "total_bytes": 257252680,
   "source_dirty": false,
   "deployment_policy_id": "vercel-git-256mib-v1",
