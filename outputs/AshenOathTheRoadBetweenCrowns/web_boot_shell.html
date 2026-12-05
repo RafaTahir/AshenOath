@@ -423,7 +423,6 @@
         setBootState('menu_ready', { menu_ready_ms: performance.now() });
       });
       window.addEventListener('ashen-oath-journey-starting', watchStartup);
-      window.addEventListener('ashen-oath-journey-idle', finishStartupStage);
       window.addEventListener('ashen-oath-opening-reader-ready', finishStartupStage);
       window.addEventListener('ashen-oath-first-control', () => {
         finishStartupStage();
