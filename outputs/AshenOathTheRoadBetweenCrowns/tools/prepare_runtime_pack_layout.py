@@ -355,6 +355,7 @@ def compile_layout(defer_environment=False, require_prepared_forest=False):
             "res://scripts/views/novel/siv_pail_water.gdshader",
             "res://scripts/views/wychwood_brute_oathfire.gdshader",
             "res://shaders/ashwing_jaw_smoke.gdshader",
+            "res://shaders/bog_memory_amber.gdshader",
             "res://data/monster_material_profiles.json",
         })
         includes[name].update({"data/runtime_dialogue_index.json", "data/runtime_dialogue/*.json"})

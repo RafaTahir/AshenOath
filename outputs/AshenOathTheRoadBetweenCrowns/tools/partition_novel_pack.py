@@ -147,16 +147,21 @@ def partition_novel_pack(project, config, sections, manifest):
     if (project / DEPARTURE_RULES).is_file():
         if not (project / COMMUNITY_BOOT_SCRIPT).is_file():
             raise ValueError("Web departure rules require " + COMMUNITY_BOOT_SCRIPT)
-        # The root loads departure rules before any supplemental pack can mount.
-        # Their shared rules script reads community data only at point of use.
-        root_scripts.add(COMMUNITY_BOOT_SCRIPT)
-        resource = "res://" + COMMUNITY_BOOT_SCRIPT
-        manifest["community_resource_owners"][resource] = "base"
-        community = manifest["packs"]["community"]
-        community["contents"] = [path for path in community["contents"] if path != resource]
-        base = manifest["packs"]["base"]
-        if resource not in base["contents"]:
-            base["contents"].append(resource)
+        # Startup dialogue preloads the ending and campaign rules. The
+        # community pack still owns the data those rules read at point of use.
+        boot_scripts = [COMMUNITY_BOOT_SCRIPT]
+        ending = "scripts/community_ending.gd"
+        if (project / ending).is_file():
+            boot_scripts.append(ending)
+        for path in boot_scripts:
+            root_scripts.add(path)
+            resource = "res://" + path
+            manifest["community_resource_owners"][resource] = "base"
+            community = manifest["packs"]["community"]
+            community["contents"] = [item for item in community["contents"] if item != resource]
+            base = manifest["packs"]["base"]
+            if resource not in base["contents"]:
+                base["contents"].append(resource)
     root_resources = {"res://" + path for path in root_scripts}
     for name, section in sections.items():
         preset = config[section]
