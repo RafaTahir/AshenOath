@@ -3,6 +3,20 @@
   "cleanUrls": true,
   "headers": [
     {
+      "source": "/",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" },
+        { "key": "Vercel-CDN-Cache-Control", "value": "no-store" }
+      ]
+    },
+    {
+      "source": "/(index.html|release_manifest.json|runtime_pack_manifest.json)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" },
+        { "key": "Vercel-CDN-Cache-Control", "value": "no-store" }
+      ]
+    },
+    {
       "source": "/engine/(.*)/index.js",
       "headers": [
         { "key": "Content-Type", "value": "application/javascript; charset=utf-8" },
@@ -38,7 +52,7 @@
       ]
     },
     {
-      "source": "/(index.html|index.pck|index.js|index.wasm|index.audio.worklet.js|index.audio.position.worklet.js)",
+      "source": "/(index.pck|index.js|index.wasm|index.audio.worklet.js|index.audio.position.worklet.js)",
       "headers": [
         {
           "key": "Cache-Control",

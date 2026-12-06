@@ -45,11 +45,13 @@ window.caches = { open: async () => cache };
 const context = vm.createContext({
   window, location: window.location, crypto: webcrypto, caches: window.caches, bootMetrics: {},
   SHELL_BUILD_ID: 'test', AbortController, ReadableStream, Response, URL, TextDecoder, performance, console,
-  failed: false,
+  failed: false, rootPackReceipt: null,
+  ReleaseIdentityError: class extends Error {},
   engine: { supportsOwnedPackBuffers: true, copyToFS(path, bytes, own) { mounts.push({ path, bytes, own }); } },
   async fetch(url) {
-    if (url === 'runtime_pack_manifest.json') return new Response(serializedManifest);
-    if (url === 'release_manifest.json') return Response.json(release);
+    const path = new URL(url, origin).pathname;
+    if (path === '/runtime_pack_manifest.json') return new Response(serializedManifest);
+    if (path === '/release_manifest.json') return Response.json(release);
     return new Response(payload);
   },
 });

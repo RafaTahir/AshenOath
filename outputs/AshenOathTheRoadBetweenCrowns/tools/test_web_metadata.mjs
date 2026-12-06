@@ -69,8 +69,10 @@ function fixture(change = () => {}) {
       sha256: digest(bytes), url: `packs/${id}.pck?sha256=${digest(bytes)}`,
     }])),
   };
+  const root = new TextEncoder().encode('GDPCfixture:boot');
   const release = {
     build_id: 'metadata-fixture',
+    root_pck: { path: 'index.pck', decoded_bytes: root.byteLength, decoded_sha256: digest(root) },
     artifacts: [...bodies].map(([id, bytes]) => ({
       path: `packs/${id}.pck`, decoded_bytes: bytes.byteLength, decoded_sha256: digest(bytes),
     })),
@@ -78,7 +80,7 @@ function fixture(change = () => {}) {
   change(manifest, release);
   const bytes = encode(manifest);
   release.runtime_pack_manifest = { sha256: digest(bytes) };
-  return { manifest, release, bytes, bodies };
+  return { manifest, release, bytes, bodies, root };
 }
 
 function harness(options = {}) {
@@ -89,6 +91,7 @@ function harness(options = {}) {
   const defaultResponse = path => {
     if (path === '/release_manifest.json') return { ok: true, json: async () => data.release };
     if (path === '/runtime_pack_manifest.json') return { ok: true, arrayBuffer: async () => data.bytes.buffer };
+    if (path === '/index.pck') return { ok: true, arrayBuffer: async () => data.root.buffer };
     const id = /^\/packs\/([a-z0-9_]+)\.pck$/.exec(path)?.[1];
     assert.ok(data.bodies.has(id), `Unexpected fake fetch: ${path}`);
     return { ok: true, arrayBuffer: async () => data.bodies.get(id).buffer };
@@ -104,6 +107,7 @@ function harness(options = {}) {
     AbortController, Response, URL, TextDecoder, Uint8Array, crypto, window, location: window.location,
     caches: options.cache,
     SHELL_BUILD_ID: 'metadata-fixture', failed: false, bootMetrics: {}, startupDeadline: 0,
+    rootRequest: null, rootPackReceipt: null, ReleaseIdentityError: class extends Error {},
     document: { hidden: true, getElementById: () => ({}) }, errorPanel: {}, loading: {},
     updateAudioNotice() {}, setBootState() {}, reload: { focus() {} },
     CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init.detail; } },
@@ -134,9 +138,11 @@ function harness(options = {}) {
     setRoute: replacement => { route = replacement; },
     count: path => requests.filter(request => request.path === path).length,
     startEngine: Engine => {
-      Object.assign(context, { Engine, GODOT_CONFIG: { executable: 'engine' }, started: false,
+      Object.assign(context, { Engine, GODOT_CONFIG: {
+        executable: 'engine', mainPack: 'index.pck', fileSizes: { 'index.pck': data.root.byteLength, 'engine.wasm': 128 }, args: [],
+      }, started: false,
         engineBooted: false, startupResourceError: '', performance: { now: () => clock.now, mark() {} },
-        captureEngineAudioContext: () => () => {}, updateLoading() {}, mountOpeningPackAfterReady() {} });
+        captureEngineAudioContext: () => () => {}, updateLoading() {}, mountOpeningPackAfterReady() {}, recoverReleaseIdentity() {} });
       vm.runInContext(startupSource, context);
       return window.__ashenOathStart();
     },
@@ -230,7 +236,13 @@ test('verified packs enter the initialized filesystem before project startup fin
   class Engine {
     static getMissingFeatures() { return []; }
     init() { return initialized.promise; }
-    startGame() { loads += 1; return Promise.all([this.init(), running.promise]); }
+    start({ args }) {
+      assert.equal(args[0], '--main-pack');
+      assert.equal(args[1], '/index.pck');
+      assert.equal(digest(h.copied[0].bytes), h.data.release.root_pck.decoded_sha256);
+      loads += 1;
+      return running.promise;
+    }
     copyToFS(path, bytes) { h.copied.push({ path, bytes }); }
   }
   h.request('campaign');
@@ -241,7 +253,8 @@ test('verified packs enter the initialized filesystem before project startup fin
   initialized.resolve();
   await flush();
   assert.equal(h.state('campaign').state, 'preloaded');
-  assert.equal(h.copied.length, 1);
+  assert.equal(h.copied.length, 2);
+  assert.equal(h.count('/index.pck'), 1);
   assert.equal(started.state, 'pending');
   running.resolve();
   await flush();
@@ -255,7 +268,7 @@ test('failed engine initialization never copies verified packs into an unavailab
   class Engine {
     static getMissingFeatures() { return []; }
     init() { return initialized.promise; }
-    startGame() { return this.init(); }
+    start() { assert.fail('start after failed initialization'); }
     copyToFS() { assert.fail('copy after failed initialization'); }
     requestQuit() {}
   }
@@ -493,7 +506,7 @@ test('runtime metadata hash mismatch fails, and corrected metadata can be retrie
   h.request('campaign');
   await flush();
   assert.equal(h.state('campaign').state, 'preloaded');
-  assert.equal(h.count('/release_manifest.json'), 2);
+  assert.equal(h.count('/release_manifest.json'), 3);
 });
 
 test('HTTP metadata failure is immediate and does not poison a subsequent attempt', async () => {
