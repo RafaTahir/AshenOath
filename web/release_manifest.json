@@ -7,27 +7,27 @@
     "script_encoding": "gzip"
   },
   "project": "Ashen Oath",
-  "build_id": "web-mobile-fb56c6aebb26",
+  "build_id": "web-touch-4a7c58de688d",
   "source": {
-    "git_commit": "fb56c6aebb262182b7da1b9bc509bf765854afb5",
+    "git_commit": "4a7c58de688d3b4d54191e8dd934aaf409dc5c02",
     "dirty": false
   },
-  "generated_at_utc": "2026-12-06T13:32:45.967631Z",
-  "compatibility_key": "88e3813baaa146fc164854fd1ed99d194a5c3d64dc1bb1b26a25e3e9bdbcacf3",
+  "generated_at_utc": "2026-12-06T13:53:37.986986Z",
+  "compatibility_key": "7fde4ffba0c307b2a4f8d41352ed491fd142d1bcb5a0d2294600a0a1db4ed56d",
   "runtime_pack_manifest": {
     "path": "runtime_pack_manifest.json",
-    "bytes": 275671,
-    "sha256": "2177f4c49ce96fda3f8e349e35c8e3dac29cb50cd1d371f4005b37cf680a8cd1"
+    "bytes": 275613,
+    "sha256": "78d19c6d16a1856bbef4fd2543a820a340aca244c2ac051b0572d52f40bf1d1a"
   },
   "root_pck": {
     "path": "index.pck",
-    "bytes": 12401642,
-    "sha256": "12aedcb69b8db8d9df09f917296782b87f9a13bdd3196bd56ad5664e9ad457dc",
+    "bytes": 12407814,
+    "sha256": "3a81548b13d9b5dcf0f3a0b46b3a6c2660a5b74eddf75f304dba5991ba1c682b",
     "content_encoding": "gzip",
-    "decoded_bytes": 17008960,
-    "decoded_sha256": "865dc243fe3b5a84595669724f78bad4e152424e08c8c829fea140616405eb86"
+    "decoded_bytes": 17013760,
+    "decoded_sha256": "04c0e87908039f4aa5d15935feea9346a5ab1880de2643b36c13fb8da5281791"
   },
-  "artifacts_total_bytes": 268373002,
+  "artifacts_total_bytes": 268381781,
   "deployment_policy": {
     "id": "vercel-git-256mib-v1",
     "max_deployment_bytes": 268435456,
@@ -38,8 +38,8 @@
     "limit_basis": "Internal working ceiling, not a Vercel capacity guarantee; every candidate requires successful staged deployment and artifact verification."
   },
   "size_summary": {
-    "transport_artifact_bytes": 268373002,
-    "decoded_artifact_bytes": 313555509,
+    "transport_artifact_bytes": 268381781,
+    "decoded_artifact_bytes": 313562916,
     "opening_required_balanced_potato": {
       "paths": [
         "engine/f349063f60f8c7fc4d158c06/index.audio.position.worklet.js",
@@ -65,7 +65,7 @@
         "packs/opening.pck",
         "runtime_pack_manifest.json"
       ],
-      "transport_bytes": 113014159
+      "transport_bytes": 113022938
     },
     "opening_required_quality": {
       "paths": [
@@ -93,7 +93,7 @@
         "packs/quality_materials.pck",
         "runtime_pack_manifest.json"
       ],
-      "transport_bytes": 120166347
+      "transport_bytes": 120175126
     },
     "note": "Opening dependency totals exclude the release manifest and optional background downloads; not measured network traffic or runtime memory.",
     "runtime_memory_bytes": null
@@ -127,16 +127,16 @@
     },
     {
       "path": "index.html",
-      "bytes": 55310,
-      "sha256": "e13f2aad0317f7f17a4a8a3065801077022e0046966c411fa0da4b82e85a902d"
+      "bytes": 57975,
+      "sha256": "faa46cb11a269c8f38b32a2d537a964d9d0e3383ce34fc2d5eedefa1ef3b034f"
     },
     {
       "path": "index.pck",
-      "bytes": 12401642,
-      "sha256": "12aedcb69b8db8d9df09f917296782b87f9a13bdd3196bd56ad5664e9ad457dc",
+      "bytes": 12407814,
+      "sha256": "3a81548b13d9b5dcf0f3a0b46b3a6c2660a5b74eddf75f304dba5991ba1c682b",
       "content_encoding": "gzip",
-      "decoded_bytes": 17008960,
-      "decoded_sha256": "865dc243fe3b5a84595669724f78bad4e152424e08c8c829fea140616405eb86"
+      "decoded_bytes": 17013760,
+      "decoded_sha256": "04c0e87908039f4aa5d15935feea9346a5ab1880de2643b36c13fb8da5281791"
     },
     {
       "path": "index.png",
@@ -590,8 +590,8 @@
     },
     {
       "path": "runtime_pack_manifest.json",
-      "bytes": 275671,
-      "sha256": "2177f4c49ce96fda3f8e349e35c8e3dac29cb50cd1d371f4005b37cf680a8cd1"
+      "bytes": 275613,
+      "sha256": "78d19c6d16a1856bbef4fd2543a820a340aca244c2ac051b0572d52f40bf1d1a"
     }
   ],
   "packs": [
