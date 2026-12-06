@@ -44,6 +44,11 @@ class Clock {
     return id;
   };
   clearTimeout = id => this.timers.delete(id);
+  setInterval = (callback, delay) => {
+    const id = this.next++;
+    this.timers.set(id, { callback, at: this.now + delay, interval: delay });
+    return id;
+  };
   async advance(milliseconds) {
     const target = this.now + milliseconds;
     for (;;) {
@@ -51,7 +56,8 @@ class Clock {
         .sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0];
       if (!due) break;
       this.now = due[1].at;
-      this.timers.delete(due[0]);
+      if (due[1].interval) due[1].at += due[1].interval;
+      else this.timers.delete(due[0]);
       due[1].callback();
       await flush();
     }
@@ -100,7 +106,7 @@ function harness(options = {}) {
   const window = {
     crypto, location: { href: 'https://game.invalid/', origin: 'https://game.invalid' },
     __ashenOathPreloadedPacks: {}, setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout,
-    dispatchEvent() {},
+    setInterval: clock.setInterval, clearInterval: clock.clearTimeout, dispatchEvent() {},
   };
   if (options.cache) window.caches = options.cache;
   const context = vm.createContext({
@@ -108,7 +114,8 @@ function harness(options = {}) {
     caches: options.cache,
     SHELL_BUILD_ID: 'metadata-fixture', failed: false, bootMetrics: {}, startupDeadline: 0,
     rootRequest: null, rootPackReceipt: null, ReleaseIdentityError: class extends Error {},
-    document: { hidden: true, getElementById: () => ({}) }, errorPanel: {}, loading: {},
+    visibleNow: () => clock.now, foregroundSince: 0, startupProgressAt: 0, watchingStartup: false, STARTUP_IDLE_MS: 120000,
+    document: { hidden: false, getElementById: () => ({}) }, errorPanel: {}, loading: {},
     updateAudioNotice() {}, setBootState() {}, reload: { focus() {} },
     CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init.detail; } },
     engine: { supportsOwnedPackBuffers: options.ownedBuffers === true,

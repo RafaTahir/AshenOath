@@ -9,7 +9,7 @@ const shell = readFileSync(new URL('../web_boot_shell.html', import.meta.url), '
 const packStart = shell.indexOf('      async function sha256Hex(');
 const priorityStart = shell.indexOf('      let openingPrefetchQueue = [];');
 const packOperations = shell.slice(packStart,
-  shell.indexOf("      requestPack('opening', null, false, true);", packStart));
+  shell.indexOf("      if (!touchBrowser) requestPack('opening', null, false, true);", packStart));
 const priorities = shell.slice(priorityStart,
   shell.indexOf("      window.addEventListener('ashen-oath-menu-ready'", priorityStart));
 assert(packOperations && priorities);
@@ -34,7 +34,7 @@ const window = {
   location: { href: origin + '/', origin },
   crypto: webcrypto,
   setTimeout: (callback, ms) => setTimeout(callback, ms === 15000 ? 500 : ms),
-  clearTimeout, setInterval, clearInterval,
+  clearTimeout, setInterval, clearInterval, dispatchEvent() {},
 };
 const cache = {
   match: async () => undefined,
@@ -45,7 +45,9 @@ window.caches = { open: async () => cache };
 const context = vm.createContext({
   window, location: window.location, crypto: webcrypto, caches: window.caches, bootMetrics: {},
   SHELL_BUILD_ID: 'test', AbortController, ReadableStream, Response, URL, TextDecoder, performance, console,
-  failed: false, rootPackReceipt: null,
+  failed: false, rootPackReceipt: null, watchingStartup: false, startupProgressAt: 0,
+  visibleNow: () => performance.now(), foregroundSince: 0, STARTUP_IDLE_MS: 120000,
+  document: { hidden: false }, CustomEvent: class {},
   ReleaseIdentityError: class extends Error {},
   engine: { supportsOwnedPackBuffers: true, copyToFS(path, bytes, own) { mounts.push({ path, bytes, own }); } },
   async fetch(url) {
