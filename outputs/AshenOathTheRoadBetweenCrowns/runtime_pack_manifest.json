@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "program": "SOUL-REBUILD",
-  "release_id": "web-menu-6e994ca5e1f3",
+  "release_id": "web-mobile-fb56c6aebb26",
   "artifact_policy": "external_runtime_packs",
   "candidate_manifest": "res://runtime_pack_candidates.json",
   "pack_presets": {
@@ -54,12 +54,18 @@
     "masonry": "Runtime Pack Masonry",
     "novel_field_willow": "Runtime Pack novel_field_willow",
     "novel_field_gallery": "Runtime Pack novel_field_gallery",
-    "novel_field_culvert": "Runtime Pack novel_field_culvert"
+    "novel_field_culvert": "Runtime Pack novel_field_culvert",
+    "novel_greyfen_bera": "Runtime Pack novel_greyfen_bera",
+    "novel_greyfen_elna": "Runtime Pack novel_greyfen_elna",
+    "novel_greyfen_tor": "Runtime Pack novel_greyfen_tor",
+    "novel_greyfen_passenger": "Runtime Pack novel_greyfen_passenger",
+    "novel_greyfen_pell": "Runtime Pack novel_greyfen_pell",
+    "novel_prologue": "Runtime Pack novel_prologue"
   },
   "max_deployment_bytes": 268435456,
   "packs": {
     "base": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "",
       "sha256": "",
       "bytes": 0,
@@ -68,8 +74,8 @@
       "preload_priority": 0,
       "status": "embedded_current_pck",
       "candidate_artifact": "base.pck",
-      "candidate_bytes": 16987296,
-      "candidate_sha256": "054cc4d9e2b8107a6c0ad8c9a3df9028cc1da541fd56535837dd758b3a133717",
+      "candidate_bytes": 17000240,
+      "candidate_sha256": "13e6d93e04c2f5896c798f719a8cd049d4137e2ae4b12971495c3871ca7cba2f",
       "contents": [
         "greyfen_critical",
         "managers",
@@ -89,15 +95,15 @@
       ],
       "embedded_artifact": "index.pck",
       "embedded_source_artifact": "base.pck",
-      "embedded_source_bytes": 16987296,
-      "embedded_source_sha256": "054cc4d9e2b8107a6c0ad8c9a3df9028cc1da541fd56535837dd758b3a133717",
+      "embedded_source_bytes": 17000240,
+      "embedded_source_sha256": "13e6d93e04c2f5896c798f719a8cd049d4137e2ae4b12971495c3871ca7cba2f",
       "embedded_source_kind": "web_boot_pack_before_manifest_binding"
     },
     "opening": {
-      "version": "web-menu-6e994ca5e1f3",
-      "url": "packs/opening.pck?sha256=010372f6dfe6e56829c4d936c5282fd9b6ba6075f8a5187c93f9d3cc427f795c",
-      "sha256": "010372f6dfe6e56829c4d936c5282fd9b6ba6075f8a5187c93f9d3cc427f795c",
-      "bytes": 86361188,
+      "version": "web-mobile-fb56c6aebb26",
+      "url": "packs/opening.pck?sha256=de11015281e81e40ac5eb7c2c2dccdf1dbc1b31478c767116ef6054c05723471",
+      "sha256": "de11015281e81e40ac5eb7c2c2dccdf1dbc1b31478c767116ef6054c05723471",
+      "bytes": 47890252,
       "entry_scene": "res://scenes/zones/greyfen_gameplay.tscn",
       "dependencies": [
         "base"
@@ -105,8 +111,8 @@
       "preload_priority": 10,
       "status": "streamed_web_candidate",
       "candidate_artifact": "opening.pck",
-      "candidate_bytes": 86361188,
-      "candidate_sha256": "010372f6dfe6e56829c4d936c5282fd9b6ba6075f8a5187c93f9d3cc427f795c",
+      "candidate_bytes": 47890252,
+      "candidate_sha256": "de11015281e81e40ac5eb7c2c2dccdf1dbc1b31478c767116ef6054c05723471",
       "contents": [
         "greyfen",
         "opening_audio",
@@ -124,12 +130,9 @@
         "res://assets/narrative_props/deep_wood/fork_load.tscn",
         "res://assets/narrative_props/greyfen/anwens_four_silver.tscn",
         "res://assets/narrative_props/greyfen/bench_hen_children.tscn",
-        "res://assets/narrative_props/greyfen/bera_after_supper.tscn",
-        "res://assets/narrative_props/greyfen/bera_at_nessas.tscn",
         "res://assets/narrative_props/greyfen/bera_three_marks.tscn",
         "res://assets/narrative_props/greyfen/brams_cart_mare.tscn",
         "res://assets/narrative_props/greyfen/carter_at_the_doors.tscn",
-        "res://assets/narrative_props/greyfen/elna_beside_harls_grave.tscn",
         "res://assets/narrative_props/greyfen/gate_carter.tscn",
         "res://assets/narrative_props/greyfen/greyfen_square_hen.tscn",
         "res://assets/narrative_props/greyfen/harl_warms_elnas_shoes.tscn",
@@ -140,38 +143,16 @@
         "res://assets/narrative_props/greyfen/neras_buckle_work.tscn",
         "res://assets/narrative_props/greyfen/oren_bench_coat.tscn",
         "res://assets/narrative_props/greyfen/pell_at_the_fold_window.tscn",
-        "res://assets/narrative_props/greyfen/pell_feed_bill.tscn",
-        "res://assets/narrative_props/greyfen/pell_fever_pallet.scn",
-        "res://assets/narrative_props/greyfen/pell_keeps_her_drawing.tscn",
-        "res://assets/narrative_props/greyfen/pell_kitchen_pallet.scn",
         "res://assets/narrative_props/greyfen/rook_hands_over_the_road_rope.tscn",
         "res://assets/narrative_props/greyfen/rook_offers_the_loaf.tscn",
         "res://assets/narrative_props/greyfen/shrine_wrist_girl.tscn",
         "res://assets/narrative_props/greyfen/siv_spare_pail.tscn",
         "res://assets/narrative_props/greyfen/siv_through_the_gate.tscn",
         "res://assets/narrative_props/greyfen/siv_water_pails.tscn",
-        "res://assets/narrative_props/greyfen/the_passenger_keeps_his_pot.tscn",
-        "res://assets/narrative_props/greyfen/toma_beside_pell.scn",
         "res://assets/narrative_props/greyfen/toma_fold_latch.tscn",
         "res://assets/narrative_props/greyfen/tomas_fold_ewe.tscn",
         "res://assets/narrative_props/greyfen/tor_bent_linchpin.tscn",
-        "res://assets/narrative_props/greyfen/tor_feeds_the_chain.tscn",
-        "res://assets/narrative_props/greyfen/tor_lets_go_of_the_chain.tscn",
-        "res://assets/narrative_props/greyfen/tor_sets_out_evins_plant.tscn",
         "res://assets/narrative_props/library.json",
-        "res://assets/narrative_props/prologue/anwen_and_sellas_forearm.tscn",
-        "res://assets/narrative_props/prologue/basin.tscn",
-        "res://assets/narrative_props/prologue/bram_breakfast.tscn",
-        "res://assets/narrative_props/prologue/gate.tscn",
-        "res://assets/narrative_props/prologue/old_stones.tscn",
-        "res://assets/narrative_props/prologue/oren_at_the_paintboard.tscn",
-        "res://assets/narrative_props/prologue/oren_leaves_home.tscn",
-        "res://assets/narrative_props/prologue/sella_and_oren_on_the_road.tscn",
-        "res://assets/narrative_props/prologue/sella_asks_anwen.tscn",
-        "res://assets/narrative_props/prologue/sella_covers_orens_hand.tscn",
-        "res://assets/narrative_props/prologue/shrine.tscn",
-        "res://assets/narrative_props/prologue/shrine_porch.tscn",
-        "res://assets/narrative_props/prologue/yard.tscn",
         "res://assets/narrative_props/strongbox/merrow_strongbox.tscn",
         "res://assets/narrative_props/undercroft/HelmSketchBoard.tscn",
         "res://assets/narrative_props/wychwood/brams_little_purse.tscn",
@@ -198,10 +179,10 @@
         "res://data/novel/act_4.json",
         "shared_opening_scenery"
       ],
-      "cache_key": "010372f6dfe6e56829c4d936c5282fd9b6ba6075f8a5187c93f9d3cc427f795c"
+      "cache_key": "de11015281e81e40ac5eb7c2c2dccdf1dbc1b31478c767116ef6054c05723471"
     },
     "campaign": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/campaign.pck?sha256=ccc090e62c8256494759a56007e13f872a903a823894c9676683f0561779d201",
       "sha256": "ccc090e62c8256494759a56007e13f872a903a823894c9676683f0561779d201",
       "bytes": 7449560,
@@ -228,7 +209,7 @@
       "cache_key": "ccc090e62c8256494759a56007e13f872a903a823894c9676683f0561779d201"
     },
     "characters": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/characters.pck?sha256=8feaf82dcd8a25d55e85bd365a57217ebb5cb5e4cce4956313dfaa8d1359e422",
       "sha256": "8feaf82dcd8a25d55e85bd365a57217ebb5cb5e4cce4956313dfaa8d1359e422",
       "bytes": 56528,
@@ -249,7 +230,7 @@
       "cache_key": "8feaf82dcd8a25d55e85bd365a57217ebb5cb5e4cce4956313dfaa8d1359e422"
     },
     "monsters": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/monsters.pck?sha256=7c350ab6bafd1c1636f26d51f0eb7ef430f4c77d7913e1ddbfe83f15051959af",
       "sha256": "7c350ab6bafd1c1636f26d51f0eb7ef430f4c77d7913e1ddbfe83f15051959af",
       "bytes": 148220,
@@ -271,7 +252,7 @@
       "cache_key": "7c350ab6bafd1c1636f26d51f0eb7ef430f4c77d7913e1ddbfe83f15051959af"
     },
     "audio": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/audio.pck?sha256=f89649878ff89edeaa048905bff570da1e21e866956657f9175b98aa04b8ff70",
       "sha256": "f89649878ff89edeaa048905bff570da1e21e866956657f9175b98aa04b8ff70",
       "bytes": 21122816,
@@ -292,7 +273,7 @@
       "cache_key": "f89649878ff89edeaa048905bff570da1e21e866956657f9175b98aa04b8ff70"
     },
     "quality_materials": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/quality_materials.pck?sha256=ba6883162cab55716e6a49545a62b7a48a1c1dac1d562e28f0ccc3316c377b62",
       "sha256": "ba6883162cab55716e6a49545a62b7a48a1c1dac1d562e28f0ccc3316c377b62",
       "bytes": 7172164,
@@ -313,7 +294,7 @@
       "cache_key": "ba6883162cab55716e6a49545a62b7a48a1c1dac1d562e28f0ccc3316c377b62"
     },
     "adjacent": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/adjacent.pck?sha256=0bdaaedcdeff5f6c300d78d3aef826631c9943ced3226ffe9b42e7a6578226c1",
       "sha256": "0bdaaedcdeff5f6c300d78d3aef826631c9943ced3226ffe9b42e7a6578226c1",
       "bytes": 3801072,
@@ -335,7 +316,7 @@
       "cache_key": "0bdaaedcdeff5f6c300d78d3aef826631c9943ced3226ffe9b42e7a6578226c1"
     },
     "actor_c01": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_c01.pck?sha256=cf05458e9a9d2850b971606186338e70cb1142e3e1c4a504dbcd7965fd69db99",
       "bytes": 5414964,
       "sha256": "cf05458e9a9d2850b971606186338e70cb1142e3e1c4a504dbcd7965fd69db99",
@@ -370,7 +351,7 @@
       "cache_key": "cf05458e9a9d2850b971606186338e70cb1142e3e1c4a504dbcd7965fd69db99"
     },
     "actor_c02": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_c02.pck?sha256=fe5f1e3b1069ab8f55a0858f7519ad971267ee156c516ab96ba386d2d8b0e1dd",
       "bytes": 2649400,
       "sha256": "fe5f1e3b1069ab8f55a0858f7519ad971267ee156c516ab96ba386d2d8b0e1dd",
@@ -399,7 +380,7 @@
       "cache_key": "fe5f1e3b1069ab8f55a0858f7519ad971267ee156c516ab96ba386d2d8b0e1dd"
     },
     "actor_c03": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_c03.pck?sha256=65cc6953c1fa3e3beeb73994cbb3e6887dfb46763c281da1639ca23933c57239",
       "bytes": 2217680,
       "sha256": "65cc6953c1fa3e3beeb73994cbb3e6887dfb46763c281da1639ca23933c57239",
@@ -427,7 +408,7 @@
       "cache_key": "65cc6953c1fa3e3beeb73994cbb3e6887dfb46763c281da1639ca23933c57239"
     },
     "actor_c04": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_c04.pck?sha256=91a8e196f632a337d732f643cbbb553cee6c78505aad78ae5bbcac2e5da8c2b4",
       "bytes": 3822304,
       "sha256": "91a8e196f632a337d732f643cbbb553cee6c78505aad78ae5bbcac2e5da8c2b4",
@@ -457,7 +438,7 @@
       "cache_key": "91a8e196f632a337d732f643cbbb553cee6c78505aad78ae5bbcac2e5da8c2b4"
     },
     "actor_c05": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_c05.pck?sha256=3125e482827fd46e5f552d9e526a08971500b309bcbf9f623e8a2a71192e5b09",
       "bytes": 3599360,
       "sha256": "3125e482827fd46e5f552d9e526a08971500b309bcbf9f623e8a2a71192e5b09",
@@ -489,7 +470,7 @@
       "cache_key": "3125e482827fd46e5f552d9e526a08971500b309bcbf9f623e8a2a71192e5b09"
     },
     "actor_c06": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_c06.pck?sha256=8458e7a2872a5209acac432e1fdbda7f490f62f6ff999fe1962d7cb43d1624fe",
       "bytes": 2619520,
       "sha256": "8458e7a2872a5209acac432e1fdbda7f490f62f6ff999fe1962d7cb43d1624fe",
@@ -528,7 +509,7 @@
       "cache_key": "8458e7a2872a5209acac432e1fdbda7f490f62f6ff999fe1962d7cb43d1624fe"
     },
     "actor_c07": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_c07.pck?sha256=53be255904827f762b3b276c4a0976f83a1e2cabb93b70aecada2f371122c1fc",
       "bytes": 4513408,
       "sha256": "53be255904827f762b3b276c4a0976f83a1e2cabb93b70aecada2f371122c1fc",
@@ -559,7 +540,7 @@
       "cache_key": "53be255904827f762b3b276c4a0976f83a1e2cabb93b70aecada2f371122c1fc"
     },
     "actor_c08": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_c08.pck?sha256=45130c08b4fa348dfdef6b561d970e0bcd7a76504781a8efe1dcec2d968cc886",
       "bytes": 2787688,
       "sha256": "45130c08b4fa348dfdef6b561d970e0bcd7a76504781a8efe1dcec2d968cc886",
@@ -592,7 +573,7 @@
       "cache_key": "45130c08b4fa348dfdef6b561d970e0bcd7a76504781a8efe1dcec2d968cc886"
     },
     "actor_c09": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_c09.pck?sha256=b7930a702a913aed94dedf469bdb20f3c4564771280c34351b36a4d5b5c54467",
       "bytes": 2381628,
       "sha256": "b7930a702a913aed94dedf469bdb20f3c4564771280c34351b36a4d5b5c54467",
@@ -636,7 +617,7 @@
       "cache_key": "b7930a702a913aed94dedf469bdb20f3c4564771280c34351b36a4d5b5c54467"
     },
     "actor_c10": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_c10.pck?sha256=988e46726e347ca7a1b914e95c3e0d247404f82a2ab36c9cbcb2cd6dc0d549c3",
       "bytes": 2504720,
       "sha256": "988e46726e347ca7a1b914e95c3e0d247404f82a2ab36c9cbcb2cd6dc0d549c3",
@@ -677,7 +658,7 @@
       "cache_key": "988e46726e347ca7a1b914e95c3e0d247404f82a2ab36c9cbcb2cd6dc0d549c3"
     },
     "actor_c11": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_c11.pck?sha256=15cca77085eede82c97a0170bdda98cfcbb6f934bfbaa6f6df1cb3d460e5586e",
       "bytes": 2809032,
       "sha256": "15cca77085eede82c97a0170bdda98cfcbb6f934bfbaa6f6df1cb3d460e5586e",
@@ -711,7 +692,7 @@
       "cache_key": "15cca77085eede82c97a0170bdda98cfcbb6f934bfbaa6f6df1cb3d460e5586e"
     },
     "actor_c12": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_c12.pck?sha256=49b959a1719358f431c620095fcbf93d31489adcf3a1be0a7622aea7d8daee58",
       "bytes": 2866112,
       "sha256": "49b959a1719358f431c620095fcbf93d31489adcf3a1be0a7622aea7d8daee58",
@@ -745,7 +726,7 @@
       "cache_key": "49b959a1719358f431c620095fcbf93d31489adcf3a1be0a7622aea7d8daee58"
     },
     "actor_m01": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_m01.pck?sha256=524d2b54a216083b63a4f63a2d4eb56954966d2fa4d226059f1261dd37edc7e7",
       "bytes": 2038416,
       "sha256": "524d2b54a216083b63a4f63a2d4eb56954966d2fa4d226059f1261dd37edc7e7",
@@ -783,7 +764,7 @@
       "cache_key": "524d2b54a216083b63a4f63a2d4eb56954966d2fa4d226059f1261dd37edc7e7"
     },
     "actor_m02": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_m02.pck?sha256=31e08a249d7e4a81a94f480b201438d288f6c26ff611b515d4c20915e0127d25",
       "bytes": 4175468,
       "sha256": "31e08a249d7e4a81a94f480b201438d288f6c26ff611b515d4c20915e0127d25",
@@ -810,7 +791,7 @@
       "cache_key": "31e08a249d7e4a81a94f480b201438d288f6c26ff611b515d4c20915e0127d25"
     },
     "actor_m03": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_m03.pck?sha256=791a40345bc4de1aeba943472e1bd3b300a03d385e0aec1040391efa5e9e7021",
       "bytes": 1239724,
       "sha256": "791a40345bc4de1aeba943472e1bd3b300a03d385e0aec1040391efa5e9e7021",
@@ -846,7 +827,7 @@
       "cache_key": "791a40345bc4de1aeba943472e1bd3b300a03d385e0aec1040391efa5e9e7021"
     },
     "actor_m04": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_m04.pck?sha256=449e832859f3024fc0ef9e95c2dec145ee96eced0544488fbe83cdc9d389c807",
       "bytes": 3801016,
       "sha256": "449e832859f3024fc0ef9e95c2dec145ee96eced0544488fbe83cdc9d389c807",
@@ -881,7 +862,7 @@
       "cache_key": "449e832859f3024fc0ef9e95c2dec145ee96eced0544488fbe83cdc9d389c807"
     },
     "actor_m05": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_m05.pck?sha256=ccd41f7c8779a2874303e44b586a2687565ae350982e2e15f7d363998a948c51",
       "bytes": 1557184,
       "sha256": "ccd41f7c8779a2874303e44b586a2687565ae350982e2e15f7d363998a948c51",
@@ -918,7 +899,7 @@
       "cache_key": "ccd41f7c8779a2874303e44b586a2687565ae350982e2e15f7d363998a948c51"
     },
     "actor_m06": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_m06.pck?sha256=3f2cfe327d1a1d84545faef0fcc9306f8a0601b1ac26ce4c18aca1bb77fdc712",
       "bytes": 2261124,
       "sha256": "3f2cfe327d1a1d84545faef0fcc9306f8a0601b1ac26ce4c18aca1bb77fdc712",
@@ -945,7 +926,7 @@
       "cache_key": "3f2cfe327d1a1d84545faef0fcc9306f8a0601b1ac26ce4c18aca1bb77fdc712"
     },
     "actor_m07": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_m07.pck?sha256=9b715d05b04d9bc6ed2886ebfaa5aef9e61378ddcb613dbeb7cf52d1791ad296",
       "bytes": 3196336,
       "sha256": "9b715d05b04d9bc6ed2886ebfaa5aef9e61378ddcb613dbeb7cf52d1791ad296",
@@ -968,7 +949,7 @@
       "cache_key": "9b715d05b04d9bc6ed2886ebfaa5aef9e61378ddcb613dbeb7cf52d1791ad296"
     },
     "actor_m08": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_m08.pck?sha256=6d9cffda7041d2298937576069a1d1d93ac323a053260618599809827d2fedbb",
       "bytes": 2197600,
       "sha256": "6d9cffda7041d2298937576069a1d1d93ac323a053260618599809827d2fedbb",
@@ -990,7 +971,7 @@
       "cache_key": "6d9cffda7041d2298937576069a1d1d93ac323a053260618599809827d2fedbb"
     },
     "actor_m09": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_m09.pck?sha256=d7807813e28ee4136848bcae4641d326267f8a6658c367caee64df1b9857e0cc",
       "bytes": 1095644,
       "sha256": "d7807813e28ee4136848bcae4641d326267f8a6658c367caee64df1b9857e0cc",
@@ -1011,7 +992,7 @@
       "cache_key": "d7807813e28ee4136848bcae4641d326267f8a6658c367caee64df1b9857e0cc"
     },
     "actor_m10": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_m10.pck?sha256=98c1f96b22cac0cd0251a668c6b43becbc2e22ffed744e5facb36b2138f68530",
       "bytes": 1056680,
       "sha256": "98c1f96b22cac0cd0251a668c6b43becbc2e22ffed744e5facb36b2138f68530",
@@ -1032,7 +1013,7 @@
       "cache_key": "98c1f96b22cac0cd0251a668c6b43becbc2e22ffed744e5facb36b2138f68530"
     },
     "actor_m11": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_m11.pck?sha256=3fbff55872942d365c10b157baf493666faf99f787d76c55b1f21c9b4c8ea641",
       "bytes": 1547328,
       "sha256": "3fbff55872942d365c10b157baf493666faf99f787d76c55b1f21c9b4c8ea641",
@@ -1054,7 +1035,7 @@
       "cache_key": "3fbff55872942d365c10b157baf493666faf99f787d76c55b1f21c9b4c8ea641"
     },
     "actor_m12": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_m12.pck?sha256=83f474554d55e1998d9a8c131c4beba35ec41b12e4f9db6b012cf8b0701ed368",
       "bytes": 964900,
       "sha256": "83f474554d55e1998d9a8c131c4beba35ec41b12e4f9db6b012cf8b0701ed368",
@@ -1074,7 +1055,7 @@
       "cache_key": "83f474554d55e1998d9a8c131c4beba35ec41b12e4f9db6b012cf8b0701ed368"
     },
     "actor_m13": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_m13.pck?sha256=25f8883dd511f7c18cdaf0bdb6c7c7b53d3782e6f74373558cde32b1a6333165",
       "bytes": 4445628,
       "sha256": "25f8883dd511f7c18cdaf0bdb6c7c7b53d3782e6f74373558cde32b1a6333165",
@@ -1105,7 +1086,7 @@
       "cache_key": "25f8883dd511f7c18cdaf0bdb6c7c7b53d3782e6f74373558cde32b1a6333165"
     },
     "actor_m14": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_m14.pck?sha256=0c8411a0c53e90bbba4a07a2bee803c5bb7b0a03e613b6d9818f4a6f177b6b0c",
       "bytes": 1163668,
       "sha256": "0c8411a0c53e90bbba4a07a2bee803c5bb7b0a03e613b6d9818f4a6f177b6b0c",
@@ -1126,7 +1107,7 @@
       "cache_key": "0c8411a0c53e90bbba4a07a2bee803c5bb7b0a03e613b6d9818f4a6f177b6b0c"
     },
     "actor_m15": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_m15.pck?sha256=4aff45a480afb9a40f672f063ce26accd70b0ad4797ee329487a442e5341b0d2",
       "bytes": 3992920,
       "sha256": "4aff45a480afb9a40f672f063ce26accd70b0ad4797ee329487a442e5341b0d2",
@@ -1147,7 +1128,7 @@
       "cache_key": "4aff45a480afb9a40f672f063ce26accd70b0ad4797ee329487a442e5341b0d2"
     },
     "actor_m16": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_m16.pck?sha256=b24257ec2f3332ec4de3cb187054c0dda3c6fa255fb21b7d4c0850bbc4fef638",
       "bytes": 1610972,
       "sha256": "b24257ec2f3332ec4de3cb187054c0dda3c6fa255fb21b7d4c0850bbc4fef638",
@@ -1168,7 +1149,7 @@
       "cache_key": "b24257ec2f3332ec4de3cb187054c0dda3c6fa255fb21b7d4c0850bbc4fef638"
     },
     "actor_m17": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_m17.pck?sha256=77649a3c491daf7dc292e68f4331270036c2f4197fed280796677959cf45d716",
       "bytes": 1528896,
       "sha256": "77649a3c491daf7dc292e68f4331270036c2f4197fed280796677959cf45d716",
@@ -1189,7 +1170,7 @@
       "cache_key": "77649a3c491daf7dc292e68f4331270036c2f4197fed280796677959cf45d716"
     },
     "actor_m18": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_m18.pck?sha256=9fee0bf02689c82df8a80abb7adf0e1ea38871d93885bdd8a16065d0e6fbbf93",
       "bytes": 1247116,
       "sha256": "9fee0bf02689c82df8a80abb7adf0e1ea38871d93885bdd8a16065d0e6fbbf93",
@@ -1210,7 +1191,7 @@
       "cache_key": "9fee0bf02689c82df8a80abb7adf0e1ea38871d93885bdd8a16065d0e6fbbf93"
     },
     "actor_m19": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_m19.pck?sha256=cfc8627c349f14f460c4321733c6fa45e7bdccba157cd3c7e9a35b328db7998c",
       "bytes": 1917764,
       "sha256": "cfc8627c349f14f460c4321733c6fa45e7bdccba157cd3c7e9a35b328db7998c",
@@ -1249,7 +1230,7 @@
       "cache_key": "cfc8627c349f14f460c4321733c6fa45e7bdccba157cd3c7e9a35b328db7998c"
     },
     "actor_m20": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_m20.pck?sha256=0da160906a7a33bb8c436f947ea2642fe1e24632f96ebc0ba0727455cccd5ea7",
       "bytes": 2376976,
       "sha256": "0da160906a7a33bb8c436f947ea2642fe1e24632f96ebc0ba0727455cccd5ea7",
@@ -1289,7 +1270,7 @@
       "cache_key": "0da160906a7a33bb8c436f947ea2642fe1e24632f96ebc0ba0727455cccd5ea7"
     },
     "actor_p01": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_p01.pck?sha256=5f989daa71d2b597ab04f1c75851bf50b14155c132a8ac886074d3c715b612e5",
       "bytes": 5474572,
       "sha256": "5f989daa71d2b597ab04f1c75851bf50b14155c132a8ac886074d3c715b612e5",
@@ -1333,7 +1314,7 @@
       "cache_key": "5f989daa71d2b597ab04f1c75851bf50b14155c132a8ac886074d3c715b612e5"
     },
     "actor_shared": {
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "url": "packs/actor_shared.pck?sha256=3a2612f8a56447dcc64633c05d3ffb879162894cd68d9b14d7ded307fa113789",
       "bytes": 5928656,
       "sha256": "3a2612f8a56447dcc64633c05d3ffb879162894cd68d9b14d7ded307fa113789",
@@ -1371,7 +1352,7 @@
       "id": "leisure",
       "filename": "leisure.pck",
       "url": "packs/leisure.pck?sha256=d93e8fdcd7214426f9ad9b3cef9a8175c9da3784fe0ea1eacc6a4cddf556db3e",
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "sha256": "d93e8fdcd7214426f9ad9b3cef9a8175c9da3784fe0ea1eacc6a4cddf556db3e",
       "bytes": 210356,
       "entry_scene": "",
@@ -1393,7 +1374,7 @@
       "id": "community",
       "filename": "community.pck",
       "url": "packs/community.pck?sha256=d54b9c206cb4a1b9d7fbe84105fc67247ea544f7ce04906ea1bde9d5e6d7d88e",
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "sha256": "d54b9c206cb4a1b9d7fbe84105fc67247ea544f7ce04906ea1bde9d5e6d7d88e",
       "bytes": 1645748,
       "entry_scene": "",
@@ -1430,7 +1411,7 @@
       "id": "community_voice",
       "filename": "community_voice.pck",
       "url": "packs/community_voice.pck?sha256=3b33f6de5f39007a5a900ee9cd4cf8c7c3749af94bdc2d8393f59dc74b45403b",
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "sha256": "3b33f6de5f39007a5a900ee9cd4cf8c7c3749af94bdc2d8393f59dc74b45403b",
       "bytes": 5078892,
       "entry_scene": "",
@@ -1573,7 +1554,7 @@
       "id": "living_cast_voice",
       "filename": "living_cast_voice.pck",
       "url": "packs/living_cast_voice.pck?sha256=6e1eb5a58610dfd63996772fe7458d984b582494ba5a43f224447176aad8c072",
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "sha256": "6e1eb5a58610dfd63996772fe7458d984b582494ba5a43f224447176aad8c072",
       "bytes": 8545604,
       "entry_scene": "",
@@ -1897,7 +1878,7 @@
       "id": "masonry",
       "filename": "masonry.pck",
       "url": "packs/masonry.pck?sha256=db7c16997f6c3b9007c48cdcdc4f429bf86b14dc591879985cca713fb2d2e885",
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "sha256": "db7c16997f6c3b9007c48cdcdc4f429bf86b14dc591879985cca713fb2d2e885",
       "bytes": 18953564,
       "entry_scene": "",
@@ -1930,7 +1911,7 @@
       "id": "novel_field_willow",
       "filename": "novel_field_willow.pck",
       "url": "packs/novel_field_willow.pck?sha256=7c866156a1a878b540d97233c0d5c5ff5aba9449af49917a4655d333d3f49fa2",
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "sha256": "7c866156a1a878b540d97233c0d5c5ff5aba9449af49917a4655d333d3f49fa2",
       "bytes": 3254028,
       "entry_scene": "",
@@ -1967,7 +1948,7 @@
       "id": "novel_field_gallery",
       "filename": "novel_field_gallery.pck",
       "url": "packs/novel_field_gallery.pck?sha256=bf074e3d77246d86962b8c537bc75ae14a15d52e139ace467c6af0318ad993ac",
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "sha256": "bf074e3d77246d86962b8c537bc75ae14a15d52e139ace467c6af0318ad993ac",
       "bytes": 233812,
       "entry_scene": "",
@@ -1992,7 +1973,7 @@
       "id": "novel_field_culvert",
       "filename": "novel_field_culvert.pck",
       "url": "packs/novel_field_culvert.pck?sha256=24f9a8dea17b3d31dcdad0c10209664b755a7e613d4d26edd1f08e57bab0944b",
-      "version": "web-menu-6e994ca5e1f3",
+      "version": "web-mobile-fb56c6aebb26",
       "sha256": "24f9a8dea17b3d31dcdad0c10209664b755a7e613d4d26edd1f08e57bab0944b",
       "bytes": 210532,
       "entry_scene": "",
@@ -2018,12 +1999,210 @@
       "candidate_bytes": 210532,
       "candidate_sha256": "24f9a8dea17b3d31dcdad0c10209664b755a7e613d4d26edd1f08e57bab0944b",
       "cache_key": "24f9a8dea17b3d31dcdad0c10209664b755a7e613d4d26edd1f08e57bab0944b"
+    },
+    "novel_greyfen_bera": {
+      "id": "novel_greyfen_bera",
+      "filename": "novel_greyfen_bera.pck",
+      "entry_scene": "",
+      "status": "streamed_web_candidate",
+      "required_at_startup": false,
+      "preload_priority": 20,
+      "dependencies": [
+        "base",
+        "opening"
+      ],
+      "contents": [
+        "res://assets/narrative_props/greyfen/bera_after_supper.res",
+        "res://assets/narrative_props/greyfen/bera_after_supper.tscn",
+        "res://assets/narrative_props/greyfen/bera_at_nessas.res",
+        "res://assets/narrative_props/greyfen/bera_at_nessas.tscn"
+      ],
+      "url": "packs/novel_greyfen_bera.pck?sha256=ca4cf3cefe4067b270e79f1862a5755e4f082fa272047e57e87e01343c1c07fa",
+      "bytes": 4028672,
+      "sha256": "ca4cf3cefe4067b270e79f1862a5755e4f082fa272047e57e87e01343c1c07fa",
+      "cache_key": "ca4cf3cefe4067b270e79f1862a5755e4f082fa272047e57e87e01343c1c07fa",
+      "candidate_artifact": "novel_greyfen_bera.pck",
+      "candidate_bytes": 4028672,
+      "candidate_sha256": "ca4cf3cefe4067b270e79f1862a5755e4f082fa272047e57e87e01343c1c07fa",
+      "version": "web-mobile-fb56c6aebb26"
+    },
+    "novel_greyfen_elna": {
+      "id": "novel_greyfen_elna",
+      "filename": "novel_greyfen_elna.pck",
+      "entry_scene": "",
+      "status": "streamed_web_candidate",
+      "required_at_startup": false,
+      "preload_priority": 20,
+      "dependencies": [
+        "base",
+        "opening"
+      ],
+      "contents": [
+        "res://assets/narrative_props/greyfen/elna_beside_harls_grave.tscn",
+        "res://assets/narrative_props/greyfen/elna_tends_harls_herbs.res"
+      ],
+      "url": "packs/novel_greyfen_elna.pck?sha256=92b1409a3c5f9423dac96048950d35a86ae95e8a7d09da4c947cd02607a692e1",
+      "bytes": 3224244,
+      "sha256": "92b1409a3c5f9423dac96048950d35a86ae95e8a7d09da4c947cd02607a692e1",
+      "cache_key": "92b1409a3c5f9423dac96048950d35a86ae95e8a7d09da4c947cd02607a692e1",
+      "candidate_artifact": "novel_greyfen_elna.pck",
+      "candidate_bytes": 3224244,
+      "candidate_sha256": "92b1409a3c5f9423dac96048950d35a86ae95e8a7d09da4c947cd02607a692e1",
+      "version": "web-mobile-fb56c6aebb26"
+    },
+    "novel_greyfen_tor": {
+      "id": "novel_greyfen_tor",
+      "filename": "novel_greyfen_tor.pck",
+      "entry_scene": "",
+      "status": "streamed_web_candidate",
+      "required_at_startup": false,
+      "preload_priority": 20,
+      "dependencies": [
+        "base",
+        "opening"
+      ],
+      "contents": [
+        "res://assets/narrative_props/greyfen/evins_dead_plant.res",
+        "res://assets/narrative_props/greyfen/evins_doorstep.res",
+        "res://assets/narrative_props/greyfen/tor_after_the_last_stroke.scn",
+        "res://assets/narrative_props/greyfen/tor_at_the_yew.res",
+        "res://assets/narrative_props/greyfen/tor_feeds_the_chain.tscn",
+        "res://assets/narrative_props/greyfen/tor_lets_go_of_the_chain.tscn",
+        "res://assets/narrative_props/greyfen/tor_sets_out_evins_plant.res",
+        "res://assets/narrative_props/greyfen/tor_sets_out_evins_plant.tscn",
+        "res://assets/narrative_props/greyfen/tors_repaired_chain.res",
+        "res://assets/narrative_props/greyfen/yew_chain_gap.scn"
+      ],
+      "url": "packs/novel_greyfen_tor.pck?sha256=3f071130de2072657dd0937bdd11bc665f1f5915b317bc48fcca8e2b6ea0b0bf",
+      "bytes": 8004472,
+      "sha256": "3f071130de2072657dd0937bdd11bc665f1f5915b317bc48fcca8e2b6ea0b0bf",
+      "cache_key": "3f071130de2072657dd0937bdd11bc665f1f5915b317bc48fcca8e2b6ea0b0bf",
+      "candidate_artifact": "novel_greyfen_tor.pck",
+      "candidate_bytes": 8004472,
+      "candidate_sha256": "3f071130de2072657dd0937bdd11bc665f1f5915b317bc48fcca8e2b6ea0b0bf",
+      "version": "web-mobile-fb56c6aebb26"
+    },
+    "novel_greyfen_passenger": {
+      "id": "novel_greyfen_passenger",
+      "filename": "novel_greyfen_passenger.pck",
+      "entry_scene": "",
+      "status": "streamed_web_candidate",
+      "required_at_startup": false,
+      "preload_priority": 20,
+      "dependencies": [
+        "base",
+        "opening"
+      ],
+      "contents": [
+        "res://assets/narrative_props/greyfen/passenger_with_his_pot.res",
+        "res://assets/narrative_props/greyfen/passengers_chair_and_pot.scn",
+        "res://assets/narrative_props/greyfen/the_passenger_keeps_his_pot.tscn",
+        "res://assets/narrative_props/greyfen/the_two_chair_bearers.res"
+      ],
+      "url": "packs/novel_greyfen_passenger.pck?sha256=dd6179a67ebf09a8a471f0f35a742767d73e7bfdfdc48d20b2e4926885c895a4",
+      "bytes": 3833500,
+      "sha256": "dd6179a67ebf09a8a471f0f35a742767d73e7bfdfdc48d20b2e4926885c895a4",
+      "cache_key": "dd6179a67ebf09a8a471f0f35a742767d73e7bfdfdc48d20b2e4926885c895a4",
+      "candidate_artifact": "novel_greyfen_passenger.pck",
+      "candidate_bytes": 3833500,
+      "candidate_sha256": "dd6179a67ebf09a8a471f0f35a742767d73e7bfdfdc48d20b2e4926885c895a4",
+      "version": "web-mobile-fb56c6aebb26"
+    },
+    "novel_greyfen_pell": {
+      "id": "novel_greyfen_pell",
+      "filename": "novel_greyfen_pell.pck",
+      "entry_scene": "",
+      "status": "streamed_web_candidate",
+      "required_at_startup": false,
+      "preload_priority": 20,
+      "dependencies": [
+        "base",
+        "opening"
+      ],
+      "contents": [
+        "res://assets/narrative_props/greyfen/pell_feed_bill.res",
+        "res://assets/narrative_props/greyfen/pell_feed_bill.tscn",
+        "res://assets/narrative_props/greyfen/pell_fever_pallet.scn",
+        "res://assets/narrative_props/greyfen/pell_keeps_her_drawing.tscn",
+        "res://assets/narrative_props/greyfen/pell_kitchen_pallet.scn",
+        "res://assets/narrative_props/greyfen/pell_under_pillow.res",
+        "res://assets/narrative_props/greyfen/toma_beside_pell.scn"
+      ],
+      "url": "packs/novel_greyfen_pell.pck?sha256=e7d195475e77d08fcaa283cbc81a5a2af7742a0a1a1068421ebd327313f0e5f8",
+      "bytes": 5284140,
+      "sha256": "e7d195475e77d08fcaa283cbc81a5a2af7742a0a1a1068421ebd327313f0e5f8",
+      "cache_key": "e7d195475e77d08fcaa283cbc81a5a2af7742a0a1a1068421ebd327313f0e5f8",
+      "candidate_artifact": "novel_greyfen_pell.pck",
+      "candidate_bytes": 5284140,
+      "candidate_sha256": "e7d195475e77d08fcaa283cbc81a5a2af7742a0a1a1068421ebd327313f0e5f8",
+      "version": "web-mobile-fb56c6aebb26"
+    },
+    "novel_prologue": {
+      "id": "novel_prologue",
+      "filename": "novel_prologue.pck",
+      "entry_scene": "",
+      "status": "streamed_web_candidate",
+      "required_at_startup": false,
+      "preload_priority": 1,
+      "dependencies": [
+        "base",
+        "opening"
+      ],
+      "contents": [
+        "res://assets/narrative_props/prologue/anwen_and_sellas_forearm.res",
+        "res://assets/narrative_props/prologue/anwen_and_sellas_forearm.tscn",
+        "res://assets/narrative_props/prologue/anwen_braces_the_basin.res",
+        "res://assets/narrative_props/prologue/basin.tscn",
+        "res://assets/narrative_props/prologue/basin_scenery.res",
+        "res://assets/narrative_props/prologue/bram_breakfast.tscn",
+        "res://assets/narrative_props/prologue/bram_breakfast_figure.res",
+        "res://assets/narrative_props/prologue/bram_breakfast_yard.res",
+        "res://assets/narrative_props/prologue/brams_departing_wagon.scn",
+        "res://assets/narrative_props/prologue/gate.tscn",
+        "res://assets/narrative_props/prologue/gate_furnishings.res",
+        "res://assets/narrative_props/prologue/grey_crow_wrapping_parted.res",
+        "res://assets/narrative_props/prologue/hands_at_the_shawl.res",
+        "res://assets/narrative_props/prologue/mare_wychwood_setting.scn",
+        "res://assets/narrative_props/prologue/old_stones.tscn",
+        "res://assets/narrative_props/prologue/oren_at_the_paintboard.tscn",
+        "res://assets/narrative_props/prologue/oren_at_the_porch.res",
+        "res://assets/narrative_props/prologue/oren_brush_hand.res",
+        "res://assets/narrative_props/prologue/oren_leaves_home.tscn",
+        "res://assets/narrative_props/prologue/oren_seeks_the_bell_rope.res",
+        "res://assets/narrative_props/prologue/oren_under_anwens_shawl.res",
+        "res://assets/narrative_props/prologue/oren_under_the_wagon.res",
+        "res://assets/narrative_props/prologue/oren_washbasin_hand.res",
+        "res://assets/narrative_props/prologue/oren_waves_from_the_wagon.res",
+        "res://assets/narrative_props/prologue/sella_and_oren_on_the_road.tscn",
+        "res://assets/narrative_props/prologue/sella_asks_anwen.res",
+        "res://assets/narrative_props/prologue/sella_asks_anwen.tscn",
+        "res://assets/narrative_props/prologue/sella_at_the_porch.res",
+        "res://assets/narrative_props/prologue/sella_covers_orens_hand.tscn",
+        "res://assets/narrative_props/prologue/sella_gate_figure.res",
+        "res://assets/narrative_props/prologue/sella_holds_oren.res",
+        "res://assets/narrative_props/prologue/sella_offers_her_palm.res",
+        "res://assets/narrative_props/prologue/sella_on_the_tailboard.res",
+        "res://assets/narrative_props/prologue/sellas_gate_knot.res",
+        "res://assets/narrative_props/prologue/shrine.tscn",
+        "res://assets/narrative_props/prologue/shrine_porch.tscn",
+        "res://assets/narrative_props/prologue/shrine_porch_setting.res",
+        "res://assets/narrative_props/prologue/yard.tscn",
+        "res://assets/narrative_props/prologue/yard_scenery.res"
+      ],
+      "url": "packs/novel_prologue.pck?sha256=e7743c0e396ed7f49a86172adc92d83cf3f829159a0fb770991297b812d3ce27",
+      "bytes": 14096604,
+      "sha256": "e7743c0e396ed7f49a86172adc92d83cf3f829159a0fb770991297b812d3ce27",
+      "cache_key": "e7743c0e396ed7f49a86172adc92d83cf3f829159a0fb770991297b812d3ce27",
+      "candidate_artifact": "novel_prologue.pck",
+      "candidate_bytes": 14096604,
+      "candidate_sha256": "e7743c0e396ed7f49a86172adc92d83cf3f829159a0fb770991297b812d3ce27",
+      "version": "web-mobile-fb56c6aebb26"
     }
   },
-  "build_id": "web-menu-6e994ca5e1f3",
-  "generated_from_commit": "6e994ca5e1f354cbab9ae65f6d533dddea7e9f24",
-  "generated_at_utc": "2026-12-05T07:05:33.665819Z",
-  "total_bytes": 257248488,
+  "build_id": "web-mobile-fb56c6aebb26",
+  "generated_from_commit": "fb56c6aebb262182b7da1b9bc509bf765854afb5",
+  "generated_at_utc": "2026-12-06T13:31:13.688983Z",
+  "total_bytes": 257249184,
   "source_dirty": false,
   "deployment_policy_id": "vercel-git-256mib-v1",
   "zone_dependencies": {

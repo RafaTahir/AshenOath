@@ -7,27 +7,27 @@
     "script_encoding": "gzip"
   },
   "project": "Ashen Oath",
-  "build_id": "web-menu-6e994ca5e1f3",
+  "build_id": "web-mobile-fb56c6aebb26",
   "source": {
-    "git_commit": "6e994ca5e1f354cbab9ae65f6d533dddea7e9f24",
+    "git_commit": "fb56c6aebb262182b7da1b9bc509bf765854afb5",
     "dirty": false
   },
-  "generated_at_utc": "2026-12-05T07:06:19.761371Z",
-  "compatibility_key": "70887281f637f1e627ee6dcee8713d1669f199901610dd6519f2e65946e6562d",
+  "generated_at_utc": "2026-12-06T13:32:45.967631Z",
+  "compatibility_key": "88e3813baaa146fc164854fd1ed99d194a5c3d64dc1bb1b26a25e3e9bdbcacf3",
   "runtime_pack_manifest": {
     "path": "runtime_pack_manifest.json",
-    "bytes": 266956,
-    "sha256": "b6fbc328b3293739b05379aebb8b197ae43f2f98e47acd759e6436678bb6afe5"
+    "bytes": 275671,
+    "sha256": "2177f4c49ce96fda3f8e349e35c8e3dac29cb50cd1d371f4005b37cf680a8cd1"
   },
   "root_pck": {
     "path": "index.pck",
-    "bytes": 12387985,
-    "sha256": "f26a31a98245a20809bab1e3738e81d822d02c71940f97c7a0718b7d4e248a4f",
+    "bytes": 12401642,
+    "sha256": "12aedcb69b8db8d9df09f917296782b87f9a13bdd3196bd56ad5664e9ad457dc",
     "content_encoding": "gzip",
-    "decoded_bytes": 16987184,
-    "decoded_sha256": "2d7560d25033faf13f1d2579a8eb73f7e25294790473d1f26b92c6865da51947"
+    "decoded_bytes": 17008960,
+    "decoded_sha256": "865dc243fe3b5a84595669724f78bad4e152424e08c8c829fea140616405eb86"
   },
-  "artifacts_total_bytes": 268152168,
+  "artifacts_total_bytes": 268373002,
   "deployment_policy": {
     "id": "vercel-git-256mib-v1",
     "max_deployment_bytes": 268435456,
@@ -38,8 +38,8 @@
     "limit_basis": "Internal working ceiling, not a Vercel capacity guarantee; every candidate requires successful staged deployment and artifact verification."
   },
   "size_summary": {
-    "transport_artifact_bytes": 268152168,
-    "decoded_artifact_bytes": 313524270,
+    "transport_artifact_bytes": 268373002,
+    "decoded_artifact_bytes": 313555509,
     "opening_required_balanced_potato": {
       "paths": [
         "engine/f349063f60f8c7fc4d158c06/index.audio.position.worklet.js",
@@ -65,7 +65,7 @@
         "packs/opening.pck",
         "runtime_pack_manifest.json"
       ],
-      "transport_bytes": 151108784
+      "transport_bytes": 113014159
     },
     "opening_required_quality": {
       "paths": [
@@ -93,7 +93,7 @@
         "packs/quality_materials.pck",
         "runtime_pack_manifest.json"
       ],
-      "transport_bytes": 158260972
+      "transport_bytes": 120166347
     },
     "note": "Opening dependency totals exclude the release manifest and optional background downloads; not measured network traffic or runtime memory.",
     "runtime_memory_bytes": null
@@ -127,16 +127,16 @@
     },
     {
       "path": "index.html",
-      "bytes": 55258,
-      "sha256": "3fb5a77b4c46bf36e5e657afa8262f0eba4f4c76783721c8c7b1840ef24145fb"
+      "bytes": 55310,
+      "sha256": "e13f2aad0317f7f17a4a8a3065801077022e0046966c411fa0da4b82e85a902d"
     },
     {
       "path": "index.pck",
-      "bytes": 12387985,
-      "sha256": "f26a31a98245a20809bab1e3738e81d822d02c71940f97c7a0718b7d4e248a4f",
+      "bytes": 12401642,
+      "sha256": "12aedcb69b8db8d9df09f917296782b87f9a13bdd3196bd56ad5664e9ad457dc",
       "content_encoding": "gzip",
-      "decoded_bytes": 16987184,
-      "decoded_sha256": "2d7560d25033faf13f1d2579a8eb73f7e25294790473d1f26b92c6865da51947"
+      "decoded_bytes": 17008960,
+      "decoded_sha256": "865dc243fe3b5a84595669724f78bad4e152424e08c8c829fea140616405eb86"
     },
     {
       "path": "index.png",
@@ -525,12 +525,60 @@
       "decoded_sha256": "7c866156a1a878b540d97233c0d5c5ff5aba9449af49917a4655d333d3f49fa2"
     },
     {
-      "path": "packs/opening.pck",
-      "bytes": 82985289,
-      "sha256": "18ea35d1adb585dd67ccd507be06e537d5cf4e05d2bb89947c001a93bde19d37",
+      "path": "packs/novel_greyfen_bera.pck",
+      "bytes": 4027210,
+      "sha256": "0dd0b0a07ae4f888a15624473906701bb7f5469aa39eb75906cd0f18e28e7b01",
       "content_encoding": "gzip",
-      "decoded_bytes": 86361188,
-      "decoded_sha256": "010372f6dfe6e56829c4d936c5282fd9b6ba6075f8a5187c93f9d3cc427f795c"
+      "decoded_bytes": 4028672,
+      "decoded_sha256": "ca4cf3cefe4067b270e79f1862a5755e4f082fa272047e57e87e01343c1c07fa"
+    },
+    {
+      "path": "packs/novel_greyfen_elna.pck",
+      "bytes": 3222747,
+      "sha256": "1d9071619a32e4117964e6064777e30103c7efd80067f948c893a8f0778cb648",
+      "content_encoding": "gzip",
+      "decoded_bytes": 3224244,
+      "decoded_sha256": "92b1409a3c5f9423dac96048950d35a86ae95e8a7d09da4c947cd02607a692e1"
+    },
+    {
+      "path": "packs/novel_greyfen_passenger.pck",
+      "bytes": 3830869,
+      "sha256": "a7bd06891f8ad9b3cd4cd40f0fc975c69f4380ddad5696081e8965b9fb19320f",
+      "content_encoding": "gzip",
+      "decoded_bytes": 3833500,
+      "decoded_sha256": "dd6179a67ebf09a8a471f0f35a742767d73e7bfdfdc48d20b2e4926885c895a4"
+    },
+    {
+      "path": "packs/novel_greyfen_pell.pck",
+      "bytes": 5274419,
+      "sha256": "bb71b6c4e48526e2fb3dc52fe2d9a48d226d7e2e2aaf73fac959e61a36bbc2ea",
+      "content_encoding": "gzip",
+      "decoded_bytes": 5284140,
+      "decoded_sha256": "e7d195475e77d08fcaa283cbc81a5a2af7742a0a1a1068421ebd327313f0e5f8"
+    },
+    {
+      "path": "packs/novel_greyfen_tor.pck",
+      "bytes": 7914009,
+      "sha256": "ecdb79828a4dae18e72a51cbafc309ef26e067bbc1cdea5bee5fd72f384449a9",
+      "content_encoding": "gzip",
+      "decoded_bytes": 8004472,
+      "decoded_sha256": "3f071130de2072657dd0937bdd11bc665f1f5915b317bc48fcca8e2b6ea0b0bf"
+    },
+    {
+      "path": "packs/novel_prologue.pck",
+      "bytes": 14046205,
+      "sha256": "64f73a4af9e4c325bdf6fd51ec3290925f9b0d2817b04dae9b3a725254c472c8",
+      "content_encoding": "gzip",
+      "decoded_bytes": 14096604,
+      "decoded_sha256": "e7743c0e396ed7f49a86172adc92d83cf3f829159a0fb770991297b812d3ce27"
+    },
+    {
+      "path": "packs/opening.pck",
+      "bytes": 44868240,
+      "sha256": "dae3b83fe2561436815aaa7a2c127a5ab883ffa0c1dd3709e96c1d5d7c94fe95",
+      "content_encoding": "gzip",
+      "decoded_bytes": 47890252,
+      "decoded_sha256": "de11015281e81e40ac5eb7c2c2dccdf1dbc1b31478c767116ef6054c05723471"
     },
     {
       "path": "packs/quality_materials.pck",
@@ -542,8 +590,8 @@
     },
     {
       "path": "runtime_pack_manifest.json",
-      "bytes": 266956,
-      "sha256": "b6fbc328b3293739b05379aebb8b197ae43f2f98e47acd759e6436678bb6afe5"
+      "bytes": 275671,
+      "sha256": "2177f4c49ce96fda3f8e349e35c8e3dac29cb50cd1d371f4005b37cf680a8cd1"
     }
   ],
   "packs": [
@@ -557,9 +605,9 @@
     },
     {
       "id": "opening",
-      "url": "packs/opening.pck?sha256=010372f6dfe6e56829c4d936c5282fd9b6ba6075f8a5187c93f9d3cc427f795c",
-      "bytes": 86361188,
-      "sha256": "010372f6dfe6e56829c4d936c5282fd9b6ba6075f8a5187c93f9d3cc427f795c",
+      "url": "packs/opening.pck?sha256=de11015281e81e40ac5eb7c2c2dccdf1dbc1b31478c767116ef6054c05723471",
+      "bytes": 47890252,
+      "sha256": "de11015281e81e40ac5eb7c2c2dccdf1dbc1b31478c767116ef6054c05723471",
       "dependencies": [
         "base"
       ],
@@ -1066,6 +1114,72 @@
       "sha256": "24f9a8dea17b3d31dcdad0c10209664b755a7e613d4d26edd1f08e57bab0944b",
       "dependencies": [
         "base"
+      ],
+      "embedded": false
+    },
+    {
+      "id": "novel_greyfen_bera",
+      "url": "packs/novel_greyfen_bera.pck?sha256=ca4cf3cefe4067b270e79f1862a5755e4f082fa272047e57e87e01343c1c07fa",
+      "bytes": 4028672,
+      "sha256": "ca4cf3cefe4067b270e79f1862a5755e4f082fa272047e57e87e01343c1c07fa",
+      "dependencies": [
+        "base",
+        "opening"
+      ],
+      "embedded": false
+    },
+    {
+      "id": "novel_greyfen_elna",
+      "url": "packs/novel_greyfen_elna.pck?sha256=92b1409a3c5f9423dac96048950d35a86ae95e8a7d09da4c947cd02607a692e1",
+      "bytes": 3224244,
+      "sha256": "92b1409a3c5f9423dac96048950d35a86ae95e8a7d09da4c947cd02607a692e1",
+      "dependencies": [
+        "base",
+        "opening"
+      ],
+      "embedded": false
+    },
+    {
+      "id": "novel_greyfen_tor",
+      "url": "packs/novel_greyfen_tor.pck?sha256=3f071130de2072657dd0937bdd11bc665f1f5915b317bc48fcca8e2b6ea0b0bf",
+      "bytes": 8004472,
+      "sha256": "3f071130de2072657dd0937bdd11bc665f1f5915b317bc48fcca8e2b6ea0b0bf",
+      "dependencies": [
+        "base",
+        "opening"
+      ],
+      "embedded": false
+    },
+    {
+      "id": "novel_greyfen_passenger",
+      "url": "packs/novel_greyfen_passenger.pck?sha256=dd6179a67ebf09a8a471f0f35a742767d73e7bfdfdc48d20b2e4926885c895a4",
+      "bytes": 3833500,
+      "sha256": "dd6179a67ebf09a8a471f0f35a742767d73e7bfdfdc48d20b2e4926885c895a4",
+      "dependencies": [
+        "base",
+        "opening"
+      ],
+      "embedded": false
+    },
+    {
+      "id": "novel_greyfen_pell",
+      "url": "packs/novel_greyfen_pell.pck?sha256=e7d195475e77d08fcaa283cbc81a5a2af7742a0a1a1068421ebd327313f0e5f8",
+      "bytes": 5284140,
+      "sha256": "e7d195475e77d08fcaa283cbc81a5a2af7742a0a1a1068421ebd327313f0e5f8",
+      "dependencies": [
+        "base",
+        "opening"
+      ],
+      "embedded": false
+    },
+    {
+      "id": "novel_prologue",
+      "url": "packs/novel_prologue.pck?sha256=e7743c0e396ed7f49a86172adc92d83cf3f829159a0fb770991297b812d3ce27",
+      "bytes": 14096604,
+      "sha256": "e7743c0e396ed7f49a86172adc92d83cf3f829159a0fb770991297b812d3ce27",
+      "dependencies": [
+        "base",
+        "opening"
       ],
       "embedded": false
     }
