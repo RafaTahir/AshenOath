@@ -688,7 +688,7 @@ func _refresh_touch_message_visibility() -> void:
 		vitals_back.hide()
 	prompt_label.visible = show_prompt
 	if prompt_back != null:
-		prompt_back.visible = prompt_label.visible
+		prompt_back.visible = prompt_label.visible and (input_device != "touch" or high_contrast or bool(view.get_interaction_prompt_model().get("timed_work", false)))
 
 func _apply_theme() -> void:
 	_apply_hud_visual_identity()

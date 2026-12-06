@@ -29,9 +29,11 @@ const DEFAULT_SETTINGS := {
 	"touch_look_sensitivity": 1.0,
 	"touch_left_handed": false,
 	"touch_fixed_stick": false,
+	"touch_show_controls": false,
+	"touch_guide_seen": false,
 	"touch_raise_buttons": false,
 	"touch_button_scale": 1.0,
-	"touch_button_opacity": 0.50,
+	"touch_button_opacity": 0.30,
 	"touch_pin_jump": false,
 	"touch_primary": "light_attack",
 	"touch_aim_mode": "toggle",
@@ -404,6 +406,15 @@ func cycle_touch_controls() -> void:
 	settings["touch_controls"] = values[(index + 1) % values.size()]
 	apply()
 
+func mark_touch_guide_seen() -> void:
+	settings["touch_guide_seen"] = true
+	_save_settings()
+
+func reset_touch_guide() -> void:
+	settings["touch_guide_seen"] = false
+	_save_settings()
+	changed.emit(settings)
+
 func set_touch_primary(action: String) -> void:
 	if action not in ["light_attack", "heavy_attack", "oathfire_beam"]:
 		return
@@ -415,6 +426,7 @@ func cycle_touch_layout_option(key: String) -> void:
 	var options := {
 		"touch_left_handed": [false, true],
 		"touch_fixed_stick": [false, true],
+		"touch_show_controls": [false, true],
 		"touch_raise_buttons": [false, true],
 		"touch_button_scale": [1.0, 1.15],
 		"touch_button_opacity": [0.30, 0.50, 0.75],

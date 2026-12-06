@@ -227,7 +227,9 @@ func _handle_setting(action: String) -> void:
 		settings.toggle_gamepad_vibration()
 	elif action == "touch_controls":
 		settings.cycle_touch_controls()
-	elif action in ["touch_left_handed", "touch_fixed_stick", "touch_raise_buttons", "touch_button_scale", "touch_button_opacity", "touch_pin_jump", "touch_primary"]:
+	elif action == "touch_guide":
+		settings.reset_touch_guide()
+	elif action in ["touch_show_controls", "touch_left_handed", "touch_fixed_stick", "touch_raise_buttons", "touch_button_scale", "touch_button_opacity", "touch_pin_jump", "touch_primary"]:
 		settings.cycle_touch_layout_option(action)
 	elif action == "touch_sensitivity":
 		settings.cycle_touch_look_sensitivity()

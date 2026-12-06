@@ -1,6 +1,7 @@
 extends RefCounted
 
 const HudLayoutPolicy = preload("res://scripts/hud_layout_policy.gd")
+
 static func build(canvas_size: Vector2, display: Dictionary = {}, weapon_mode: String = "sword", options: Dictionary = {}) -> Dictionary:
 	var common: Dictionary = HudLayoutPolicy.resolve(canvas_size, display, 1.0, "touch")
 	var unit: float = maxf(float(common.get("unit_scale", 1.0)), 0.001)
@@ -9,7 +10,7 @@ static func build(canvas_size: Vector2, display: Dictionary = {}, weapon_mode: S
 	var usable: Vector2 = common.get("display_usable_size", safe.size / unit)
 	var landscape: bool = shown.x / maxf(shown.y, 1.0) >= 1.28
 	var compact: bool = usable.x < 620.0 or usable.y < 360.0
-	var playable: bool = bool(common.get("valid", false)) and landscape and usable.x >= 350.0 and usable.y >= 200.0
+	var playable: bool = bool(common.get("valid", false)) and usable.x >= 230.0 and usable.y >= 148.0
 	var mirrored := bool(options.get("touch_left_handed", false))
 	var size_factor := clampf(float(options.get("touch_button_scale", 1.0)), 1.0, 1.15)
 	var nav_radius := 24.0 * size_factor
@@ -17,7 +18,7 @@ static func build(canvas_size: Vector2, display: Dictionary = {}, weapon_mode: S
 	var reserved: Array[Rect2] = []
 	var nav_center := Vector2(safe.end.x - (nav_radius + 8.0) * unit, safe.position.y + (nav_radius + 8.0) * unit)
 	_add_button(actions, reserved, safe, mirrored, "pause", "MENU", nav_center, nav_radius * unit)
-	var move_width := usable.x * 0.47
+	var move_width := safe.size.x * 0.5
 	var controls_width := 192.0
 	var controls_height := 118.0
 	var move_center := Vector2(safe.position.x + 70.0 * unit, safe.end.y - 69.0 * unit)
@@ -36,28 +37,25 @@ static func build(canvas_size: Vector2, display: Dictionary = {}, weapon_mode: S
 		var primary := lower - Vector2(spacing * unit, 0.0)
 		var upper := lower - Vector2(0.0, spacing * unit)
 		var in_combat := bool(options.get("combat", false))
-		if in_combat:
+		if in_combat or weapon_mode == "sword":
 			var attack := "fire_bow" if weapon_mode == "bow" else str(options.get("touch_primary", "light_attack"))
 			var label := str({"fire_bow": "DRAW", "light_attack": "STRIKE", "heavy_attack": "HEAVY", "oathfire_beam": "OATH"}.get(attack, "STRIKE"))
 			_add_button(actions, reserved, safe, mirrored, attack, label, primary, nav_radius * unit)
-			_add_button(actions, reserved, safe, mirrored, "dodge", "DODGE", lower, nav_radius * unit)
-			if weapon_mode != "bow":
-				_add_button(actions, reserved, safe, mirrored, "block", "GUARD", upper, nav_radius * unit)
-		else:
-			_add_button(actions, reserved, safe, mirrored, "weapon_sheath", "READY", lower, nav_radius * unit)
-		if bool(options.get("interact", false)):
-			var use_center := upper if not in_combat or weapon_mode == "bow" else upper - Vector2(spacing * unit, 0.0)
-			var verb := str(options.get("interact_verb", "")).to_lower()
-			var action_label := str({"speak":"TALK", "inspect":"EXAMINE", "travel":"CROSS", "gather":"GATHER", "shop":"SHOP", "play":"PLAY"}.get(verb, "USE"))
-			_add_button(actions, reserved, safe, mirrored, "interact", action_label, use_center, nav_radius * unit)
+			if in_combat:
+				_add_button(actions, reserved, safe, mirrored, "dodge", "DODGE", lower, nav_radius * unit)
+				if weapon_mode != "bow":
+					_add_button(actions, reserved, safe, mirrored, "block", "GUARD", upper, nav_radius * unit)
 		if bool(options.get("touch_pin_jump", false)):
 			_add_button(actions, reserved, safe, mirrored, "jump", "JUMP", primary - Vector2(spacing * unit, 0.0), nav_radius * unit)
-		move_region = Rect2(Vector2(safe.position.x, safe.position.y + safe.size.y * 0.37), Vector2(move_width * unit, safe.size.y * 0.63))
-		look_region = Rect2(Vector2(safe.position.x + safe.size.x * 0.47, safe.position.y), Vector2(safe.size.x * 0.53, safe.size.y))
+		move_region = Rect2(safe.position, Vector2(move_width, safe.size.y))
+		look_region = Rect2(safe.position + Vector2(move_width, 0), Vector2(safe.size.x - move_width, safe.size.y))
 		controls_rect = Rect2(safe.end - Vector2(controls_width, controls_height) * unit, Vector2(controls_width, controls_height) * unit)
 		center_rect = Rect2(safe.position, safe.size)
 		var text_width := minf(340.0 * unit, safe.size.x * 0.54)
 		prompt_rect = Rect2(Vector2(safe.get_center().x - text_width * 0.5, safe.end.y - 72.0 * unit), Vector2(text_width, 53.0 * unit))
+		if bool(options.get("interact", false)):
+			# The actual text is the control. Its displayed rect is shared with the HUD.
+			actions.push_front({"id": "interact", "label": "", "center": prompt_rect.get_center(), "radius": 24.0 * unit, "rect": prompt_rect})
 		message_rect = Rect2(Vector2(prompt_rect.position.x, safe.position.y + 55.0 * unit), Vector2(text_width, 62.0 * unit))
 	if mirrored:
 		move_center.x = safe.end.x - (move_center.x - safe.position.x)
@@ -66,9 +64,9 @@ static func build(canvas_size: Vector2, display: Dictionary = {}, weapon_mode: S
 	return {
 		"valid": bool(common.get("valid", false)), "safe_rect": safe, "unit_scale": unit,
 		"display_size": shown, "display_usable_size": usable, "landscape": landscape,
-		"playable": playable, "compact": compact, "reason": "" if playable else ("Rotate device to landscape" if not landscape else "More space is needed for touch play"), "weapon_mode":weapon_mode,
-		"actions": actions, "move_center": move_center, "move_radius": (44.0 if compact else 58.0) * unit,
-		"move_travel": (32.0 if compact else 44.0) * unit, "move_knob_radius": (20.0 if compact else 24.0) * unit,
+		"playable": playable, "compact": compact, "reason": "" if playable else "More visible screen space is needed for touch play", "weapon_mode":weapon_mode,
+		"actions": actions, "move_center": move_center, "move_radius": 32.0 * unit,
+		"move_travel": 32.0 * unit, "move_knob_radius": 12.0 * unit,
 		"move_region": move_region, "look_region": look_region, "reserved_rects": reserved,
 		"controls_rect":controls_rect, "center_rect":center_rect, "prompt_rect":prompt_rect, "message_rect":message_rect,
 		"shared_message_prompt": shared_message_prompt,

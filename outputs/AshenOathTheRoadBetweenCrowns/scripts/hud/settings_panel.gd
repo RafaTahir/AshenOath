@@ -88,6 +88,8 @@ func _settings_entries(s: Dictionary) -> Array:
 		{"label": "Controller Look   %s" % _controller_sensitivity_label(float(s.get("gamepad_look_sensitivity", 1.0))), "action": "gamepad_sensitivity"},
 		{"label": "Controller Rumble %s" % _on_off(bool(s.get("gamepad_vibration", true))), "action": "gamepad_vibration"},
 		{"label": "Touch Controls    %s" % str(s.get("touch_controls", "auto")).capitalize(), "action": "touch_controls"},
+		{"label": "Visible Touch Hints  %s" % _on_off(bool(s.get("touch_show_controls", false))), "action": "touch_show_controls"},
+		{"label": "Show Touch Guide on Resume", "action": "touch_guide"},
 		{"label": "Touch Look        %s" % _controller_sensitivity_label(float(s.get("touch_look_sensitivity", 1.0))), "action": "touch_sensitivity"},
 		{"label": "Touch Movement     %s" % ("Right" if bool(s.get("touch_left_handed", false)) else "Left"), "action": "touch_left_handed"},
 		{"label": "Touch Stick        %s" % ("Fixed" if bool(s.get("touch_fixed_stick", false)) else "Floating"), "action": "touch_fixed_stick"},

@@ -7,7 +7,9 @@ const TouchLayout = preload("res://scripts/mobile_touch_layout.gd")
 const MODE_AUTO := "auto"
 const MODE_ON := "on"
 const MODE_OFF := "off"
-const RELEASE_ACTIONS := ["interact", "pause", "open_inventory", "touch_more", "target_lock", "cycle_arrow"]
+const RELEASE_ACTIONS := ["interact", "pause", "open_inventory", "touch_more", "target_lock", "cycle_arrow", "light_attack", "heavy_attack", "jump", "dodge"]
+const TAP_TRAVEL := 8.0
+const TAP_MS := 420
 
 var input_router: Node
 var hud: CanvasLayer
@@ -27,6 +29,17 @@ var _combat_controls := false
 var _touch_options: Dictionary = {}
 var _active_button_geometry: Dictionary = {}
 var _charge_cancel: Callable
+var _look_tap := ""
+var _look_travel := 0.0
+var _look_started := 0
+var _look_origin := Vector2.ZERO
+var _look_pending := Vector2.ZERO
+var _guide_visible := false
+var _guide_seen := false
+var _web_window: JavaScriptObject
+var _web_touch_callback: JavaScriptObject
+var _web_dispatching := false
+var _web_enabled := false
 var _interaction_prompt: Dictionary = {}
 var _action_targets: Dictionary = {}
 var rotate_required := false
@@ -67,6 +80,7 @@ func setup(router: Node, hud_node: CanvasLayer, settings: Dictionary) -> void:
 		if layer != null and not layer.visibility_changed.is_connected(_on_surface_changed):
 			layer.visibility_changed.connect(_on_surface_changed)
 	apply_settings(settings)
+	_connect_web_touch()
 	if is_touch_enabled():
 		input_router.activate_touch()
 		hud.set_input_device("touch")
@@ -102,10 +116,11 @@ var _applied_setting_groups: Dictionary = {}
 const SettingsDelta = preload("res://scripts/settings_delta.gd")
 
 func apply_settings(settings: Dictionary) -> void:
-	if not SettingsDelta.changed(_applied_setting_groups, "touch", self, settings, ["touch_controls", "touch_look_sensitivity", "touch_left_handed", "touch_fixed_stick", "touch_button_scale", "touch_button_opacity", "touch_raise_buttons", "touch_pin_jump", "touch_primary"]):
+	if not SettingsDelta.changed(_applied_setting_groups, "touch", self, settings, ["touch_controls", "touch_look_sensitivity", "touch_show_controls", "touch_guide_seen", "touch_left_handed", "touch_fixed_stick", "touch_button_scale", "touch_button_opacity", "touch_raise_buttons", "touch_pin_jump", "touch_primary"]):
 		return
 	cancel_active_touches("touch_settings")
 	_touch_options = settings.duplicate()
+	_guide_seen = bool(settings.get("touch_guide_seen", false))
 	touch_mode = str(settings.get("touch_controls", MODE_AUTO)).to_lower()
 	if touch_mode not in [MODE_AUTO, MODE_ON, MODE_OFF]:
 		touch_mode = MODE_AUTO
@@ -134,16 +149,62 @@ func set_force_touch_for_test(enabled: bool) -> void:
 func is_touch_enabled() -> bool:
 	return touch_mode == MODE_ON or force_touch_for_test or (touch_mode == MODE_AUTO and touch_capable)
 
+func _gameplay_accepts_touch() -> bool:
+	return is_touch_enabled() and hud != null and not get_tree().paused and input_router != null \
+		and input_router.is_gameplay_context() and not bool(hud.loading_armed) \
+		and hud.loading_layer != null and not hud.loading_layer.visible \
+		and hud.menu_layer != null and not hud.menu_layer.visible \
+		and hud.dialogue_layer != null and not hud.dialogue_layer.visible \
+		and hud.inventory_layer != null and not hud.inventory_layer.visible
+
 func is_gameplay_visible() -> bool:
-	if not is_touch_enabled() or hud == null or get_tree().paused:
-		return false
-	if input_router == null or not input_router.is_gameplay_context():
-		return false
-	if bool(hud.loading_armed) or (hud.loading_layer != null and hud.loading_layer.visible):
-		return false
-	if touch_mode == MODE_AUTO and not force_touch_for_test and str(input_router.active_device) != "touch":
-		return false
-	return hud.menu_layer != null and not hud.menu_layer.visible and hud.dialogue_layer != null and not hud.dialogue_layer.visible and hud.inventory_layer != null and not hud.inventory_layer.visible
+	return _gameplay_accepts_touch() and (touch_mode != MODE_AUTO or force_touch_for_test or str(input_router.active_device) == "touch")
+
+func _connect_web_touch() -> void:
+	if not OS.has_feature("web") or not bool(JavaScriptBridge.eval("typeof window.__ashenOathBindTouch === 'function'", true)):
+		return
+	_web_window = JavaScriptBridge.get_interface("window")
+	_web_touch_callback = JavaScriptBridge.create_callback(_receive_web_touch)
+	_web_window.__ashenOathBindTouch(_web_touch_callback)
+	_sync_web_touch()
+
+func _sync_web_touch() -> void:
+	if _web_window == null:
+		return
+	var enabled := _gameplay_accepts_touch()
+	if enabled != _web_enabled:
+		_web_enabled = enabled
+		_web_window.__ashenOathTouchGameplay = enabled
+
+func _exit_tree() -> void:
+	if _web_window != null:
+		_web_window.__ashenOathTouchGameplay = false
+		_web_window.__ashenOathBindTouch(null)
+	_web_touch_callback = null
+	_web_window = null
+
+func _receive_web_touch(args: Array) -> void:
+	if args.size() != 8:
+		return
+	var index := int(args[1])
+	var shown := Vector2(float(args[6]), float(args[7]))
+	var canvas := get_viewport_rect().size
+	if minf(shown.x, shown.y) <= 0.0 or minf(canvas.x, canvas.y) <= 0.0:
+		return
+	var factor := minf(shown.x / canvas.x, shown.y / canvas.y)
+	var position := (Vector2(float(args[2]), float(args[3])) - (shown - canvas * factor) * 0.5) / factor
+	var motion := Vector2(float(args[4]), float(args[5])) / factor
+	_web_dispatching = true
+	match str(args[0]):
+		"start": _press_touch(index, position)
+		"move": _move_touch(index, position, motion)
+		"end": _release_touch(index, position, false)
+		"cancel": _release_touch(index, position, true)
+	_web_dispatching = false
+
+func _consume_touch() -> void:
+	if not _web_dispatching:
+		get_viewport().set_input_as_handled()
 
 func _process(_delta: float) -> void:
 	# Compatibility for older callers; visibility is otherwise event-driven.
@@ -158,10 +219,12 @@ func _queue_visibility_refresh() -> void:
 func _on_surface_changed() -> void:
 	cancel_active_touches("touch_surface_changed")
 	_layout_unavailable_announced = false
+	_sync_web_touch()
 	_queue_visibility_refresh()
 
 func _on_input_context_changed(_context: String) -> void:
 	_clear_touch_ownership()
+	_sync_web_touch()
 	if _context != "gameplay":
 		_layout_unavailable_announced = false
 	_queue_visibility_refresh()
@@ -177,6 +240,7 @@ func _on_device_changed(_device: String) -> void:
 
 func _refresh_visibility() -> void:
 	_visibility_refresh_pending = false
+	_sync_web_touch()
 	var should_show: bool = is_gameplay_visible()
 	if visible != should_show:
 		if not should_show:
@@ -185,6 +249,8 @@ func _refresh_visibility() -> void:
 		if visible and not _announced:
 			_announced = true
 			print("MOBILE_TOUCH: ready landscape=%s viewport=%s" % [not rotate_required, get_viewport_rect().size])
+	_guide_visible = should_show and not _guide_seen and bool(_layout.get("playable", false))
+	queue_redraw()
 	_publish_layout_state()
 
 func gameplay_layout_reason() -> String:
@@ -235,38 +301,58 @@ func _clear_touch_ownership() -> void:
 	queue_redraw()
 
 func _input(event: InputEvent) -> void:
-	if input_router == null:
+	if input_router == null or _web_enabled:
 		return
 	if event is InputEventScreenTouch:
-		var touch: InputEventScreenTouch = event
-		if not touch.pressed:
-			_down_touches.erase(touch.index)
-			if _cancelled_touches.erase(touch.index):
-				if input_router.is_gameplay_context():
-					get_viewport().set_input_as_handled()
-				return
-			if _owns_touch(touch.index):
-				_end_touch(touch.index, touch.position, touch.canceled)
-			return
-		# Device selection resets transient state. Do it before recording this
-		# genuine new contact so its ownership survives the handoff.
-		input_router.activate_touch()
-		touch_capable = true
-		_cancelled_touches.erase(touch.index)
-		_refresh_visibility()
-		if not visible or not is_gameplay_visible():
-			return
-		if _owns_touch(touch.index):
-			_cancel_touch(touch.index)
-		_down_touches[touch.index] = true
-		_begin_touch(touch.index, touch.position)
+		if event.pressed:
+			_press_touch(event.index, event.position)
+		else:
+			_release_touch(event.index, event.position, event.canceled)
 	elif event is InputEventScreenDrag:
-		if _cancelled_touches.has(event.index):
-			if input_router.is_gameplay_context():
-				get_viewport().set_input_as_handled()
+		_move_touch(event.index, event.position, event.relative)
+
+func _press_touch(index: int, position: Vector2) -> void:
+	touch_capable = true
+	if not _gameplay_accepts_touch():
+		return
+	input_router.activate_touch()
+	_cancelled_touches.erase(index)
+	_refresh_visibility()
+	if not visible:
+		return
+	if _owns_touch(index):
+		_cancel_touch(index)
+		_cancelled_touches.erase(index)
+	_down_touches[index] = true
+	if _guide_visible:
+		_guide_visible = false
+		_guide_seen = true
+		if input_router.settings_manager != null:
+			input_router.settings_manager.mark_touch_guide_seen()
+		queue_redraw()
+		# Let a player's first movement drag work. Dismissing with the other
+		# thumb is never an attack or interaction.
+		var move_region: Rect2 = _layout.get("move_region", Rect2())
+		if not move_region.has_point(position):
+			_cancelled_touches[index] = true
+			_consume_touch()
 			return
-		if visible and is_gameplay_visible() and _owns_touch(event.index):
-			_drag_touch(event.index, event.position, event.relative)
+	_begin_touch(index, position)
+
+func _release_touch(index: int, position: Vector2, cancelled: bool) -> void:
+	_down_touches.erase(index)
+	if _cancelled_touches.erase(index):
+		if input_router.is_gameplay_context():
+			_consume_touch()
+	elif _owns_touch(index):
+		_end_touch(index, position, cancelled)
+
+func _move_touch(index: int, position: Vector2, relative: Vector2) -> void:
+	if _cancelled_touches.has(index):
+		if input_router.is_gameplay_context():
+			_consume_touch()
+	elif visible and is_gameplay_visible() and _owns_touch(index):
+		_drag_touch(index, position, relative)
 
 func _owns_touch(index: int) -> bool:
 	return index == move_touch or index == look_touch or action_touches.has(index)
@@ -277,58 +363,102 @@ func _begin_touch(index: int, position: Vector2) -> void:
 	var unit: float = maxf(float(_layout.get("unit_scale", 1.0)), 0.001)
 	for row: Dictionary in _actions:
 		var action: String = str(row.get("id", ""))
+		if row.has("rect"):
+			if Rect2(row.rect).has_point(position):
+				nearest_action = action
+				break
+			continue
 		var distance: float = position.distance_to(Vector2(row.get("center", Vector2.ZERO)))
 		if distance <= float(row.get("radius", 0.0)) + 4.0 * unit and distance < nearest_distance:
 			nearest_action = action
 			nearest_distance = distance
+	if nearest_action in ["light_attack", "heavy_attack"]:
+		if look_touch < 0:
+			_begin_look(index, position, nearest_action)
+		_consume_touch()
+		return
 	if nearest_action != "":
 		var action := nearest_action
 		if not _action_enabled(action):
-			get_viewport().set_input_as_handled()
+			_consume_touch()
 			return
 		var already_held: bool = action_touches.values().has(action)
 		action_touches[index] = action
-		_active_button_geometry[index] = {"center": action_centers[action], "radius": action_radii[action]}
+		_active_button_geometry[index] = {"center": action_centers[action], "radius": action_radii[action], "origin": position}
 		if action == "interact":
+			_active_button_geometry[index]["rect"] = _layout.get("prompt_rect", Rect2())
 			_action_targets[index] = int(_interaction_prompt.get("target_instance_id", 0))
 		if not already_held and action not in RELEASE_ACTIONS:
 			input_router.set_virtual_action(StringName(action), true)
 		queue_redraw()
-		get_viewport().set_input_as_handled()
+		_consume_touch()
 		return
 	if not bool(_layout.get("playable", false)):
 		return
 	var move_region: Rect2 = _layout.get("move_region", Rect2())
 	var look_region: Rect2 = _layout.get("look_region", Rect2())
 	if move_region.has_point(position) and move_touch < 0:
-		move_touch = index
-		move_origin = _move_center() if bool(_touch_options.get("touch_fixed_stick", false)) else position
-		_update_move(position)
+		_begin_move(index, position)
 	elif look_region.has_point(position) and look_touch < 0:
-		look_touch = index
+		var attack := str(_touch_options.get("touch_primary", "light_attack"))
+		_begin_look(index, position, attack if weapon_mode == "sword" and attack in ["light_attack", "heavy_attack"] else "")
 	else:
 		return
-	get_viewport().set_input_as_handled()
+	_consume_touch()
+
+func _begin_move(index: int, position: Vector2) -> void:
+	move_touch = index
+	move_origin = _move_center() if bool(_touch_options.get("touch_fixed_stick", false)) else position
+	_update_move(position)
+
+func _begin_look(index: int, position: Vector2, action: String) -> void:
+	look_touch = index
+	_look_tap = action
+	_look_started = Time.get_ticks_msec()
+	_look_origin = position
+	_look_travel = 0.0
+	_look_pending = Vector2.ZERO
+
+func _tap_action(action: String) -> void:
+	input_router.set_virtual_action(StringName(action), true)
+	input_router.set_virtual_action(StringName(action), false)
 
 func _drag_touch(index: int, position: Vector2, drag_delta: Vector2) -> void:
 	if index == move_touch:
 		_update_move(position)
 	elif index == look_touch:
-		var delta: Vector2 = drag_delta
 		var unit: float = maxf(float(_layout.get("unit_scale", 1.0)), 0.001)
-		input_router.add_touch_look_delta(delta / unit * look_sensitivity)
+		_look_travel += drag_delta.length() / unit
+		_look_pending += drag_delta / unit
+		if _look_tap.is_empty() or _look_travel >= TAP_TRAVEL:
+			input_router.add_touch_look_delta(_look_pending * look_sensitivity)
+			_look_pending = Vector2.ZERO
 	elif action_touches.has(index):
 		var action: String = str(action_touches[index])
 		if action == "fire_bow":
 			var unit := maxf(float(_layout.get("unit_scale", 1.0)), 0.001)
 			input_router.add_touch_look_delta(drag_delta / unit * look_sensitivity)
-		elif action in RELEASE_ACTIONS and not _inside_pressed_button(index, position):
-			_cancel_touch(index)
+		elif action in RELEASE_ACTIONS:
+			var origin := Vector2(_active_button_geometry[index].origin)
+			var unit := maxf(float(_layout.get("unit_scale", 1.0)), 0.001)
+			if origin.distance_to(position) >= TAP_TRAVEL * unit:
+				_cancel_touch(index)
+				var move_region: Rect2 = _layout.get("move_region", Rect2())
+				if move_region.has_point(origin) and move_touch < 0:
+					_cancelled_touches.erase(index)
+					_begin_move(index, origin)
+					_update_move(position)
+				elif look_touch < 0:
+					_cancelled_touches.erase(index)
+					_begin_look(index, position, "")
+					input_router.add_touch_look_delta((position - origin) / unit * look_sensitivity)
 	queue_redraw()
-	get_viewport().set_input_as_handled()
+	_consume_touch()
 
 func _inside_pressed_button(index: int, position: Vector2) -> bool:
 	var geometry: Dictionary = _active_button_geometry.get(index, {})
+	if geometry.has("rect"):
+		return Rect2(geometry.rect).has_point(position)
 	var tolerance := 8.0 * float(_layout.get("unit_scale", 1.0))
 	return not geometry.is_empty() and position.distance_to(Vector2(geometry.center)) <= float(geometry.radius) + tolerance
 
@@ -346,6 +476,11 @@ func _end_touch(index: int, position: Vector2, cancelled: bool = false) -> void:
 		input_router.set_virtual_axes(Vector2.ZERO, Vector2.ZERO)
 	elif index == look_touch:
 		look_touch = -1
+		if not cancelled and is_gameplay_visible() and not _look_tap.is_empty() \
+				and _look_travel < TAP_TRAVEL and position.distance_to(_look_origin) < TAP_TRAVEL * float(_layout.get("unit_scale", 1.0)) \
+				and Time.get_ticks_msec() - _look_started <= TAP_MS:
+			_tap_action(_look_tap)
+		_look_tap = ""
 	elif action_touches.has(index):
 		var action: String = str(action_touches[index])
 		var target_id: int = int(_action_targets.get(index, 0))
@@ -354,9 +489,8 @@ func _end_touch(index: int, position: Vector2, cancelled: bool = false) -> void:
 		if not action_touches.values().has(action):
 			if action in RELEASE_ACTIONS:
 				if not cancelled and visible and is_gameplay_visible() and _inside_pressed_button(index, position):
-					if action in ["target_lock", "cycle_arrow"]:
-						input_router.set_virtual_action(StringName(action), true)
-						input_router.set_virtual_action(StringName(action), false)
+					if action in ["target_lock", "cycle_arrow", "jump", "dodge"]:
+						_tap_action(action)
 					else:
 						input_router.request_virtual_action(action, target_id)
 			else:
@@ -368,13 +502,13 @@ func _end_touch(index: int, position: Vector2, cancelled: bool = false) -> void:
 					input_router.set_virtual_action(StringName(action), false)
 	_active_button_geometry.erase(index)
 	queue_redraw()
-	get_viewport().set_input_as_handled()
+	_consume_touch()
 
 func _update_move(position: Vector2) -> void:
 	var travel: float = maxf(float(_layout.get("move_travel", 44.0)), 1.0)
 	move_value = ((position - move_origin) / travel).limit_length(1.0)
 	var magnitude := move_value.length()
-	move_value = move_value.normalized() * ((magnitude - 0.12) / 0.88) if magnitude > 0.12 else Vector2.ZERO
+	move_value = move_value.normalized() * ((magnitude - 0.08) / 0.92) if magnitude > 0.08 else Vector2.ZERO
 	input_router.set_virtual_axes(move_value, Vector2.ZERO)
 	queue_redraw()
 
@@ -417,29 +551,40 @@ func _draw() -> void:
 		draw_rect(safe, Color(0.015, 0.018, 0.021, 0.90))
 		_draw_centered_label(safe.get_center(), str(_layout.get("reason", "More space is needed for touch play")), maxi(12, int(18.0 * unit)))
 		_draw_centered_label(safe.get_center() + Vector2(0, 28.0 * unit), "Open Menu for options", maxi(12, int(14.0 * unit)))
-	elif move_touch >= 0 or bool(_touch_options.get("touch_fixed_stick", false)):
-		var center: Vector2 = move_origin if move_touch >= 0 else _move_center()
-		var radius: float = float(_layout.get("move_radius", 56.0))
-		draw_circle(center, radius, Color(0.03, 0.04, 0.05, 0.54))
-		draw_arc(center, radius, 0.0, TAU, 48, Color(0.72, 0.62, 0.43, 0.62), 2.0 * unit)
-		draw_circle(center + move_value * float(_layout.get("move_travel", 44.0)), float(_layout.get("move_knob_radius", 22.0)), Color(0.70, 0.61, 0.43, 0.76))
+	elif move_touch >= 0 or (bool(_touch_options.get("touch_show_controls", false)) and bool(_touch_options.get("touch_fixed_stick", false))):
+		var center := move_origin if move_touch >= 0 else _move_center()
+		var radius := float(_layout.get("move_radius", 32.0))
+		draw_circle(center, radius, Color(0.03, 0.04, 0.05, 0.16))
+		draw_arc(center, radius, 0.0, TAU, 36, Color(0.8, 0.73, 0.58, 0.42), unit, true)
+		draw_circle(center + move_value * radius, 12.0 * unit, Color(0.80, 0.73, 0.58, 0.60))
 	for row: Dictionary in _actions:
-		var action: String = str(row.get("id", ""))
-		var center: Vector2 = row.get("center", Vector2.ZERO)
-		var radius: float = float(row.get("radius", 24.0))
-		var descriptor: Dictionary = input_router.describe_action(action) if input_router != null else {}
-		var toggle: bool = str(descriptor.get("mode", "hold")) == "toggle"
-		var pressed: bool = action_touches.values().has(action) or (toggle and bool(descriptor.get("active", false)))
-		var enabled := _action_enabled(action)
-		var opacity := clampf(float(_touch_options.get("touch_button_opacity", 0.50)), 0.25, 0.85)
-		draw_circle(center, radius * 0.91, Color(0.40, 0.12, 0.08, 0.84) if pressed else Color(0.04, 0.045, 0.05, opacity))
-		draw_arc(center, radius, 0.0, TAU, 40, Color(0.86, 0.70, 0.44, 0.90 if enabled else 0.28), 2.0 * unit)
-		var caption: String = str(row.get("label", action))
-		if action == "fire_bow": caption = "LOOSE" if pressed else "DRAW"
-		var toggled_on: bool = toggle and bool(descriptor.get("active", false))
-		_draw_centered_label(center - Vector2(0, 5.0 * unit) if toggled_on else center, caption, maxi(10, int(12.0 * unit)), enabled)
-		if toggled_on:
-			_draw_centered_label(center + Vector2(0, 10.0 * unit), "ON", maxi(10, int(10.0 * unit)))
+		var action := str(row.id)
+		var held := action_touches.values().has(action)
+		if action == "interact" or (not held and not bool(_touch_options.get("touch_show_controls", false))):
+			continue
+		var center := Vector2(row.center)
+		var opacity := clampf(float(_touch_options.get("touch_button_opacity", 0.30)), 0.15, 0.75)
+		draw_circle(center, 14.0 * unit, Color(0.04, 0.045, 0.05, opacity))
+		var caption := "LOOSE" if action == "fire_bow" and held else str(row.label)
+		_draw_centered_label(center, caption, maxi(9, roundi(10.0 * unit)))
+	if _guide_visible:
+		_draw_guide(safe, unit)
+
+func _draw_guide(safe: Rect2, unit: float) -> void:
+	var center := safe.get_center()
+	var panel := Rect2(center - Vector2(minf(safe.size.x * 0.48, 197.0 * unit), 73.0 * unit), Vector2(minf(safe.size.x * 0.96, 394.0 * unit), 146.0 * unit))
+	draw_rect(panel, Color(0.035, 0.04, 0.04, 0.95))
+	var mirrored := bool(_touch_options.get("touch_left_handed", false))
+	var move_side := "Right" if mirrored else "Left"
+	var action_side := "left" if mirrored else "right"
+	var text_size := maxi(12, roundi(minf(15.0, safe.size.x / unit / 20.0) * unit))
+	var fire_hint := "Hold low and inward to draw the bow." if weapon_mode == "bow" else "Tap %s to strike. Drag to look." % action_side
+	_draw_centered_label(center - Vector2(0, 55.0 * unit), "Touch controls", roundi(19.0 * unit))
+	_draw_centered_label(center - Vector2(0, 31.0 * unit), "%s thumb: drag to move" % move_side, text_size)
+	_draw_centered_label(center - Vector2(0, 11.0 * unit), fire_hint, text_size)
+	_draw_centered_label(center + Vector2(0, 9.0 * unit), "Tap the prompt to talk or use.", text_size)
+	_draw_centered_label(center + Vector2(0, 29.0 * unit), "Combat corner: Dodge, Guard above.", text_size)
+	_draw_centered_label(center + Vector2(0, 49.0 * unit), "Menu: tap the top %s corner." % action_side, text_size)
 
 func _draw_centered_label(center: Vector2, text: String, font_size: int, enabled: bool = true) -> void:
 	var font: Font = ThemeDB.fallback_font

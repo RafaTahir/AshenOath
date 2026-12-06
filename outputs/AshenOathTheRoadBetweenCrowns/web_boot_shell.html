@@ -346,6 +346,61 @@
       const touchBrowser = navigator.maxTouchPoints > 0 &&
         (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches);
       window.__ashenOathTouchBrowser = touchBrowser;
+      // Own real touch contacts during gameplay. Godot still receives its
+      // regular pointer stream for menu, dialogue and activity controls.
+      const gameTouches = new Map();
+      let gameTouchCallback = null;
+      window.__ashenOathTouchGameplay = false;
+      window.__ashenOathBindTouch = callback => {
+        gameTouchCallback = callback;
+        if (!callback) gameTouches.clear();
+      };
+      function routeGameTouches(event) {
+        if (!gameTouchCallback) return;
+        const start = event.type === 'touchstart';
+        const move = event.type === 'touchmove';
+        const phase = start ? 'start' : move ? 'move' : event.type === 'touchend' ? 'end' : 'cancel';
+        if (start && (!window.__ashenOathTouchGameplay || event.target !== canvas)) return;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        let consumed = false;
+        for (let i = 0; i < event.changedTouches.length; i++) {
+          const touch = event.changedTouches[i];
+          const id = touch.identifier;
+          const previous = gameTouches.get(id);
+          if (!start && !previous) continue;
+          const x = touch.clientX - rect.left;
+          const y = touch.clientY - rect.top;
+          const deliver = start || window.__ashenOathTouchGameplay;
+          if (!start && !move) gameTouches.delete(id);
+          else gameTouches.set(id, [touch.clientX, touch.clientY]);
+          consumed = true;
+          if (deliver) gameTouchCallback(
+            phase, id, x, y,
+            previous ? touch.clientX - previous[0] : 0,
+            previous ? touch.clientY - previous[1] : 0,
+            rect.width, rect.height
+          );
+        }
+        if (consumed) {
+          if (event.cancelable) event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      }
+      for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) {
+        window.addEventListener(type, routeGameTouches, { capture: true, passive: false });
+      }
+      function cancelGameTouches() {
+        if (gameTouchCallback && window.__ashenOathTouchGameplay && gameTouches.size) {
+          const rect = canvas.getBoundingClientRect();
+          for (const [id, [x, y]] of gameTouches) {
+            gameTouchCallback('cancel', id, x - rect.left, y - rect.top, 0, 0, rect.width, rect.height);
+          }
+        }
+        gameTouches.clear();
+      }
+      window.addEventListener('pagehide', cancelGameTouches);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) cancelGameTouches(); });
       let startupDeadline = window.setTimeout(checkStartupDeadline, STARTUP_IDLE_MS);
       function resetStartupDeadline() {
         window.clearTimeout(startupDeadline);
