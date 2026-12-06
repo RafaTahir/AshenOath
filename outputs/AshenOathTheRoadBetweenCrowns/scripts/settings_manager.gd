@@ -27,6 +27,13 @@ const DEFAULT_SETTINGS := {
 	"custom_bindings": {},
 	"touch_controls": "auto",
 	"touch_look_sensitivity": 1.0,
+	"touch_left_handed": false,
+	"touch_fixed_stick": false,
+	"touch_raise_buttons": false,
+	"touch_button_scale": 1.0,
+	"touch_button_opacity": 0.50,
+	"touch_pin_jump": false,
+	"touch_primary": "light_attack",
 	"touch_aim_mode": "toggle",
 	"invert_y": false,
 	"master_volume": 0.85,
@@ -396,6 +403,30 @@ func cycle_touch_controls() -> void:
 	var index := values.find(current)
 	settings["touch_controls"] = values[(index + 1) % values.size()]
 	apply()
+
+func set_touch_primary(action: String) -> void:
+	if action not in ["light_attack", "heavy_attack", "oathfire_beam"]:
+		return
+	settings["touch_primary"] = action
+	_save_settings()
+	changed.emit(settings)
+
+func cycle_touch_layout_option(key: String) -> void:
+	var options := {
+		"touch_left_handed": [false, true],
+		"touch_fixed_stick": [false, true],
+		"touch_raise_buttons": [false, true],
+		"touch_button_scale": [1.0, 1.15],
+		"touch_button_opacity": [0.30, 0.50, 0.75],
+		"touch_pin_jump": [false, true],
+		"touch_primary": ["light_attack", "heavy_attack", "oathfire_beam"],
+	}
+	var values: Array = options.get(key, [])
+	if values.is_empty():
+		return
+	settings[key] = values[(values.find(settings.get(key)) + 1) % values.size()]
+	_save_settings()
+	changed.emit(settings)
 
 func cycle_touch_look_sensitivity() -> void:
 	var current := float(settings.get("touch_look_sensitivity", 1.0))

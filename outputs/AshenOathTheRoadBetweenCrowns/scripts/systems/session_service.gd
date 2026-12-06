@@ -282,6 +282,8 @@ func tick_session(delta: float) -> void:
 	if _journey_load_pending():
 		journey_loading.try_finish(_host)
 		return
+	if mobile_touch != null and mobile_touch.is_touch_enabled():
+		mobile_touch.set_combat_controls(player.get_weapon_mode() == "bow" or not player.sword_sheathed)
 	_systems["zone_lifecycle"]._record_first_control()
 	if input_router.consume_companion_menu_request():
 		_show_companion_commands()

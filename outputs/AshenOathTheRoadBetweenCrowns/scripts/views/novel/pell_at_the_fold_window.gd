@@ -153,6 +153,21 @@ func look(game: Node) -> void:
 	if game.get_tree().paused or not game.input_router.is_gameplay_context() or game.hud._gameplay_surface_blocked(): return
 	var novel: Node = game.zone_root.get_node_or_null("StoryActivities/NovelScenes")
 	if novel==null or not novel.pending.is_empty(): return
+	var packs: Node = game.runtime_packs
+	if bedside and Keeps.after_rail(game.story_state) and packs != null and packs.needs_story_pack("novel_greyfen_pell"):
+		if has_meta("waiting_for_scene_art"):
+			return
+		set_meta("waiting_for_scene_art", true)
+		game.hud.toast("Downloading this scene…")
+		var ready: bool = await packs.ensure_story_pack("novel_greyfen_pell", func() -> bool:
+			return is_inside_tree() and not is_queued_for_deletion() and is_instance_valid(game.zone_root) and game.zone_root.is_ancestor_of(self) and game.input_router.is_gameplay_context() and is_instance_valid(game.player) and game.player.global_position.distance_to(global_position) <= 2.5
+		)
+		remove_meta("waiting_for_scene_art")
+		if ready:
+			look(game)
+		elif is_inside_tree() and is_instance_valid(game.zone_root) and game.zone_root.is_ancestor_of(self):
+			game.hud.toast("Pell’s scene could not download. Use the window again to retry.")
+		return
 	if bedside and Keeps.after_rail(game.story_state):
 		if Director.play_landmark_sequence(novel,game,STATION,1,self,[Keeps.shot()],Text.localize(Keeps.TITLE)):
 			observing = weakref(novel.get_node("CinematicDirection"))

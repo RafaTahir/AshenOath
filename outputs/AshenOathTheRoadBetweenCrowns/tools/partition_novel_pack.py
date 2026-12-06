@@ -48,6 +48,28 @@ FIELD_PACK_FILES = {
 }
 FIELD_PACK_PATHS = {pack: {FIELD_DIRECTORY + name for name in names}
                     for pack, names in FIELD_PACK_FILES.items()}
+# Presentation ownership. Shared props remain in opening, including the
+# shrine still life used in Anwen's Greyfen visit as well as the prologue.
+GREYFEN_PRESENTATIONS = {
+    "novel_greyfen_tor": ("tor_feeds_the_chain.", "tor_lets_go_of_the_chain.", "tor_sets_out_evins_plant.", "tor_at_the_yew.", "tor_after_the_last_stroke.", "tors_repaired_chain.", "evins_dead_plant.", "evins_doorstep.", "yew_chain_gap."),
+    "novel_greyfen_bera": ("bera_at_nessas.", "bera_after_supper."),
+    "novel_greyfen_pell": ("pell_kitchen_pallet.", "pell_feed_bill.", "pell_fever_pallet.", "pell_keeps_her_drawing.", "pell_under_pillow.", "toma_beside_pell."),
+    "novel_greyfen_passenger": ("the_passenger_keeps_his_pot.", "passenger_with_his_pot.", "the_two_chair_bearers.", "passengers_chair_and_pot."),
+    "novel_greyfen_elna": ("elna_tends_harls_herbs.", "elna_beside_harls_grave."),
+}
+
+
+def presentation_owner(path):
+    if path.startswith(PROP_DIRECTORY + "prologue/") and not path.endswith("/shrine_still_life.res"):
+        return "novel_prologue"
+    if path.startswith(PROP_DIRECTORY + "greyfen/"):
+        name = path.rsplit("/", 1)[-1]
+        for owner, prefixes in GREYFEN_PRESENTATIONS.items():
+            if name.startswith(prefixes):
+                return owner
+    return None
+
+
 SOURCE_BOOK_FILTERS = {
     f"*AshenOath_The_Road_Between_Crowns.{extension}"
     for extension in ("docx", "epub", "md", "pdf")
@@ -62,9 +84,9 @@ def _matches(path, pattern):
     return fnmatch.fnmatchcase(path.casefold(), pattern.removeprefix("res://").casefold())
 
 
-def _ensure_field_presets(config, sections, manifest):
+def _ensure_deferred_presets(config, sections, manifest, deferred):
     campaign = sections["Runtime Pack Campaign"]
-    for pack_id in FIELD_PACK_PATHS:
+    for pack_id in deferred:
         name = "Runtime Pack " + pack_id
         if name not in sections:
             index = max(int(section.split(".")[1]) for section in sections.values()) + 1
@@ -79,11 +101,13 @@ def _ensure_field_presets(config, sections, manifest):
             "version": "pending-build", "sha256": "", "bytes": 0, "entry_scene": "",
             "status": "awaiting_source_aligned_build", "preload_priority": 20,
         })
-        record["dependencies"] = ["base"]
+        record["dependencies"] = ["base"] if pack_id in FIELD_PACK_PATHS else ["base", "opening"]
+        if pack_id == "novel_prologue":
+            record["preload_priority"] = 1
         record["required_at_startup"] = False
     # The runtime gate evaluates the selected save as well as live progression.
     # Geographic or startup dependencies would bypass that demand-only policy.
-    field_ids = FIELD_PACK_PATHS.keys()
+    field_ids = deferred.keys()
     for record in manifest["packs"].values():
         if "dependencies" in record:
             record["dependencies"] = [pack for pack in record["dependencies"] if pack not in field_ids]
@@ -116,7 +140,7 @@ def partition_novel_pack(project, config, sections, manifest):
             missing = sorted(path for path in FIELD_VIEW_DEPENDENCIES if not (project / path).is_file())
             if missing:
                 raise ValueError("Novel field view scripts missing from the project: " + ", ".join(missing))
-        _ensure_field_presets(config, sections, manifest)
+
     props = {
         path.relative_to(project).as_posix()
         for path in (project / PROP_DIRECTORY).rglob("*.tscn")
@@ -127,6 +151,19 @@ def partition_novel_pack(project, config, sections, manifest):
         pallet = PROP_DIRECTORY + "greyfen/" + name + ".scn"
         if (project / pallet).is_file():
             props.add(pallet)
+    presentation = {}
+    for path in (project / PROP_DIRECTORY).rglob("*"):
+        if not path.is_file() or path.suffix not in {".tscn", ".res", ".scn"}:
+            continue
+        relative = path.relative_to(project).as_posix()
+        owner = presentation_owner(relative)
+        if owner:
+            presentation.setdefault(owner, set()).add(relative)
+    deferred = {**(FIELD_PACK_PATHS if has_field else {}), **presentation}
+    if deferred:
+        _ensure_deferred_presets(config, sections, manifest, deferred)
+    presentation_paths = set().union(*presentation.values())
+    props.difference_update(presentation_paths)
     catalog = {PROP_CATALOG} if (project / PROP_CATALOG).is_file() else set()
     providers = {path for path in DIRECTION_PROVIDERS if (project / path).is_file()}
     other_novel_files = {
@@ -136,7 +173,7 @@ def partition_novel_pack(project, config, sections, manifest):
     } - ACT_FILES
 
     field_presets = {manifest["pack_presets"][pack]: paths
-                     for pack, paths in FIELD_PACK_PATHS.items() if has_field}
+                     for pack, paths in deferred.items()}
     root_scripts = {path for path in FIELD_VIEW_DEPENDENCIES if has_field and (project / path).is_file()}
     # Work controls serve both base stations and the deferred ferry activity.
     root_scripts.update(path for path in (
@@ -180,7 +217,7 @@ def partition_novel_pack(project, config, sections, manifest):
             includes.clear()
             excludes = {pattern for pattern in excludes
                         if not any(_matches(path, pattern) for path in owned)}
-            excludes.update(field_paths - owned)
+            excludes.update((field_paths | presentation_paths) - owned)
             excludes.update({ACT_DIRECTORY + "*", PROP_CATALOG} | props)
         elif name == opening:
             # JSON is read via FileAccess. Select scenes as resources so Godot
@@ -197,6 +234,7 @@ def partition_novel_pack(project, config, sections, manifest):
             )}
             excludes.update(other_novel_files)
             excludes.add(FIELD_DIRECTORY + "*")
+            excludes.update(presentation_paths)
         else:
             excludes.update({ACT_DIRECTORY + "*", PROP_DIRECTORY + "*"})
         if name != opening:
@@ -218,8 +256,8 @@ def partition_novel_pack(project, config, sections, manifest):
     present = {"res://" + path for path in present_acts | catalog | props}
     for pack_id, pack in manifest["packs"].items():
         existing = pack.get("contents", [])
-        if has_field and pack_id in FIELD_PACK_PATHS:
-            pack["contents"] = sorted("res://" + path for path in FIELD_PACK_PATHS[pack_id])
+        if pack_id in deferred:
+            pack["contents"] = sorted("res://" + path for path in deferred[pack_id])
         elif any(_is_novel_path(path) for path in existing) or (pack_id == "opening" and present):
             contents = {path for path in existing if not _is_novel_path(path)}
             if pack_id == "opening":

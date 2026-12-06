@@ -43,6 +43,14 @@ func _refresh_resource_attention() -> void:
 	var spent: bool = last_stamina <= 0.0
 	vitals_warning_label.text = "Low health · stamina spent" if low_health and spent else ("Low health" if low_health else ("Stamina spent — let it recover" if spent else ""))
 	var emphasized := _attention_remaining > 0.0 or low_health or spent
+	if is_instance_valid(health_bar):
+		var touch := input_device == "touch"
+		var health_visible := not touch or last_health + 0.1 < last_health_max or _attention_remaining > 0.0
+		var stamina_visible := not touch or last_stamina + 0.1 < last_stamina_max or _attention_remaining > 0.0
+		health_bar.visible = health_visible
+		health_value_label.visible = health_visible
+		stamina_bar.visible = stamina_visible
+		stamina_value_label.visible = stamina_visible
 	vitals_back.color = Color(0.008, 0.012, 0.015, 0.94 if high_contrast else (0.12 if emphasized else 0.0))
 	vitals_warning_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.68) if high_contrast else Color(0.96, 0.74, 0.50))
 

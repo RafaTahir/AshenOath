@@ -129,6 +129,9 @@ func _on_touch_quick_action(action: String) -> void:
 		if hud.active_menu == "recipe_detail" and game_started and not resource_shutdown_prepared and not _journey_load_pending() and not zone_transition_pending and not zone_load_request_pending:
 			_return_to_remedy_row(_touch_remedy())
 		return
+	if action == "open_touch_actions" and hud.active_menu == "pause":
+		_show_touch_actions()
+		return
 	if action == "return_to_more":
 		if hud.active_menu == "companion" and game_started and not _journey_load_pending() and not zone_transition_pending and not zone_load_request_pending:
 			_show_touch_actions()
@@ -163,7 +166,11 @@ func _on_touch_quick_action(action: String) -> void:
 		if not current.available:
 			_show_touch_actions(true)
 			return
-	var allowed := ["weapon_sword", "weapon_oathblade", "weapon_bow", "weapon_sheath", "use_potion", "throw_bomb", "target_lock", "target_next", "target_previous", "cycle_arrow", "camera_zoom_in", "camera_zoom_out"]
+	if action.begins_with("primary:"):
+		settings.set_touch_primary(action.trim_prefix("primary:"))
+		_show_touch_actions(false, "touch:" + action)
+		return
+	var allowed := ["jump", "weapon_sword", "weapon_oathblade", "weapon_bow", "weapon_sheath", "use_potion", "throw_bomb", "target_lock", "target_next", "target_previous", "cycle_arrow", "camera_zoom_in", "camera_zoom_out"]
 	if action not in allowed:
 		return
 	_resume_game()
@@ -220,6 +227,8 @@ func _handle_setting(action: String) -> void:
 		settings.toggle_gamepad_vibration()
 	elif action == "touch_controls":
 		settings.cycle_touch_controls()
+	elif action in ["touch_left_handed", "touch_fixed_stick", "touch_raise_buttons", "touch_button_scale", "touch_button_opacity", "touch_pin_jump", "touch_primary"]:
+		settings.cycle_touch_layout_option(action)
 	elif action == "touch_sensitivity":
 		settings.cycle_touch_look_sensitivity()
 	elif action == "invert_y":
@@ -324,6 +333,14 @@ func _refresh_equipment_readout() -> void:
 	hud.update_equipment(int(inventory.items.get(remedy_id, 0)), int(inventory.items.get(tool_id, 0)), oil_name, int(inventory.items.get(arrow_id, 0)), arrow_type, weapon_name, remedy_id, tool_id, ceili(inventory.oil_remaining_seconds))
 	if mobile_touch != null and is_instance_valid(player):
 		mobile_touch.set_weapon_mode(player.get_weapon_mode())
+		mobile_touch.set_charge_cancel_callback(func(action: String) -> void:
+			if not is_instance_valid(player):
+				return
+			if action == "fire_bow":
+				player._cancel_bow()
+			elif action == "oathfire_beam":
+				player.cancel_beam_charge("touch_cancelled")
+		)
 
 func _reconcile_preparation_objective() -> void:
 	if not game_started or _journey_load_pending() or inventory == null or quests == null:

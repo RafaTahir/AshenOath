@@ -450,6 +450,8 @@ func _apply_responsive_gameplay(policy: Dictionary) -> void:
 	var vitals_width: float = minf(228.0 * unit, safe.size.x * 0.27) if touch else minf(470.0 * unit, safe.size.x * (0.48 if compact else 0.42))
 	var bar_left: float = left + crest_size * 0.79
 	var bar_width: float = maxf(0.0, vitals_width - crest_size * 0.79)
+	_hart_emblem.visible = not touch
+	vitals_back.visible = not touch
 	_hart_emblem.position = Vector2(left, top + 4.0 * unit)
 	_hart_emblem.size = Vector2.ONE * crest_size
 	health_bar.position = Vector2(bar_left, top + 25.0 * unit)
@@ -480,7 +482,7 @@ func _apply_responsive_gameplay(policy: Dictionary) -> void:
 	xp_label.add_theme_font_size_override("font_size", int(fonts.caption))
 	xp_bar.position = Vector2(left + 4.0 * unit, top + (158.0 if compact else 180.0) * unit)
 	xp_bar.size = Vector2(vitals_width, 4.0 * unit)
-	var dial_visible: bool = usable.x >= 820.0 and usable.y >= 500.0
+	var dial_visible: bool = not touch and usable.x >= 820.0 and usable.y >= 500.0
 	var dial_size: float = (146.0 if compact else 174.0) * unit
 	var dial_top: float = top + (66.0 if touch else 22.0) * unit
 	_pointer_pause_button.visible = not touch
@@ -509,7 +511,7 @@ func _apply_responsive_gameplay(policy: Dictionary) -> void:
 	preload("res://scripts/views/hud_quest_tracker_layout.gd").apply(self, Vector2(quest_x, quest_y), quest_width, room_below, unit, fonts, compact, touch)
 	var slot_width: float = (86.0 if compact else 94.0) * unit
 	var slot_height: float = 116.0 * unit
-	var slots_visible: bool = not (touch and compact)
+	var slots_visible: bool = not touch
 	supplies_grid.visible = slots_visible
 	supplies_grid.position = Vector2(left, bottom - reserved_bottom - slot_height - (gap if touch else 0.0))
 	supplies_grid.add_theme_constant_override("h_separation", int(round(8.0 * unit)))
@@ -596,7 +598,10 @@ func _apply_responsive_gameplay(policy: Dictionary) -> void:
 		_apply_touch_gameplay_regions(touch_model, unit)
 	else:
 		_refresh_touch_message_visibility()
+	xp_label.visible = not touch
+	xp_bar.visible = not touch
 	_apply_hud_visual_colors()
+	view.combat_feedback._refresh_resource_attention()
 
 func _apply_touch_gameplay_regions(model: Dictionary, unit: float) -> void:
 	_touch_shared_prompt = bool(model.get("shared_message_prompt", false))
@@ -669,6 +674,18 @@ func _refresh_touch_message_visibility() -> void:
 		notice_back.visible = show_notice
 	hint_label.visible = show_hint
 	status_label.visible = show_status
+	if input_device == "touch":
+		tracker_back.hide()
+		tracker_title_label.hide()
+		tracker_route_label.hide()
+		tracker_work_label.hide()
+		tracker_footer_label.hide()
+		_quest_rule.hide()
+		_quest_marker.hide()
+		tracker_label.visible = not blocked and not show_prompt and not tracker_label.text.is_empty()
+		tracker_label.max_lines_visible = 1
+		_hart_emblem.hide()
+		vitals_back.hide()
 	prompt_label.visible = show_prompt
 	if prompt_back != null:
 		prompt_back.visible = prompt_label.visible

@@ -48,8 +48,23 @@ func look(game: Node) -> void:
 	if not is_interaction_enabled() or game.current_zone_id!="greyfen" or not game.zone_root.is_ancestor_of(self): return
 	if not state.has_evidence("grave_harl") or not is_instance_valid(game.player) or game.player.global_position.distance_to(global_position)>2.8: return
 	if game.hud._gameplay_surface_blocked() or game.story_action_in_progress: return
-	var layer:=game.zone_root.get_node_or_null("StoryActivities/NovelScenes")
+	var layer: Node = game.zone_root.get_node_or_null("StoryActivities/NovelScenes")
 	if layer==null or not layer.pending.is_empty(): return
+	var packs: Node = game.runtime_packs
+	if packs != null and packs.needs_story_pack("novel_greyfen_elna"):
+		if has_meta("waiting_for_scene_art"):
+			return
+		set_meta("waiting_for_scene_art", true)
+		game.hud.toast("Downloading this scene…")
+		var ready: bool = await packs.ensure_story_pack("novel_greyfen_elna", func() -> bool:
+			return is_inside_tree() and not is_queued_for_deletion() and is_instance_valid(game.zone_root) and game.zone_root.is_ancestor_of(self) and game.input_router.is_gameplay_context() and is_instance_valid(game.player) and game.player.global_position.distance_to(global_position) <= 2.8
+		)
+		remove_meta("waiting_for_scene_art")
+		if ready:
+			look(game)
+		elif is_inside_tree() and is_instance_valid(game.zone_root) and game.zone_root.is_ancestor_of(self):
+			game.hud.toast("Elna’s scene could not download. Use the laces again to retry.")
+		return
 	if preload("res://scripts/views/novel/elna_tends_harls_herbs.gd").remember(layer,game,laces): return
 	var shot:={"subject":"part:LacedStone","framing":"insert","target_height":0.,
 		"axis":Vector3(.33,0,1.),"include_player":false,"elevation_degrees":48.,

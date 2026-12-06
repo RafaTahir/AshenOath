@@ -646,6 +646,8 @@ func _record_first_control() -> void:
 	if is_instance_valid(zone_root) and bool(zone_root.get_meta("opening_scene_active", false)):
 		return
 	opening_startup_metrics["first_control_ms"] = Time.get_ticks_msec()
+	if runtime_packs != null:
+		runtime_packs.begin_mobile_library_download()
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("window.dispatchEvent(new CustomEvent('ashen-oath-first-control'));", false)
 

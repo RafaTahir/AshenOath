@@ -29,6 +29,21 @@ static func from_journal(game: Node, button: Button, id: String) -> void:
 	if not is_instance_valid(game) or not is_instance_valid(button) or not button.is_visible_in_tree(): return
 	if not game.get_tree().paused or game.input_router.get_context() != "journal" or not earned(game.story_state,id): return
 	if game.hud.has_node(READER): return
+	var pack := str({"chain_wedge": "novel_greyfen_tor", "boots_and_supper": "novel_greyfen_bera", "blanket_count": "novel_greyfen_passenger"}.get(id, ""))
+	var packs: Node = game.runtime_packs
+	if packs != null and packs.needs_story_pack(pack):
+		button.disabled = true
+		var title := button.text
+		button.text = "Downloading scene…"
+		var ready: bool = await packs.ensure_story_pack(pack, func() -> bool:
+			return is_instance_valid(button) and button.is_visible_in_tree() and game.input_router.get_context() == "journal"
+		)
+		if not is_instance_valid(button):
+			return
+		button.disabled = false
+		button.text = title if ready else "Retry scene download"
+		if not ready or not button.is_visible_in_tree() or game.input_router.get_context() != "journal" or game.hud.has_node(READER):
+			return
 	var source: GDScript = MOMENTS[id].source
 	var entry: Dictionary = Breakfast.passage(game.hud.text_history.entries) if id == Breakfast.ID else source.passage()
 	if entry.get("shots",[]).is_empty(): return

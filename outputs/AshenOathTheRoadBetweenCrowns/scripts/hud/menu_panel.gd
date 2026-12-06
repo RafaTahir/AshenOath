@@ -151,9 +151,28 @@ func show_pause_menu() -> void:
 	_touch_reason_label.visible = _touch_layout_reason != ""
 	_menu_back_button.disabled = _touch_layout_reason != ""
 	_add_menu_button(box, "On Return", func(): journal_section_requested.emit("return"), false, "on_return")
+	if input_device == "touch":
+		var tree := get_tree()
+		var game: Node = tree.current_scene
+		if is_instance_valid(game) and game.get("runtime_packs") != null:
+			var packs: Node = game.runtime_packs
+			var summary: String = packs.mobile_library_status()
+			if not summary.is_empty():
+				var label := Label.new()
+				label.text = summary
+				label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				box.add_child(label)
+				var refresh := Timer.new()
+				refresh.process_mode = Node.PROCESS_MODE_ALWAYS
+				refresh.wait_time = 1.0
+				label.add_child(refresh)
+				refresh.timeout.connect(func(): label.text = packs.mobile_library_status() if is_instance_valid(packs) else "")
+				refresh.start()
 	_add_menu_button(box, "Quick Save", func(): save_requested.emit(), false, "quick_save")
 	_add_menu_button(box, "Saved Journeys", func(): show_save_library("pause"), false, "saved_journeys")
 	_add_menu_button(box, "Journal & Preparation", func(): journal_requested.emit())
+	if input_device == "touch":
+		_add_menu_button(box, "Quick Actions", func(): touch_quick_action_requested.emit("open_touch_actions"), false, "quick_actions")
 	if input_source != null and input_source.companion_available:
 		_add_menu_button(box, "Bracken", func(): action_selected.emit({"type":"companion_menu"}), false, "companion")
 	var last_scene := preload("res://scripts/models/seen_scene_history.gd").latest_cinematic(text_history.entries)
@@ -193,7 +212,9 @@ func show_touch_actions(weapon_name: String, drawn: bool, remedy: Dictionary = {
 	var box := _menu_box("More", weapon_name + (" drawn" if drawn else " sheathed"))
 	var options := [
 		["weapon_sword", "Steel"], ["weapon_oathblade", "Oathblade"], ["weapon_bow", "Bow"],
-		["weapon_sheath", "Sheathe" if drawn else "Draw"],
+		["weapon_sheath", "Sheathe" if drawn else "Draw"], ["jump", "Jump"],
+		["primary:light_attack", "Sword button: Strike"], ["primary:heavy_attack", "Sword button: Heavy"],
+		["primary:oathfire_beam", "Sword button: Oathfire"],
 		["use_potion", _touch_remedy_label(remedy)],
 		["throw_bomb", "%s  (%d)" % [_item_short_name(last_tool_id), last_bombs]],
 		["target_lock", "Lock / Release Target"], ["target_previous", "Previous Target"], ["target_next", "Next Target"],

@@ -490,7 +490,7 @@ static func choose(host: Node, action: Dictionary) -> void:
 	elif str(action.type) == BerasGame.ACTION:
 		var source := instance_from_id(int(action.get("source", 0))) as Node3D
 		host._resume_game()
-		BerasGame.revisit.call_deferred(layer, host, source)
+		_revisit_bera.call_deferred(layer, host, source)
 	elif str(action.type) == PellsCup.ACTION:
 		var source := instance_from_id(int(action.get("source", 0))) as Node3D
 		host._resume_game()
@@ -509,8 +509,49 @@ static func choose(host: Node, action: Dictionary) -> void:
 	elif layer != null: layer.reply(action)
 	else: host._resume_game()
 
+static func _revisit_bera(layer: Node, host: Node, source: Node3D) -> void:
+	if not is_instance_valid(source) or not is_instance_valid(layer):
+		return
+	var packs: Node = host.runtime_packs
+	if packs != null and packs.needs_story_pack("novel_greyfen_bera"):
+		host.hud.toast("Downloading Bera’s scene…")
+		if not await packs.ensure_story_pack("novel_greyfen_bera", func() -> bool:
+			return is_instance_valid(source) and source.is_inside_tree() and is_instance_valid(layer) and host.input_router.is_gameplay_context()
+		):
+			return
+	BerasGame.revisit(layer, host, source)
+
+const VISIT_ART := {
+	"chain_wedge": "novel_greyfen_tor",
+	"boots_and_supper": "novel_greyfen_bera",
+	"three_marks_after_supper": "novel_greyfen_bera",
+	"mira_basin": "novel_greyfen_pell",
+	"pell_drawing": "novel_greyfen_pell",
+	"blanket_count": "novel_greyfen_passenger",
+}
+
+var _visit_art_waiting := false
+
 func activate(key: String, index: int, area: Node3D) -> void:
 	if not _valid(key,index,area) or not pending.is_empty() or get_node_or_null("CinematicDirection") != null: return
+	if _visit_art_waiting:
+		return
+	var pack := str(VISIT_ART.get(key, ""))
+	var packs: Node = game.runtime_packs
+	if packs != null and packs.needs_story_pack(pack):
+		_visit_art_waiting = true
+		game.hud.toast("Downloading this scene…")
+		var source_ref: WeakRef = weakref(area)
+		var ready: bool = await packs.ensure_story_pack(pack, func() -> bool:
+			var target := source_ref.get_ref() as Node3D
+			return is_inside_tree() and not is_queued_for_deletion() and is_instance_valid(target) and game.input_router.is_gameplay_context() and not game.get_tree().paused and _valid(key, index, target)
+		)
+		_visit_art_waiting = false
+		if not is_instance_valid(area) or not is_inside_tree() or not _valid(key, index, area) or not pending.is_empty() or not game.input_router.is_gameplay_context() or game.get_tree().paused:
+			return
+		if not ready:
+			game.hud.toast("This scene could not download. Use it again to retry.")
+			return
 	if alarm_count > 0 and area != alarm_area: _clear_alarm()
 	generation += 1
 	ResultPages.dismiss(self)

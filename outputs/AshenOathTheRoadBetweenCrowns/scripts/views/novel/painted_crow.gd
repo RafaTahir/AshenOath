@@ -69,6 +69,8 @@ var looking_at_cuff := false
 var road_shot := RoadShot.MARE
 var finish_after_hand := false
 var done := false
+var _assets_ready := false
+var _assets_pending := false
 
 static func present(host: Node) -> bool:
 	if host.story_state.get_flag("novel_edition",0) != 1 or host.story_state.get_flag("novel_prologue_closed", false): return false
@@ -94,15 +96,44 @@ func begin() -> void:
 	_build_cards()
 
 func _present_first_frame() -> void:
+	if _assets_pending or done:
+		return
+	_assets_pending = true
+	next.disabled = true
+	earlier.disabled = true
+	if OS.has_feature("web"):
+		if name == &"PaintedCrowMemory":
+			JavaScriptBridge.eval("window.dispatchEvent(new CustomEvent('ashen-oath-opening-reader-ready'));", false)
+		_show_art_download_status()
 	await get_tree().process_frame
-	if done or not is_inside_tree(): return
+	if done or not is_inside_tree():
+		return
+	var packs: Node = game.runtime_packs
+	var ready := true
+	if packs != null and packs.needs_story_pack("novel_prologue"):
+		ready = await packs.ensure_story_pack("novel_prologue", func() -> bool: return not done and is_inside_tree())
+	if done or not is_inside_tree():
+		return
+	_assets_pending = false
+	_assets_ready = ready
 	next.disabled = false
+	if not ready:
+		subtitle.text = "The prologue artwork could not download. Retry or continue to Greyfen."
+		next.text = "Retry"
+		_reflow()
+		return
+	earlier.disabled = false
 	_show_frame()
 	if skip.has_focus(): next.grab_focus()
 	if name == &"PaintedCrowMemory":
 		_record_current_card()
 		if OS.has_feature("web"):
 			JavaScriptBridge.eval("window.dispatchEvent(new CustomEvent('ashen-oath-opening-reader-ready'));", false)
+
+func _show_art_download_status() -> void:
+	subtitle.text = "Downloading prologue artwork. You can continue to Greyfen now."
+	next.text = "Loading"
+	_reflow()
 
 func _build_cards() -> void:
 	var shade := ColorRect.new()
@@ -699,7 +730,7 @@ func _read_earlier() -> void:
 	_show_frame()
 
 func _previous_or_yard() -> void:
-	if done: return
+	if done or not _assets_ready: return
 	var card := cursor if reread_card < 0 else reread_card
 	if road_shot == RoadShot.HAND:
 		road_shot = RoadShot.MARE
@@ -780,6 +811,9 @@ func _look_closer() -> void:
 
 func _next_view_or_card() -> void:
 	if done: return
+	if not _assets_ready:
+		_present_first_frame()
+		return
 	if road_shot == RoadShot.HAND:
 		_close(false)
 	elif setting != null and setting.name == &"TheOldStones" and CoveredHand.available():

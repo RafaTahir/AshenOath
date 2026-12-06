@@ -34,6 +34,9 @@ static func from_journal(host: Node, button: Button) -> void:
 ## art leaves its saved words readable in the ordinary History reader.
 static func can_watch(state: Node, key: String) -> bool:
 	if not Moments.reached(state,key): return false
+	# The reader can request its own artwork on a cold browser Continue.
+	if OS.has_feature("web") and not ResourceLoader.exists(SCENERY + "yard.tscn", "PackedScene"):
+		return true
 	match key:
 		"oren_beneath_the_wagon": return Paintboard.available()
 		"brams_breakfast": return Breakfast.available()
@@ -128,6 +131,9 @@ func _next_view_or_card() -> void:
 		super._next_view_or_card()
 		return
 	if done: return
+	if not _assets_ready:
+		_present_first_frame()
+		return
 	# A fresh staging cancels any unfinished gestures and sound with their
 	# former owner, including an axle still in motion in the departure shot.
 	if is_instance_valid(setting):

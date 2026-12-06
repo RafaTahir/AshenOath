@@ -44,6 +44,73 @@ var foreground_pack_ids: Array[String] = []
 var _bootstrap_downloads: Array[String] = []
 var background_work_allowed: Callable
 var _background_mount_frame := -1
+var _mobile_library_active := false
+var _mobile_library_elapsed := 0.0
+var _mobile_library_request := ""
+var _mobile_library_retry: Dictionary = {}
+
+func begin_mobile_library_download() -> void:
+	_mobile_library_active = OS.has_feature("web") and download_limit == 1
+
+func mobile_library_status() -> String:
+	if not _mobile_library_active:
+		return ""
+	var total := 0
+	var available := 0
+	var skipped := 0
+	for id: String in manifest.get("packs", {}):
+		var bytes := _expected_bytes(id)
+		total += bytes
+		match get_state(id):
+			"cached", "ready": available += bytes
+			"cache_skipped": skipped += bytes
+	if total <= 0:
+		return ""
+	if available == total:
+		return "Game content downloaded"
+	if available + skipped >= total:
+		return "Browser storage full or unavailable. Remaining content downloads when needed."
+	return "Game content downloaded · %d%%" % int(100.0 * float(available) / total)
+
+func _tick_mobile_library() -> void:
+	if not _mobile_library_active or bool(JavaScriptBridge.eval("document.hidden || !navigator.onLine", true)):
+		return
+	if not _mobile_library_request.is_empty():
+		var state := get_state(_mobile_library_request)
+		if state in ["queued", "downloading", "shell_loading", "verifying", "verified", "mounting"]:
+			return
+		if state in ["failed", "cancelled"]:
+			_mobile_library_retry[_mobile_library_request] = Time.get_ticks_msec() + 30000
+		_mobile_library_request = ""
+	if not active_downloads.is_empty():
+		return
+	var ids: Array = manifest.get("packs", {}).keys()
+	ids.sort_custom(func(a: String, b: String) -> bool:
+		return int(get_pack(a).get("preload_priority", 100)) < int(get_pack(b).get("preload_priority", 100))
+	)
+	for id: String in ids:
+		if get_state(id) in ["ready", "cached", "cache_skipped"]:
+			continue
+		if Time.get_ticks_msec() < int(_mobile_library_retry.get(id, 0)):
+			continue
+		_mobile_library_request = id
+		_request_required_packs([id], 2500, true, true)
+		return
+
+func needs_story_pack(id: String) -> bool:
+	return OS.has_feature("web") and manifest.get("packs", {}).has(id) and not is_ready(id)
+
+func ensure_story_pack(id: String, current: Callable) -> bool:
+	if not needs_story_pack(id):
+		return true
+	_request_required_packs([id], 0, true)
+	while current.is_valid() and bool(current.call()):
+		if is_ready(id):
+			return true
+		if get_state(id) in ["failed", "cancelled"]:
+			break
+		await get_tree().process_frame
+	return false
 
 func required_startup_packs() -> Array[String]:
 	var ids: Array[String] = STARTUP_PACK_IDS.duplicate()
@@ -523,6 +590,16 @@ func _start_pending_downloads() -> void:
 			if get_state(id) in ["queued", "shell_loading", "downloading", "verifying", "verified", "mounting"]:
 				foreground_pending = true
 				break
+		if _mobile_library_active and active_downloads.has(_mobile_library_request):
+			var background := _mobile_library_request
+			var may_preempt := bool(requests.get(background, {}).get("cache_only", false))
+			var has_demand := foreground_pending
+			for id: String in requests:
+				if get_state(id) == "queued" and not bool(requests[id].get("cache_only", false)):
+					has_demand = true
+					break
+			if may_preempt and has_demand:
+				cancel_request(background)
 		var ordered_ids: Array[String] = []
 		for id: String in requests:
 			if get_state(id) in ["queued", "shell_loading", "downloading", "verifying", "verified", "mounting"]:
@@ -560,7 +637,13 @@ func _start_pending_downloads() -> void:
 				break
 			if get_state(id) == "queued":
 				if active_downloads.size() >= download_limit:
-					continue
+					# One small foreground startup actor may overlap the main
+					# download. Gameplay always keeps the single phone slot.
+					var small_startup_overlap := download_limit == 1 and not _mobile_library_active \
+						and foreground_pending and id in foreground_pack_ids and active_downloads.size() == 1 \
+						and _expected_bytes(id) <= 8 * 1024 * 1024
+					if not small_startup_overlap:
+						continue
 				if int(requests[id].get("priority",0)) >= 500:
 					var background_active := false
 					var speculative := int(requests[id].get("priority",0)) >= 1000
@@ -930,6 +1013,11 @@ func _observe_browser_transfer(id: String, metadata: Dictionary, now_msec: int) 
 		_fail(id, "Pack download stopped making progress; retry this journey")
 
 func _process(delta: float) -> void:
+	if _mobile_library_active:
+		_mobile_library_elapsed += delta
+		if _mobile_library_elapsed >= 1.0:
+			_mobile_library_elapsed = 0.0
+			_tick_mobile_library()
 	shell_poll_elapsed += delta
 	# A verified background pack may be waiting for dialogue/combat to finish
 	# even with no network transfer left. It must still receive a mount turn.
