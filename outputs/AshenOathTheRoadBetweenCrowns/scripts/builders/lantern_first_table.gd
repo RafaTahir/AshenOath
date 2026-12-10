@@ -32,6 +32,17 @@ static func project(work: Node3D, state) -> void:
 		else:
 			_linen(setting, "WrappingCloth", Vector3(-0.29, 0.013, 0.05), Vector3(2.35, 1.8, 0.55))
 			_basket(setting)
+		if preload("res://scripts/campaign_revision.gd").current_cut(state):
+			match state.get_flag("mill_operation", ""):
+				"closed":
+					var reserve := _parcel(setting, "OpenedReserve", Vector3(0.10, 0, -0.24), -0.16)
+					reserve.scale = Vector3(1.15, 0.65, 1.05)
+				"supervised":
+					_bowl(setting, "BatchMeasure", Vector3(0.08, 0, -0.24)).scale = Vector3.ONE * 0.65
+				"restitution":
+					for i in range(2):
+						var share := _parcel(setting, "ReservedShare%d" % i, Vector3(-0.06 + i*0.26, 0, -0.27), 0.18)
+						share.scale = Vector3.ONE * 0.60
 	var food := setting.get_node_or_null("FirstServing") as Node3D
 	var served: bool = Rules._true(state, SERVED)
 	if served and food == null:

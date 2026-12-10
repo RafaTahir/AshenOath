@@ -19,6 +19,8 @@
     {"between":["marsh_crossing","bandit_road"],"name":"The crossing watchtowers","kind":"watchtower","height":9.0},
     {"between":["bandit_road","vargan_approach"],"name":"The Vargan road watchtowers","kind":"watchtower","height":9.0},
     {"between":["vargan_approach","vargan_court"],"name":"Vargan's paired gate bastions","kind":"bastion","height":8.0},
+    {"between":["vargan_court","record_hall"],"name":"The copyists’ covered walk","kind":"archive_walk","height":4.7},
+    {"between":["record_hall","undercroft"],"name":"The iron-bound cellar lintel","kind":"cellar_lintel","height":4.2},
     {"between":["greyfen","deep_wood"],"name":"The old western aqueduct","kind":"aqueduct","height":8.5},
     {"between":["greyfen","vargan_approach"],"name":"The crown-road watchtowers","kind":"watchtower","height":9.0},
     {"between":["greyfen","hart_glade"],"name":"The split oath arch","kind":"ruined_arch","height":8.0},

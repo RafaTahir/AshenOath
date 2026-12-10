@@ -132,11 +132,11 @@ static func registered_actor(zone_root: Node3D, actor_id: String) -> Node3D:
 	var registry: Dictionary = zone_root.get_meta("design_cast_registry", {})
 	var reference: Variant = registry.get(identity_id)
 	var actor := reference.get_ref() as Node3D if reference is WeakRef else null
-	return actor if is_instance_valid(actor) and zone_root.is_ancestor_of(actor) else null
+	return actor if is_instance_valid(actor) and not actor.is_queued_for_deletion() and zone_root.is_ancestor_of(actor) else null
 
 static func register_actor(zone_root: Node3D, actor: Node3D, actor_id: String) -> void:
 	var identity_id := canonical_identity(actor_id)
-	if identity_id == "" or not is_instance_valid(actor):
+	if identity_id == "" or not is_instance_valid(zone_root) or not is_instance_valid(actor) or actor.is_queued_for_deletion() or not zone_root.is_ancestor_of(actor):
 		return
 	var existing := registered_actor(zone_root, actor_id)
 	if existing != null and existing != actor:

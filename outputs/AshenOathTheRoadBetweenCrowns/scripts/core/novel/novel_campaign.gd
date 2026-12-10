@@ -21,15 +21,38 @@ const LAST_OPEN_VISIT := "novel_last_open_visit"
 static func saved_edition(payload: Dictionary) -> bool:
 	return payload.get("story_state",{}).get("flags",{}).get("novel_edition",0) == 1
 
-static func extend(defs: Dictionary) -> void:
+static func extend(defs: Dictionary, cut: int = 0) -> void:
 	preload("res://scripts/core/novel/garden_petition.gd").project(defs)
 	if defs.has("main_road_of_crows"):
 		for objective: Dictionary in defs.main_road_of_crows.objectives:
 			if objective.id == "vargan_wire": objective.text = "Examine the two loops of wire at the broken cart."
+	if cut == preload("res://scripts/campaign_revision.gd").CUT:
+		const DIRECTIONS := {
+			"speak_anwen":"Find Anwen beside the shrine bench. Ask who was on the cart.",
+			"evidence_ready":"Take Greyfen’s north road. Inspect the broken cart in Wychwood and follow the drag marks.",
+			"reach_mill":"Follow the cart ruts to the mill. Look for the workers in the smoke below the south yard.",
+			"test_arrangements":"Try the warning bell. Earlier meal and record handovers can stand.",
+			"final_choice":"At the Hart, choose a covenant and carry out its terms."
+		}
+		for chapter: String in ["main_road_of_crows", "main_ash_at_the_mill", "main_what_we_promise", "main_hart_remembers"]:
+			for objective: Dictionary in defs.get(chapter, {}).get("objectives", []):
+				if DIRECTIONS.has(objective.id): objective.text = DIRECTIONS[objective.id]
 	for quest: String in REQUIRED:
 		if not defs.has(quest): continue
 		for scene: String in REQUIRED[quest]:
-			defs[quest].objectives.append({"id":"novel_"+scene,"text":REQUIRED[quest][scene],"kind":"activity"})
+			var action := {"id":"novel_"+scene, "text":REQUIRED[quest][scene], "kind":"activity"}
+			var objectives: Array = defs[quest].objectives
+			# Keep the work beside its cause. The last undercroft beat needs the hearing first.
+			const BEFORE := {
+				"two_doors":"open_chapel", "tally_house":"names_choice", "tor_wrist":"mill_choice",
+				"rook_schedule":"settle_tables", "levy_inventory":"senn_choice", "culvert":"reach_castle",
+				"seals":"ledger_choice", "dry_floor":"settle_records", "alarm_test":"test_arrangements"
+			}
+			var at := -1
+			if cut == preload("res://scripts/campaign_revision.gd").CUT and BEFORE.has(scene):
+				at = objectives.find_custom(func(row: Dictionary) -> bool: return row.id == BEFORE[scene])
+			if at < 0: objectives.append(action)
+			else: objectives.insert(at, action)
 
 static func owning_quest(id: String) -> String:
 	for quest: String in REQUIRED:
@@ -56,6 +79,9 @@ static func record_step(state: Node, quests: Node, scene: Dictionary, beat: Dict
 		state.set_flag("novel_done_"+id,true)
 		preload("res://scripts/models/novel_visit_pin.gd").release(state, "visit:" + id)
 		finish_scene(quests,id)
+		if id == "alarm_test" and preload("res://scripts/campaign_revision.gd").current_cut(state):
+			if state.get_flag("novel_alarm_heard", false) and state.get_flag("community_aftermath:main_empty_tables", false) and state.get_flag("community_aftermath:main_house_many_names", false):
+				quests.complete_objective(quest, "test_arrangements")
 		if id == "old_gate_memory": quests.complete_objective("main_hart_remembers","hear_testimony")
 	state.end_change()
 	return true
@@ -70,6 +96,9 @@ static func pending_prologue(data: Dictionary) -> bool:
 
 static func begin_journey(quests: Node, state: Node, revision: int) -> void:
 	var literary := revision == preload("res://scripts/campaign_revision.gd").EXPANDED
-	quests.configure_campaign_revision(revision,literary)
+	var cut := preload("res://scripts/campaign_revision.gd").CUT if literary else 0
+	quests.configure_campaign_revision(revision,literary,cut)
 	state.set_flag("campaign_revision",revision)
-	if literary: state.set_flag("novel_edition",1)
+	if literary:
+		state.set_flag("novel_edition",1)
+		state.set_flag("campaign_cut",cut)

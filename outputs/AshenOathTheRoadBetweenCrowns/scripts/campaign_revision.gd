@@ -5,6 +5,7 @@ extends RefCounted
 const LEGACY := 1
 const EXPANDED := 2
 const EXPANSION_ENABLED := true
+const CUT := 1
 const FLAG := "campaign_revision"
 const LEGACY_CHAPTERS := [
 	"main_road_of_crows", "main_bell_beneath_greyfen", "main_teeth_in_rain",
@@ -42,6 +43,13 @@ static func from_flags(flags: Dictionary) -> int:
 	var value: Variant = flags.get(FLAG, LEGACY)
 	return EXPANDED if typeof(value) in [TYPE_INT, TYPE_FLOAT] and value == EXPANDED else LEGACY
 
+static func saved_cut(data: Dictionary) -> int:
+	var flags: Dictionary = data.get("story_state", {}).get("flags", {})
+	return CUT if flags.get("campaign_cut") == CUT else 0
+
+static func current_cut(state) -> bool:
+	return state != null and state.get_flag("campaign_cut", 0) == CUT
+
 static func from_save(data: Dictionary) -> int:
 	var story: Variant = data.get("story_state", {})
 	if not story is Dictionary or not story.get("flags", {}) is Dictionary:
@@ -51,6 +59,10 @@ static func from_save(data: Dictionary) -> int:
 static func save_revision_error(data: Dictionary) -> String:
 	var story: Variant = data.get("story_state", {})
 	var flags: Dictionary = story.get("flags", {}) if story is Dictionary and story.get("flags", {}) is Dictionary else {}
+	if flags.has("campaign_cut"):
+		var cut: Variant = flags["campaign_cut"]
+		if typeof(cut) not in [TYPE_INT, TYPE_FLOAT] or cut != CUT or flags.get("novel_edition") != 1:
+			return "unsupported_campaign_cut"
 	if flags.has("novel_edition"):
 		var edition: Variant = flags.novel_edition
 		if typeof(edition) not in [TYPE_INT,TYPE_FLOAT] or float(edition) != 1 or from_flags(flags) != EXPANDED:

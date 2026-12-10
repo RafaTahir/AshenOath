@@ -30,3 +30,26 @@ These are the decisions and changes to look for in the novel edition. Scene name
 | Open Road | Move the chair through the freight door, steady it for Siv’s father and receive new bedding. Bera’s and Siv’s crossings, the lost cargo and the vanished territorial protection stay in the account. |
 
 The six-month visit requires an explicit choice after the covenant is enacted. Earlier chapters can be played with different evidence, relationships and permissions. Sella’s prologue belongs to her point of view. The Hart witnessed the old gate and cannot settle what happened on Kael’s escort.
+
+## Campaign cut 1 · physical routes
+
+The connector owns the lane and capsule arrival. The destination resource manager owns its pack closure. The selected neighbor owns unpublished collision, navigation, actors and entry view. Both community areas require the expanded campaign. The cemetery is a Greyfen district. Assembly uses its story entrance. The ordinary crossing and the three rescue legs have separate durable landing receipts.
+
+| Sector and approach | Opposite approach | Shared landmark | Outward gate | Return gate |
+|---|---|---|---|---|
+| greyfen · north | wychwood · south | The twin warning frames | open | open |
+| wychwood · north | deep_wood · south | The broken forest aqueduct | main_teeth_in_rain/name_the_dead | open |
+| deep_wood · north | old_mill · south | The mill hauling gantries | open | open |
+| old_mill · north | burned_farmstead · south | The scorched supply arches | open | open |
+| burned_farmstead · north | marsh_crossing · south | The high-water signal frames | open | open |
+| marsh_crossing · north | bandit_road · south | The crossing watchtowers | open | open |
+| bandit_road · east | vargan_approach · west | The Vargan road watchtowers | open | open |
+| vargan_approach · north | vargan_court · south | Vargan's paired gate bastions | open | open |
+| vargan_court · north | record_hall · south | The copyists’ covered walk | open | open |
+| record_hall · north | undercroft · south | The iron-bound cellar lintel | castle_haunting_cleared | open |
+| greyfen · west | deep_wood · east | The old western aqueduct | open | open |
+| greyfen · east | vargan_approach · west | The crown-road watchtowers | open | open |
+| greyfen · south | hart_glade · north | The split oath arch | main_crowns_without_mercy/confession_choice | open |
+| hart_glade · east | ruins · west | The sanctuary's broken arch | open | main_hart_remembers unlocked |
+| old_mill · west | lantern_reach · east | The landing signal frames | open | open |
+| undercroft · north | hearthward · south | The refuge watch arch | open | open |

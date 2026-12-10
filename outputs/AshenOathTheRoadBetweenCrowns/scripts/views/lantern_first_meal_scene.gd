@@ -63,7 +63,7 @@ static func present(owner: Node, station: Node3D) -> bool:
 	if table == null or not table.is_visible_in_tree(): return false
 	var central := Meal.arrangement(game.story_state) == "central"
 	var shots := [
-		_insert(table, serving, str(text.portion.text), Vector3(-0.18, 0, 1), 0.71 if central else 0.79),
+		_insert(table, serving, (str(text.portion.text) + " " + Meal.supply_note(game.story_state)).strip_edges(), Vector3(-0.18, 0, 1), 0.71 if central else 0.79),
 		_insert(table, arrangement, str(text.arrangement.text), Vector3(0.32, 0, 1), 1.14 if central else 1.28)
 	]
 	return Director.play_landmark_sequence(owner, game, "lantern_first_meal_" + Meal.arrangement(game.story_state), 0, table, shots, Text.localize(str(text.title)))

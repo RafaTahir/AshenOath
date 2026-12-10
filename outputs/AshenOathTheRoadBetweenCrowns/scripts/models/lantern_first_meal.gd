@@ -15,6 +15,14 @@ const ARRANGEMENTS := {
 	"households": "The agreed arrangement is to send household shares out from the landing each morning."
 }
 
+static func supply_note(state) -> String:
+	if not Revision.current_cut(state): return ""
+	match state.get_flag("mill_operation", ""):
+		"closed": return "The mill wheel is still. This meal comes from the relief reserve."
+		"supervised": return "The mill sent this flour through its supervised channel. Keep its tally beside the measure."
+		"restitution": return "The first clean flour belongs to the households the mill shorted. Their portions are set aside."
+	return ""
+
 static func arrangement(state) -> String:
 	if Revision.from_state(state) != Revision.EXPANDED: return ""
 	var choice: Variant = state.get_flag("community_distribution", "")
@@ -59,6 +67,8 @@ static func describe(state, objective: String) -> Dictionary:
 		note = "%d of %d kitchen jobs finished. %s" % [done.size(), STATIONS.size(), note]
 	if ready and done.size() < STATIONS.size():
 		note = (note + " The kitchen is ready.").strip_edges()
+	var supply := supply_note(state)
+	if not supply.is_empty(): note = (supply + " " + note).strip_edges()
 	var agreement := str(ARRANGEMENTS.get(distribution, ""))
 	if not agreement.is_empty():
 		note = (note + " " + agreement).strip_edges()

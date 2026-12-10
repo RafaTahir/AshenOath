@@ -269,6 +269,9 @@ func _open_board(area: Node3D) -> void:
 	var pages: Array = []
 	var actions := Rules.board_actions(zone,game.story_state,game.quests)
 	var objective := Rules.current_objective(quest,game.quests)
+	if quest == Meal.QUEST:
+		var supply := Meal.supply_note(game.story_state)
+		if not supply.is_empty(): pages.append({"speaker":"Kitchen tally", "speaker_id":"system", "text":supply, "read_only":true})
 	var notice: Dictionary = {}
 	var notes: Dictionary = row.get("decision_board", row.get("serving_board", {}))
 	if not notes.is_empty() and not Rules._true(game.story_state, "community_aftermath:" + quest):

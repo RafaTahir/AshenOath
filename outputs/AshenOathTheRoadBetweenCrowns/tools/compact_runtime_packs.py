@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Keep shared Godot metadata in the authoritative root instead of every pack.
 
-Only three engine metadata paths are eligible. Every content resource retains
-its path, payload, flags and digest. UID caches need an exact mapping subset;
+Three engine metadata paths and byte-identical compiled script entries already
+in the root are eligible. Every resource remains addressable with its original bytes. UID caches need an exact mapping subset;
 global classes and the icon need identical authority bytes. project.binary is
 deliberately retained because Web and standalone exports use different settings.
 
@@ -164,6 +164,10 @@ def retained_resource_fingerprint(entries: tuple[PckEntry, ...]) -> str:
     return digest.hexdigest()
 
 
+def root_shareable(path: str) -> bool:
+    return path in METADATA_PATHS or (path.startswith("scripts/") and path.endswith((".gdc", ".gd.remap")))
+
+
 def compact_payload(payload: bytes, authority: PckArchive) -> tuple[bytes, dict, dict[int, str]]:
     archive = parse_archive(payload)
     authoritative = {entry.path: entry for entry in authority.entries}
@@ -172,7 +176,7 @@ def compact_payload(payload: bytes, authority: PckArchive) -> tuple[bytes, dict,
     kept = []
     for entry in archive.entries:
         root = authoritative.get(entry.path)
-        eligible = entry.path in METADATA_PATHS and root is not None
+        eligible = root is not None and root_shareable(entry.path)
         source_uids = {}
         if eligible and entry.path == UID_CACHE:
             source_uids = read_uid_cache(entry.payload)
@@ -254,10 +258,10 @@ def verify_authority(payload: bytes, report: dict) -> None:
             if root_uids.get(int(uid)) != path:
                 raise ValueError("Actual root does not cover removed UID mapping: " + str(uid))
     for path, digest in report.get("required_exact_resources", {}).items():
-        if path not in METADATA_PATHS or path == UID_CACHE:
+        if not root_shareable(path) or path == UID_CACHE:
             raise ValueError("Receipt contains a non-whitelisted exact resource")
         if path not in authority or hashlib.sha256(authority[path]).hexdigest() != digest:
-            raise ValueError("Actual root does not own removed metadata: " + path)
+            raise ValueError("Actual root does not own the shared resource: " + path)
 
 
 def main() -> int:

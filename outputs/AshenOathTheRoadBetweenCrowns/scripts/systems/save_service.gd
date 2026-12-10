@@ -45,7 +45,7 @@ func _apply_loaded_journey(data: Dictionary) -> void:
 		minigames.load_state(data.get("minigames", {}) if data.get("minigames", {}) is Dictionary else {})
 	# Select the journey's graph before sanitizing its active/completed IDs.
 	# The preparation owner already rejected a revision whose definitions are absent.
-	quests.configure_campaign_revision(preload("res://scripts/campaign_revision.gd").from_save(data), preload("res://scripts/core/novel/novel_campaign.gd").saved_edition(data))
+	quests.configure_campaign_revision(preload("res://scripts/campaign_revision.gd").from_save(data), preload("res://scripts/core/novel/novel_campaign.gd").saved_edition(data), preload("res://scripts/campaign_revision.gd").saved_cut(data))
 	quests.load_state(data.get("quests", {}))
 	if quest_presentation != null:
 		quest_presentation.load_state(data.get("quest_presentation", {}))

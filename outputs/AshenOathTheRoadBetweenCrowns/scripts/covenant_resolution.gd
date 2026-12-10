@@ -22,6 +22,10 @@ const STEPS := {
 const POSITIONS := [Vector3(-4.5, 0.0, -2.5), Vector3(0.0, 0.0, -5.0), Vector3(4.5, 0.0, -2.5)]
 
 static func steps_for(ending: String, state) -> Array:
+	if preload("res://scripts/campaign_revision.gd").current_cut(state) and ending == "expose":
+		var steps: Array = STEPS.expose.duplicate(true)
+		steps[1] = ["Read the names held in the public copy", "Kael reads from the copy and leaves its gaps open. A carter at the back can see the page. The sealed accounts stay closed."]
+		return steps
 	return STEPS[ending] if STEPS.has(ending) else preload("res://scripts/core/novel/departure_rules.gd").expanded_steps(ending,state)
 
 static func relocation_pending(state) -> bool:

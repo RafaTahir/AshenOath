@@ -74,6 +74,9 @@ static func actor_present(id: String, zone: String, minutes: float, state, quest
 
 static func work_ids(quest: String, state) -> Array:
 	var row := chapter(quest)
+	if quest == "main_what_we_promise":
+		return row.get("work", []).filter(func(id: String) -> bool:
+			return preload("res://scripts/models/hearthward_first_watch.gd").rehearsal_required(id, state))
 	if row.has("work"): return row.work.duplicate()
 	var choice := str(state.get_flag(str(row.get("choice","")),""))
 	return row.get("choices",{}).get(choice,{}).get("work",[]).duplicate()
@@ -90,6 +93,8 @@ static func work_available(id: String, zone: String, state, quests) -> bool:
 	if not enabled(state): return false
 	var task: Dictionary = data().get("work",{}).get(id,{})
 	var quest := work_quest(id)
+	if quest == "main_what_we_promise" and not preload("res://scripts/models/hearthward_first_watch.gd").rehearsal_required(id, state):
+		return zone == str(task.region) and _true(state, "community_account:" + quest) and not _true(state, "community_work:" + id)
 	return not task.is_empty() and str(task.region) == zone and current_objective(quest,quests) == str(PREPARATION.get(quest,"!")) \
 		and id in work_ids(quest,state) and not _true(state,"community_work:"+id)
 
@@ -97,8 +102,10 @@ static func complete_work(id: String, zone: String, state, quests) -> bool:
 	if not work_available(id,zone,state,quests): return false
 	var quest := work_quest(id)
 	state.set_flag("community_work:"+id,true)
+	var required := work_ids(quest,state)
+	if id not in required: return true
 	var all_done := true
-	for task: String in work_ids(quest,state):
+	for task: String in required:
 		if not _true(state,"community_work:"+task): all_done = false
 	if all_done:
 		if READINESS.has(quest): state.set_flag(READINESS[quest],true)

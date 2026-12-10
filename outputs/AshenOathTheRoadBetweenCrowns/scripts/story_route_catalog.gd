@@ -185,6 +185,15 @@ static func for_objective(quest_id: String, objective_id: String, state = null, 
 		if mill.underway(state):
 			result.next_action = mill.directions(state)
 			result.route_hint = "The bearing follows the two workers along the channel. If they stop, come back alongside them."
+	if preload("res://scripts/campaign_revision.gd").current_cut(state):
+		if quest_id == "main_hart_remembers" and objective_id == "final_choice":
+			var available := PackedStringArray()
+			var endings := preload("res://scripts/ending_catalog.gd")
+			for ending: String in endings.IDS:
+				if endings.available(ending,state,quests): available.append(endings.title(ending))
+			result.route_hint = "Ask the Hart about " + ", ".join(available) + "."
+		elif quest_id == "main_blood_under_stone" and objective_id == "recover_ledger":
+			result.route_hint = "Secure the command copy in the Record Hall. Roadside traces can corroborate it."
 	if quest_id == SennCheckpoint.QUEST and objective_id == SennCheckpoint.STEP:
 		return SennCheckpoint.route(state, quests, result)
 	preload("res://scripts/core/community_route_details.gd").apply_progress(result, quest_id, objective_id, state)

@@ -343,3 +343,7 @@ Kael picks a side with left or right and confirms the grip with Use. Each statio
 | Culvert | Lever the wheel, make a litter, give Rook a rest, and hand him over in the washroom. |
 | Grain Lane | Move the sack out of the approach, let the customer reach the scales, and separate the food record from assent. |
 | Lantern Reach | Read the bow and hauling line, pay out or take up, then make fast at each landing. Completed legs determine who waits on each bank. |
+
+## Campaign cut 1 · changes to the playable order
+
+The four act books retain their 96 sequences and 207 beats. New journeys show the cemetery doors before the chapel, the receipt before disclosure, Tor’s splints before the mill decision, the disputed schedule before the meal settlement, and the seized goods before judgment on Senn. The culvert leads into Vargan. The seals follow the recovered ledger. The dry floor precedes refuge custody. Chapters 28–30 reuse the performed alarm and earlier service and custody work. Separate voluntary shifts and optional practice remain available. The spring choice follows homecoming in each covenant. The order and flags recorded in pre-cut journeys continue to govern those journeys.

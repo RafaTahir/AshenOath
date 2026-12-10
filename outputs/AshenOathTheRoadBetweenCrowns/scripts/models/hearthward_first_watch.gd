@@ -68,6 +68,13 @@ static func rota_notes(state) -> String:
 	if not withdrawals.is_empty(): paragraphs.append("Previously released a shift\n" + ", ".join(withdrawals))
 	return "\n\n".join(paragraphs)
 
+static func rehearsal_required(id: String, state) -> bool:
+	if not Revision.current_cut(state): return true
+	if id == "promise_alarm": return not _marked(state, "novel_alarm_heard")
+	if id == "promise_meal": return not _marked(state, "community_aftermath:main_empty_tables")
+	if id == "promise_records": return not _marked(state, "community_aftermath:main_house_many_names")
+	return true
+
 static func journal_entry(state, quests) -> Dictionary:
 	var objective := str(quests.get_active_objective_id(QUEST)) if quests != null and quests.is_active(QUEST) else ""
 	return describe(state, objective)
@@ -82,7 +89,7 @@ static func describe(state, objective: String) -> Dictionary:
 		var target := "community:work:" + id
 		labels[target] = REHEARSALS[id][2]
 		if _marked(state, "community_work:" + id): tried.append(REHEARSALS[id][1])
-		else:
+		elif rehearsal_required(id, state):
 			remaining.append(target)
 			pending.append(str(REHEARSALS[id][0]))
 
@@ -117,6 +124,8 @@ static func describe(state, objective: String) -> Dictionary:
 		targets = remaining
 		action = pending[0] if remaining.size() == 1 else "Finish the practice rounds at Hearthward"
 		hint = " ".join(tried) if not tried.is_empty() else "The meal round, warning bell and public copies each have a practice place."
+		if Revision.current_cut(state) and remaining.size() == 1:
+			hint = "Go to " + str(labels[remaining[0]]).to_lower() + ". Earlier work stands in the public record."
 	elif objective == "gather_cast" and has_answers:
 		targets.append(BOARD)
 		action = "Open the meeting at Hearthward’s public table"

@@ -181,7 +181,7 @@ func _build_cards() -> void:
 	next = Button.new()
 	next.pressed.connect(_next_view_or_card)
 	skip = Button.new()
-	skip.text = "Continue to Greyfen"
+	skip.text = "Skip to Greyfen" if preload("res://scripts/campaign_revision.gd").current_cut(game.story_state) and cursor + 1 < CAPTIONS.size() else "Continue to Greyfen"
 	skip.pressed.connect(_secondary_action)
 	for button: Button in [earlier, closer, next, skip]:
 		button.button_down.connect(_hold_final_shot)
@@ -677,7 +677,7 @@ func _paintboard_changed() -> void:
 	if reread_card < 0 and game.input_router.get_context() == "dialogue": _record_current_card()
 
 func _set_card_actions(card: int) -> void:
-	skip.text = "Continue to Greyfen"
+	skip.text = "Skip to Greyfen" if preload("res://scripts/campaign_revision.gd").current_cut(game.story_state) and cursor + 1 < CAPTIONS.size() else "Continue to Greyfen"
 	skip.accessibility_name = skip.text
 	skip.tooltip_text = skip.text
 	earlier.text = "Earlier"

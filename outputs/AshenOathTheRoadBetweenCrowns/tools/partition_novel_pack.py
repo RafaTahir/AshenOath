@@ -151,6 +151,12 @@ def partition_novel_pack(project, config, sections, manifest):
         pallet = PROP_DIRECTORY + "greyfen/" + name + ".scn"
         if (project / pallet).is_file():
             props.add(pallet)
+    # Senn's post, bowl and rod belong to Bandit Road. The area builder and
+    # both character performances resolve them after the campaign pack mounts.
+    camp_dir = PROP_DIRECTORY + "bandit_road/"
+    camp_props = {path.relative_to(project).as_posix() for path in (project / camp_dir).glob("*")
+                  if path.is_file() and path.suffix in {".tscn", ".res"}}
+    props.difference_update(camp_props)
     presentation = {}
     for path in (project / PROP_DIRECTORY).rglob("*"):
         if not path.is_file() or path.suffix not in {".tscn", ".res", ".scn"}:
@@ -237,6 +243,16 @@ def partition_novel_pack(project, config, sections, manifest):
             excludes.update(presentation_paths)
         else:
             excludes.update({ACT_DIRECTORY + "*", PROP_DIRECTORY + "*"})
+        if camp_props:
+            if name == manifest["pack_presets"]["campaign"]:
+                excludes.discard(PROP_DIRECTORY + "*")
+                excludes.update(PROP_DIRECTORY + part.name + "/*" for part in (project / PROP_DIRECTORY).iterdir()
+                                if part.is_dir() and part.name != "bandit_road")
+                excludes.add(PROP_CATALOG)
+                excludes.difference_update(camp_props)
+                selected.update("res://" + path for path in camp_props)
+            else:
+                excludes.update(camp_props)
         if name != opening:
             selected.difference_update("res://" + path for path in providers)
             excludes.update(providers)
@@ -258,8 +274,10 @@ def partition_novel_pack(project, config, sections, manifest):
         existing = pack.get("contents", [])
         if pack_id in deferred:
             pack["contents"] = sorted("res://" + path for path in deferred[pack_id])
-        elif any(_is_novel_path(path) for path in existing) or (pack_id == "opening" and present):
+        elif any(_is_novel_path(path) for path in existing) or (pack_id == "opening" and present) or (pack_id == "campaign" and camp_props):
             contents = {path for path in existing if not _is_novel_path(path)}
             if pack_id == "opening":
                 contents.update(present)
+            elif pack_id == "campaign":
+                contents.update("res://" + path for path in camp_props)
             pack["contents"] = sorted(contents)

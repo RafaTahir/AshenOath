@@ -253,6 +253,8 @@ func refresh() -> void:
 				var corner := _station("first_tenant", 0, scene.beats[0], str(scene.title))
 				active[corner] = Tenant.project(self, corner, true)
 				if int(game.story_state.get_flag("novel_step_first_tenant", 0)) == 0: continue
+			if str(scene.id).begins_with("spring_") and preload("res://scripts/campaign_revision.gd").current_cut(game.story_state) and not game.story_state.get_flag("aftermath_walk_completed", false):
+				continue
 			var quest := Edition.owning_quest(scene.id)
 			if not quest.is_empty() and not game.quests.is_active(quest): continue
 			var index := int(game.story_state.get_flag("novel_step_" + str(scene.id), 0))

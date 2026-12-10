@@ -248,6 +248,12 @@ static func _make_landmark(parent: Node3D, edge: Dictionary, half: float, timber
 		if kind == "aqueduct":
 			for side in [-1.0, 1.0]:
 				pieces.append(_landmark_part(Vector3(side*(x-0.3),h,-1.6),Vector3(2.4,0.45,1.9)))
+	elif kind in ["archive_walk", "cellar_lintel"]:
+		for sign_value: float in [-1.0, 1.0]:
+			for z: float in [-2.4, -0.8]:
+				pieces.append(_landmark_part(Vector3(sign_value*x,h*0.45,z),Vector3(0.38,h*0.90,0.50)))
+			pieces.append(_landmark_part(Vector3(sign_value*x,h*0.91,-1.6),Vector3(0.65,0.27,2.6)))
+		pieces.append(_landmark_part(Vector3(0,h,-1.6),Vector3(x*2.0+0.8,0.34,2.4 if kind == "archive_walk" else 0.7)))
 	elif kind == "bastion":
 		for side in [-1.0, 1.0]:
 			pieces.append(_landmark_part(Vector3(side*x,h*0.43,-1.8),Vector3(2.0,h*0.86,2.4)))
@@ -273,7 +279,7 @@ static func _make_landmark(parent: Node3D, edge: Dictionary, half: float, timber
 	for i in pieces.size(): batch.set_instance_transform(i, pieces[i])
 	var visual := MultiMeshInstance3D.new()
 	visual.multimesh = batch
-	visual.material_override = stone if kind in ["aqueduct", "ruined_arch", "bastion"] else timber
+	visual.material_override = stone if kind in ["aqueduct", "ruined_arch", "bastion", "cellar_lintel"] else timber
 	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	landmark.add_child(visual)
 

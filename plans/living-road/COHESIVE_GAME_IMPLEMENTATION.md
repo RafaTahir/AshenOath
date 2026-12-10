@@ -2940,3 +2940,18 @@ or bypass the control guard. The owned command finished and its isolated Chrome
 processes exited; the profile, earned saves, reports and all candidates remain.
 No commit, push, merge, `web/` sync or deployment occurred. Formal ticket
 acceptance is unchanged; no whole FINISH ticket was accepted this continuation.
+
+## Campaign cut 1 · player review
+
+The local campaign branch starts at production source checkout `1655d2c`. New expanded journeys use the revised chapter order. Returning players keep their existing rules. The current sources of truth are the chapter receipts in `narrative/SCENES.md`, the road table in `narrative/CONTINUITY.md`, the design register in `narrative/CAST_PERFORMANCE.md` and the implementation ledger.
+
+| Player route | Observable result |
+|---|---|
+| New Game, Sella, Anwen, north road, report | Skip and witnessed prologues both hand control to Kael. His journal credits only evidence he found. Village work is optional. |
+| Old Mill, Lantern Reach, Senn, Vargan | Rescue counts on arrival in the yard. The kitchen reflects the milling terms. Unloading completes the first passage. Senn’s account survives an unavailable speaker. The archive distinguishes the old closure, later order and abandoned escort. |
+| Hearthward, Assembly, Hart | Shelter stays open to households that give no testimony. The performed alarm satisfies the hearing test. Completing optional rehearsals creates no new volunteer. An absent witness has no speaking turn. |
+| Open Road to spring | After dismantling the ward, count four across, return empty, then take three across. Save at either bank. Check the goods lost and bow separately. Come home, then choose the six-month visit. |
+| Witness, Mercy, Duty, Ash, Concord | Enact each from an earned checkpoint. Inspect the public copy, closed packet, watch, surviving land and voluntary rota respectively. Replay retains its source journey’s cut. |
+| Travel, cast and device | Walk both lawful directions of the sixteen links. Reverse approach while a cold road prepares. Check Tor’s wrist, Rook’s duties, Hart presence and rear silhouettes. On iPhone 12 mini Chrome, move and look with separate thumbs while data downloads. Capture first control, frame pacing and peak memory on the reference hardware. |
+
+Publication requires acceptance of the combined playable candidate. These are player review routes.

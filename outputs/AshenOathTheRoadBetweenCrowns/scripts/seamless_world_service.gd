@@ -122,7 +122,7 @@ func _sources_changed() -> void:
 	_story_epoch += 1
 
 func uses_prepared_roads() -> bool:
-	return REQUIRE_PREPARED_ROADS
+	return REQUIRE_PREPARED_ROADS or (is_instance_valid(host) and preload("res://scripts/campaign_revision.gd").current_cut(host.story_state))
 
 func preparing_zone_id() -> String:
 	return _neighbor_scope.zone_id if _neighbor_scope != null and not _neighbor_scope.cancelled else ""
@@ -184,7 +184,8 @@ func _process(delta: float) -> void:
 			_cache_elapsed = 0.0
 			_cache_next_destination()
 	if host.opening_detail_pending or host.opening_checkpoint_pending: return
-	if not requires_prepared_road(_selected_connection) and (_approach_target.is_empty() or _approach_target != _selected_connection.get("target")):
+	var approaching := not _approach_target.is_empty() and _approach_target == _selected_connection.get("target")
+	if _selected_connection.is_empty() or not (approaching or _road_travel_current() or _prepares_first_route(_selected_connection)):
 		if _neighbor_scope != null: cancel_preparation()
 		elif not _road_resource_key.is_empty() and _road_resource_key[0] != _selected_connection.get("target", ""): _release_road_resources()
 		return
@@ -287,7 +288,7 @@ func _cache_next_destination(retry: bool = false) -> void:
 	var target := str(_selected_connection.target)
 	var extras: Array[String] = host._zone_encounter_packs(target)
 	var packs: Array[String] = host.runtime_packs.required_zone_packs(target, extras)
-	var approach := requires_prepared_road(_selected_connection) or not _road_travel.is_empty() or _connection_distance(_selected_connection) <= PREVIEW_RELEASE_RADIUS
+	var approach := _prepares_first_route(_selected_connection) or not _road_travel.is_empty() or _connection_distance(_selected_connection) <= PREVIEW_RELEASE_RADIUS
 	host.runtime_packs.prepare_road_packs(packs, approach, retry, not _road_travel.is_empty())
 	var failures: Array[String] = host.runtime_packs.zone_pack_failures(target, extras)
 	if not failures.is_empty():
@@ -367,6 +368,7 @@ func _commit_road_travel(serial: int) -> void:
 	var target := str(_road_travel.target)
 	if not road_ready(WorldSectorManifest.connection_between(str(host.current_zone_id), target)): return
 	var arrival: Vector3 = _road_travel.arrival
+	if arrival == Vector3.ZERO: arrival = _road_arrival(WorldSectorManifest.connection_between(str(host.current_zone_id),target))
 	_clear_road_travel()
 	host._systems["zone_lifecycle"]._request_zone_load(target,arrival)
 
