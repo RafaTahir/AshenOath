@@ -49,7 +49,8 @@ func _handle_bow_input() -> void:
 		frame.buttons |= model.AIM
 	if _actor._action_pressed("fire_bow") or _actor._action_just_pressed("fire_bow"):
 		frame.buttons |= model.FIRE
-	if _actor._action_just_pressed("dodge") or _actor.dodge_time > 0.0 or _actor.hurt_react_time > 0.0:
+	var dodge_pressed: bool = _actor._action_just_pressed("dodge")
+	if dodge_pressed or _actor.dodge_time > 0.0 or _actor.hurt_react_time > 0.0:
 		frame.buttons |= model.CANCEL
 	_actor.bow_aiming = frame.buttons & (model.AIM | model.FIRE) != 0 or model.state == "drawing"
 	_actor.equipment_loadout.set_bow_aiming(_actor.bow_aiming)
@@ -65,7 +66,10 @@ func _handle_bow_input() -> void:
 	var previous_draw: float = model.draw_time
 	var effect: Dictionary = _actor.inventory_ref.item_defs.get(_actor.selected_arrow_id, {}).get("effect", {}) if _actor.inventory_ref != null else {}
 	var events: RefCounted = preload("res://scripts/core/sim_event_bus.gd").new()
+	var letting_down: bool = range_owner != null and dodge_pressed and _actor.hurt_react_time <= 0.0 and model.state == "drawing"
 	model.step(frame, _actor._tick_delta, ammo, events, effect)
+	if letting_down and model.state == "idle":
+		range_owner.record_cancel()
 	if model.stamina < before_stamina:
 		_actor.stamina_component.spend(before_stamina - model.stamina)
 	_actor.bow_draw_time = model.draw_time
