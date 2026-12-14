@@ -163,7 +163,12 @@ const ROUTES := {
 static func zone_name(zone_id: String) -> String:
 	return str(ZONE_NAMES.get(zone_id, zone_id.replace("_", " ").capitalize()))
 
-static func for_objective(quest_id: String, objective_id: String, state = null, quests = null, current_zone: String = "") -> Dictionary:
+static func for_objective(quest_id: String, objective_id: String, state: Variant = null, quests: Variant = null, current_zone: String = "") -> Dictionary:
+	if objective_id.begins_with("novel_") and not quest_id.is_empty():
+		var scene_id := objective_id.trim_prefix("novel_")
+		if preload("res://scripts/core/novel/novel_campaign.gd").owning_quest(scene_id) == quest_id:
+			# The scene resolver uses this catalog for place names. Load it only for scene work.
+			return load("res://scripts/views/novel/novel_scenes.gd").route(state, objective_id, quests, current_zone)
 	if preload("res://scripts/saga_catalog.gd").QUESTS.has(quest_id):
 		return preload("res://scripts/saga_catalog.gd").route(quest_id, objective_id, state)
 	var entry: Array = ROUTES.get(quest_id, {}).get(objective_id, [])
@@ -203,6 +208,8 @@ static func for_objective(quest_id: String, objective_id: String, state = null, 
 			result["route_hint"] = "Compare the travelers' belongings and tracks around the broken cart."
 	elif quest_id == "main_road_of_crows" and objective_id == "return_village":
 		result["next_action"] = "Report to Anwen or at Greyfen's notice board"
+	if quest_id == "main_road_of_crows" and preload("res://scripts/campaign_revision.gd").current_cut(state):
+		preload("res://scripts/core/novel/road_account.gd").guide(result, state, quests, objective_id, current_zone)
 	if quest_id == "main_last_witness" and objective_id == "break_halvern_guard":
 		result["next_action"] = "Break Halvern's guard or earn his peaceful hearing"
 		if state != null and bool(state.get_flag("command_proof_recovered", false)):

@@ -68,7 +68,7 @@ static func arrival_cue(host: Node) -> Dictionary:
 			continue
 		var cue: Dictionary
 		match str(enemy.enemy_id):
-			"ghoulkin": cue = {"notice": "Survive the Ghoulkin."}
+			"ghoulkin": cue = {"notice": "Running draws the Ghoulkin to your footfalls."}
 			"wychwood_stalker": cue = {"notice": "The Stalker circles the wheel ruts."}
 			"wychwood_brute": cue = {"notice": "The Brute plants its feet in the wheel ruts."}
 			"wychwood_raider":

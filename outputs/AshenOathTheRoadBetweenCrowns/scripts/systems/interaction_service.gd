@@ -134,8 +134,12 @@ func _handle_interaction(area) -> void:
 		if area.interaction_id == "chapel_door" and not _systems["quest"]._chapel_can_open():
 			if not quests.is_objective_done("main_bell_beneath_greyfen", "grave_truth"):
 				hud.toast("The chapel seal has no keyhole. The disturbed graves must explain the bell.")
-			else:
+			elif not quests.is_objective_done("main_bell_beneath_greyfen", "cemetery_ambush"):
 				hud.toast("Something moves beneath the grave soil. The chapel will not open while it remains.")
+			elif quests.is_active("main_bell_beneath_greyfen"):
+				hud.toast("Lay out both burial doors in the cemetery court before opening the chapel.")
+			else:
+				hud.toast("The chapel is closed.")
 			hud.set_guidance_hint("Finish the cemetery investigation before opening the chapel.", 5.0)
 			return
 		if area.quest_id == "main_road_of_crows":

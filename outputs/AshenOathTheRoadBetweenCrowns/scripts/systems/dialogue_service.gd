@@ -351,6 +351,15 @@ func _dialogue_action_available(action: Dictionary) -> bool:
 	return true
 
 func _dialogue_action_unavailable_reason(action: Dictionary) -> String:
+	var quest_id := str(action.get("quest", ""))
+	if action.get("type") == "story_choice" and quests.is_active(quest_id) and preload("res://scripts/campaign_revision.gd").current_cut(story_state):
+		var step: String = quests.get_active_objective_id(quest_id)
+		if step.begins_with("novel_"):
+			var route := preload("res://scripts/story_route_catalog.gd").for_objective(quest_id, step, story_state, quests, current_zone_id)
+			if route.has("next_action"):
+				return "%s — %s" % [route.destination_name, route.next_action]
+		if quest_id == "main_road_of_crows" and step == "speak_anwen":
+			return "Speak to Anwen at the north shrine before filing the account."
 	if action.get("sets_flags", {}).has("crow_shrine_state"):
 		return "Defeat the Bell-Eater before deciding the shrine's fate."
 	if str(action.get("quest", "")) == "main_soldier_without_banner" and str(action.get("objective", "")) == "senn_choice":

@@ -36,6 +36,38 @@ const WITNESS_BEATS := {
 	},
 }
 
+## Point to a sign the player has not examined. Three signs make an account.
+## The marked edge and the axle call remain discoveries, never extra gates.
+static func guide(route: Dictionary, state: Node, quests: Node, objective: String, zone: String) -> void:
+	if quests == null: return
+	if objective == "return_village" and state.get_flag("wychwood_raider_spared", false):
+		route.purpose = "You left one of the pack alive. Decide how much of the road’s story to make public."
+	if zone != "wychwood": return
+	var token: bool = quests.is_objective_done("main_road_of_crows", "oren") or state.get_flag("road_evidence_oren", false)
+	var answer := str(state.get_flag("wychwood_road_answer", ""))
+	if objective == "evidence_ready":
+		const SIGNS := {
+			"bram":"Look beside the cart brake for a ledger",
+			"sella":"Follow the loose feathers to a knot of thread",
+			"oren":"Look for a glint of brass by the axle",
+			"vargan_wire":"Look for wire in the splintered board",
+			"drag_marks":"Trace the grooves where they split round a stone"
+		}
+		for id: String in SIGNS:
+			if quests.is_objective_done("main_road_of_crows", id) or state.get_flag("road_evidence_" + id, false): continue
+			route.next_action = SIGNS[id]
+			break
+		route.route_hint = "Any three signs will give Anwen an account. The other traces can wait."
+		if token and answer.is_empty() and not quests.is_objective_done("main_road_of_crows", "fight_ghoulkin"):
+			route.route_hint += " While the road is quiet, listen at the axle ring."
+	elif objective == "fight_ghoulkin":
+		if state.get_flag("all_road_evidence", false):
+			route.next_action = "Approach the clearing along the marked edge"
+		if answer == "open_hand" and not state.get_flag("wychwood_raider_truce_broken", false) and not state.get_flag("wychwood_raider_spared", false):
+			route.route_hint = "If the Raider waits, sheathe your weapon and offer an empty hand."
+		elif token and answer.is_empty():
+			route.route_hint = "Listen at the axle ring before fighting breaks out."
+
 static func person_fact(state: Node, person: String, fact: Dictionary) -> String:
 	if state != null and state.get_flag("novel_edition", 0) == 1:
 		var gate: Dictionary = fact.get("gate", {})

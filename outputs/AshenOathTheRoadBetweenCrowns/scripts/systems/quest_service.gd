@@ -74,6 +74,8 @@ func _apply_campaign_arrival(zone_id: String) -> void:
 func _road_ready_to_report() -> bool:
 	var legacy_choice: bool = _legacy_report_choice_required()
 	var active_route: bool = quests.is_active("main_road_of_crows") and quests.is_objective_done("main_road_of_crows", "fight_ghoulkin") and not quests.is_objective_done("main_road_of_crows", "return_village")
+	if active_route and CampaignRevision.current_cut(story_state):
+		active_route = quests.is_objective_done("main_road_of_crows", "evidence_ready")
 	return active_route or legacy_choice
 
 func _legacy_report_choice_required() -> bool:
@@ -86,6 +88,8 @@ func _crow_shrine_choice_ready() -> bool:
 		and not quests.is_objective_done("main_bell_beneath_greyfen", "crow_shrine_choice")
 
 func _chapel_can_open() -> bool:
+	if CampaignRevision.current_cut(story_state) and not quests.is_objective_done("main_bell_beneath_greyfen", "novel_two_doors"):
+		return false
 	return quests.is_active("main_bell_beneath_greyfen") \
 		and quests.is_objective_done("main_bell_beneath_greyfen", "grave_truth") \
 		and quests.is_objective_done("main_bell_beneath_greyfen", "cemetery_ambush")
