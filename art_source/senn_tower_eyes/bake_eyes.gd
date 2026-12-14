@@ -65,6 +65,7 @@ func _initialize() -> void:
 	var image := Image.load_from_file(OS.get_cmdline_user_args()[0])
 	image.generate_mipmaps()
 	var texture := PortableCompressedTexture2D.new()
+	texture.set_keep_compressed_buffer(true)
 	texture.create_from_image(image,PortableCompressedTexture2D.COMPRESSION_MODE_LOSSLESS)
 	var shader := Shader.new()
 	shader.code=PAINT

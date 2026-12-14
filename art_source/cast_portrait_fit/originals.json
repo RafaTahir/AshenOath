@@ -1,0 +1,227 @@
+{
+  "C02": {
+    "original": "5329849e0d618b535622a519bece37dd272355f7c92e4d1413733665f9d2e905",
+    "female": false,
+    "warmth": 0.84,
+    "stubble": 0.42,
+    "brow": [
+      1.55,
+      1.8,
+      0.48
+    ]
+  },
+  "C03": {
+    "original": "7eff3e667efdf78f735e325f502a213e5bb345e3d5158107f6fc0d3c35e6504b",
+    "female": true,
+    "warmth": 1.14,
+    "brow": [
+      1.45,
+      -1.8,
+      0.5
+    ],
+    "variants": {
+      "assets/narrative_props/field/willow_mira_at_the_graves.res": {
+        "original": "22189497e15bbc858731cade26717b90c9c0d9b2e3157bfec4b655d18d68ee4a",
+        "posed": true
+      }
+    }
+  },
+  "C04": {
+    "original": "daed12a5687c9256f4fbd5cfaba7b4af9ca0811a643d601ae8b742f0a930e1bb",
+    "female": false,
+    "warmth": 1.26,
+    "mouth": 1618,
+    "groom": [
+      37,
+      13,
+      6.2,
+      16,
+      0.24,
+      -1
+    ],
+    "stubble": 1.48,
+    "brow": [
+      2.4,
+      0.6,
+      0.63
+    ],
+    "variants": {
+      "assets_external/characters_prepared/opening/tor_forge_apron.res": {
+        "original": "8a235107298ec270ddd6436e98bdf2b0058fbc0d6a900e135c08d75cb9d21e2e",
+        "posed": false
+      },
+      "assets/narrative_props/greyfen/tor_at_the_yew.res": {
+        "original": "c7aef5208ee9007279af20c8e4d4b96c9ba24c1a958c11e884af0c9bbbb6ff26",
+        "posed": true
+      },
+      "assets/narrative_props/greyfen/tor_sets_out_evins_plant.res": {
+        "original": "66a7ba9c2495ab5d4bead725e388c19919552b1564647486e248462de9d7c1d6",
+        "posed": true
+      }
+    }
+  },
+  "C05": {
+    "original": "5f966baa96ca6f0c7f4da6ac8f95d1ac64f409457558d01bf0485f406dbe4219",
+    "female": true,
+    "warmth": 0.88,
+    "brow": [
+      1.5,
+      -2.8,
+      0.58
+    ],
+    "variants": {
+      "assets/narrative_props/greyfen/bera_after_supper.res": {
+        "original": "a3197c3f671ed5e485601e2b538c83545bd2d6f472382d353bb1ad51f5ee9504",
+        "posed": true
+      },
+      "assets/narrative_props/greyfen/bera_at_nessas.res": {
+        "original": "665823a4df4c546b2e4decb8ef0167eb317ac18540ed87c09f903e7e4a1b485e",
+        "posed": true
+      },
+      "assets/narrative_props/greyfen/elna_tends_harls_herbs.res": {
+        "original": "eabe00ceec8c42243806f57866615bab68a28f26f1e65677f4536c34ac2182d6",
+        "posed": true
+      }
+    }
+  },
+  "C06": {
+    "original": "ab27a010289de8d1db2e0abe4a1990fb9514e7bdf3accbe5af6c298523e955f3",
+    "female": false,
+    "warmth": 1.2,
+    "mouth": 1618,
+    "groom": [
+      27,
+      7,
+      3.4,
+      8,
+      0.78,
+      -1
+    ],
+    "stubble": 0.94,
+    "brow": [
+      1.8,
+      -0.4,
+      0.62
+    ]
+  },
+  "C07": {
+    "original": "72273c028fc57217ff48f73b1d74eefe940891c15ac444e27d421e2737c00bb0",
+    "female": false,
+    "warmth": 0.92,
+    "stubble": 0.62,
+    "brow": [
+      2.0,
+      2.5,
+      0.56
+    ],
+    "variants": {
+      "assets_external/characters_prepared/characters/senn_cut_oath_ribbon.res": {
+        "original": "a62e74b5124d6746a1ecb6455a587af9b674b348bf92c848a7b43665c9da70e1",
+        "posed": false
+      }
+    }
+  },
+  "C08": {
+    "original": "66ed2a6391cd34abbccc77012842b5ad4d0b5752db3ef333e8ad09406e6133ec",
+    "female": false,
+    "warmth": 0.77,
+    "mouth": 1617,
+    "groom": [
+      34,
+      9,
+      4.3,
+      9,
+      0.43,
+      4
+    ],
+    "stubble": 1.16,
+    "brow": [
+      1.95,
+      1.3,
+      0.58
+    ]
+  },
+  "C09": {
+    "original": "8225f15539dbd4e9596e40eefdafad111ebb2cc7cb230e6feac34b00d3659548",
+    "female": true,
+    "warmth": 0.87,
+    "brow": [
+      1.45,
+      -1.3,
+      0.7
+    ]
+  },
+  "C10": {
+    "original": "d305c1d161269bcf8343d7bdf55c240f1bce6792843d8ddfcc32c416b2902252",
+    "female": false,
+    "warmth": 1.36,
+    "mouth": 1625.5,
+    "groom": [
+      39,
+      12,
+      6.1,
+      10,
+      0.23,
+      8
+    ],
+    "stubble": 0.42,
+    "brow": [
+      1.8,
+      -1.9,
+      0.6
+    ]
+  },
+  "C11": {
+    "original": "205fbe1306070461eabaf3fc1e6a958ff4a2d46868807ae0ba81747d4ad624e5",
+    "female": true,
+    "warmth": 1.19,
+    "brow": [
+      1.52,
+      -0.9,
+      0.54
+    ]
+  },
+  "C12": {
+    "original": "8eda36670c147c18d1eb350fab78410248d385ee2e62456e36ae5449ba7d7350",
+    "female": true,
+    "warmth": 1.32,
+    "brow": [
+      1.75,
+      2.25,
+      0.68
+    ]
+  },
+  "P01": {
+    "original": "759bf65fc2c0be09aeab7bb359f36772e9036dcf29c10cb4774d138434f64324",
+    "female": false,
+    "warmth": 0.95,
+    "mouth": 1620,
+    "groom": [
+      33,
+      10.7,
+      4.8,
+      12,
+      0.5,
+      2
+    ],
+    "stubble": 1.3,
+    "brow": [
+      2.1,
+      2.1,
+      0.72
+    ],
+    "variants": {
+      "assets/characters/kael_hand_exam_body.res": {
+        "original": "48b3b2b77e7552da78731c3ecb1d841f71be62fb42c8fdeade94c6b418db5965",
+        "posed": false
+      },
+      "assets/narrative_props/field/willow_kael_at_the_graves.res": {
+        "original": "ab58ab47fb03a49eb14301f504790e981491cf966d87717abd7252bb11a9f09f",
+        "posed": true
+      }
+    }
+  },
+  "C01": {
+    "original": "f2f3b3d06956f752674ab84bb9ab3e2627e6c092276a372faf2e37a69c2545c7"
+  }
+}

@@ -54,6 +54,7 @@ func _save_surface(label: String,material: Material) -> void:
 func _texture(image: Image) -> PortableCompressedTexture2D:
 	image.generate_mipmaps()
 	var tex := PortableCompressedTexture2D.new()
+	tex.set_keep_compressed_buffer(true)
 	tex.create_from_image(image,PortableCompressedTexture2D.COMPRESSION_MODE_LOSSLESS)
 	return tex
 

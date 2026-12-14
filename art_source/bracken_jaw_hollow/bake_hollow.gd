@@ -230,6 +230,7 @@ func _finish() -> ShaderMaterial:
 func _texture(img: Image) -> PortableCompressedTexture2D:
 	img.generate_mipmaps()
 	var tex := PortableCompressedTexture2D.new()
+	tex.set_keep_compressed_buffer(true)
 	tex.create_from_image(img,PortableCompressedTexture2D.COMPRESSION_MODE_LOSSLESS)
 	return tex
 

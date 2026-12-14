@@ -154,5 +154,6 @@ func _make_ink() -> PortableCompressedTexture2D:
 			image.set_pixel(x,y,pigment)
 	image.generate_mipmaps()
 	var tex := PortableCompressedTexture2D.new()
+	tex.set_keep_compressed_buffer(true)
 	tex.create_from_image(image,PortableCompressedTexture2D.COMPRESSION_MODE_LOSSLESS)
 	return tex

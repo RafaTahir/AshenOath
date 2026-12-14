@@ -82,6 +82,7 @@ func _materials(folder: String) -> Dictionary:
 		var im:=Image.load_from_file(folder.path_join(key+".png"))
 		im.generate_mipmaps()
 		var tex:=PortableCompressedTexture2D.new()
+		tex.set_keep_compressed_buffer(true)
 		tex.create_from_image(im,PortableCompressedTexture2D.COMPRESSION_MODE_LOSSLESS)
 		texs[key]=tex
 	var mats: Dictionary={}

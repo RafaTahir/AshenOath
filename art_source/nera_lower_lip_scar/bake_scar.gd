@@ -179,5 +179,6 @@ func _paint(lip: bool) -> StandardMaterial3D:
 func _texture(img: Image) -> PortableCompressedTexture2D:
 	img.generate_mipmaps()
 	var result := PortableCompressedTexture2D.new()
+	result.set_keep_compressed_buffer(true)
 	result.create_from_image(img,PortableCompressedTexture2D.COMPRESSION_MODE_LOSSLESS)
 	return result

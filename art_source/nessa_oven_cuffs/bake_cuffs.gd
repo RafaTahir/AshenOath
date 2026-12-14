@@ -53,6 +53,7 @@ func _texture(file: String) -> Texture2D:
 	var pixels:=Image.load_from_file(file)
 	pixels.generate_mipmaps()
 	var packed:=PortableCompressedTexture2D.new()
+	packed.set_keep_compressed_buffer(true)
 	packed.create_from_image(pixels,PortableCompressedTexture2D.COMPRESSION_MODE_LOSSLESS)
 	return packed
 
