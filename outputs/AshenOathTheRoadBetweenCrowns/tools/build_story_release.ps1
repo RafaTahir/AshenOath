@@ -1,8 +1,8 @@
 param(
     [string]$OutputDirectory = "",
     [string]$BuildId = "",
-    [string]$GodotPath = "C:\Users\User\.cache\codex-runtimes\godot-4.6.3\Godot_v4.6.3-stable_win64_console.exe",
-    [string]$PythonPath = "C:\Users\User\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe",
+    [string]$GodotPath = "D:/Tools/Godot/4.6.3/Godot_v4.6.3-stable_win64_console.exe",
+    [string]$PythonPath = "D:/Tools/Python/3.12.10-embedded/python.exe",
     [switch]$SkipWebCopy,
     [switch]$BuildVoices,
     [switch]$FinalizeExistingVoices,
@@ -21,6 +21,7 @@ param(
 # source and generated artifacts to the Git publisher. Vercel deploys through
 # its Git integration after the push.
 $ErrorActionPreference = "Stop"
+. (Join-Path $PSScriptRoot "release_process.ps1")
 $IsWindowsHost = [System.Environment]::OSVersion.Platform -eq [System.PlatformID]::Win32NT
 $ProjectRoot = [System.IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
 $RepositoryRoot = [System.IO.Path]::GetFullPath((Split-Path -Parent (Split-Path -Parent $ProjectRoot)))
@@ -67,6 +68,7 @@ function Assert-Within([string]$Path, [string]$Root) {
 
 function Invoke-BuildProcess([string]$Executable, [string[]]$Arguments, [string]$LogName) {
     if ($Executable -eq $GodotPath) { $Arguments = @('--log-file', (Join-Path $LogRoot ($LogName + '.engine.log'))) + $Arguments }
+    $Arguments = Get-AshenCompilerArguments $Executable $Arguments
     $quoted = @($Arguments | ForEach-Object { '"' + $_.Replace('"', '\"') + '"' })
     $stdout = Join-Path $LogRoot ($LogName + ".stdout.log")
     $stderr = Join-Path $LogRoot ($LogName + ".stderr.log")
@@ -80,8 +82,7 @@ function Invoke-BuildProcess([string]$Executable, [string[]]$Arguments, [string]
         RedirectStandardOutput = $stdout
         RedirectStandardError = $stderr
     }
-    if ($IsWindowsHost) { $processOptions.WindowStyle = 'Hidden' }
-    $process = Start-Process @processOptions
+    $process = Start-AshenCompilerProcess $processOptions $OutputDirectory
     if ($Executable -eq $GodotPath) {
         # Godot may return zero after reporting an unsuccessful script import.
         # These are compiler diagnostics from this build process, not a QA run.
@@ -348,6 +349,7 @@ Copy-Item -LiteralPath $runtimeManifest -Destination (Join-Path $ExportRoot "run
 # Existing hosting serves index.wasm with Content-Encoding: gzip. The builder
 # preserves that format, injects the shell build/cache identity and writes hashes.
 Invoke-BuildProcess $PythonPath @((Join-Path $PSScriptRoot "build_web_runtime_manifest.py"), $ExportRoot, "--runtime-pack-manifest", $runtimeManifest, "--pack-dir", $PackRoot, "--source-commit", $SourceCommit, "--compress-wasm", "--index-voices") "web-manifest"
+Invoke-BuildProcess $PythonPath @((Join-Path $PSScriptRoot "verify_web_export.py"), $ExportRoot, "--compile-with-godot", $GodotPath, "--json-report", (Join-Path $OutputDirectory "package-integrity.json")) "packed-script-compile"
 if ($HasLivingCampaign) {
     Invoke-BuildProcess $PythonPath @($CommunityPackVerifier, "--export", $ExportRoot) "community-web-residency"
 }

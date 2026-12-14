@@ -36,9 +36,21 @@ candidate=".release-gate/mint-$(date -u +%Y%m%dT%H%M%SZ)"
 pwsh -NoProfile -File "$project/tools/build_story_release.ps1" \
     -GodotPath "$(command -v godot)" -PythonPath /usr/bin/python3 \
     -OutputDirectory "$candidate" -SkipWebCopy -ReuseCommittedAssets
-python3 "$project/tools/verify_web_export.py" "$candidate/export" \
-    --json-report "$candidate/package-integrity.json"
 ```
+
+The release builder now writes `package-integrity.json` beside the export.
+It compiles the entry scripts from the decoded root before mounting any
+regional archives, then compiles the packaged scripts in an isolated directory.
+It rejects a missing script, a missing dependency or a discrepancy between
+the embedded and external pack manifests. The compiler does not instantiate
+a world. For an existing trusted export, run this step independently with
+`python3 "$project/tools/verify_web_export.py" "$candidate/export" --compile-with-godot "$(command -v godot)"`.
+Reserve room beside the export for the decoded archives.
+
+On the Windows build machine, work from D:. The two release scripts use the
+Godot 4.6.3 and embedded Python 3.12.10 installations under `D:/Tools`.
+Compiler scratch files and editor data use the candidate directory under
+`.release-gate`. The Mint command above supplies its own executable paths.
 
 The Windows handoff is the historical reference at 59 files, 181,519,640 bytes
 and 43.976 seconds to cold first control on the reference PC.

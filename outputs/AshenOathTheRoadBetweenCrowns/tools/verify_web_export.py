@@ -2,7 +2,10 @@ import argparse
 import gzip
 import hashlib
 import json
+import os
 import re
+import subprocess
+import tempfile
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -194,9 +197,73 @@ def verify_release_identity(export_dir: Path, runtime: dict, release: dict) -> l
     return failures
 
 
+def compile_packed_scripts(export_dir: Path, godot: Path) -> int:
+    """Compile the shipped bytecode, including services only reached late in the story."""
+    from compact_runtime_packs import parse_archive
+
+    compiler = Path(__file__).resolve().with_name("compile_runtime_services.gd")
+    godot = godot.resolve(strict=True)
+    # Keep the temporary project outside the candidate, on the same volume.
+    with tempfile.TemporaryDirectory(prefix=".ao-compiler-", dir=export_dir.parent) as temp:
+        scratch = Path(temp)
+        (scratch / "project.godot").write_text(
+            'config_version=5\n[application]\nconfig/name="Ashen Oath packed compiler"\n',
+            encoding="utf-8",
+        )
+        packs = []
+        scripts = set()
+        remaps = set()
+        embedded_manifest = None
+        for index, source in enumerate([export_dir / "index.pck", *sorted((export_dir / "packs").rglob("*.pck"))]):
+            decoded = decoded_pck(source)
+            pack = scratch / f"{index:03d}.pck"
+            pack.write_bytes(decoded)
+            packs.append(pack.as_posix())
+            for entry in parse_archive(decoded).entries:
+                path = entry.path
+                if path.startswith("scripts/"):
+                    if path.endswith(".gdc"):
+                        scripts.add("res://" + path[:-1])
+                    elif path.endswith(".gd"):
+                        scripts.add("res://" + path)
+                    elif path.endswith(".gd.remap"):
+                        remaps.add("res://" + path.removesuffix(".remap"))
+                if index == 0 and path == "runtime_pack_manifest.json":
+                    embedded_manifest = entry.payload
+            del decoded
+        if embedded_manifest != (export_dir / "runtime_pack_manifest.json").read_bytes():
+            raise ValueError("Embedded runtime pack manifest missing or different from its sidecar")
+        if not scripts:
+            raise ValueError("No packaged gameplay scripts found")
+        if remaps - scripts:
+            raise ValueError("Script remap lacks packed code: " + ", ".join(sorted(remaps - scripts)))
+        catalog = scratch / "compile.json"
+        catalog.write_text(json.dumps({"mounts": packs[1:], "scripts": sorted(scripts)}), encoding="utf-8")
+        env = os.environ.copy()
+        for key in ("APPDATA", "LOCALAPPDATA", "TEMP", "TMP", "TMPDIR", "XDG_CACHE_HOME",
+                    "XDG_CONFIG_HOME", "XDG_DATA_HOME", "DOTNET_CLI_HOME"):
+            location = scratch / key.lower()
+            location.mkdir()
+            env[key] = str(location)
+        result = subprocess.run(
+            [str(godot), "--headless", "--path", str(scratch), "--main-pack", packs[0],
+             "--log-file", str(scratch / "compile.log"), "--script", str(compiler),
+             "--", "--packed-catalog", str(catalog)],
+            cwd=scratch, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            encoding="utf-8", errors="replace",
+        )
+        receipt = f"Compiled {len(scripts)} packaged scripts."
+        if result.returncode or "ERROR:" in result.stdout or receipt not in result.stdout:
+            raise ValueError("Packed script compilation failed\n" + result.stdout.strip())
+        print("WEB EXPORT: " + receipt)
+        return len(scripts)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("export_dir", type=Path)
+    parser.add_argument("--compile-with-godot", type=Path, metavar="EXECUTABLE",
+                        help="Compile boot roots and all deferred scripts from this trusted local export")
     parser.add_argument("--json-report", type=Path)
     parser.add_argument("--runtime-manifest", type=Path,
                         help="Manifest embedded by this export; defaults to its sidecar or current project manifest")
@@ -314,6 +381,13 @@ def main() -> int:
             except (OSError, EOFError):
                 failures.append(f"corrupt compressed Godot PCK: {name}")
 
+    compiled = None
+    if args.compile_with_godot and not failures:
+        try:
+            compiled = compile_packed_scripts(export_dir, args.compile_with_godot)
+        except (OSError, ValueError, EOFError) as exc:
+            failures.append(str(exc))
+
     file_report = {
         name: {
             "bytes": path.stat().st_size,
@@ -336,6 +410,8 @@ def main() -> int:
         "failures": failures,
         "files": file_report,
     }
+    if compiled is not None:
+        report["compiled_game_scripts"] = compiled
     if args.json_report:
         args.json_report.parent.mkdir(parents=True, exist_ok=True)
         args.json_report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

@@ -1,9 +1,13 @@
-param([Parameter(Mandatory)][string]$BuildId, [string]$ReuseBuildId = '')
+param(
+    [Parameter(Mandatory)][string]$BuildId,
+    [string]$ReuseBuildId = '',
+    [string]$Godot = 'D:/Tools/Godot/4.6.3/Godot_v4.6.3-stable_win64_console.exe',
+    [string]$Python = 'D:/Tools/Python/3.12.10-embedded/python.exe'
+)
+. (Join-Path $PSScriptRoot 'release_process.ps1')
 $ErrorActionPreference = 'Stop'
 $Project = Split-Path -Parent $PSScriptRoot
 $Repo = Split-Path -Parent (Split-Path -Parent $Project)
-$Godot = 'C:/Users/User/.cache/codex-runtimes/godot-4.6.3/Godot_v4.6.3-stable_win64_console.exe'
-$Python = 'C:/Users/User/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe'
 if ($BuildId -notmatch '^proximity-streaming-[a-z0-9-]+$') { throw 'Invalid build ID.' }
 $Out = Join-Path $Repo ('.release-gate/' + $BuildId)
 if (Test-Path -LiteralPath $Out) { throw 'Use a fresh output directory; previous builds are preserved.' }
@@ -34,9 +38,19 @@ function Invoke-Compiler([string]$Exe,[string[]]$Arguments,[string]$Name) {
     $stdout = Join-Path $Logs ($Name + '.stdout.log')
     $stderr = Join-Path $Logs ($Name + '.stderr.log')
     if ($Exe -eq $Godot) { $Arguments = @('--log-file',(Join-Path $Logs ($Name + '.engine.log'))) + $Arguments }
+    $Arguments = Get-AshenCompilerArguments $Exe $Arguments
     $quoted = @($Arguments | ForEach-Object { '"' + $_.Replace('"','\"') + '"' })
     Write-Host "Compiling/packaging: $Name"
-    $process = Start-Process -FilePath $Exe -ArgumentList ($quoted -join ' ') -WorkingDirectory $Project -WindowStyle Hidden -Wait -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    $Options = @{
+        FilePath = $Exe
+        ArgumentList = $quoted -join ' '
+        WorkingDirectory = $Project
+        Wait = $true
+        PassThru = $true
+        RedirectStandardOutput = $stdout
+        RedirectStandardError = $stderr
+    }
+    $process = Start-AshenCompilerProcess $Options $Out
     if ($process.ExitCode -ne 0 -or ($Exe -eq $Godot -and (Select-String -LiteralPath @($stdout,$stderr) -Pattern '(?i)^ERROR:|SCRIPT ERROR:|Failed to load script|Error parsing script'))) {
         Get-Content -LiteralPath @($stdout,$stderr) -Tail 24
         throw "$Name failed; candidate and logs preserved at $Out"
@@ -78,5 +92,5 @@ Invoke-Compiler $Godot @('--headless','--path',$Project,'--export-release','Web 
 Invoke-Compiler $Python @((Join-Path $PSScriptRoot 'compact_runtime_packs.py'),'--root-pack',(Join-Path $Export 'index.pck'),'--verify-authority',$Metadata) 'metadata-authority'
 Copy-Item -LiteralPath $Runtime -Destination (Join-Path $Export 'runtime_pack_manifest.json')
 Invoke-Compiler $Python @((Join-Path $PSScriptRoot 'build_web_runtime_manifest.py'),$Export,'--runtime-pack-manifest',$Runtime,'--pack-dir',$Transport,'--source-commit',$Source,'--compress-wasm','--index-voices') 'web-manifest'
-Invoke-Compiler $Python @((Join-Path $PSScriptRoot 'verify_web_export.py'),$Export,'--json-report',(Join-Path $Out 'package-integrity.json')) 'package-integrity'
+Invoke-Compiler $Python @((Join-Path $PSScriptRoot 'verify_web_export.py'),$Export,'--compile-with-godot',$Godot,'--json-report',(Join-Path $Out 'package-integrity.json')) 'package-integrity'
 Write-Host "Build-only candidate ready at $Export. No gameplay, browser, benchmark, push or deployment was run."
