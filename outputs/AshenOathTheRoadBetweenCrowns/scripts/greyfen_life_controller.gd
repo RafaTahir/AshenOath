@@ -48,7 +48,6 @@ var world_scene_clock := 0.0
 var gathering_staged: bool:
 	get: return model.gathering_staged
 var world_retry_after: Dictionary = {}
-var opening_scene: Dictionary = {}
 var work_contact_effects: Array[Dictionary] = []
 const CROWD_IDENTITIES := [
 	"generic_villager_01", "generic_villager_02", "farmer_toma", "widow_elna",
@@ -154,7 +153,6 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(host) or not is_instance_valid(player):
 		return
 	if get_parent() != host.zone_root or not bool(host.game_started):
-		finish_opening_scene("interrupted")
 		_end_social_exchange()
 		return
 	if get_tree().paused:
@@ -162,9 +160,6 @@ func _physics_process(delta: float) -> void:
 		return
 	model.advance(delta)
 	_tick_work_contact_effects(delta)
-	if not opening_scene.is_empty():
-		_tick_opening_scene(delta)
-		if opening_scene.get("watching", false): return
 	simulation_tick_accumulator += delta
 	var decision_tick: bool = simulation_tick_accumulator >= 1.0 / _simulation_hz()
 	if decision_tick:
@@ -190,7 +185,7 @@ func _physics_process(delta: float) -> void:
 			_crowd_index.update(entry.node, entry)
 	for entry in actors:
 		var actor_node: Node3D = entry.node
-		if not is_instance_valid(actor_node) or actor_node == opening_scene.get("actor"):
+		if not is_instance_valid(actor_node):
 			continue
 		var due := int(entry.get("decision_due_msec", now))
 		if now >= due:
@@ -235,10 +230,6 @@ func build_population_member(index: int) -> void:
 	_build_population(index, 1)
 	_sync_story_state(true)
 
-func begin_opening_scene() -> bool: return living_cast_attention_view.begin_opening_scene()
-func _tick_opening_scene(delta: float) -> void: living_cast_attention_view._tick_opening_scene(delta)
-func _release_opening_performer() -> void: living_cast_attention_view._release_opening_performer()
-func finish_opening_scene(reason: String = "skipped") -> void: living_cast_attention_view.finish_opening_scene(reason)
 func _build_population(first: Variant = 0, count: Variant = -1) -> void: living_cast_population_view._build_population(first, count)
 func _enroll_named_npcs() -> void: living_cast_population_view._enroll_named_npcs()
 func _update_actor(entry: Dictionary, delta: float) -> void: living_cast_locomotion_view._update_actor(entry, delta)
@@ -322,7 +313,6 @@ func _update_gathering_routines() -> void: living_cast_scene_view._update_gather
 func request_table_visit(id: String, point: Vector3, approach: Vector3 = Vector3.INF) -> bool: return living_cast_scene_view.request_table_visit(id, point, approach)
 func _on_perception_cue(position: Vector3, radius: float, danger: bool) -> void: living_cast_awareness_view._on_perception_cue(position, radius, danger)
 func _exit_tree() -> void:
-	finish_opening_scene("interrupted")
 	_end_social_exchange()
 	for entry: Dictionary in actors:
 		_release_activity(entry)

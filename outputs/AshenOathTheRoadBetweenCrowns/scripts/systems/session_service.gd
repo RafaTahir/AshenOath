@@ -147,12 +147,6 @@ func _dispatch_gameplay_action(action: String, target_instance_id: int = 0) -> v
 			_show_companion_commands()
 
 func _request_pause_or_back(event: InputEvent) -> void:
-	if is_instance_valid(zone_root) and bool(zone_root.get_meta("opening_scene_active", false)):
-		if input_router.accept_event(event, &"pause", input_router.get_context()):
-			_host.get_viewport().set_input_as_handled()
-			var life := zone_root.find_child("GreyfenLifeController", true, false)
-			if life != null: life.finish_opening_scene("skipped")
-		return
 	if _journey_load_pending():
 		if event.is_action_pressed("pause") and not event.is_echo():
 			_host.get_viewport().set_input_as_handled()
@@ -249,8 +243,7 @@ func _restore_active_world_view() -> void:
 		return
 	if zone_transition_pending or zone_load_request_pending or opening_pack_waiting or campaign_pack_waiting or _journey_load_pending():
 		return
-	var memory: Node = _host.get_node_or_null("PaintedCrowMemory")
-	if str(zone_root.get_meta("zone_resource_owner", "active")) != "active" or (is_instance_valid(memory) and not memory.is_queued_for_deletion()):
+	if str(zone_root.get_meta("zone_resource_owner", "active")) != "active":
 		return
 	# Only a fully published active world may take rendering back from the
 	# menu/preparation path. HUD visibility is not a substitute for this handoff.
@@ -270,14 +263,6 @@ func tick_session(delta: float) -> void:
 		_systems["zone_lifecycle"]._advance_zone_transition()
 		return
 	if not game_started or player == null or _host.get_tree().paused:
-		return
-	if opening_scene_pending and not zone_transition_pending and not zone_load_request_pending and input_router.is_gameplay_context() and player.can_control:
-		var life := zone_root.find_child("GreyfenLifeController", true, false) if is_instance_valid(zone_root) else null
-		if life != null:
-			if preload("res://scripts/views/novel/painted_crow.gd").present(_host): return
-			opening_scene_pending = false
-			life.begin_opening_scene()
-	if is_instance_valid(zone_root) and bool(zone_root.get_meta("opening_scene_active", false)):
 		return
 	if _journey_load_pending():
 		journey_loading.try_finish(_host)

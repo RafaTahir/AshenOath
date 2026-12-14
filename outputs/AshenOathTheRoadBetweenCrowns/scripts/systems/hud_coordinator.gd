@@ -29,9 +29,6 @@ func _on_touch_layout_unavailable(reason: String) -> void:
 func _pause_game() -> void:
 	if not game_started or not is_instance_valid(player) or _journey_load_pending():
 		return
-	if is_instance_valid(zone_root) and bool(zone_root.get_meta("opening_scene_active", false)):
-		var life := zone_root.find_child("GreyfenLifeController", true, false)
-		if life != null: life.finish_opening_scene("interrupted")
 	if camera_rig != null and camera_rig.has_method("clear_target_lock"):
 		camera_rig.clear_target_lock()
 	if hud != null and hud.has_method("clear_target_lock_status"):

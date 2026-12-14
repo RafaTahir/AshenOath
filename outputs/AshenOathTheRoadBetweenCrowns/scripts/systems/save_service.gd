@@ -20,7 +20,6 @@ func load_save_state(data: Dictionary) -> void:
 	})
 
 func _apply_loaded_journey(data: Dictionary) -> void:
-	opening_scene_pending = preload("res://scripts/core/novel/novel_campaign.gd").pending_prologue(data)
 	_ensure_gameplay_runtime()
 	if _zone_requires_campaign_pack(str(data.get("zone", "greyfen"))):
 		runtime_services.configure_campaign()
@@ -57,6 +56,7 @@ func _apply_loaded_journey(data: Dictionary) -> void:
 		settings.restore_settings(data.settings)
 		settings.apply()
 	story_state.load_state(data.get("story_state", {}))
+	preload("res://scripts/core/novel/novel_campaign.gd").enter_play(story_state)
 	progression.load_state(data.get("progression", {}))
 	if seamless_world != null and seamless_world.has_method("load_state"):
 		seamless_world.load_state(data.get("seamless_world", {}))

@@ -1,6 +1,6 @@
 extends Node3D
-## The child belongs to the opening shrine. First contact with its real keeper
-## picks up the existing conversation as soon as the dressing is finished.
+## Keep the patient at the bench without taking the camera or delaying dialogue.
+## The full dressing can still be viewed by explicitly choosing the recollection.
 const ACTION := "remember_anwens_first_patient"
 const LABEL := "Remember the girl at the shrine"
 const NAME := "AnwensFirstPatient"
@@ -51,13 +51,16 @@ static func remember(layer: Node, game: Node, keeper: Node3D) -> void:
 	if game._story_has_active_combat() or (is_instance_valid(layer) and not layer.pending.is_empty()): return
 	var site = game.zone_root.get_node(NAME)
 	var owner_layer: Node = layer if is_instance_valid(layer) else site
-	if not site._play(owner_layer, keeper, true) and is_instance_valid(game.hud):
+	if not site._play(owner_layer, keeper) and is_instance_valid(game.hud):
 		game.hud.toast("The wrist dressing can be remembered when Anwen’s hands are free at the shrine.", 4.)
 
-static func before_greeting(game: Node, keeper: Node3D) -> bool:
-	if game.current_zone_id!="greyfen" or not is_instance_valid(game.zone_root): return false
-	var site=game.zone_root.get_node_or_null(NAME)
-	return site!=null and site._visit(keeper)
+static func on_greeting(game: Node, keeper: Node3D) -> void:
+	if game.current_zone_id != "greyfen" or not is_instance_valid(game.zone_root): return
+	var site = game.zone_root.get_node_or_null(NAME)
+	if site == null or not is_instance_valid(site.girl) or not site.girl.is_visible_in_tree(): return
+	if keeper.global_position.distance_to(site.global_position) > 1.6: return
+	site.left_with_apple = true
+	site.girl.set_gesture(.05, 1., true)
 
 func _physics_process(delta: float) -> void:
 	sample_in-=delta
@@ -119,61 +122,39 @@ func _seat(keeper: Node3D) -> bool:
 		add_child(shot_focus)
 	return true
 
-func _visit(keeper: Node3D) -> bool:
-	if active_visit or left_with_apple or not _first_visit(host.story_state,host.quests): return false
-	if keeper.global_position.distance_to(global_position)>1.6 or keeper.global_position.distance_to(host.player.global_position)>3.1: return false
-	if girl==null and not _seat(keeper): return false
-	if not girl.is_visible_in_tree() or not keeper.is_visible_in_tree(): return false
-	return _play(self, keeper, false)
-
-func _play(layer: Node, keeper: Node3D, memory: bool) -> bool:
+func _play(layer: Node, keeper: Node3D) -> bool:
 	var visit:=Dressing.new()
-	visit.memory=memory
 	visit.yard=self
 	visit.keeper=keeper
 	var shots: Array=[{"site_arrangement":visit,"subject":"part:DressingFocus","framing":"reaction",
 		"include_player":false,"target_height":0.,"distance":1.74,"seconds":SECONDS,
 		"caption":"“It won’t stop itching just because you look offended.” Anwen tucks in the linen. The girl takes the piece of apple."}]
-	var continuation := Callable() if memory else _greet.bind(weakref(keeper))
-	return Director.play_landmark_sequence(layer,host,"anwen_first_patient",0,self,shots,"Anwen at the shrine",continuation)
-
-func _greet(who: WeakRef) -> void:
-	var keeper:=who.get_ref() as Node3D
-	if not is_inside_tree() or get_parent()!=host.zone_root or not is_instance_valid(keeper) or not keeper.is_visible_in_tree(): return
-	if keeper.global_position.distance_to(host.player.global_position)>3.1 or host.get_tree().paused or not host.input_router.is_gameplay_context(): return
-	left_with_apple=true
-	girl.set_gesture(.05,1.,true)
-	host.story_state.set_flag(SEEN,true)
-	host.story_save_pending=true
-	host._handle_interaction(keeper)
+	return Director.play_landmark_sequence(layer,host,"anwen_first_patient",0,self,shots,"Anwen at the shrine")
 
 class Dressing extends RefCounted:
 	var yard: Node3D
 	var keeper: Node3D
 	var lease
 	var reduced := false
-	var memory := false
 
 	func bind_site(game: Node, _site: Node3D, shot: Dictionary) -> bool:
 		var had_patient := is_instance_valid(yard.girl)
 		var previous := Transform3D.IDENTITY
 		var was_visible := false
-		if memory:
-			if had_patient:
-				previous = yard.girl.transform
-				was_visible = yard.girl.visible
-			if not yard._seat(keeper): return false
+		if had_patient:
+			previous = yard.girl.transform
+			was_visible = yard.girl.visible
+		if not yard._seat(keeper): return false
 		var face:=yard.girl.find_child("Face",true,false) as Node3D
 		var wrist:=yard.girl.find_child("WrappedWrist",true,false) as Node3D
 		if face!=null and wrist!=null:
 			lease=Hands.begin(game,keeper,yard.girl)
 		if lease==null:
-			if memory:
-				if had_patient:
-					yard.girl.transform = previous
-					yard.girl.visible = was_visible
-				else:
-					yard._retire_patient()
+			if had_patient:
+				yard.girl.transform = previous
+				yard.girl.visible = was_visible
+			else:
+				yard._retire_patient()
 			return false
 		var settings: Node=game.input_router.settings_manager
 		reduced=settings!=null and settings.settings.get("reduced_motion",false)
@@ -190,9 +171,8 @@ class Dressing extends RefCounted:
 
 	func dress(stage: Node3D) -> void:
 		stage.tree_exiting.connect(_release,CONNECT_ONE_SHOT)
-		if memory:
-			var director := stage.get_parent()
-			lease.tree_exiting.connect(director.skip, CONNECT_DEFERRED | CONNECT_ONE_SHOT)
+		var director := stage.get_parent()
+		lease.tree_exiting.connect(director.skip, CONNECT_DEFERRED | CONNECT_ONE_SHOT)
 		if not reduced: stage.create_tween().tween_method(_pose,0.,1.,SECONDS)
 
 	func _pose(t: float) -> void:
@@ -203,5 +183,4 @@ class Dressing extends RefCounted:
 		lease=null
 		if is_instance_valid(yard):
 			yard.active_visit=false
-			if memory: yard._retire_patient()
-			elif is_instance_valid(yard.girl) and not yard.left_with_apple: yard.girl.set_gesture(.18,0.,false)
+			yard._retire_patient()

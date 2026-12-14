@@ -332,7 +332,6 @@ func _start_new_game_world() -> void:
 	journey_loading.begin_arrival(_host, "new_journey", "greyfen")
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("window.dispatchEvent(new CustomEvent('ashen-oath-journey-starting'));", false)
-	opening_scene_pending = true
 	_load_zone("greyfen", Vector3(0, 1, 9.8))
 	print("LOADING: handoff_phase=load_zone_end")
 	if not opening_boot_material_restore_queue.is_empty() \
@@ -641,9 +640,7 @@ func _record_loading_metrics(metrics: Dictionary) -> void:
 func _record_first_control() -> void:
 	if opening_startup_metrics.has("first_control_ms") or not game_started or not is_instance_valid(player) or not player.can_control or player.transition_locked:
 		return
-	if opening_scene_pending or zone_transition_pending or zone_load_request_pending or opening_pack_waiting or campaign_pack_waiting or _host.get_tree().paused or not input_router.is_gameplay_context():
-		return
-	if is_instance_valid(zone_root) and bool(zone_root.get_meta("opening_scene_active", false)):
+	if zone_transition_pending or zone_load_request_pending or opening_pack_waiting or campaign_pack_waiting or _host.get_tree().paused or not input_router.is_gameplay_context():
 		return
 	opening_startup_metrics["first_control_ms"] = Time.get_ticks_msec()
 	if runtime_packs != null:

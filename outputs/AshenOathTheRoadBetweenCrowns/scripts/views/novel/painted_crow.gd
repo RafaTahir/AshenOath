@@ -53,7 +53,6 @@ var words: VBoxContainer
 var backdrop := StyleBoxFlat.new()
 var display_revision := -1
 var window_size := Vector2i.ZERO
-var previous_mouse: int
 var cursor := 0
 # A negative index displays the journey’s furthest reached card.
 var reread_card := -1
@@ -72,29 +71,8 @@ var done := false
 var _assets_ready := false
 var _assets_pending := false
 
-static func present(host: Node) -> bool:
-	if host.story_state.get_flag("novel_edition",0) != 1 or host.story_state.get_flag("novel_prologue_closed", false): return false
-	if host.get_node_or_null("PaintedCrowMemory") != null: return true
-	var memory = load("res://scripts/views/novel/painted_crow.gd").new()
-	memory.name = "PaintedCrowMemory"
-	memory.game = host
-	memory.process_mode = Node.PROCESS_MODE_ALWAYS
-	memory.layer = 105
-	host.add_child(memory)
-	memory.begin()
-	return true
-
-func begin() -> void:
-	# The opaque memory owns its own 3D viewport. Leave Greyfen resident while it is covered.
-	game.get_viewport().disable_3d = true
-	previous_mouse = Input.mouse_mode
-	game.input_router.begin_context("dialogue")
-	game.get_tree().paused = true
-	game.audio.set_game_paused(true)
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	cursor = clampi(int(game.story_state.get_flag("novel_prologue_cursor",0)),0,CAPTIONS.size()-1)
-	_build_cards()
-
+## Opened only by the journal and saved history. The reader owns no
+## gameplay input, save checkpoint, or browser startup state.
 func _present_first_frame() -> void:
 	if _assets_pending or done:
 		return
@@ -102,8 +80,6 @@ func _present_first_frame() -> void:
 	next.disabled = true
 	earlier.disabled = true
 	if OS.has_feature("web"):
-		if name == &"PaintedCrowMemory":
-			JavaScriptBridge.eval("window.dispatchEvent(new CustomEvent('ashen-oath-opening-reader-ready'));", false)
 		_show_art_download_status()
 	await get_tree().process_frame
 	if done or not is_inside_tree():
@@ -118,20 +94,16 @@ func _present_first_frame() -> void:
 	_assets_ready = ready
 	next.disabled = false
 	if not ready:
-		subtitle.text = "The prologue artwork could not download. Retry or continue to Greyfen."
+		subtitle.text = "The artwork could not download. Retry or close this memory."
 		next.text = "Retry"
 		_reflow()
 		return
 	earlier.disabled = false
 	_show_frame()
 	if skip.has_focus(): next.grab_focus()
-	if name == &"PaintedCrowMemory":
-		_record_current_card()
-		if OS.has_feature("web"):
-			JavaScriptBridge.eval("window.dispatchEvent(new CustomEvent('ashen-oath-opening-reader-ready'));", false)
 
 func _show_art_download_status() -> void:
-	subtitle.text = "Downloading prologue artwork. You can continue to Greyfen now."
+	subtitle.text = "Loading artwork. You can close this memory at any time."
 	next.text = "Loading"
 	_reflow()
 
@@ -882,21 +854,9 @@ func _advance() -> void:
 		_close(false)
 		return
 	cursor += 1
-	game.story_state.set_flag("novel_prologue_cursor",cursor)
-	game.story_save_pending = true
-	game.call_deferred("_persist_story_action")
 	_show_frame()
-	_record_current_card()
 
-func _close(skipped: bool) -> void:
+func _close(_skipped: bool) -> void:
 	if done: return
 	done = true
-	game.story_state.set_flag("novel_prologue_closed",true)
-	game.story_state.set_flag("novel_prologue_presentation","skipped" if skipped else "witnessed")
-	game.story_save_pending = true
-	game.call_deferred("_persist_story_action")
 	queue_free()
-	if OS.has_feature("web"):
-		JavaScriptBridge.eval("window.dispatchEvent(new CustomEvent('ashen-oath-journey-starting'));", false)
-	game._resume_game()
-	Input.mouse_mode = previous_mouse

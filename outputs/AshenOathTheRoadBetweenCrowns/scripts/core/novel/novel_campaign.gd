@@ -91,8 +91,13 @@ static func finish_scene(quests: Node, id: String) -> void:
 	if not quest.is_empty() and quests.is_active(quest):
 		quests.complete_objective(quest,"novel_"+id)
 
-static func pending_prologue(data: Dictionary) -> bool:
-	return saved_edition(data) and not data.story_state.flags.get("novel_prologue_closed",false) and str(data.get("world_sector",data.get("zone","")))=="greyfen"
+## The reader is optional in the journal. Close the previous startup gate
+## without recording a single card, choice, or piece of evidence as witnessed.
+static func enter_play(state: Node) -> void:
+	if state.get_flag("novel_edition", 0) != 1 or state.get_flag("novel_prologue_closed", false): return
+	state.set_flag("novel_prologue_closed", true)
+	if state.get_flag("novel_prologue_presentation", "") == "":
+		state.set_flag("novel_prologue_presentation", "skipped")
 
 static func begin_journey(quests: Node, state: Node, revision: int) -> void:
 	var literary := revision == preload("res://scripts/campaign_revision.gd").EXPANDED
@@ -102,3 +107,4 @@ static func begin_journey(quests: Node, state: Node, revision: int) -> void:
 	if literary:
 		state.set_flag("novel_edition",1)
 		state.set_flag("campaign_cut",cut)
+		enter_play(state)

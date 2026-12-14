@@ -38,17 +38,24 @@ var _hud_input := false
 var _hud_unhandled := false
 var _hud_visible := false
 
+static func _on_first_road(game: Node) -> bool:
+	return is_instance_valid(game) and game.current_zone_id in ["greyfen", "wychwood"] \
+		and is_instance_valid(game.quests) and game.quests.is_active("main_road_of_crows")
+
 static func play(layer: Node, id: String, index: int, when: String, site: Node3D, continue_action: Callable = Callable(), history_title: String = "") -> bool:
 	if not is_instance_valid(layer) or not layer.is_inside_tree() or layer.get_node_or_null("CinematicDirection") != null: return false
 	var game: Node = layer.game
 	if not is_instance_valid(game) or not is_instance_valid(game.story_state): return false
+	# The first road keeps its work, responses and normal result text. The
+	# caller continues immediately when there is no automatic shot to play.
+	if _on_first_road(game): return false
 	var entry := Catalog.resolve(id, index, when, game.story_state)
 	return _play_entry(layer, game, id, index, when, site, entry, continue_action, history_title)
 
 ## A completed world interaction can offer a single arrangement at its actual
 ## site. It shares the ordinary direction, caption controls and camera handback.
 static func play_arrangement(layer: Node, game: Node, id: String, site: Node3D, shot: Dictionary, history_title: String) -> bool:
-	if shot.get("site_arrangement") == null: return false
+	if shot.get("site_arrangement") == null or (id == "rook_north_road_loaf" and _on_first_road(game)): return false
 	return _play_entry(layer, game, id, 0, "after", site, {"shots":[shot]}, Callable(), history_title)
 
 ## The landmark already exists in the world. The stage supplies only its camera origin.

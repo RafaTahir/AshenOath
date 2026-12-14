@@ -52,13 +52,6 @@ static func for_world(scene_id: String, index: int, turn: Array) -> Dictionary:
 	return {"gesture":"explain", "listener_gesture":"acknowledge"}
 
 ## Performance direction only: no changes to dialogue meaning or decisions.
-static func opening_arrival() -> Array[Dictionary]:
-	return [
-		{"actor":"sister_anwen", "speaker":"Anwen", "seconds":14.0, "activity":"care", "text":"Easy. You're over the bridge. Nessa has soup on. Kael, when you've caught your breath, come here. Bram's cart never came back from the north road. Sella and her boy were with him."},
-		{"actor":"blacksmith_tor", "speaker":"Tor", "seconds":11.0, "activity":"forge", "text":"Hold that axle. There. Ugly repair, sound wheel. Don't tell Nessa I said ugly; she'll give it a name and start feeding it."},
-		{"actor":"saga_maren", "speaker":"Nera", "seconds":12.0, "activity":"check_rope", "text":"Heavy sacks over this wheel. One at a time. ... Kael? I remember you. Not now. Help Anwen find her missing people. This load is my business."},
-	]
-
 const SCENES := {
 	"sister_anwen":{"emotion":"concerned", "listener":"guarded", "gesture":"remember"},
 	"edric_campaign":{"emotion":"stern", "listener":"guarded", "gesture":"explain"},
