@@ -1,2 +1,5 @@
 # Optional build-only lossless PCK compression; never shipped to clients.
 zopfli==0.4.0
+# Native resource and exact RGBA texture recompression.
+zstandard==0.23.0
+Pillow==11.2.1

@@ -3,9 +3,9 @@
 ## One Source-Aligned Candidate
 
 Build locally on D: using Godot 4.6.3 and the existing `Web Browser` production
-preset. Compile the eight `Runtime Pack` presets, synchronize their identities
+preset. Compile the declared `Runtime Pack` presets, synchronize their identities
 with `tools/sync_runtime_pack_manifest.py`, and export with those same manifests.
-Base content belongs in the root pack; seven external packs live under `packs/`.
+Base content belongs in the root pack. External packs live under `packs/`.
 Never delete a required pack to meet a budget.
 
 Use `tools/build_web_runtime_manifest.py` to generate transport metadata and
@@ -20,6 +20,27 @@ engine, packs, artwork and manifests. Individual Git files stay below 104,857,60
 bytes. This is an internal ceiling, not a blanket Vercel hosting guarantee. Keep
 transfer bytes, decoded content and runtime memory separate; no content removal
 or quality reduction to fit.
+
+## Lossless packing
+
+Install the build dependencies in `tools/requirements-web-packaging.txt`.
+After exporting and compacting resources, run
+`python tools/optimize_web_resources.py <source.pck> <new-staged.pck>`
+on each staged pack before hashing. Keep the smaller verified transport.
+The tool preserves Godot's native block format and compares the decoded
+resource bytes. It only re-encodes single-level lossless WebP textures
+when every channel, including RGB behind transparency, remains identical.
+
+Recompute external pack sizes and hashes before embedding the runtime
+manifest in the root. Update the root length in the shell before producing
+the final release manifest. Keep imported textures and exported scenes
+with their import or remap files when changing owners. Compare the complete
+directory and the Balanced and Quality startup closures separately.
+
+Fresh Greyfen requests the square performances after first control. The
+optional prologue also depends on the square for Bram's mare. Continue
+and road travel require the later field sketches and story props, including
+when a journey returns to Greyfen. Opening still owns the shared bakery coin.
 
 ## Git Owns Deployment
 

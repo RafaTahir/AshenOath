@@ -50,9 +50,44 @@ FIELD_PACK_PATHS = {pack: {FIELD_DIRECTORY + name for name in names}
                     for pack, names in FIELD_PACK_FILES.items()}
 # Presentation ownership. Shared props remain in opening, including the
 # shrine still life used in Anwen's Greyfen visit as well as the prologue.
+# Unlocks require a journey beyond the starting village. The gate checks
+# before Continue and every crossing include these even when returning to
+# Greyfen. Keep the small purse coin used at the bakery in opening.
+ROAD_PACK = "novel_road_accounts"
+ROAD_ACCOUNT_FILES = {
+    "assets/characters/ashwing/ash_at_the_bill.png",
+    "assets/characters/bell_eater/chest_hollow_study.png",
+    "assets/characters/bog_wretch/fallen_fork_study.png",
+    "assets/characters/wychwood_hunters/ditch_hand_study.png",
+    "assets/characters/wychwood_hunters/raider_bound_foot_study.png",
+    "assets/characters/wychwood_hunters/stalker_field_sketch.png",
+    "assets/characters/wychwood_hunters/stalker_foreleg_study.png",
+    "assets/characters/kael_hand_exam_body.res",
+    "assets/characters/kael_oath_heat_mark.res",
+    "assets/characters/kael_oath_scars.res",
+    "assets/characters/kael_uncovered_right_hand.res",
+    "assets/companions/brackens_spring_plates.res",
+    PROP_DIRECTORY + "greyfen/carter_at_the_doors.tscn",
+    PROP_DIRECTORY + "greyfen/carter_lifts_his_cap.res",
+    PROP_DIRECTORY + "deep_wood/fork_load.tscn",
+    PROP_DIRECTORY + "deep_wood/kaels_open_travel_pack.res",
+    PROP_DIRECTORY + "wychwood/brams_little_purse.res",
+    PROP_DIRECTORY + "wychwood/brams_little_purse.tscn",
+    PROP_DIRECTORY + "wychwood/brams_little_purse_broad_coin.res",
+    PROP_DIRECTORY + "wychwood/brams_little_purse_clipped_coin.res",
+    PROP_DIRECTORY + "wychwood/brams_little_purse_horn_button.res",
+    PROP_DIRECTORY + "wychwood/kael_checks_bram.res",
+    PROP_DIRECTORY + "wychwood/kael_frees_the_cord.res",
+    PROP_DIRECTORY + "wychwood/kael_frees_the_cord.tscn",
+    PROP_DIRECTORY + "wychwood/sella_with_the_shawl.res",
+    PROP_DIRECTORY + "wychwood/sella_with_the_shawl.tscn",
+    PROP_DIRECTORY + "wychwood/stone_beside_bram.res",
+    PROP_DIRECTORY + "wychwood/stone_beside_bram.tscn",
+}
+
 GREYFEN_PRESENTATIONS = {
     "novel_greyfen_square": ("bench_hen_children.", "greyfen_square_hen.", "brams_cart_mare.",
-                             "carter_lifts_his_cap.", "siv_through_the_gate."),
+                             "siv_through_the_gate."),
     "novel_greyfen_tor": ("tor_feeds_the_chain.", "tor_lets_go_of_the_chain.", "tor_sets_out_evins_plant.", "tor_at_the_yew.", "tor_after_the_last_stroke.", "tors_repaired_chain.", "evins_dead_plant.", "evins_doorstep.", "yew_chain_gap."),
     "novel_greyfen_bera": ("bera_at_nessas.", "bera_after_supper."),
     "novel_greyfen_pell": ("pell_kitchen_pallet.", "pell_feed_bill.", "pell_fever_pallet.", "pell_keeps_her_drawing.", "pell_under_pillow.", "toma_beside_pell."),
@@ -167,13 +202,26 @@ def partition_novel_pack(project, config, sections, manifest):
         owner = presentation_owner(relative)
         if owner:
             presentation.setdefault(owner, set()).add(relative)
+    accounts = {path for path in ROAD_ACCOUNT_FILES if (project / path).is_file()}
+    if accounts:
+        presentation[ROAD_PACK] = accounts
     deferred = {**(FIELD_PACK_PATHS if has_field else {}), **presentation}
     if deferred:
         _ensure_deferred_presets(config, sections, manifest, deferred)
+    if accounts:
+        for dependencies in manifest.get("zone_dependencies", {}).values():
+            dependencies.append(ROAD_PACK)
+        owners = manifest.get("actor_resource_owners", {})
+        for path in accounts:
+            if "res://" + path in owners:
+                owners["res://" + path] = ROAD_PACK
     # A restored gate scene may project Siv immediately, before any interaction.
     # Fresh Greyfen uses startup_dependencies and polls for the square after handoff.
     if "novel_greyfen_square" in deferred and "greyfen" in manifest.get("zone_dependencies", {}):
         manifest["zone_dependencies"]["greyfen"].append("novel_greyfen_square")
+    if "novel_greyfen_square" in deferred and "novel_prologue" in deferred:
+        # The optional Old Stones scene also uses Bram's mare.
+        manifest["packs"]["novel_prologue"]["dependencies"].append("novel_greyfen_square")
     presentation_paths = set().union(*presentation.values())
     props.difference_update(presentation_paths)
     catalog = {PROP_CATALOG} if (project / PROP_CATALOG).is_file() else set()
@@ -262,6 +310,10 @@ def partition_novel_pack(project, config, sections, manifest):
         if name != opening:
             selected.difference_update("res://" + path for path in providers)
             excludes.update(providers)
+        if accounts and name != manifest["pack_presets"][ROAD_PACK]:
+            selected.difference_update("res://" + path for path in accounts)
+            includes.difference_update(accounts)
+            excludes.update(accounts)
         # Supplemental packs depend on base for the shared scripts.
         if name in WEB_ROOT_PRESETS:
             selected.update(root_resources)
@@ -277,7 +329,9 @@ def partition_novel_pack(project, config, sections, manifest):
 
     present = {"res://" + path for path in present_acts | catalog | props}
     for pack_id, pack in manifest["packs"].items():
-        existing = pack.get("contents", [])
+        existing = [path for path in pack.get("contents", []) if path.removeprefix("res://") not in accounts]
+        if "contents" in pack:
+            pack["contents"] = existing
         if pack_id in deferred:
             pack["contents"] = sorted("res://" + path for path in deferred[pack_id])
         elif any(_is_novel_path(path) for path in existing) or (pack_id == "opening" and present) or (pack_id == "campaign" and camp_props):
