@@ -15,6 +15,7 @@ func begin(host: Node, target: String, abandon: Callable) -> void:
 	_router.set_ui_context("menu")
 	_title.text = host._zone_display_name(target)
 	_retry.text = "Stay here"
+	_retry.disabled = false
 	retry_requested.connect(abandon, CONNECT_ONE_SHOT)
 	_retry.show()
 	_retry.grab_focus()

@@ -23,7 +23,7 @@ func choose(host: Node, keep: String, interval: float) -> Dictionary:
 	var goal := ""
 	if host.quest_presentation != null:
 		goal = host.quest_presentation.get_destination_zone()
-	var first := source == "greyfen" and host.quests.is_active("main_road_of_crows")
+	var first: bool = source == "greyfen" and host.quests.is_active("main_road_of_crows")
 	var position: Vector3 = host.player.position
 	var velocity: Vector3 = host.player.velocity.slide(Vector3.UP)
 	var best: Dictionary = {}
