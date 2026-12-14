@@ -321,7 +321,7 @@ func _on_update_timer_timeout() -> void:
 		var own_height := float(character_root.get_meta("cast_eye_height", 1.55))
 		var to_target := target_point - character_root.global_position - Vector3.UP * own_height
 		if to_target.length_squared() > 0.04 and to_target.length() < 10.0:
-			var local_target := character_root.global_transform.basis.inverse() * to_target.normalized()
+			var local_target := character_root.global_basis.orthonormalized().transposed() * to_target.normalized()
 			var front := local_target.z if bool(character_root.get_meta("source_forward_positive_z", false)) else -local_target.z
 			if front > -0.15:
 				wanted_look = clampf(local_target.x, -0.85, 0.85)
@@ -348,14 +348,16 @@ func _on_update_timer_timeout() -> void:
 	if blink_remaining > 0.0:
 		blink_remaining = maxf(blink_remaining - step, 0.0)
 		var blink_progress := 1.0 - blink_remaining / 0.14
-		var closure := sin(blink_progress * PI)
+		# A fast closing lid, brief contact and a slower release. Keep the
+		# same duration, and leave sleep and authored expressions in charge.
+		var closure := smoothstep(0.0,.32,blink_progress) * (1.-smoothstep(.44,1.,blink_progress))
 		_apply_blink(closure)
 	else:
 		next_blink -= step
 		_apply_blink(0.0)
 		if next_blink <= 0.0:
 			blink_remaining = 0.14
-			next_blink = 2.2 + float(absi((role_id + str(Time.get_ticks_msec())).hash()) % 220) / 100.0
+			next_blink = 2.2 + float(absi((role_id + str(int(attention_elapsed*10.0))).hash()) % 220) / 100.0
 
 func set_distance_suspended(suspended: bool) -> void:
 	distance_suspended = suspended

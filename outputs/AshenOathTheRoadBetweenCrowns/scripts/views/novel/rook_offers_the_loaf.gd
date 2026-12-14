@@ -141,7 +141,8 @@ func _transfer(t: float, giver: MeshInstance3D, receiver: MeshInstance3D, loaf: 
 	var catch_up:=smoothstep(.12,.46,t)
 	var let_go:=smoothstep(.53,.81,t)
 	var away:=smoothstep(.61,.95,t)
-	var gift:=Vector3(-.079*(1.-offer),-.009*(1.-offer),0.)
+	var settle := smoothstep(.39,.54,t)*(1.-smoothstep(.61,.81,t))
+	var gift:=Vector3(-.079*(1.-offer),-.009*(1.-offer)-.006*settle,0.)
 	var taken:=Vector3(.082*away,.023*away,.012*away)
 	giver.position=gift+Vector3(-.112,-.045,-.034)*let_go
 	giver.set_blend_shape_value(0,let_go)

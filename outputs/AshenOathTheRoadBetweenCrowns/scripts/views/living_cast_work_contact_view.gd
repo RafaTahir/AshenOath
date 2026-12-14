@@ -119,7 +119,7 @@ func _tick_work_contact_effects(delta: float) -> void:
 			_life.work_contact_effects.remove_at(index)
 			continue
 		effect.remaining = maxf(0.0, float(effect.remaining) - delta)
-		var tension: Variant = float(effect.remaining) / 0.35
+		var tension := smoothstep(0.0,1.0,float(effect.remaining) / 0.35)
 		if effect.has("morph"):
 			if not _life._set_work_contact_morph(knot,effect,tension): effect.remaining = 0.0
 		elif effect.has("transform"):
@@ -132,6 +132,7 @@ func _tick_work_contact_effects(delta: float) -> void:
 		else:
 			knot.scale = (effect.scale as Vector3) * Vector3(1.0 - tension * 0.08, 1.0, 1.0 - tension * 0.08)
 		if float(effect.remaining) <= 0.0:
+			_life._restore_work_contact_effect(effect,knot)
 			_life.work_contact_effects.remove_at(index)
 
 func _clear_work_contact_effects(actor: Node3D) -> void:

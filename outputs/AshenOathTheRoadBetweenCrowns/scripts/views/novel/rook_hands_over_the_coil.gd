@@ -202,10 +202,14 @@ func _sample() -> void:
 	var tuck := 1.-offer
 	var roll := Basis(Vector3.RIGHT,-.48*tuck)
 	var here := Vector3(-.062*tuck,.017*tuck,-.013*tuck)
-	var away := Vector3(.052,.023,.008)*release
+	# Do not pull the coil through the giver's closing fingers. Settle the
+	# weight onto both palms, then take it after Rook has begun letting go.
+	here.y -= .006*accept*(1.-release)
+	var away := Vector3(.052,.023,.008)*smoothstep(.70,.98,t)
 	coil.transform = Transform3D(roll,here+away)
 	giver.transform = Transform3D(roll,here+roll*giver_seat+Vector3(-.093,-.032,-.022)*release)
-	receiver.position = receiver_seat + here + Vector3(.090,-.053,.025)*(1.-accept) + away
+	var catch_basis := Basis.IDENTITY.slerp(roll,accept)
+	receiver.transform = Transform3D(catch_basis,catch_basis*receiver_seat + here + Vector3(.090,-.053,.025)*(1.-accept) + away)
 	giver.set_blend_shape_value(0,release)
 	receiver.set_blend_shape_value(0,1.-accept)
 	view.render_target_update_mode = SubViewport.UPDATE_ONCE

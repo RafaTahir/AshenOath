@@ -61,10 +61,19 @@ func _physics_process(delta: float) -> void:
 	var speed := traveller.get_real_velocity().slide(Vector3.UP).length()
 	# The wear overlay already knows about rain, shelter, washing and drying.
 	# The soaked hem hangs nearer the back even as Kael keeps the same pace.
-	var lifted := smoothstep(.28,traveller.run_speed,speed)*lerpf(1.0,.57,dampness)
+	# Only forward motion billows the whole back panel. Side/back steps
+	# fold the trailing corner independently, leaving the pack in place.
+	var ground := traveller.get_real_velocity().slide(Vector3.UP)
+	var heading := forward.slide(Vector3.UP).normalized()
+	var advance := ground.dot(heading)
+	var drift := ground.dot(heading.cross(Vector3.UP))
+	var lifted := smoothstep(.28,traveller.run_speed,maxf(0.,advance)+.30*absf(drift))*lerpf(1.0,.57,dampness)
 	var swing := 0.0
 	if delta > .0001 and not last_forward.is_zero_approx():
 		swing = clampf(-last_forward.signed_angle_to(forward,Vector3.UP)/delta*.21,-1.,1.)*lerpf(1.0,.69,dampness)
+	# Let the outside edge travel on strafes. Damp sudden direction changes
+	# and leave space for the raised shoulder and boot folds.
+	swing = clampf(swing-.38*clampf(drift/maxf(.1,traveller.run_speed),-1.,1.)*(1.-.45*dampness),-1.,1.)
 	last_forward = forward
 	var router: Node = traveller.input_source
 	var settings: Node = router.get("settings_manager") if router != null else null
@@ -83,6 +92,9 @@ func _physics_process(delta: float) -> void:
 	if not traveller.can_control:
 		lifted = 0.0
 		swing = 0.0
+	var gathered := maxf(shoulder_weight.x,shoulder_weight.y)
+	swing *= 1.-.38*gathered
+	lifted *= 1.-.27*gathered
 	var lift := lerpf(raised,lifted,1.-exp(-6.2*delta))
 	var turn := lerpf(turned,swing,1.-exp(-lerpf(4.8,3.85,dampness)*delta))
 	if absf(lift-raised) > .0001 or (lifted == 0.0 and raised != 0.0):
@@ -119,7 +131,7 @@ func _step_fold(speed: float, delta: float) -> void:
 		var feet := armature.get_bone_global_pose(right_foot).origin - armature.get_bone_global_pose(left_foot).origin
 		var stride := (armature.global_basis * feet).dot(travel)
 		var fullness := smoothstep(.04, .43, absf(stride)) * smoothstep(.25, 1.65, speed)
-		fullness *= lerpf(1.0, .46, dampness)
+		fullness *= lerpf(1.0, .46, dampness) * (1.-.29*raised-.19*absf(turned))
 		target = Vector2(fullness, 0.0) if stride > 0.0 else Vector2(0.0, fullness)
 	if target == Vector2.ZERO and footfall == Vector2.ZERO: return
 	footfall = footfall.lerp(target, 1.0 - exp(-lerpf(9.6, 6.4, dampness) * delta))
