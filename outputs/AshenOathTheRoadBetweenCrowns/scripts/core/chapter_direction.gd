@@ -29,7 +29,7 @@ static func category(id: String, step: String) -> String:
 static func with_progress(quests: Node, id: String, step: String, action: String) -> String:
 	if quests == null or not quests.active.has(id): return action
 	for entry: Dictionary in quests.active[id].get("objectives",[]):
-		if entry.id != step or not entry.get("group_summary",false) or entry.get("optional",false): continue
+		if entry.id != step or str(entry.get("group","")).is_empty() or entry.get("optional",false): continue
 		var progress: Dictionary = quests._group_progress(id,str(entry.group))
 		return "%s (%d/%d)" % [action,progress.done,progress.required]
 	return action

@@ -46,6 +46,8 @@ func furnish(host: Node, root: Node3D, body: StaticBody3D, variant: int) -> void
 		block(body, Vector3(side*1.45,1.18,-1.70),Vector3(1.58,2.56,0.32))
 	block(body, Vector3(0,1.18,1.70),Vector3(4.4,2.56,0.30))
 	block(body, Vector3(0,2.26,-1.70),Vector3(1.32,0.38,0.32))
+	var table := preload("res://scripts/builders/greyfen_worktable.gd").new()
+	table.place(host,root,home == 1)
 	var leaf := StaticBody3D.new()
 	leaf.name = "PocketDoor"
 	add_child(leaf)
@@ -67,6 +69,7 @@ func use_home(game: Node) -> void:
 	if not interaction_enabled: return
 	set_interaction_enabled(false)
 	game.story_state.set_flag(latch,true)
+	game.hud.toast("A measure puzzle waits at the wash table." if home == 1 else "Nessa’s ferry game is on the back table.")
 	game.story_save_pending = true
 	game.call_deferred("_persist_story_action")
 	if game.hud.reduced_motion:
