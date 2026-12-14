@@ -55,3 +55,9 @@ The connector owns the lane and capsule arrival. The destination resource manage
 | undercroft · north | hearthward · south | The refuge watch arch | open | open |
 
 Senn’s toll judgment fixes his fate and custody. His signed account can travel without him. In cut 1 an available Senn can separately accept or decline the refuge door watch in person. Its own saved answer controls his work at Hearthward. His signature, presence and shelter decision confer no watch or covenant vote.
+
+### Review build d3cb09b
+
+The runtime link list expands each of sixteen pairs from either endpoint. All sixteen pairs match the atlas landmarks. Raw sector edges alone do not describe the full network. Preserve the confession, haunting and Hart unlock conditions. The new scene resolver supplies the current destination to road signs and the journal as well as the tracker. Cemetery court directions retain the separate sector for a journey already there. The interstitial Assembly remains a story phase.
+
+The completed first watch retires Senn's single offer from active work. The board and journal retain it as a bounded undertaking. His decision survives as its own fact and supplies no keeper, custody or relocation permission.

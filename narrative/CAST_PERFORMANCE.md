@@ -51,3 +51,7 @@ These rows join the source design, prepared-scene mapping and actual Web pack. R
 | M19 · M19_Wychwood_Raider | 6402484f7fbcf29644f7b96f.scn | wychwood_raider, wychwood_raider_creature | actor_m19 | wychwood, deep_wood |
 | M20 · M20_Wychwood_Brute | b8537bed2c4cdb9484d845d2.scn | ghoul_brute_real, orc_skull_real, wychwood_brute, wychwood_brute_creature | actor_m20 | wychwood, deep_wood |
 | P01 · P01_Kael | 1fec61ee4b81b380819ea472.scn | kael, player, player_human, player_kael | actor_p01 | All travel destinations |
+
+### Web resource closure at d3cb09b
+
+All 129 prepared actor records resolve to packed scenes with matching compiled SHA-256. Their 200 distinct scene, animation and resource paths resolve directly or through 154 remaps or imports. Each recorded material and clip is reachable through its actor's dependency chain. These are multiple roles sharing 33 designs. Rear views, deformation, camera framing, uninterrupted work and lighting still need review in play.

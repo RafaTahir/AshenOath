@@ -11,8 +11,8 @@ The primary device for acceptance is the iPhone 12 mini running Chrome. Safari o
 
 ## Touch and HUD
 
-- Drag the left half to move with a floating stick. Drag the right half to look and tap it to strike. Menu and the available Draw, Guard and Dodge buttons stay visible by default. Hold Draw, drag to aim and lift to shoot. Tap the contextual text directly to talk, examine, or use. The Menu button opens Quick Actions and download status.
-- A first-play guide explains the touch zones. Settings can show it again or enable small visible hints. The dedicated buttons retain 48 CSS pixel hit areas. The layout accepts both orientations when enough of the game is visible.
+- Drag the left half to move with a floating stick. Drag the right half to look and tap it to strike. The three-line menu and available Draw, Guard and Dodge labels have no background until pressed. Enable Visible Touch Hints for filled controls. Hold Draw, drag to aim and lift to shoot. Tap the contextual text directly to talk, examine, or use. The Menu button opens Quick Actions and download status.
+- A first-play guide explains the touch zones. The dismissal drag begins movement or looking on the chosen side, even above a prompt. A weapon change preserves that movement and cancels an incompatible hold. Settings can show it again or enable small visible hints. The dedicated buttons retain 48 CSS pixel hit areas. The layout accepts both orientations when enough of the game is visible.
 - The Web shell routes actual browser touch contacts during gameplay, including cancellation. Dialogue, journal and activities retain their existing input ownership. Settings save handedness, stick type, button position, size, opacity, sensitivity, pinned jump and the sword button assignment.
 
 ## Device acceptance

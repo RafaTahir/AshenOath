@@ -2955,3 +2955,16 @@ The local campaign branch starts at production source checkout `1655d2c`. New ex
 | Travel, cast and device | Walk both lawful directions of the sixteen links. Reverse approach while a cold road prepares. Check Tor’s wrist, Rook’s duties, Hart presence and rear silhouettes. On iPhone 12 mini Chrome, move and look with separate thumbs while data downloads. Capture first control, frame pacing and peak memory on the reference hardware. |
 
 Publication requires acceptance of the combined playable candidate. These are player review routes.
+
+### Candidate handoff, 14 December 2026
+
+Use `web-campaign-d3cb09b5b576` on the review branch for the six player routes above. Source, compilation and package integrity are recorded in `narrative/IMPLEMENTATION.md`. All six play routes await review. Leave production at `e8fc621` pending acceptance.
+
+| Web delivery measure | Mint release e8fc621 | Review build |
+|---|---:|---:|
+| Complete bytes including manifest | 268,104,938 | 268,017,108 |
+| Space below 256 MiB | 330,518 | 418,348 |
+| Balanced opening bytes | 112,716,863 | 112,276,507 |
+| Transfer floor at 20 Mbps | 45.09 s | 44.91 s |
+
+Quality needs 119,428,695 opening bytes. The package remains above the 200 MiB warning level. Neither a 40 MB phone opening nor a 32-second cold start is established. The transfer floor omits connection overhead, decode, mounting and world preparation. The next savings depend on keeping later Greyfen work and its art out of the first playable area until needed while retaining every required scene, material and actor.

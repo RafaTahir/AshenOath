@@ -347,3 +347,9 @@ Kael picks a side with left or right and confirms the grip with Use. Each statio
 ## Campaign cut 1 · changes to the playable order
 
 The four act books retain their 96 sequences and 207 beats. New journeys show the cemetery doors before the chapel, the receipt before disclosure, Tor’s splints before the mill decision, the disputed schedule before the meal settlement, and the seized goods before judgment on Senn. The culvert leads into Vargan. The seals follow the recovered ledger. The dry floor precedes refuge custody. Chapters 28–30 reuse the performed alarm and earlier service and custody work. Separate voluntary shifts and optional practice remain available. The spring choice follows homecoming in each covenant. The order and flags recorded in pre-cut journeys continue to govern those journeys.
+
+### Direction and consequence in the review cut
+
+The cart and the first hunt in Act I share the same sign IDs for physical discovery, evidence and guidance. The next suggestion follows a sign Kael has yet to inspect. Three signs permit an account after the fight. All five still reveal the safer edge. The axle ring leaves the player free to answer or stay silent. A spared Raider can be remembered without assigning that outcome to a silent player.
+
+The Act I burial doors must be laid before opening the chapel on a new journey. At the later levy and seal decisions, the disabled response now names the remaining work. At Hearthward the rota records the captain's offer as one turn. The first watch ending closes that turn. Its archived answer survives without extending his duty. No footage from older chapters is evidence for these changes.

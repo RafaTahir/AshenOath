@@ -143,3 +143,20 @@ Baseline `1655d2cebf0bebf1016ac47973bc4ebad4a353f6`, release `web-release-486d2b
 The six covenants retain their distinct enactments and spring visits. Open Road still uses the two households, three physical ferry legs and separate goods ledger. See CONTINUITY.md for all sixteen pairs, CAST_PERFORMANCE.md for the 33 designs and SCENES.md for the changed chapter order. Source and compiler checks precede player review. Gameplay, frame pacing, memory, mobile controls and artistic acceptance remain open.
 
 The packaged dependency check found inferred types that prevented the selected-road scheduler, community ferry work and first meal scene from compiling together. Explicit types address these sites. Senn’s available, signed witness can now answer for a single refuge shift independently of his judgment and relocation. This answer feeds his Hearthward routine and the public rota without qualifying an additional covenant keeper.
+
+## Campaign cut 1 review build, 14 December 2026
+
+The Windows integration branch is `codex/campaign-world-integration` in `D:/Projects/AO-Web`. Production at the time of packaging is `e8fc621`, build `story-20261212T025056Z-77ad103091c6`. Keep that revision for rollback. This build is for player review only.
+
+| Milestone | Evidence | Player observation still needed |
+|---|---|---|
+| Chapter and journey state | `76e0028`, `f622fce`. The new cut changes when work occurs. An older save retains its own ordering. | Continue and Chapter Replay across both editions. |
+| Concurrent work | `b26e4a5` integrates the Mint mobile bow, practice and release changes through `e8fc621`. | Draw, aim and release at practice and in combat. |
+| Archive, stones and Assembly | `883271b` separates copies and a reply tray from three carried stones with space for another name. This also restores the Ashwing membrane shader to the shared Web code. | Examine both choices, partial work and returns. Compare present speakers to written testimony. |
+| Script compilation | `47f5dca` repairs the band, levy receipt, basket mesh and two late scene inserts. | Observe these performances at gameplay scale. |
+| Navigation | `3fa9dff` gives the journal, signs, tracker and locked decisions one scene resolver. | Walk away mid-scene and return. Take the first three cart signs in different orders. |
+| Touch and watch | `46d53de`, `d3cb09b`. The first guide drag cannot accidentally use an object. The door watch ends even when a willing Senn remains at the refuge. | Use both thumbs, interrupt a charge and reopen an earned first-watch save. |
+
+**Source and package**. Source `d3cb09b5b576b6159aa1e2f76dcbe246ba8c8b35` produced `web-campaign-d3cb09b5b576`. Godot 4.6.3 exported 39 changed scripts and the shader from D:. The package reuses the preceding release's engine and unaffected archives with original transport identities. The boot pack, opening, adjacent, community and campaign archives were updated. Seven source files and three exported scenes for Senn moved to the campaign pack. The compactor removed 104,716 decoded bytes of script duplication against the boot archive. The build used the pinned optional Zopfli 0.4.0 for lossless compression. The root PCK transport SHA-256 is `25fe40a84467a098c2019697a29e06cdffe9c5553e55f74cd69f697091c5023b`. The release manifest SHA-256 is `66dc26b324b901de7b730073721ef5737c41d265606eab210c92f3f014e5017e`.
+
+**Evidence boundary**. Boot roots compiled before deferred mounts. All 817 packaged game scripts then compiled from the archives. The 65-file package passed export integrity and Git byte comparison. Static review of the changed scripts still reports existing architecture limits in 13 files, including long services and views, mobile clock use and reflective calls. The baseline was left intact. No browser session, saved playthrough, phone test, audio review or performance measurement was performed for this cut. The player route in the cohesive-game ledger remains open. Player acceptance and production publication are pending.
