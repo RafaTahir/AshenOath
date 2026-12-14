@@ -92,8 +92,11 @@ func set_weapon_mode(mode: String) -> void:
 	var next := "bow" if mode == "bow" else "sword"
 	if weapon_mode == next:
 		return
+	# Preserve movement, camera ownership and prompt taps across a loadout change.
+	_look_tap = ""
 	for index: Variant in action_touches.keys():
-		_cancel_touch(int(index))
+		if action_touches[index] in ["fire_bow", "oathfire_beam", "block"]:
+			_cancel_touch(int(index))
 	for action: String in ["block", "aim_bow", "oathfire_beam"]:
 		input_router.cancel_virtual_action(StringName(action))
 	weapon_mode = next
@@ -102,6 +105,10 @@ func set_weapon_mode(mode: String) -> void:
 func set_combat_controls(enabled: bool) -> void:
 	if _combat_controls != enabled:
 		_combat_controls = enabled
+		if not enabled:
+			for index: Variant in action_touches.keys():
+				if action_touches[index] in ["block", "dodge"]:
+					_cancel_touch(int(index))
 		_update_layout()
 
 func set_charge_cancel_callback(callback: Callable) -> void:
@@ -343,10 +350,15 @@ func _press_touch(index: int, position: Vector2) -> void:
 		# Let a player's first movement drag work. Dismissing with the other
 		# thumb is never an attack or interaction.
 		var move_region: Rect2 = _layout.get("move_region", Rect2())
-		if not move_region.has_point(position):
+		if move_region.has_point(position) and move_touch < 0:
+			# A prompt under the guide must never capture this first drag.
+			_begin_move(index, position)
+		elif look_touch < 0:
+			_begin_look(index, position, "")
+		else:
 			_cancelled_touches[index] = true
-			_consume_touch()
-			return
+		_consume_touch()
+		return
 	_begin_touch(index, position)
 
 func _release_touch(index: int, position: Vector2, cancelled: bool) -> void:
@@ -576,8 +588,17 @@ func _draw() -> void:
 		if action == "interact" or (not held and not show_action and not show_hints):
 			continue
 		var center := Vector2(row.center)
-		var radius := (20.0 if show_action else 14.0) * unit
-		draw_circle(center, radius, Color(0.04, 0.045, 0.05, minf(opacity + 0.22, 0.95) if show_action else opacity))
+		# The hit areas stay at least 48 CSS pixels across even in quiet mode.
+		if not held and not show_hints:
+			var tint := Color(0.96, 0.90, 0.78, clampf(opacity + 0.24, 0.45, 0.95))
+			if action == "pause":
+				for line: int in range(-1, 2):
+					draw_line(center + Vector2(-6, 4 * line) * unit, center + Vector2(6, 4 * line) * unit, tint, 1.5 * unit, true)
+			else:
+				_draw_centered_label(center, str(row.label), maxi(9, roundi(10.0 * unit)), tint.a)
+			continue
+		var radius := (19.0 if held else 15.0) * unit
+		draw_circle(center, radius, Color(0.04, 0.045, 0.05, minf(opacity + 0.22, 0.95) if held else opacity))
 		if held:
 			draw_arc(center, radius, 0.0, TAU, 32, Color(0.86, 0.76, 0.56, 0.81), unit, true)
 		var caption := "LOOSE" if action == "fire_bow" and held else str(row.label)
@@ -592,19 +613,23 @@ func _draw_guide(safe: Rect2, unit: float) -> void:
 	var mirrored := bool(_touch_options.get("touch_left_handed", false))
 	var move_side := "Right" if mirrored else "Left"
 	var action_side := "left" if mirrored else "right"
-	var text_size := maxi(12, roundi(minf(15.0, safe.size.x / unit / 20.0) * unit))
-	var fire_hint := "Hold Draw, aim, release." if weapon_mode == "bow" else "Tap %s to strike. Drag to look." % action_side
+	var text_size := maxi(10, roundi(minf(15.0, panel.size.x / unit / 19.0) * unit))
+	var fire_hint := "Tap %s to strike. Drag to look." % action_side
+	if weapon_mode == "bow":
+		fire_hint = "Hold DRAW, drag to aim, release."
+	elif _touch_options.get("touch_primary") == "oathfire_beam":
+		fire_hint = "Drag to look. Hold OATH to cast."
 	_draw_centered_label(center - Vector2(0, 55.0 * unit), "Touch controls", roundi(19.0 * unit))
 	_draw_centered_label(center - Vector2(0, 31.0 * unit), "%s thumb: drag to move" % move_side, text_size)
 	_draw_centered_label(center - Vector2(0, 11.0 * unit), fire_hint, text_size)
 	_draw_centered_label(center + Vector2(0, 9.0 * unit), "Tap the prompt to talk or use.", text_size)
-	_draw_centered_label(center + Vector2(0, 29.0 * unit), "Combat corner: Dodge, Guard above.", text_size)
-	_draw_centered_label(center + Vector2(0, 49.0 * unit), "Tap Menu to pause.", text_size)
+	_draw_centered_label(center + Vector2(0, 29.0 * unit), "Dodge below Guard." if weapon_mode != "bow" else "Dodge in the %s corner." % action_side, text_size)
+	_draw_centered_label(center + Vector2(0, 49.0 * unit), "Tap the three lines to pause." if not _touch_options.get("touch_show_controls", false) else "Tap Menu to pause.", text_size)
 
-func _draw_centered_label(center: Vector2, text: String, font_size: int, enabled: bool = true) -> void:
+func _draw_centered_label(center: Vector2, text: String, font_size: int, alpha: float = 1.0) -> void:
 	var font: Font = ThemeDB.fallback_font
 	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	draw_string(font, center + Vector2(-width * 0.5, font_size * 0.34), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0.96, 0.90, 0.78, 1.0 if enabled else 0.38))
+	draw_string(font, center + Vector2(-width * 0.5, font_size * 0.34), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0.96, 0.90, 0.78, alpha))
 
 func _move_center() -> Vector2:
 	return _layout.get("move_center", Vector2.ZERO)
