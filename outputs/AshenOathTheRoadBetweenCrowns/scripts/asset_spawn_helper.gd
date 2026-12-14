@@ -234,6 +234,7 @@ func clear_runtime_caches() -> void:
 	prepared_animation_libraries.clear()
 	preload("res://scripts/character_identity_profile.gd").clear_material_cache()
 	preload("res://scripts/views/monster_material_view.gd").clear_material_cache()
+	preload("res://scripts/views/creature_contours.gd").clear()
 
 func clear_runtime_diagnostics() -> void:
 	runtime_role_diagnostics.clear()
@@ -1132,6 +1133,8 @@ func _prepare_spawned_asset(root: Node3D, path: String, role_name: String = "", 
 		if not CharacterMaterialBindings.capture(root, path):
 			push_error("Creature pigment bindings are incomplete: " + path)
 			return
+		if not building_prepared_assets:
+			preload("res://scripts/views/creature_contours.gd").new().dress(root,path)
 	if not prepared and CharacterAnimationFusion.is_shared_body(path):
 		# Retain both the imported source and immutable retargeted variants with
 		# this helper; actor AnimationPlayers own independent playback state.
