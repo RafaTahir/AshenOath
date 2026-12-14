@@ -48,27 +48,52 @@ def native(data, level, block_limit):
     return candidate
 
 
-def webp(data):
-    # Only standalone lossless WebP streams with the simple one-level
-    # CompressedTexture2D layout. Preserve the Godot import header.
-    if len(data) < 32768 or data[:4] != b'GST2' or data[56:60] != b'RIFF' or data[68:72] != b'VP8L':
-        return data
-    if struct.unpack_from('<I', data, 52)[0] != len(data) - 56:
-        return data
-    from PIL import Image
-    src = Image.open(io.BytesIO(data[56:]))
-    if src.mode not in ('RGB', 'RGBA') or getattr(src, 'is_animated', False):
-        return data
-    output = io.BytesIO()
-    src.save(output, format='WEBP', lossless=True, exact=True, quality=100, method=6)
-    alt = output.getvalue()
-    if len(alt) >= len(data) - 56 or alt[12:16] != b'VP8L':
-        return data
-    dst = Image.open(io.BytesIO(alt))
-    if src.size != dst.size or src.mode != dst.mode or src.tobytes() != dst.tobytes():
-        return data
-    return data[:52] + struct.pack('<I', len(alt)) + alt
+def layers(data):
+    """Yield length-prefixed images only for complete, lossless WebP chains."""
+    if data[:4] != b"GST2" or len(data) < 72:
+        return []
+    count = struct.unpack_from("<I", data, 44)[0] + 1
+    if count > 32:
+        return []
+    offset = 52
+    result = []
+    for _ in range(count):
+        if data[offset+4:offset+8] != b"RIFF" or data[offset+16:offset+20] != b"VP8L":
+            return []
+        length = struct.unpack_from("<I", data, offset)[0]
+        end = offset + 4 + length
+        if end > len(data) or length < 16:
+            return []
+        result.append(data[offset:end])
+        offset = end
+    return result if offset == len(data) else []
 
+
+def webp(data):
+    if len(data) < 32768:
+        return data
+    images = layers(data)
+    if not images:
+        return data
+    return data[:52] + b"".join(encode_image(image) for image in images)
+
+
+def encode_image(image):
+    if len(image) + 52 < 32768:
+        return image
+    from PIL import Image
+    with Image.open(io.BytesIO(image[4:])) as src:
+        if src.mode not in ("RGB", "RGBA") or getattr(src, "is_animated", False):
+            return image
+        output = io.BytesIO()
+        src.save(output, format="WEBP", lossless=True, exact=True, quality=100, method=6)
+        alt = output.getvalue()
+        if len(alt) >= len(image) - 4 or alt[12:16] != b"VP8L":
+            return image
+        with Image.open(io.BytesIO(alt)) as dst:
+            if src.size != dst.size or src.mode != dst.mode or src.tobytes() != dst.tobytes():
+                return image
+    return struct.pack("<I", len(alt)) + alt
 
 
 def optimize(path, data):
@@ -86,14 +111,16 @@ def optimize(path, data):
 
 def pixels(data):
     from PIL import Image
-    if data[:4] != b"GST2" or data[56:60] != b"RIFF" or data[68:72] != b"VP8L":
-        raise ValueError("Unexpected texture format")
-    if struct.unpack_from("<I", data, 52)[0] != len(data) - 56:
-        raise ValueError("Unexpected texture length")
-    with Image.open(io.BytesIO(data[56:])) as image:
-        if getattr(image, "is_animated", False):
-            raise ValueError("Animated texture")
-        return data[:52], image.size, image.mode, image.tobytes()
+    images = layers(data)
+    if not images:
+        raise ValueError("Unsupported texture layout")
+    result = []
+    for layer in images:
+        with Image.open(io.BytesIO(layer[4:])) as image:
+            if getattr(image, "is_animated", False):
+                raise ValueError("Animated texture")
+            result.append((image.size, image.mode, image.tobytes()))
+    return data[:52], result
 
 
 def verify_replacement(path, original, candidate):

@@ -28,7 +28,7 @@ After exporting and compacting resources, run
 `python tools/optimize_web_resources.py <source.pck> <new-staged.pck>`
 on each staged pack before hashing. Keep the smaller verified transport.
 The tool preserves Godot's native block format and compares the decoded
-resource bytes. It only re-encodes single-level lossless WebP textures
+resource bytes. It only re-encodes lossless WebP textures and their mip levels
 when every channel, including RGB behind transparency, remains identical.
 
 Recompute external pack sizes and hashes before embedding the runtime
