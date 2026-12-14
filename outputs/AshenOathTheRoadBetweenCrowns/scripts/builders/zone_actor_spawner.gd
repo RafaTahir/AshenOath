@@ -43,6 +43,8 @@ func _make_named_interactable(id: String, type: String, prompt: String, pos: Vec
 	var presentation_id: String = {"witness_-7": "mira", "witness_-3": "rook", "witness_3": "sister_anwen"}.get(id, id)
 	if id in ["notice_board", "side_contracts"]:
 		_host.write_construction_tag(area, "external_world_prop", "notice_board")
+		if _scope.zone_id == "greyfen":
+			_host.write_construction_tag(area,"interaction_collision_owner", NodePath("../GreyfenNotices/NoticeBoardSolid"))
 	elif id == "white_hart":
 		var witness: Node3D = _scope.zone_root.find_child("WhiteHartWitnessDisplay", true, false)
 		if witness == null:

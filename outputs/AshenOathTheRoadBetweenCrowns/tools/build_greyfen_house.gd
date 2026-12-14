@@ -150,6 +150,24 @@ func _wall(surface: String, start: float, end: float, fixed: float, side: bool, 
 				_box(surface, Vector3(lo, bottom, fixed - 0.09), Vector3(hi, top, fixed + 0.09))
 
 func _build_foundation() -> void:
+	if variant in [1, 2]:
+		# Accessible houses stand on the village floor. Retain the plinth under
+		# the walls, with a flush sill and a clear 1.32 m centre passage.
+		for side in [-1.0, 1.0]:
+			var x: float = side * 1.53
+			_box("medieval_brick", Vector3(x - 0.72, -0.07, -1.81), Vector3(x + 0.72, 0.37, -1.56))
+			x = side * 2.12
+			_box("medieval_brick", Vector3(x - 0.13, -0.07, -1.62), Vector3(x + 0.13, 0.37, 1.80))
+			x = side * 0.74
+			_box("timber", Vector3(x - 0.08, -0.03, -1.85), Vector3(x + 0.08, 2.17, -1.53))
+		_box("timber", Vector3(-0.83, 2.07, -1.85), Vector3(0.83, 2.26, -1.53))
+		_box("medieval_brick", Vector3(-2.12, -0.07, 1.55), Vector3(2.12, 0.37, 1.81))
+		for i in range(16):
+			var edge := -2.04 + 0.255 * i
+			_box("timber", Vector3(edge, -0.08, -1.72), Vector3(edge + 0.253, 0.012, 1.69))
+		for x in [-1.65, -0.84, 0.84, 1.65]:
+			_box("timber", Vector3(x - 0.05, 2.14, -1.72), Vector3(x + 0.05, 2.25, 1.72))
+		return
 	_box("medieval_brick", Vector3(-2.26, 0.02, -1.81), Vector3(2.26, 0.38, 1.81))
 	_box("medieval_brick", Vector3(-0.62, 0.04, -2.16), Vector3(0.62, 0.19, -1.73))
 
@@ -159,7 +177,7 @@ func _build_kit_house() -> bool:
 	var rear := ["Wall_Plaster_Window_Wide_Flat.obj", "Wall_Plaster_Straight_Base.obj", "Wall_Plaster_Window_Wide_Flat.obj"]
 	for index in range(3):
 		var x := float(index - 1) * 1.42
-		if not _append_kit_part(village + front[index], Transform3D(Basis.from_euler(Vector3.ZERO).scaled(Vector3(0.71, 0.60, 0.55)), Vector3(x, 0.33, -1.70))):
+		if (index != 1 or variant not in [1, 2]) and not _append_kit_part(village + front[index], Transform3D(Basis.from_euler(Vector3.ZERO).scaled(Vector3(0.71, 0.60, 0.55)), Vector3(x, 0.33, -1.70))):
 			return false
 		if not _append_kit_part(village + rear[index], Transform3D(Basis.from_euler(Vector3(0.0, PI, 0.0)).scaled(Vector3(0.71, 0.60, 0.55)), Vector3(-x, 0.33, 1.70))):
 			return false
@@ -172,7 +190,7 @@ func _build_kit_house() -> bool:
 	var roof_transform := Transform3D(Basis.from_euler(Vector3.ZERO).scaled(Vector3(0.89, 0.32, 0.72)), Vector3(0.0, 2.25, 0.0))
 	if not _append_kit_part(village + "Roof_RoundTiles_4x4.obj", roof_transform):
 		return false
-	if not _append_kit_part(village + "Door_1_Flat.obj", Transform3D(Basis.from_euler(Vector3.ZERO).scaled(Vector3(0.83, 0.85, 0.90)), Vector3(-0.42, 0.35, -1.91))):
+	if variant not in [1, 2] and not _append_kit_part(village + "Door_1_Flat.obj", Transform3D(Basis.from_euler(Vector3.ZERO).scaled(Vector3(0.83, 0.85, 0.90)), Vector3(-0.42, 0.35, -1.91))):
 		return false
 	_triangle("plaster", Vector3(-2.13, 2.18, -1.73), Vector3(0.0, 3.25, -1.73), Vector3(2.13, 2.18, -1.73))
 	_triangle("plaster", Vector3(2.13, 2.18, 1.73), Vector3(0.0, 3.25, 1.73), Vector3(-2.13, 2.18, 1.73))
@@ -329,14 +347,14 @@ func _build_chimney() -> void:
 func _build_variant_details() -> void:
 	if variant == 1:
 		# A weathered porch gives the western home a sheltered work entry.
-		_quad("roof_tiles", Vector3(-1.04, 1.96, -1.90), Vector3(1.04, 1.96, -1.90), Vector3(1.04, 1.72, -2.40), Vector3(-1.04, 1.72, -2.40))
+		_quad("roof_tiles", Vector3(-1.04, 2.36, -1.90), Vector3(1.04, 2.36, -1.90), Vector3(1.04, 2.12, -2.40), Vector3(-1.04, 2.12, -2.40))
 		for x in [-0.98, 0.98]:
-			_box("timber", Vector3(x - 0.06, 0.15, -2.42), Vector3(x + 0.06, 1.75, -2.30))
-		_box("timber", Vector3(-1.10, 1.68, -2.45), Vector3(1.10, 1.78, -2.33))
+			_box("timber", Vector3(x - 0.06, 0.0, -2.42), Vector3(x + 0.06, 2.15, -2.30))
+		_box("timber", Vector3(-1.10, 2.08, -2.45), Vector3(1.10, 2.18, -2.33))
 	elif variant == 2:
 		# The trader's shallow eave changes the frontage without enlarging its footprint.
-		_quad("roof_tiles", Vector3(-1.95, 1.91, -1.89), Vector3(1.95, 1.91, -1.89), Vector3(1.95, 1.74, -2.19), Vector3(-1.95, 1.74, -2.19))
-		_box("timber", Vector3(-2.04, 1.70, -2.22), Vector3(2.04, 1.79, -2.11))
+		_quad("roof_tiles", Vector3(-1.95, 2.31, -1.89), Vector3(1.95, 2.31, -1.89), Vector3(1.95, 2.14, -2.19), Vector3(-1.95, 2.14, -2.19))
+		_box("timber", Vector3(-2.04, 2.10, -2.22), Vector3(2.04, 2.19, -2.11))
 	elif variant == 3:
 		# The shrine-quarter attic light sits within the front gable.
 		_box("glazing", Vector3(-0.27, 2.47, -1.84), Vector3(0.27, 2.79, -1.79))

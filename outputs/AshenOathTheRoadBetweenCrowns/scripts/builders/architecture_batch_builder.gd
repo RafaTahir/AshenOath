@@ -76,11 +76,8 @@ func _make_house_collision(parent: Node3D) -> void:
 	var body = StaticBody3D.new()
 	body.name = "HouseCollision"
 	parent.add_child(body)
-	var shape = CollisionShape3D.new()
-	var box = preload("res://scripts/immutable_collision_shapes.gd").box(Vector3(4.2, 2.4, 3.4))
-	shape.shape = box
-	shape.position.y = 1.2
-	body.add_child(shape)
+	var door := preload("res://scripts/builders/greyfen_home.gd").new()
+	door.furnish(_host,parent,body,int(_host.read_construction_tag(parent,"house_variant",0)))
 	var camera_roof: Variant = StaticBody3D.new()
 	camera_roof.name = "CameraRoofCollision"
 	camera_roof.collision_layer = 1 << 6
@@ -94,9 +91,9 @@ func _make_house_collision(parent: Node3D) -> void:
 	if int(_host.read_construction_tag(parent, "house_variant", 0)) == 1:
 		for x in [-0.98, 0.98]:
 			var post: Variant = CollisionShape3D.new()
-			var post_box: Variant = preload("res://scripts/immutable_collision_shapes.gd").box(Vector3(0.12, 1.60, 0.12))
+			var post_box: Variant = preload("res://scripts/immutable_collision_shapes.gd").box(Vector3(0.12, 2.15, 0.12))
 			post.shape = post_box
-			post.position = Vector3(x, 0.95, -2.36)
+			post.position = Vector3(x, 1.075, -2.36)
 			body.add_child(post)
 func _make_multimesh_batch(node_name: String, mesh: Mesh, count: int, material: Material, use_colors: bool = false) -> MultiMeshInstance3D:
 	var instance: Variant = MultiMeshInstance3D.new()

@@ -95,7 +95,9 @@ func _make_notice_board(pos: Vector3) -> void:
 	_host._make_prop_box("NoticePost", pos + Vector3(-0.55, 0.7, 0), Vector3(0.16, 1.4, 0.16), Color(0.14, 0.08, 0.045))
 	_host._make_prop_box("NoticePost", pos + Vector3(0.55, 0.7, 0), Vector3(0.16, 1.4, 0.16), Color(0.14, 0.08, 0.045))
 	_host._make_prop_box("NoticeBoard", pos + Vector3(0, 1.25, 0), Vector3(1.55, 0.9, 0.12), Color(0.28, 0.16, 0.08))
-	_host._make_world_prop_anchor("notice_board", "notice_board", pos, "evidence_report")
+	var anchor: Node3D = _host._make_world_prop_anchor("notice_board", "notice_board", pos, "evidence_report")
+	anchor.name = "GreyfenNotices"
+	preload("res://scripts/builders/greyfen_home.gd").notice(anchor)
 func _make_wychwood_gate_scene(pos: Vector3) -> void:
 	for offset in [-2.25, 2.25]:
 		_host._make_torch(pos + Vector3(offset, 0, 0.2))
