@@ -73,5 +73,5 @@ func _display(phase: String, ratio: float) -> void:
 	_phase.text = message
 	_bar.indeterminate = false
 	_bar.value = percent
-	_bar.custom_minimum_size.y = 8.0
 	_layout()
+	_bar.custom_minimum_size.y = maxf(8.0,_bar.custom_minimum_size.y)

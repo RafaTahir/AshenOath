@@ -112,6 +112,7 @@ func configure(runtime_host: Node, stream_service: Node) -> void:
 		RenderingServer.frame_post_draw.connect(_render_finished)
 func _sources_changed() -> void:
 	_story_epoch += 1
+	_intent.invalidate()
 func uses_prepared_roads() -> bool:
 	return REQUIRE_PREPARED_ROADS or (is_instance_valid(host) and preload("res://scripts/campaign_revision.gd").current_cut(host.story_state))
 func preparing_zone_id() -> String:
@@ -943,6 +944,7 @@ func on_zone_activated(zone_id: String, local_position: Vector3 = Vector3.ZERO) 
 	_approach_target = ""
 	_selected_connection = {}
 	_intent.reset()
+	_intent.invalidate()
 	if is_instance_valid(host.audio): host.audio.release_streamed_destination(normalized)
 	_playable_seconds = 0.0
 	_arrival_edge = str(WorldSectorManifest.edge_for_position(normalized, local_position,

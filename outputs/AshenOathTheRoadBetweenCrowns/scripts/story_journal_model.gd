@@ -644,6 +644,16 @@ static func _work_entries(quests, state, zone_id: String, regional_work: Array[D
 			settled_entries.append(entry)
 		else:
 			open_entries.append(entry)
+	for table: Array in [
+		["greyfen_bed_water","Two Beds","Mira needs two equal shares of water. Try the washroom table in the west lane.","The clean cloths are folded for both beds."],
+		["greyfen_grain_ferry","Nessa’s Ferry","In the east lane provision room, Nessa has laid out a river in blue paint and four little counters.","The grain made it across. Nessa has set it aside for the next load."]
+	]:
+		var key := str(table[0])
+		var kept := _flag_bool(state,key+"_kept")
+		if zone_id != "greyfen" and not kept and (state == null or state.get_flag(key) == null): continue
+		var detail := str(table[3]) + " Play again at the same table." if kept else str(table[2])
+		var list: Array[Dictionary] = settled_entries if kept else open_entries
+		list.append({"id":"work:"+key,"title":"Optional · "+str(table[1]),"body":detail,"zone":"greyfen","local":zone_id=="greyfen","status":"completed" if kept else "unresolved"})
 	for landing_work: Dictionary in regional_work:
 		if landing_work.is_empty(): continue
 		landing_work.local = zone_id == landing_work.zone

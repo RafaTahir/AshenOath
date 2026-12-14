@@ -92,11 +92,13 @@ func _make_spawn_composition() -> void:
 	_host._make_firewood_stack(Vector3(-5.1, 0, 5.2), 18.0)
 	_host._make_broken_fence_run(Vector3(4.7, 0, 5.8), false)
 func _make_notice_board(pos: Vector3) -> void:
-	_host._make_prop_box("NoticePost", pos + Vector3(-0.55, 0.7, 0), Vector3(0.16, 1.4, 0.16), Color(0.14, 0.08, 0.045))
-	_host._make_prop_box("NoticePost", pos + Vector3(0.55, 0.7, 0), Vector3(0.16, 1.4, 0.16), Color(0.14, 0.08, 0.045))
-	_host._make_prop_box("NoticeBoard", pos + Vector3(0, 1.25, 0), Vector3(1.55, 0.9, 0.12), Color(0.28, 0.16, 0.08))
 	var anchor: Node3D = _host._make_world_prop_anchor("notice_board", "notice_board", pos, "evidence_report")
 	anchor.name = "GreyfenNotices"
+	# Both readings own only this board. The shared scenery collision batch
+	# must never be exempted as a whole from interaction raycasts.
+	for x in [-0.55,0.55]:
+		_host._add_visual_box_child(anchor,"NoticePost",Vector3(x,0.7,0),Vector3(0.16,1.4,0.16),Color(0.14,0.08,0.045))
+	_host._add_visual_box_child(anchor,"NoticeBoard",Vector3(0,1.25,0),Vector3(1.55,0.9,0.12),Color(0.28,0.16,0.08))
 	preload("res://scripts/builders/greyfen_home.gd").notice(anchor)
 func _make_wychwood_gate_scene(pos: Vector3) -> void:
 	for offset in [-2.25, 2.25]:
