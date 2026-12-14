@@ -90,6 +90,7 @@ func _process(delta: float) -> void:
 	hen.set_progress(amount, reduced)
 
 func _mount() -> bool:
+	if game.runtime_packs != null and not game.runtime_packs.square_art_ready(): return false
 	if not ResourceLoader.exists(HEN, "PackedScene") or not ResourceLoader.exists(CHILDREN, "PackedScene"): return false
 	var bird := load(HEN) as PackedScene
 	var pair := load(CHILDREN) as PackedScene

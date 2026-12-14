@@ -61,6 +61,7 @@ func _physics_process(delta: float) -> void:
 	if quiet_time>=.85: _listen()
 
 func _mount() -> bool:
+	if host.runtime_packs != null and not host.runtime_packs.square_art_ready(): return false
 	if not ResourceLoader.exists(SCENE,"PackedScene"): return false
 	var packed := load(SCENE) as PackedScene
 	if packed==null: return false

@@ -46,6 +46,7 @@ var background_work_allowed: Callable
 var _background_mount_frame := -1
 var _mobile_library_active := false
 var _mobile_library_elapsed := 0.0
+var _square_retry_delay := 0.0
 var _mobile_library_request := ""
 var _mobile_library_retry: Dictionary = {}
 
@@ -99,6 +100,23 @@ func _tick_mobile_library() -> void:
 
 func needs_story_pack(id: String) -> bool:
 	return OS.has_feature("web") and manifest.get("packs", {}).has(id) and not is_ready(id)
+
+# The village vignettes poll only while their site is active. Promote any
+# mobile cache fill to a real mount, reusing its transfer. Keep the opening
+# readiness barrier independent of these nearby, optional interactions.
+func square_art_ready() -> bool:
+	const ID := "novel_greyfen_square"
+	if not needs_story_pack(ID):
+		return true
+	var state := get_state(ID)
+	if state in ["failed", "cancelled"]:
+		if _square_retry_delay > 0.0:
+			return false
+		_square_retry_delay = 30.0
+		_request_required_packs([ID], 100, true)
+	elif state in ["", "cached", "cache_skipped"] or bool(requests.get(ID, {}).get("cache_only", false)):
+		request_pack(ID, 100)
+	return is_ready(ID)
 
 func ensure_story_pack(id: String, current: Callable) -> bool:
 	if not needs_story_pack(id):
@@ -1013,6 +1031,8 @@ func _observe_browser_transfer(id: String, metadata: Dictionary, now_msec: int) 
 		_fail(id, "Pack download stopped making progress; retry this journey")
 
 func _process(delta: float) -> void:
+	if _square_retry_delay > 0.0:
+		_square_retry_delay -= delta
 	if _mobile_library_active:
 		_mobile_library_elapsed += delta
 		if _mobile_library_elapsed >= 1.0:

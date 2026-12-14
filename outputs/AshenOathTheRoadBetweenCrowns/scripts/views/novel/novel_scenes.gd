@@ -529,6 +529,7 @@ static func _revisit_bera(layer: Node, host: Node, source: Node3D) -> void:
 	BerasGame.revisit(layer, host, source)
 
 const VISIT_ART := {
+	"gate_hub": "novel_greyfen_square",
 	"chain_wedge": "novel_greyfen_tor",
 	"boots_and_supper": "novel_greyfen_bera",
 	"three_marks_after_supper": "novel_greyfen_bera",

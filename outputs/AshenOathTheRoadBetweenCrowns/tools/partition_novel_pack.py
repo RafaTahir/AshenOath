@@ -51,6 +51,8 @@ FIELD_PACK_PATHS = {pack: {FIELD_DIRECTORY + name for name in names}
 # Presentation ownership. Shared props remain in opening, including the
 # shrine still life used in Anwen's Greyfen visit as well as the prologue.
 GREYFEN_PRESENTATIONS = {
+    "novel_greyfen_square": ("bench_hen_children.", "greyfen_square_hen.", "brams_cart_mare.",
+                             "carter_lifts_his_cap.", "siv_through_the_gate."),
     "novel_greyfen_tor": ("tor_feeds_the_chain.", "tor_lets_go_of_the_chain.", "tor_sets_out_evins_plant.", "tor_at_the_yew.", "tor_after_the_last_stroke.", "tors_repaired_chain.", "evins_dead_plant.", "evins_doorstep.", "yew_chain_gap."),
     "novel_greyfen_bera": ("bera_at_nessas.", "bera_after_supper."),
     "novel_greyfen_pell": ("pell_kitchen_pallet.", "pell_feed_bill.", "pell_fever_pallet.", "pell_keeps_her_drawing.", "pell_under_pillow.", "toma_beside_pell."),
@@ -168,6 +170,10 @@ def partition_novel_pack(project, config, sections, manifest):
     deferred = {**(FIELD_PACK_PATHS if has_field else {}), **presentation}
     if deferred:
         _ensure_deferred_presets(config, sections, manifest, deferred)
+    # A restored gate scene may project Siv immediately, before any interaction.
+    # Fresh Greyfen uses startup_dependencies and polls for the square after handoff.
+    if "novel_greyfen_square" in deferred and "greyfen" in manifest.get("zone_dependencies", {}):
+        manifest["zone_dependencies"]["greyfen"].append("novel_greyfen_square")
     presentation_paths = set().union(*presentation.values())
     props.difference_update(presentation_paths)
     catalog = {PROP_CATALOG} if (project / PROP_CATALOG).is_file() else set()
