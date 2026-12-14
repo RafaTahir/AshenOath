@@ -3000,3 +3000,22 @@ This pass starts at review commit `e5796e7`. The full 266-page manuscript, compa
 - Interaction should answer a player's intention. A door opens or gives an honest reason it is closed. A work surface supports a useful action. Scenery has physical presence without a screen full of prompts.
 - Greyfen asks who went missing. Wychwood asks what happened. The mill and road ask who paid for safety. The castle asks who authorized that cost. The refuge and the Hart ask who will accept what comes next. Carry the player's admissible evidence and actual choices through each turn.
 - Reuse art and geometry before adding downloads. Keep the small-screen centre unobstructed, show one task at a time and support touch, keyboard and controller. New assets need a named use and an owner.
+
+### First playable pass
+
+| Stage | Implemented in source | Needs player review or further work |
+|---|---|---|
+| Roads | Direction, distance, legal routes and quest destination select one candidate across the physical links. The first Greyfen and Wychwood pair can construct before reaching the boundary. Up to three representative draws share a warm-up frame with headroom. A longer committed wait shows existing game artwork, a progress bar and a way to stay. | Cold and warm crossings in both directions, quick reversals, a slow connection, combat, cancel and retry. The bar reports weighted work, not seconds. Unavailable exits still respect the story. No instantaneous travel or performance claim. |
+| Solid places | Two walk-in rooms in Greyfen with fitted walls, door pockets, plinths, raised lintels and solid worktables. The first unlatching is remembered. Two occupied homes respond to a knock. The board and its posts have a separate interaction owner. | Check diagonal approaches, camera, residents and resuming inside. The occupied houses remain private. The remainder of the world has not had a building-by-building conversion. |
+| Narrative | Main and side headings, one selected action, motivations for fourteen main quests and actual first-leg directions. Manual tracking takes priority over optional practice. The manuscript and existing campaign remain the story sources. | Try a manual detour and an out-of-order discovery. Check ending and homecoming. This work adds context to the existing adaptation and preserves the campaign choices. |
+| Play | Two Beds in the west lane washroom and Nessa's Ferry in the east lane provision room. Journal work entries lead to both. Moves and the first solution survive in story flags. Replay keeps the cloth or grain parcel on the table. | Try leaving midway, returning after travel, continuing a save and replaying. No experience, loot or required objective is attached to either game. |
+| People | Thirteen dressed human actors, ten wardrobe and narrative pose copies, Anwen's folded wool, hair and skin coordinates and Kael's crown. See the [cast study](../../art_source/cast_portrait_fit/village-cast.png) and [turns](../../art_source/cast_portrait_fit/village-views.png). | Inspect dialogue, movement, cloth overlap and lighting on real devices. Keep a separate pass for creatures. |
+
+### Next passes in order
+
+1. Record the first cold and return walk for the north road and the castle approach on the reference PC and iPhone. Classify any wait by transfer, pack mount, construction, render or support. Tune the slowest phase. Keep one prepared neighbour on constrained devices and preserve every gate.
+2. Extend the physical review from Greyfen to Wychwood, the mill, the crossing, Vargan and the refuge. For each reachable entrance record who owns the key, the room behind it, where occupants stand and what changes after a decision. Open only furnished, accessible interiors. Keep collision and visual changes under the same owner.
+3. Check a round trip for each chapter's request, action, proof, reaction and remembered consequence against the novel. Add optional work when it reveals a livelihood or a relationship. Prioritise the woodworkers' watercourse, the mill handover and testimony at the record hall. Preserve alternate testimony and refusal.
+4. Review silhouettes at walking distance and animated faces at speaking distance. Continue with creature silhouettes and contact points, then clothing deformation and prop handoffs. Retain the original sources and compare package deltas before admitting new maps or meshes.
+
+Review package `web-world-70489e6f8508` is recorded in [the implementation ledger](../../narrative/IMPLEMENTATION.md).
