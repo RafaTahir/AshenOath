@@ -53,3 +53,5 @@ The connector owns the lane and capsule arrival. The destination resource manage
 | hart_glade · east | ruins · west | The sanctuary's broken arch | open | main_hart_remembers unlocked |
 | old_mill · west | lantern_reach · east | The landing signal frames | open | open |
 | undercroft · north | hearthward · south | The refuge watch arch | open | open |
+
+Senn’s toll judgment fixes his fate and custody. His signed account can travel without him. In cut 1 an available Senn can separately accept or decline the refuge door watch in person. Its own saved answer controls his work at Hearthward. His signature, presence and shelter decision confer no watch or covenant vote.

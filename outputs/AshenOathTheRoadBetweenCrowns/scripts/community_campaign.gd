@@ -192,11 +192,17 @@ static func record_route_crossing(route: String, state, quests) -> bool:
 
 static func consent_available(id: String, state, quests) -> bool:
 	if not data().get("consent_offers",{}).has(id) or not actor_available(id,state,quests): return false
+	if id == "senn":
+		if not Revision.current_cut(state): return false
+		if _true(state, "senn_watch_shift"): return true
 	if str(state.get_flag("final_covenant","")) != "" and not (str(state.get_flag("final_covenant",""))=="concord" and _true(state,"final_choice_completed")): return false
 	return quests != null and (quests.is_active("main_what_we_promise") or quests.is_completed("main_what_we_promise"))
 
 static func record_consent(id: String, accepted: bool, state, quests) -> bool:
 	if not consent_available(id,state,quests): return false
+	if id == "senn":
+		state.set_flag("senn_watch_shift",accepted)
+		return true
 	return Endings.record_keeper_consent(state,id,accepted)
 
 static func aftermath_text(quest: String, state) -> String:

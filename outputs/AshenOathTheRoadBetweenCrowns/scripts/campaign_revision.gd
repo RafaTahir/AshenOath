@@ -44,8 +44,12 @@ static func from_flags(flags: Dictionary) -> int:
 	return EXPANDED if typeof(value) in [TYPE_INT, TYPE_FLOAT] and value == EXPANDED else LEGACY
 
 static func saved_cut(data: Dictionary) -> int:
-	var flags: Dictionary = data.get("story_state", {}).get("flags", {})
-	return CUT if flags.get("campaign_cut") == CUT else 0
+	var story: Variant = data.get("story_state", {})
+	if not story is Dictionary: return 0
+	var flags: Variant = story.get("flags", {})
+	if not flags is Dictionary: return 0
+	var cut: Variant = flags.get("campaign_cut", 0)
+	return CUT if typeof(cut) in [TYPE_INT, TYPE_FLOAT] and cut == CUT else 0
 
 static func current_cut(state) -> bool:
 	return state != null and state.get_flag("campaign_cut", 0) == CUT

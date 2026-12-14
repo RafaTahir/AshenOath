@@ -184,7 +184,7 @@ func _process(delta: float) -> void:
 			_cache_elapsed = 0.0
 			_cache_next_destination()
 	if host.opening_detail_pending or host.opening_checkpoint_pending: return
-	var approaching := not _approach_target.is_empty() and _approach_target == _selected_connection.get("target")
+	var approaching: bool = not _approach_target.is_empty() and _approach_target == _selected_connection.get("target")
 	if _selected_connection.is_empty() or not (approaching or _road_travel_current() or _prepares_first_route(_selected_connection)):
 		if _neighbor_scope != null: cancel_preparation()
 		elif not _road_resource_key.is_empty() and _road_resource_key[0] != _selected_connection.get("target", ""): _release_road_resources()

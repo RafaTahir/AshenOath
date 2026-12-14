@@ -343,6 +343,9 @@
       "text": "Kael has kept the first watch. The offers on the rota are still the keepers’ to change."
     },
     "duties": {
+      "senn": {
+        "label": "One turn at the refuge door"
+      },
       "anwen": {
         "label": "Dawn care round"
       },
@@ -603,6 +606,15 @@
     }
   },
   "consent_offers": {
+    "senn": {
+      "role": "door watch",
+      "speaker_id": "captain_senn",
+      "question_speaker_id": "player",
+      "question": "Your statement is already signed. Do you want a turn at the refuge door?",
+      "yes": "One turn. Give me the stool at the door. Anyone coming in can wake the keeper themselves.",
+      "no": "Leave the stool for somebody else tonight. What I wrote at the post still stands.",
+      "withdraw": "Cross out my turn. Leave the lamp where the next person can reach it."
+    },
     "anwen": {
       "role": "care",
       "question": "Will you take a care shift, with the right to step away?",

@@ -33,7 +33,18 @@ static func can_keep(state, quests) -> bool:
 static func can_revisit(state) -> bool:
 	return kept(state) and not (state.get_flag("final_covenant", "") == "open_road" and _marked(state, "open_road_relocation_started") and not _marked(state, "final_choice_completed"))
 
+static func duties(state) -> Dictionary:
+	if Revision.current_cut(state) and state.get_flag("senn_fate", "") == "testimony":
+		var shifts := DUTIES.duplicate()
+		shifts["senn"] = "one turn at the refuge door"
+		return shifts
+	return DUTIES
+
 static func answer(state, id: String) -> String:
+	if id == "senn" and duties(state).has(id):
+		var service: Variant = state.get_flag("senn_watch_shift", null)
+		if service is bool: return "offered" if service else "not_offered"
+		return "unanswered"
 	if Revision.from_state(state) != Revision.EXPANDED or not DUTIES.has(id): return "unanswered"
 	var answers: Variant = state.get_flag(Endings.CONSENT_FLAG, {})
 	var value: Variant = answers.get(id) if answers is Dictionary else null
@@ -44,6 +55,7 @@ static func answer(state, id: String) -> String:
 ## separate, deduplicated withdrawal receipt proves an earlier release only.
 static func rota_notes(state) -> String:
 	if Revision.from_state(state) != Revision.EXPANDED: return ""
+	var shifts := duties(state)
 	var offers := PackedStringArray()
 	var vacancies := PackedStringArray()
 	var withdrawals := PackedStringArray()
@@ -54,17 +66,17 @@ static func rota_notes(state) -> String:
 			var key := str(receipt.get("id", ""))
 			if not key.begins_with("community:withdraw:"): continue
 			var id := key.trim_prefix("community:withdraw:")
-			if DUTIES.has(id) and not withdrawals.has(id.capitalize()):
+			if shifts.has(id) and not withdrawals.has(id.capitalize()):
 				withdrawals.append(id.capitalize())
-	for id: String in DUTIES:
+	for id: String in shifts:
 		match answer(state, id):
-			"offered": offers.append(id.capitalize() + " · " + str(DUTIES[id]))
+			"offered": offers.append(id.capitalize() + " · " + str(shifts[id]))
 			"not_offered": vacancies.append(id.capitalize())
 	var paragraphs := PackedStringArray()
 	if not offers.is_empty(): paragraphs.append("Current offers\n" + "\n".join(offers))
 	if not vacancies.is_empty(): paragraphs.append("Answered without a current undertaking\n" + ", ".join(vacancies))
 	if offers.is_empty() and vacancies.is_empty(): paragraphs.append("The rota has no current personal answers recorded.")
-	elif offers.size() + vacancies.size() < DUTIES.size(): paragraphs.append("The other places have no recorded answer.")
+	elif offers.size() + vacancies.size() < shifts.size(): paragraphs.append("The other places have no recorded answer.")
 	if not withdrawals.is_empty(): paragraphs.append("Previously released a shift\n" + ", ".join(withdrawals))
 	return "\n\n".join(paragraphs)
 
@@ -96,7 +108,7 @@ static func describe(state, objective: String) -> Dictionary:
 	var watch_kept := kept(state)
 	var rota_posted := posted(state)
 	var has_answers := false
-	for id: String in DUTIES:
+	for id: String in duties(state):
 		if answer(state, id) != "unanswered":
 			has_answers = true
 			break

@@ -66,7 +66,7 @@ static func rota_text(game: Node) -> String:
 		heading = "record"
 	var lines := PackedStringArray([watch_words(heading, "title")])
 	var duties: Dictionary = Rules.data().first_watch_board.duties
-	for id: String in duties:
+	for id: String in Watch.duties(state):
 		var keeper := watch_words("vacant", "label")
 		if Watch.answer(state, id) == "offered":
 			keeper = Text.localize(str(Rules.data().participant_lines[id].name))
@@ -78,7 +78,7 @@ static func rota_text(game: Node) -> String:
 static func rota_terms(state) -> Array:
 	var pages: Array = []
 	var book: Dictionary = Rules.data().first_watch_board
-	for id: String in book.duties:
+	for id: String in Watch.duties(state):
 		if Watch.answer(state, id) != "offered": continue
 		var keeper := Text.localize(str(Rules.data().participant_lines[id].name))
 		var duty := Text.localize(str(book.duties[id].label))

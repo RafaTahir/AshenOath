@@ -645,7 +645,7 @@ func _tick_crossing() -> void:
 
 func _line_command(action: String) -> void:
 	if action == "cancel":
-		var public_trip := work.get("public_ferry", false) == true
+		var public_trip: bool = work.get("public_ferry", false) == true
 		cancel()
 		if public_trip and director.get_parent() == game.zone_root and not game.get_tree().paused:
 			game.hud.set_guidance_hint(_passage_words("back_ashore", "text"), 5.0)

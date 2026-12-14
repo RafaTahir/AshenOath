@@ -20,7 +20,7 @@ static func begin_work(game) -> Dictionary:
 	if choice.is_empty() or Meal.served(game.story_state): return {}
 	var settings = game.input_router.settings_manager if game.input_router != null else null
 	if settings != null and settings.settings.get("reduced_motion", false): return {}
-	var setting := game.zone_root.get_node_or_null(NodePath("CommunityWork/Arrangement_" + choice + "/MealSetting"))
+	var setting: Node = game.zone_root.get_node_or_null(NodePath("CommunityWork/Arrangement_" + choice + "/MealSetting"))
 	if not is_instance_valid(setting): return {}
 	var bowl := choice == "central"
 	var part := setting.get_node_or_null("ServingBowl" if bowl else "WrappingCloth") as Node3D
