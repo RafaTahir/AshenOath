@@ -353,3 +353,9 @@ The four act books retain their 96 sequences and 207 beats. New journeys show th
 The cart and the first hunt in Act I share the same sign IDs for physical discovery, evidence and guidance. The next suggestion follows a sign Kael has yet to inspect. Three signs permit an account after the fight. All five still reveal the safer edge. The axle ring leaves the player free to answer or stay silent. A spared Raider can be remembered without assigning that outcome to a silent player.
 
 The Act I burial doors must be laid before opening the chapel on a new journey. At the later levy and seal decisions, the disabled response now names the remaining work. At Hearthward the rota records the captain's offer as one turn. The first watch ending closes that turn. Its archived answer survives without extending his duty. No footage from older chapters is evidence for these changes.
+
+### Direct opening in Greyfen
+
+The opening of The Painted Crow moves to the journal. Sella's perspective and existing history remain available there. A new journey leads directly to Kael at the village approach and the objective to find Anwen. The staged three-speaker arrival and its watch button have been removed. The girl at the shrine stays in the world. Speaking to Anwen begins the conversation immediately.
+
+While Road of Crows is active in Greyfen or Wychwood, ordinary narrative tasks use their immediate action and result paths. Rook's bread still records the gift. Explicit inspections and recollections remain available. Later chapters retain their direction. An interrupted prologue resumes in play with the reader closed. A previously witnessed presentation and its history are preserved.

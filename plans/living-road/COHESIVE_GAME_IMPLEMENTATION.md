@@ -2947,7 +2947,7 @@ The local campaign branch starts at production source checkout `1655d2c`. New ex
 
 | Player route | Observable result |
 |---|---|
-| New Game, Sella, Anwen, north road, report | Skip and witnessed prologues both hand control to Kael. His journal credits only evidence he found. Village work is optional. |
+| New Game, Anwen, north road, report | Control starts in Greyfen. The first greeting enters conversation directly. The journal offers Sella separately. His journal credits only evidence he found. Village work is optional. |
 | Old Mill, Lantern Reach, Senn, Vargan | Rescue counts on arrival in the yard. The kitchen reflects the milling terms. Unloading completes the first passage. Senn’s account survives an unavailable speaker. The archive distinguishes the old closure, later order and abandoned escort. |
 | Hearthward, Assembly, Hart | Shelter stays open to households that give no testimony. The performed alarm satisfies the hearing test. Completing optional rehearsals creates no new volunteer. An absent witness has no speaking turn. |
 | Open Road to spring | After dismantling the ward, count four across, return empty, then take three across. Save at either bank. Check the goods lost and bow separately. Come home, then choose the six-month visit. |

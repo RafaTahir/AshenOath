@@ -29,7 +29,7 @@ These are the decisions and changes to look for in the novel edition. Scene name
 | Concord | Share a shift that someone may leave. The rota retains the distinction between the original agreement and present service. |
 | Open Road | Move the chair through the freight door, steady it for Siv’s father and receive new bedding. Bera’s and Siv’s crossings, the lost cargo and the vanished territorial protection stay in the account. |
 
-The six-month visit requires an explicit choice after the covenant is enacted. Earlier chapters can be played with different evidence, relationships and permissions. Sella’s prologue belongs to her point of view. The Hart witnessed the old gate and cannot settle what happened on Kael’s escort.
+The six-month visit requires an explicit choice after the covenant is enacted. Earlier chapters can be played with different evidence, relationships and permissions. The Painted Crow is an optional journal memory from Sella’s point of view. Starting directly in Greyfen or restoring an interrupted prologue grants Kael no evidence. The Hart witnessed the old gate and cannot settle what happened on Kael’s escort.
 
 ## Campaign cut 1 · physical routes
 

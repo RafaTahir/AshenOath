@@ -164,3 +164,9 @@ The Windows integration branch is `codex/campaign-world-integration` in `D:/Proj
 ### Build tooling following the review push
 
 Preview commit `50eabc72a29bac30a537bc82aa686bf648c5f2b8` contains the exact 65-file export above. The new optional packed compiler in `verify_web_export.py` also compiled its 817 scripts with the same PCK hash, using temporary decoded archives and no gameplay. Future story and streaming builders invoke it before copying a candidate. Windows release helpers use the installed D: tools and isolate compiler profiles. The PowerShell changes were parsed without running a fresh release or the publisher. These build tools change no preview files.
+
+### Direct Greyfen opening, 14 December 2026
+
+Source `a89358bebf6d7c753734b266db770c14a1f4bdcb` removes the automatic Painted Crow, the staged arrival and the camera takeover at Anwen. The journal still owns the optional reader. Greyfen and Wychwood use direct narrative actions and results during Road of Crows. New journeys and interrupted prologues proceed to play without adding memories or testimony. Previously witnessed cards and save progress remain intact.
+
+Build `web-greyfen-a89358bebf6d` totals 268,007,822 bytes including the manifest. The Balanced opening is 112,267,222 bytes. Release manifest SHA-256 is `c63966470318ecd5b75d985c69ff74e6a9aaa8319537e490e691330be9e6312f`. The boot pack SHA-256 is `0e6033eafd9e3025ce04dad5c543da8d17dcfbd9361f608421cd7abdd149b095`. All 65 Web files match Git, the 817 packaged scripts compile and the regional and actor downloads retain their preceding bytes. No browser or phone acceptance is claimed. Review New Game to first movement and direct conversation with Anwen, Continue an interrupted opening, then use the optional journal memory. Production remains on the previously published game pending player approval.
