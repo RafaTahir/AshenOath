@@ -123,6 +123,21 @@ static func _book(act: int) -> Array:
 		books[act] = parsed.scenes
 	return books[act]
 
+const Account = preload("res://scripts/core/novel/chapter_account.gd")
+
+static func journal_stories(state: Node, quests: Node) -> Array[Dictionary]:
+	var pages: Array[Dictionary] = []
+	if quests != null: pages.append_array(quests.journal_stories())
+	if state == null: return pages
+	var notes: Array[Dictionary] = []
+	for act in range(1,5):
+		for scene: Dictionary in _book(act):
+			var entry := Account.entry(state,scene)
+			if not entry.is_empty(): notes.append(entry)
+	notes.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return int(a.order) > int(b.order))
+	pages.append_array(notes)
+	return pages
+
 static func route(state: Node, objective: String, quests: Node = null, sector: String = "") -> Dictionary:
 	if state == null or not objective.begins_with("novel_"): return {}
 	var id := objective.trim_prefix("novel_")
@@ -132,7 +147,7 @@ static func route(state: Node, objective: String, quests: Node = null, sector: S
 			var index := int(state.get_flag("novel_step_"+id,0))
 			if index < 0 or index >= scene.beats.size(): return {}
 			var beat := resolve_beat(scene.beats[index],state,quests,id,sector)
-			return {"destination_zone":beat.zone,"destination_name":preload("res://scripts/story_route_catalog.gd").zone_name(str(beat.zone)),"next_action":beat.prompt,"target_ids":[beat.get("host_target",beat.get("actor","novel_"+id+"_"+str(index)))],"route_hint":str(beat.get("place",scene.title)),"pinpoint":true}
+			return {"destination_zone":beat.zone,"destination_name":preload("res://scripts/story_route_catalog.gd").zone_name(str(beat.zone)),"next_action":beat.prompt,"purpose":Account.purpose(scene),"target_ids":[beat.get("host_target",beat.get("actor","novel_"+id+"_"+str(index)))],"route_hint":str(beat.get("place",scene.title)),"pinpoint":true}
 	return {}
 
 ## Return directions come from the same beat that can be performed in the world.
@@ -818,7 +833,12 @@ func _finish() -> void:
 	state.begin_change()
 	game.quests.begin_change()
 	var recorded := Edition.record_step(state,game.quests,turn.scene,beat,option,int(request.index))
+	var words := ""
 	if recorded:
+		words = str(option.get("result",beat.get("result","")))
+		if request.key == "bracken_brick" and int(request.index) == 0:
+			words = preload("res://scripts/views/novel/bracken_warm_brick.gd").result(game, request.area.get_ref(), words)
+		Account.remember(state,turn.scene,beat,option,words)
 		var decision := preload("res://scripts/story_choice_presenter.gd").describe_novel_option(str(turn.scene.id), int(request.index), option)
 		if not decision.is_empty():
 			state.record_decision(str(decision.decision_id), {
@@ -847,9 +867,6 @@ func _finish() -> void:
 	if request.key == "mira_basin" and int(request.index) == 0 and is_instance_valid(game.audio):
 		var bowl := MiraWindowWash.settled_bowl(game)
 		if is_instance_valid(bowl): game.audio.play_cinematic_detail(bowl, "mira_bowl_set_down", bowl.global_position)
-	var words := str(option.get("result",beat.get("result","")))
-	if request.key == "bracken_brick" and int(request.index) == 0:
-		words = preload("res://scripts/views/novel/bracken_warm_brick.gd").result(game, request.area.get_ref(), words)
 	var receipt := {"key":request.key, "scene":turn.scene, "step":int(request.index) + 1, "action":generation, "flags":state.flags, "hint":game.hud.raw_hint}
 	if request.key=="mira_basin" and int(request.index)==1 and PalmExamination.offered(game,request.area.get_ref()):
 		receipt["palm_offer"]=true

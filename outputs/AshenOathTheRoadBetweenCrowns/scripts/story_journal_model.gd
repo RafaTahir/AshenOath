@@ -115,7 +115,7 @@ static func sections(campaign: Dictionary, quests, state, zone_id: String) -> Ar
 		returns.append(reflection)
 	return [
 		{"id": "return", "title": "On Return", "body": str(recap.heading), "entries": returns},
-		{"id":"stories", "title":"Stories", "body":"People and places, with the chapters Kael has actually begun. Earlier work and its rewards remain recorded; undiscovered chapters are not revealed.", "entries":quests.journal_stories() if quests != null else []},
+		{"id":"stories", "title":"Stories", "body":"People and places, with the chapters Kael has actually begun. Earlier work and its rewards remain recorded; undiscovered chapters are not revealed.", "entries":preload("res://scripts/views/novel/novel_scenes.gd").journal_stories(state,quests)},
 		{"id":"honor", "title":"Honor", "body":"%s | %d / 100\nDistrusted: -100 to -10. Unproven: -9 to 9. Respected: 10 to 100.\nOnly recorded deeds count, once each. People respond to what they actually know. Honor cannot buy consent or change prices, rewards or endings." % [str(honor.band), int(honor.score)], "meter":int(honor.score), "entries":honor_entries},
 		{"id": "people", "title": "People & Promises", "body": "These are the people whose names or accounts Kael has encountered. A remembered account and a freely given promise are different things." if not people.is_empty() else "No named account has been recorded yet.", "entries": people},
 		{"id": "evidence", "title": "Evidence", "body": "Observation, testimony and inference are kept separate. Only recovered information appears here; there is no checklist of undiscovered secrets." if not evidence.is_empty() else "No evidence has been recorded. Inspect what the road leaves behind and hear the people who know it.", "entries": evidence},
@@ -215,7 +215,7 @@ static func recap_model(campaign: Dictionary, quests, state, zone_id: String) ->
 		if str(route.get("next_action", "")) != "":
 			recap["next_action"] = str(route.next_action)
 		recap["next_action"] = Direction.with_progress(quests,quest_id,objective_id,str(recap.next_action))
-		if Direction.MOTIVES.has(quest_id):
+		if Direction.MOTIVES.has(quest_id) and not (objective_id.begins_with("novel_") and route.has("purpose")):
 			recap["reason"] = str(Direction.MOTIVES[quest_id]) + " " + str(recap.reason)
 	return RouteText.complete(recap)
 
