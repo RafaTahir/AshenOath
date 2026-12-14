@@ -64,3 +64,13 @@ checks; inventory presence alone is not evidence of use.
 
 User review supplies visual approval, listening and phone acceptance. Headless
 checks cannot establish those qualities or numerical rendering performance.
+
+## Portrait and costume continuity
+
+Keep the [fitted portrait sources](../../../art_source/cast_portrait_fit/README.md)
+together with the prepared scenes and their catalog hashes. Tor's apron,
+Senn's ribbon and Kael's hand examination swap the body mesh. Carry facial
+changes into those copies and the poses derived from the same faces.
+Keep portable texture buffers before creating offline material maps so that
+saving a resource retains the image bytes. Check the dressed result under
+neutral lighting, including the original grey-eye and lower-lip details.

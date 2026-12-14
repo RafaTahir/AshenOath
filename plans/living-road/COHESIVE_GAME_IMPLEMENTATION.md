@@ -2968,3 +2968,15 @@ Use `web-campaign-d3cb09b5b576` on the review branch for the six player routes a
 | Transfer floor at 20 Mbps | 45.09 s | 44.91 s |
 
 Quality needs 119,428,695 opening bytes. The package remains above the 200 MiB warning level. Neither a 40 MB phone opening nor a 32-second cold start is established. The transfer floor omits connection overhead, decode, mounting and world preparation. The next savings depend on keeping later Greyfen work and its art out of the first playable area until needed while retaining every required scene, material and actor.
+
+### Character review, 14 December 2026
+
+Use `web-portraits-e4872327f323` for the current review. The preceding campaign routes remain open. Compare Kael, Anwen, Rook and Tor in conversation and movement. Check Senn's eyes and mouth in his oath ribbon, Nera's scar and Merrow's moustache. Revisit the field and Greyfen performances. The [asset comparison](../../art_source/cast_portrait_fit/comparison.png) records the neutral view.
+
+| Web bytes | Direct Greyfen | Current review |
+|---|---:|---:|
+| Complete download including manifest | 268,007,822 | 266,745,219 |
+| Space below 256 MiB | 427,634 | 1,690,237 |
+| Balanced opening | 112,267,222 | 111,188,523 |
+
+The package remains above the 200 MiB warning. The transfer floor for the Balanced opening is 44.48 seconds at 20 Mbps before overhead. No timing, memory or mobile acceptance is implied.
