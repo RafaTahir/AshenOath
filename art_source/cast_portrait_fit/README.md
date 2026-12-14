@@ -33,3 +33,13 @@ For the review build, Kael's pack, Nessa's cuffs and Bracken's jaw retain their
 existing mesh and attachments with materials repopulated from those recipes.
 Senn's eyes, Vale's ink and the broken shaft use their own original art recipes.
 No new external art or runtime dependency was added.
+
+## Position and expression pass, 14 December 2026
+
+[The thirteen dressed actors](village-cast.png) are shown in catalogue order starting with Kael, followed by Anwen through Nera, then three additional views. [Three angles](village-views.png) show Kael, Anwen, Rook and Tor. These are neutral wardrobe renders in Godot 4.6.3. Animation, the gameplay camera and mobile lighting can change the result.
+
+The starting resources are the existing fitted scenes at review commit e5796e7. Run light_and_form.py once from that game directory with a separate output directory, using the same Python dependencies as fit.py. Keep originals.json beside both scripts. The pass adjusts the bind-space jaw, neck, brows, hair, vertex colours and the keeper's neck UVs. It carries face changes into the existing alternate outfits and fixed story poses. The emitted prepared_actors.json preserves the role keys and records the revised binary hashes.
+
+Use folded_wool.gd with the original actor_c01 resource mounted, passing the separate destination .res after the Godot argument separator. Preserve the original path assets_external/characters_prepared/opening/anwen_shawl_mend.res. The first surface is the original repair. The second is folded wool weighted to neck_01 and spine_03 with her existing slate and flax palette. No new texture file or actor download is required.
+
+Prior work and renders above remain the record of the earlier pass. This pass retains stylised, angular hair and the original clothing silhouettes. Cloth intersections and collar motion still need review in action.
