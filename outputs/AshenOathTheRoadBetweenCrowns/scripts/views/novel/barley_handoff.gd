@@ -13,7 +13,7 @@ static func passage() -> Dictionary:
 	}]}
 
 func bind_site(game: Node, site: Node3D, shot: Dictionary) -> bool:
-	if game.current_zone_id != "bandit_road" or site.get("interaction_id") != OutwardCart.STATION: return false
+	if game.current_zone_id != "bandit_road" or site.get("interaction_id") != "novel_levy_inventory_2": return false
 	cart = game.zone_root.get_node_or_null(OutwardCart.CART_NAME) as OutwardCart
 	if not is_instance_valid(cart) or not cart.loaded or not cart.is_visible_in_tree() or cart.sacks.size() != 4: return false
 	var tail := cart.get_node_or_null("Tailboard") as Marker3D

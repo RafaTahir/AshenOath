@@ -17,7 +17,7 @@ static func passage(state: Node) -> Dictionary:
 
 func bind_site(game: Node, site: Node3D, _shot: Dictionary) -> bool:
 	if game.current_zone_id != "record_hall" or site.get("interaction_id") != "vargan_record_keeper": return false
-	var layer := game.zone_root.get_node_or_null("StoryActivities/NovelScenes")
+	var layer: Node = game.zone_root.get_node_or_null("StoryActivities/NovelScenes")
 	if layer == null: return false
 	place = layer.get_node_or_null(Place.MOUNT) as Place
 	return is_instance_valid(place) and place.is_visible_in_tree()

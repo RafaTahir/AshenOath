@@ -153,7 +153,7 @@ static func box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> Me
 	mesh.size = size
 	return part(parent,mesh,pos,color)
 
-static func part(parent: Node3D, mesh: PrimitiveMesh, pos: Vector3, color: Color) -> MeshInstance3D:
+static func part(parent: Node3D, mesh: Mesh, pos: Vector3, color: Color) -> MeshInstance3D:
 	if not materials.has(color):
 		var material := StandardMaterial3D.new()
 		material.albedo_color = color

@@ -16,7 +16,7 @@ static func passage(state: Node) -> Dictionary:
 
 func bind_site(game: Node, site: Node3D, shot: Dictionary) -> bool:
 	if game.current_zone_id != "hearthward" or site.get("interaction_id") != "novel_alarm_test_2": return false
-	var layer := game.zone_root.get_node_or_null("StoryActivities/NovelScenes")
+	var layer: Node = game.zone_root.get_node_or_null("StoryActivities/NovelScenes")
 	if layer == null: return false
 	instrument = layer.get_node_or_null(Pan.PATH_FROM_LAYER) as Pan
 	if not is_instance_valid(instrument) or not instrument.is_visible_in_tree(): return false

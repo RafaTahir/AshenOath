@@ -65,7 +65,7 @@ func _disconnect_state() -> void:
 
 func _story_changed(changes: Dictionary) -> void:
 	var flags: Dictionary = changes.get("flags", {})
-	if changes.has("*") or flags.has("*") or flags.has_any(FLAGS): _sync()
+	if changes.has("*") or flags.has("*") or FLAGS.any(flags.has): _sync()
 
 
 func _sync() -> MeshInstance3D:
