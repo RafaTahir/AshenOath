@@ -188,3 +188,372 @@ The traveller can follow a main or side lead across the existing road network. A
 **Package evidence**. Godot 4.6.3 compiled 823 packaged scripts. All 65 Web files total 266,846,501 bytes including the release manifest. Balanced opening transfer is 111,257,910 bytes. Remaining headroom under 256 MiB is 1,588,955 bytes. The 200 MiB warning still applies. Release manifest SHA-256 is `f2deea9217546c53041372dd4da0950fe2f4fbf42be5bf46395b72ef6c247607`. Root PCK SHA-256 is `fba73d77f295c1c40957ad74cc4e93f030f03531d35ce16b67bff053af32b0cc`. The root, opening pack and existing actor and narrative owners carry the changed resources.
 
 **Acceptance boundary**. The isolated wardrobe renders cover the art pass. Gameplay, Web travel timings, actual phone performance, memory, all callbacks and player acceptance are outstanding. No production promotion in this pass.
+
+## 14 December 2026 · Field accounts and chapter directions
+
+The four authored act files contain 96 scenes and 207 base actions. The table follows the manuscript chapter map. Each row follows one authored route from the request to the final exchange, with the scene ID for the other branches. The alternatives and example results below are source references, never blanket grants. The opening remains playable without a compulsory prologue. The final act numbers the book's epilogue as chapter 37.
+
+Successful work advances `novel_step_<scene>` and completion sets `novel_done_<scene>`. `novel_account_<scene>` retains the latest resolved prompt, answer and outcome in that scene. New entries have an order. Older saves retain the known count without a reconstructed answer. Evidence, choices, invitations and completion remain under their existing owners. Story journal entries require a performed action. This is a source review, with play and literary acceptance outstanding.
+
+### Prologue · The Painted Crow
+
+Who was travelling before the road fell quiet?
+
+The painted crow and the missing travellers frame the investigation. Enter play in Greyfen. The automatic prologue marker does not claim the player read the book.
+
+### Chapter 1 · A Hunter's Price
+
+If the hub breaks again, who will still be on the road when darkness comes?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `gate_hub` | Unload the cabbage basket → Push the loose pin home → Return the spare pin | Scene steps only | Tor keeps the bent pin as a pattern. |
+| `boots_and_supper` | Ask what became of the left gloves → Take a turn at Nessa’s soup pot | Scene steps only | There is a black heel by the stove. Bera was drying a boot. Only the pigeons ever liked the smell. |
+
+### Chapter 2 · The Broken Cart
+
+A cart leaves tracks. What can they tell the families without guessing who laid the wire?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `brush_and_button` | Ease the purse from Bram’s shirt → Compare the loops with the split cart wire | `novel:cart_purse` | Two flat turns. A brush bound with hair lies under the splinter. You can carry both without deciding who made the cut. |
+| `short_track` | Lift the yellow edge clear of the thorn → Walk the smaller prints to the wet edge | `novel:small_prints` | Small heels, then water. Kael turns back before his own boots destroy the last print. |
+
+### Chapter 3 · What We Brought Back
+
+Which part of the account belongs to the people waiting at home?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `mira_basin` | Bring clean water away from Pell’s bed → Offer the arm you actually hurt | Scene steps only | She wrings out the cloth with both hands. The pain eases before either of you tries another joke. |
+| `two_pass` | Lay the two loops on Tor’s anvil → Hand Anwen the brush, hair end first | `novel:two_pass` | She holds the little handle in her palm. Her answer does not change the report you choose to make. |
+| `above_the_flour` | Ask what the room above the flour costs → Leave the shutters open a finger’s width | Scene steps only | From the bed you can hear the bell. Nobody is holding the rope. |
+
+### Chapter 4 · A Widow's Bell
+
+Who was Harl to Elna before anyone needed his bell?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `two_doors` | Lay out a door for Bram → Fit the second door beside the first | `novel:two_doors` | Two bodies, two doors. The empty patch beyond them is left bare. |
+| `loaned_bell` | Ask to borrow the little cart bell → Set the borrowed bell against the worn groove | `novel_bell_custody` | The arc lines up. A mark can tell you where metal struck. It cannot speak for Harl. |
+
+### Chapter 5 · The Rope
+
+How can Greyfen keep the chapel quiet until the living are safe?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `chain_wedge` | Wedge the dragging chain clear of the path → Ease the binding off the fallen chain → Ask whose cot stood beside the plant pot | `novel:evin` | She carries a basin to the next bed. The pot stays outside the door. |
+
+### Chapter 6 · The One Who Returned
+
+What does the one who came back need tonight?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `blanket_count` | Unroll and count the bedding actually aboard → Correct the passenger sheet | `novel_blanket` | Alternatives · List the second as owed / Send word for another before loading |
+| `bracken_brick` | Wrap the warm brick for Bracken’s sore hind foot → Set the basket outside the wheel track | Scene steps only | There is heat beneath the blanket and no strap to catch a hind foot. |
+
+### Chapter 7 · Under Green Water
+
+Can Pell get care without giving away the person who helped him?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `pell_drawing` | Turn Pell’s drawing the way she held it → Push at the foot of the rotten rail | Scene steps only | The rail yields under one hand. A child could get through. Her rescue and the danger can both be true. |
+| `two_root_beds` | Lift the covering from Mira’s upper bed → Ask what she has told Pell’s father | `novel_pell_medicine` | Mira labels the pots. The choice of medicine belongs with her and Pell’s family. |
+
+### Chapter 8 · The Name in the Reeds
+
+Which part of Oren’s story can be laid to rest, and which part still needs a witness?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `willow_frame` | Set the safety line above the willow bank → Match the shoe and lift Oren onto the frame → Rest the frame on the southern bank → Bring the frame to the shrine porch → Check Bram, Sella and Oren against the three graves | `novel:oren_willow`, `novel_oren_found`, `novel_oren_buried` | Three names this time. There is a new button on the little coat. |
+
+### Chapter 9 · No Footsteps Back
+
+Would the crossing I remember bear the weight of a cart today?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `loaded_ground` | Lift the test load at the fork → Test the brushed-over ground under load → Mark the reason on the wayboard | Scene steps only | “Foot passage on the left. Loaded wheel sinks under the brush.” Someone can use that without having met you. |
+
+### Chapter 10 · The Names They Burned
+
+Whose name might still be legible on the edge of a burned page?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `tally_house` | Set the lever against the chimney sill → Separate the receipt from the later addition → Ask who added the words in the margin | `novel:tally_receipt`, `novel_receipt_copy`, `novel_anwen_admitted` | She names her own act. The search afterward cannot turn a promise into a return. |
+
+### Chapter 11 · The Widow's Version
+
+What may go into the public account without giving away a family’s door?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `elna_paragraph` | Ask which words are hers to release | `novel_elna_account` | Alternatives · Take only the paragraph she offers / Let her keep both pages |
+| `bakery_copy` | Cover the household addresses before copying → Compare the flour charge against the receipt | `novel:bakery_receipt` | One soldier bought his own bread. His purchase cannot stand for an entire levy. |
+
+### Chapter 12 · What We Carried
+
+What will get the medicine through the last stretch of road intact?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `freight_sill` | Take up the capstan slack → Catch the slipping freight → Strike the lost load from the receiving sheet | `novel_freight_saved`, `novel_freight_lost` | There is a wet mark beside the short delivery. Nobody will set out looking for a chest that never came. |
+| `freight_night` | Leave room at the end of the supper bench | `novel_supper` | Alternatives · Cut onions together / Bring a covered bowl for later |
+| `jem_at_the_fork` | Offer a fresh sheet before the next load | `novel_jem` | Alternatives · Put the pen away and listen / Let her keep it for another day |
+
+### Chapter 13 · Ash at the Mill
+
+Who is still inside the mill, and whose living depends on what survives?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `workers_count` | Pass drinking water down the south-yard bench → Check the workers against the wage marks | `novel:seven_out` | Seven made it out. A wage mark is still owed to each of them. |
+| `mill_measures` | Match the wage page to the mill measure → Leave a checked copy with the wheelkeeper | `novel:measures` | He can answer for the measures he used. He was never at the sanctuary. |
+| `short_chest` | Sort the dressings that made it to the yard → Deliver the substitute at the workers’ bench | Scene steps only | It serves this job. The missing chest remains missing. |
+
+### Chapter 14 · Iron Remembers
+
+Who takes the weight when a smith can no longer grip the work?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `tor_wrist` | Reach Tor from the upper step → Fit two cratewood splints around Tor’s left wrist → Mark the sill to Tor’s right-hand measurement | `novel_tor_braced` | Another pair of hands does the cutting. His mark still governs the fit. |
+| `measured_tenderness` | Hold the lamp while he loosens the dressing | Scene steps only | Tor opens each finger as far as it will go. Someone has cut his bread small enough to eat one-handed. |
+| `marks_under_iron` | Turn the old iron over where the rain never reached → Set the wedge at Tor’s measure | `novel:mill_iron` | He lets someone else take the hammer and corrects the angle from his bucket. The wedge holds. |
+
+### Chapter 15 · Bread and Ash
+
+Is there still room for an ordinary evening before the bell goes again?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `bell_return` | Return the bell by its worn leather handle | `novel_bell_custody` | Elna puts the real bell back on its nail. You retain the rubbing from the cemetery. |
+| `burned_loaf` | Scrape the worst of the crust over the bucket → Turn the grain proclamation over | `novel_grain_warning` | Alternatives · Mark the condition for the crew / Post a clean copy beside the portions |
+| `lamp_at_the_stairs` | Wait with Mira at the foot of the stairs | `novel_mira_lamp` | Alternatives · Ask whether she wants a kiss / Stay and talk about the coast / Bring the lamp down for her |
+
+### Chapter 16 · The Empty Tables
+
+How many places will the kitchen need when the next cart comes in?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `hearth_cover` | Open the smoky end of the cooking shelter → Set a relief turn at the serving table | `novel_kitchen_cover` | Alternatives · Take the next service yourself / Divide the shift at the second pot |
+
+### Chapter 17 · A Place at the Table
+
+Who has eaten, and who knows when the next load will leave?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `rook_schedule` | Let the waiting worker measure the portions → Ask why he needs the crew together → Lay the exposed schedule in front of the crew | `novel_rook_disclosed`, `novel_crew_briefed` | Alternatives · Tell them where the copy went, keeping the names private / Have Rook read his alteration aloud beside the route book |
+| `three_marks_after_supper` | Take the ladle until her bowl is empty | Scene steps only | At the next table Bera has beaten Rook at Three Marks. He tries to lose with dignity and gets sauce on his sleeve. |
+
+### Chapter 18 · A Road Kept Open
+
+Can a real load reach the other bank and come off the boat safely?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `willow_strop` | Check the bank around the living willow → Lay the hauling line clear of the guide → Mark the landing for freight and passengers | `novel_load_limits_known` | Four aboard with freight. Six adults travelling light, crew included. The receiving cart waits beyond the soft hollow. |
+| `sealed_bag` | Take the small bag while he steadies the first sack → Draw a line across the fold before it travels | `novel_bag_witnessed` | The pressure of a thumb will break the line. Rook carries the light end only when Nera calls. |
+
+### Chapter 19 · A Soldier Without a Banner
+
+What would let the people on this road pass without another fight?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `west_relief` | Examine the loose ring at the west post → Check the west line after the confrontation | `novel:west_posts` | Three posts, three sets of mismatched equipment. A camp large enough for a company held only three dead guards. |
+
+### Chapter 20 · The Officer's Hand
+
+What must be given back even if nobody agrees to speak?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `levy_inventory` | Check the four confiscated sacks → List the two axes, three bracelets and the small shoe → Load the seed barley at the tailboard | `novel_levy_listed` | The goods can go home whatever happens to the captain. |
+| `mira_fresh_linen` | Let Mira check your left sleeve | Scene steps only | Mira winds clean linen over the old dressing. She tucks the end down where it won’t catch on your cuff. |
+| `weather_paragraph` | Compare the voluntary account with the seizure list → Keep what Senn actually saw | `novel_senn_copy` | Alternatives · Retain the weather and mark what he witnessed / Seal the account against public reading |
+| `elna_ring` | Offer to return her folded scrap | Scene steps only | Mira’s laugh lasts half a breath. Elna puts the ring on herself. Her private letter stays folded. |
+
+### Chapter 21 · Hold the Rear
+
+Who will stay at the rear until the last person gets clear?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `culvert` | Read both sides of the inspection warrant → Get the trapped patrolman’s sleeve out from under the wheel → Carry Elna’s coat-litter up past the fork → Set the litter down by the washroom | `novel_rook_ribs`, `novel_route_book`, `novel_lost_blankets` | Give Rook a small breath before moving him again. Nera keeps the route book. He still gets a bed and hot food. |
+| `patrol_receipt` | Read the inspection letter at the head of the causeway → Pass the copy to the rear before unloading | Scene steps only | The rear knows whom to ask for a receipt when a load is held. Rook’s exposure of the route is already on the crew’s account. |
+
+### Chapter 22 · The Man Who Keeps Keys
+
+Whose work stopped when the keeper turned the key?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `three_workers` | Ask who will stay with Pell while he petitions → Collect the signed sheet for the gate → Present the three workers’ marks at the lower gate → Collect the workers’ stamped receipt after the garden handover | `novel_pell_care`, `novel_petition_filed`, `novel_workers_release` | Their tools have already been released. Toma’s receipt protects the workers if a clerk tries to charge them again. |
+| `vale_splinter` | Offer to mend the snag in her cuff | `novel_vale_splinter` | Alternatives · Hold the light while she takes it out / Use the tweezers only when she says to |
+| `counterpart` | Set dry linen by the washroom stove → Ask what the office actually authorized | `novel:warrant_counterpart` | The counterpart gives a time and a place. The space for expected persons is blank. |
+| `north_drain` | Slide the ash pan aside and wedge the loose joint → Pull the rag and plaster out of the north drain → Return Vale’s second pen | Scene steps only | She seats the copy stool on the dry patch. The household packet stays in its owner’s hands. |
+| `weekly_count` | Ask why the ordinary grain book has no refusal column → Look below the coin tray at the kitchen count | `novel:refusal_glimpse` | Alternatives · Ask for the ledger / Remember the column without copying the names |
+
+### Chapter 23 · Blood Under Stone
+
+Which seal belongs to the command, and which to what happened afterward?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `seals` | Trace the date and seal on the old closure order → Compare the flattened stock beside the warrant tray → Compare the instruction in red office thread → Check both copies and receipt the sealed original | `novel:archive_wire`, `novel:suppression`, `novel_checked_copies` | Page by page, in front of two clerks. The custody receipt and the suppression instruction travel separately. |
+
+### Chapter 24 · The Price of Bread
+
+Can a household refuse the terms and still receive its bread?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `absent_members` | Weigh a real ration at the court store → Compare the ration slip to the assent line | `novel_store_help` | Alternatives · Pay this ration without collecting a signature / Make a witnessed copy of the condition |
+| `merrow_receipt` | Compare the office signature with the culvert warrant | `novel:merrow_warrant` | A copy can show what Merrow ordered without excusing what he left to others. |
+| `pear_and_broth` | Carry a clean basin to the woman beside the kitchen → Bring broth and check the number on her ration slip | Scene steps only | One transposed number. It is put right before she goes. At the next hatch another clerk still has orders to give half. |
+
+### Chapter 25 · The Last Witness
+
+What can the last witness say from his own memory?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `felt_under_iron` | Slip felt beneath the rattling iron → Lay out the sanctuary order and put the newer sleeve aside → Wrap the account after Halvern’s resolution | `novel:halvern_limit` | The old promise, the closure, the refusal. The copy has room to mark where this witness ends. |
+| `under_the_bracket` | Sketch the rim and the bracket where the helm lay → Wedge the sanctuary door open as you leave | `novel:helm_star` | The felt keeps the lamp quiet. Kael leaves the newer suppression paper folded in its own wrapper. |
+
+### Chapter 26 · The Word Retreat
+
+What did I leave out of my own account of the retreat?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `omitted_return` | Set two stools apart with a writing board between them → Reconstruct the words of Kael’s old report → Dry the two accounts separately | `novel_kael_correction` | Nera’s record belongs to Nera. Kael’s name and choice stay on his page. Nothing here asks her to forgive him. |
+| `jem_crumbs` | Listen without putting your correction in her account | `novel_nera_own_words` | Alternatives · Return both stools without making a copy / Ask whether she wants any of it kept |
+| `twenty_nine` | Let Nera count the old escort | `novel_nera_private_account` | Alternatives · Offer a closed sleeve for her own account / Put the pen down and listen |
+| `cold_hands` | Walk a little way from the hearth with Mira → Set Rook’s slate on the rolled blanket | `novel_mira_stream` | The open sack was counted once by weight and once by meals. Both figures are right. Rook finds this especially annoying. |
+
+### Chapter 27 · The House That Was Empty
+
+What would let somebody sleep here safely for one night?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `first_night` | Find the rotten rungs before lifting the roof ladder → Carry the patch to the first-night shelter → Draw the first bucket and clear the smoky flue | `novel_sailcloth` | A leaf floats in the first bucket. The second comes up clean. There is one night of shelter here, and still a house to build. |
+| `first_tenant` | Lift the damp wool clear of the warming box → Separate Toma’s washing pail from the water for boiling | `novel_warming_box_left` | Pell says boiled water tastes of spoons. Toma has never worked out what that means. He keeps the second draw for the stove. |
+| `first_fire` | Pass up the stave for the chimney ladder → Set out the bowls once the second fire draws | Scene steps only | The key lies beside the guard’s bowl. The stew goes through the doorway whether or not the occupant can testify. Nobody calls that an acquittal. |
+| `guarded_door` | Test the latch from the watch side → Carry an ordinary portion to the guarded room | Scene steps only | The guard takes the bowl. No family is asked to visit or listen. Someone still has to wash it before breakfast. |
+
+### Chapter 28 · The House of Many Names
+
+Can the first arrivals find a bed, clean linen and a dry place for their papers?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `dry_floor` | Test the washhouse roof with a bucket → Fit the latch so the sleeping-room door shuts → Make up the first bed and receive the arrivals → Separate the public summary from protected accounts | `novel_first_beds` | Offices and dates go on the public sheet. Private material stays with its speaker or its agreed limits. |
+| `crooked_ditch` | Mark the place Bera’s cartwheel sank → Take up the crooked board and give the water a way out | `novel_ditch_open` | The ditch follows the ground. Bera says the ground could stand to improve itself. |
+
+### Chapter 29 · What Remains Private
+
+Who gets to decide how much of a private life can be copied?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `wooden_spoon` | Pare the bowl of a spoon across the grain → Ask Mira where she wants to go when she can leave the practice | `novel_mira_coast` | Alternatives · Ask her to bring back a plant name / Set aside evening time together |
+| `elna_cupboard` | Leave the private cupboard shut | `novel_private_cupboard` | A broken horn button shows for a moment before the fold closes. Some of Harl belongs to his widow alone. |
+| `slate_appeal` | Offer Vale the next place at the slate | `novel_evening_slate` | Alternatives · Play a round of Three Marks with Vale / Watch the children try Merrow’s patience |
+| `safe_public_page` | Read the description that could identify three families → Leave the identifying description off the wall copy | `novel_public_redaction` | The reference stays in the packet with its access terms. The public page can still say what the order did. |
+| `cuff_and_pear` | Offer to take the last clean copy to the dry shelf | `novel_vale_evening` | Alternatives · Take the packet and leave her a quiet table / Sit with her while the ink dries |
+
+### Chapter 30 · What We Promise
+
+Will the next watch know what to do when a promise comes due?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `alarm_test` | Test the alarm from the covered step → Check whether the alarm carries to the far bed → Sound three blows, pause, then three more | `novel_alarm_heard` | This time the watch finds the right door. |
+| `short_watch` | Enter only the shifts the keepers have accepted → Take Kael’s own turn at the covered step | Scene steps only | By the time the next watch arrives the step has gone cold. Someone offers another hour. The resting place is theirs to use. |
+| `lamp_round` | Take the lamp round the kitchen wall → Hang the relief lamp where the next watcher can find it | Scene steps only | Anwen stays on the bench until she can see the next lamp moving. Then, for once, she goes to bed. |
+
+### Chapter 31 · The Refusal Book
+
+How can someone prove they refused after the original leaves their hands?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `refusal_book` | Ask about the second refusal entry → Read the notice suspending existing marks → Fit Merrow’s flat key in the outer lock → Work the worn hinge clear of the bolted bench → Compare the duplicate refusal entries | `novel_refusal_key`, `novel_hinge_open`, `novel:duplicate_refusal` | A second reason in Merrow’s hand: “Would not assent.” This is a ration duplicate. It supplies neither the old closure order nor a missing witness. |
+| `kitchen_water` | Set water within reach of the kitchen guard → Leave the delivery hours beside the covered jar | Scene steps only | The public hours are enough. His brother’s name goes on neither the packet nor a list of witnesses. |
+
+### Chapter 32 · Crowns Without Mercy
+
+Can anyone speak freely while a ration depends on their answer?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `grain_lane` | Move the sack off the lane to the grain scales → Set the ration book apart from the speaking list → Leave Elna’s place empty after the hearing | `novel_assent_separated` | Her answer was hers. A quiet chair is an honest part of the hearing. |
+| `receipt_without_a_name` | Hold the empty measure while a family fills it → Leave the statement column to its owner | `novel_grain_receipt` | Alternatives · Mark only the weight / Offer her a separate private page |
+
+### Chapter 33 · The Hart Remembers
+
+What will each way of keeping the oath ask of the people living here?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `human_copies` | Spread the human copies on the dry stone → Wrap the human copies in dry linen | Scene steps only | Vale folds the tally inward. These names can travel even after the grass falls quiet. |
+| `hart_invitation` | Show me the road as it was | `novel_hart_showed_road` | A strand of wool catches on a spoke at the edge of the circle. The covenant can wait. |
+| `old_gate_memory` | Kneel beside the spoke tied with wool → Walk beside the child with the saucepan → Stay until the keeper draws the bar → Choose what to take from the witness | `novel_saw_old_gate`, `novel_hart_question` | Alternatives · Ask about the escort eight years ago / Ask Vale to distinguish sight from testimony / Keep the last question to yourself |
+
+### Chapter 34 · The Last Load
+
+What must be carried when the old protection can no longer hold?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `siv_request` | Lay the households’ requests beside the stones → Place a warm brick away from the ramp | Scene steps only | There is a dry place for Bracken with an adult. The working ramp is clear for the families. |
+
+### Chapter 35 · The Man Who Came Back
+
+How do we get both households through when the river takes the road?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `wear_and_loss` | Sort serviceable blankets from the mud-stiff ones → Account for people and damaged goods separately | Scene steps only | A chair is a heavy loss to the person who owns it. It is still counted on a different page from a person. |
+| `river_pan` | Ring the shed pan to draw the Stalker away from Siv | Scene steps only | Its head turns. Rook lowers the pole to Siv’s father. Hold the Stalker here or lead it onto the crumbling lip beside the frayed rope. |
+| `borrowed_bow` | Unhook the ferryman’s spare bow | `novel_departure_spare_bow` | “Mind the damp.” The ferryman waits while you check the string. This one pulls differently. The river still has yours. |
+
+### Chapter 36 · The Relief Handover
+
+What is still owed when the last load has been counted?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `nera_evening` | Ask Nera what company she wants tonight | `novel_nera_evening` | Alternatives · Share the evening meal / Wish her a quiet evening |
+| `refuge_evening` | Offer Nera a place at the evening meal | `novel_nera_evening` | Alternatives · Make room at your end of the table / Let her choose a quiet place |
+| `unaudited_goods` | Unroll the damp sleeve around the stores sheet → Separate the goods you can identify from the missing fittings | `novel_stores_checked` | Vale initials the correction. The iron fittings stay unaccounted for. Merrow spells out the stores abbreviation, for anyone who can read. |
+| `rook_bill` | Ask about Bram’s left gloves | `novel_rook_receipt` | Rook marks the dry shelves on the wagon sheet. The storage charge is zero. |
+
+### Epilogue · The Road Between Crowns
+
+Six months on, who is carrying the work we left behind?
+
+| Scene | Work in order | Possible evidence or flags | Authored close or alternatives |
+|---|---|---|---|
+| `spring_witness` | Place the public copy outside the record room → Visit again in the spring → Set out the restitution claims beside the copy | `novel_season`, `novel_spring_route` | Six months later, the public copy has a thumb-worn corner. A survivor asks to correct a name, and someone is on duty to hear it. |
+| `spring_mercy` | Carry the closed packet to sheltered storage → Visit again in the spring → Write the keeper’s access limits on the outer fold | `novel_season`, `novel_spring_route` | In spring a woman asks to see her own statement. There is still a key and someone who knows its limits. Nobody can give her back the sound of the lost voice. |
+| `spring_duty` | Hang Kael’s own watch cloak by the binding → Visit again in the spring → Set his meal within reach of the watch | `novel_season`, `novel_spring_route` | Six months on, Keel grass grows through the watch step. Kael knows which loose stone to avoid on the way back from the spring before the next call. |
+| `spring_ash` | Test the grey ground beyond the burned stones → Visit again in the spring → Carry clean seed to the edge where soil still holds | `novel_season`, `novel_spring_route` | In spring two beds have come up thin. The grower can point to the day the ash moved; no record can restore the Hart’s voice. |
+| `spring_concord` | Read the living rota beside the refuge door → Visit again in the spring → Take the relief shift while the keeper rests | `novel_season`, `novel_spring_route` | In spring the rota bears crossings-out, swapped hours and a place for withdrawals. Kael is on it today; the meal still needs serving. |
+| `spring_open_road` | Take the dry record packet from the repaired window → Visit again in the spring → Fit the chair that Siv’s father lost | `novel_season`, `novel_spring_route` | Toma drives the peg while Tor holds the joint. Siv’s father leans back, complains about the angle and stays seated. |
+| `ordinary_freight` | Take one end of the new arrivals’ bedding → Turn sideways together through the freight door | `novel_arrivals_settled` | You set it down inside. The last people at the table pass their bowls along and make room for two more. |
+| `coast_money` | Leave the locum’s roster beside the medicine chest → Exchange the used jars at the village well | Scene steps only | Eggs for one visit, a mended cloth for another. There is still an empty place in the rack for the patient who could pay nothing. |
+| `graves_in_spring` | Turn the red cord until the brass catches the light → Tuck the traveler’s wrapping away | Scene steps only | Bram Kett. Sella Vey. Oren. The three graves have different patches of sun. You stay until the shadow clears the smallest. |
+
+The Wychwood gauge, mill scales, causeway shutters, witness slips and night linen are separate work records. None advances a chapter, consents to publication, grants an ending or supplies missing proof. See the [world delivery record](../plans/living-road/COHESIVE_GAME_IMPLEMENTATION.md) for sites and conditions.

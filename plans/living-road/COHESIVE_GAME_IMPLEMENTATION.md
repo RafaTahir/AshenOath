@@ -3019,3 +3019,38 @@ This pass starts at review commit `e5796e7`. The full 266-page manuscript, compa
 4. Review silhouettes at walking distance and animated faces at speaking distance. Continue with creature silhouettes and contact points, then clothing deformation and prop handoffs. Retain the original sources and compare package deltas before admitting new maps or meshes.
 
 Review package `web-world-70489e6f8508` is recorded in [the implementation ledger](../../narrative/IMPLEMENTATION.md).
+
+## 14 December 2026 · Combined world and campaign update
+
+The branch now includes the four follow-up stages from the world review. This is the implementation record. Play on the reference PC and iPhone remains with Rafa.
+
+### Roads
+
+The existing scheduler keeps one construction destination. A slow frame previously forced an extra 100 ms sleep even if the previous construction slice finished early. Cooldown now follows the slice overrun. A frame over 70 ms still triggers a yield. The committed artwork view may use the full 1.5 ms slice. Gates, collision support, the source world and the ability to stay remain under the existing travel owner.
+
+Open [local timing display on the deployed game](https://ashenoath.vercel.app/?road_times=1) for a cold north walk, immediate return and the Vargan approach in each direction. The optional display reports wait and the longest phase. The console's `ROAD_TIMING` entry also distinguishes resident, mounted and cold approaches. The last sixteen entries stay in memory. Phases describe elapsed time observed at polling boundaries, can overlap player movement and do not represent frame costs. No physical device measurements were collected for this release.
+
+### Access and work
+
+| Place | Access and occupants | Furnishings and consequences |
+|---|---|---|
+| Greyfen | West washroom and east provision room open from the lane. The household controls private doors. | Solid thresholds and tables, Two Beds and Nessa’s Ferry. A finished table keeps its cloth or parcel. |
+| Wychwood | The workers’ open shed west of the tracks has no key. Leave the workers at their camp and the water work on the far bank. | Two pots, a gauge and ties. The cut uses the second bucket and a screen. The natural run uses the high stand and a coiled line. An unknown decision stays unknown. |
+| Old Mill | The front ramp belongs to the mill yard. The rear door backs onto a wall and stays shut. The workers’ tally bay stands apart from the rescue, dispatch and east arena. | Keep the sack division consistent with the mill’s recorded fate. The two loads must balance including their baskets. |
+| Marsh Crossing | Public west bank beside the keeper, south of the mooring. No door or new path across the water. | Three independently set shutters remember the safe-footing signal. |
+| Vargan | The gate, court, Record Hall and undercroft still require their own access conditions. The keeper remains at the west side of the entry. | Twenty fitted stack bodies, copy desks and chairs leave the central aisle and exits separate. The east slope takes proof of command or the existing ledger outcome. A private account stays folded. Leaving the work makes no statement. |
+| Hearthward | The shift roster governs presence under the open roof. The bed station sits east of the bunks, clear of the separate public shelves. | A night arrival gets linen without waking another household. A folded parcel stays under seal. |
+
+The five new work sites are voluntary. Their first correct operation remembers the version of the scene. Wrong attempts explain the problem and leave prior work intact. The work journal and physical marks read the same saved count. No new reward, evidence, consent, compulsory objective or save slot is created. Background shells remain closed.
+
+### Cast and creature pass
+
+The [twenty-creature fitting sheet](../../art_source/cast_portrait_fit/creature-contours.png) shows the native rigs in neutral light. It is an asset study, with different framing for different body lengths. The fittings share a material, one cached mesh per family and up to one extra draw per visible actor. Existing skin, motion clips, targeting and damage remain unchanged. Small accents can disappear at a distance. Assess the fringe and shoulder clearance in motion. Kael's hem now responds to travel direction, turn and draw. Work contacts return to the original transform. The loaf and coil settle between the two palms before leaving Rook's hand. Gaze is independent of root scale. Inspect blinking, cloth, Anwen's neck seam and the nape in dialogue on the target devices.
+
+### Delivery
+
+- Source `79e104b378e5d854e65e884b0a19508901b2bae8` and build `web-full-79e104b378e5`. The following Git commit carries the generated bundles and these notes.
+- Complete package 267,065,940 bytes. Change from the review candidate +219,439 bytes. Remaining room 1,369,516 bytes. The 200 MiB warning remains active. Initial Balanced transport 111,477,350 bytes.
+- Godot 4.6.3 compiled 830 shipped scripts. All 65 published file identities were compared against the local package. Reused content archives are unchanged from the integrated review candidate.
+- Release manifest SHA-256 `f91eba465d13f8a32b41ecb248266c2d710b454f2c8fe4bb30c91df0582cb15f`. Root archive SHA-256 `d87e8b614a6f6f7d2b49dc3254f48f6c4f84ff33771ccec0c51cffd7f55546c6`.
+- [Chapter source trace](../../narrative/IMPLEMENTATION.md) covers 96 scenes. No device, gameplay, browser, benchmark or production acceptance claim.
