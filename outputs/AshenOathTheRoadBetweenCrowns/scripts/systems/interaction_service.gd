@@ -11,6 +11,9 @@ signal interaction_focus_updated(target: Node)
 const GreyfenDoor = preload("res://scripts/builders/greyfen_home.gd")
 func _handle_interaction(area) -> void:
 	const Table = preload("res://scripts/builders/greyfen_worktable.gd")
+	if area is preload("res://scripts/builders/road_workbench.gd"):
+		area.visit(_host)
+		return
 	if area is Table:
 		area.play(_host)
 		return

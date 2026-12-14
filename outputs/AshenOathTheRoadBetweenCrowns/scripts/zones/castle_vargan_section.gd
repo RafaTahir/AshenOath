@@ -437,6 +437,8 @@ func _make_authored_record_hall_dressing(context: ZoneBuildContext) -> void:
 	timber.vertex_color_use_as_albedo = true
 	archive.set_surface_override_material(0, timber)
 	context.add_node(archive)
+	preload("res://scripts/builders/archive_furniture.gd").fit(archive)
+	preload("res://scripts/builders/road_workbench.gd").new().place(context)
 	for pos in [Vector3(-12.7, 2.7, -7.0), Vector3(12.7, 2.7, -7.0), Vector3(-12.7, 2.7, 7.0), Vector3(12.7, 2.7, 7.0)]:
 		context.make_fitted_environment_role("castle_lantern", pos, Vector3(0.28, 0.55, 0.24), 0.0)
 

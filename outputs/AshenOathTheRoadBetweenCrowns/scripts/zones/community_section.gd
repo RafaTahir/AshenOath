@@ -105,6 +105,8 @@ func _shelters(context: ZoneBuildContext) -> bool:
 
 func _work(context: ZoneBuildContext) -> bool:
 	Presentation.build(context)
+	if context.zone_id == "hearthward":
+		preload("res://scripts/builders/road_workbench.gd").new().place(context)
 	return true
 
 func _overhead(context: ZoneBuildContext, id: String, position: Vector3, size: Vector3) -> void:

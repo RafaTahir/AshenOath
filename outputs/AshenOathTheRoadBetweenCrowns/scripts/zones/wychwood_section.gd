@@ -488,7 +488,8 @@ func _build_combat_clearing(context: ZoneBuildContext) -> void:
 	for pos in [Vector3(5.4,0,-8.6), Vector3(8.5,0,-11.6), Vector3(6.6,0,-10.0), Vector3(8.5,0,-8.1)]:
 		context.make_ritual_stone(pos)
 
-func _build_gameplay_content(context: ZoneBuildContext) -> void:
+func _build_gameplay_content(context: ZoneBuildContext) -> void
+	preload("res://scripts/builders/road_workbench.gd").new().place(context):
 	context.make_zone_gate("Back to Greyfen", Vector3(0, 0, 15), "greyfen", Vector3(0, 1, -13))
 	var sites := context.zone_root.get_node("WychwoodAuthoredPresentation/WychwoodClueSightlines")
 	CartSites.build_sites(context, sites)

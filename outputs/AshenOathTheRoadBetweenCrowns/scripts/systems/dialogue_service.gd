@@ -3,6 +3,12 @@ extends "res://scripts/systems/game_bindings.gd"
 signal dialogue_action_completed(action: Dictionary)
 
 func _handle_dialogue_action(action: Dictionary) -> void:
+	if action.get("type") == "road_shift":
+		const Bench = preload("res://scripts/builders/road_workbench.gd")
+		var bench := instance_from_id(int(action.get("site",0))) as Bench
+		if is_instance_valid(bench): bench.choose(_host,action)
+		else: _resume_game()
+		return
 	if action.get("type") == "greyfen_table_move":
 		const Table = preload("res://scripts/builders/greyfen_worktable.gd")
 		var site := instance_from_id(int(action.get("site",0))) as Table
