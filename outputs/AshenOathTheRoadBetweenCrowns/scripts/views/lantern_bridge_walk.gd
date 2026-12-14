@@ -14,7 +14,7 @@ static func progress(feet: Vector3, saved: Variant) -> Progress:
 	# Feet must touch the raised planks. Crossing the river on the footway or
 	# moving along the channel bed does not bring the load over the bridge.
 	var on_deck := absf(feet.z) <= 1.05 and feet.x >= 2.65 and feet.x <= 10.5 and feet.y >= 0.10 and feet.y <= 0.65
-	var tracking := saved is bool and saved
+	var tracking: bool = saved is bool and saved
 	if on_deck and not tracking:
 		# Saves that predate the bridge marker may resume partway across.
 		tracking = (feet.x >= 3.45 and feet.x <= 5.0) or (saved == null and feet.x > 5.0 and feet.x < FAR_EDGE)

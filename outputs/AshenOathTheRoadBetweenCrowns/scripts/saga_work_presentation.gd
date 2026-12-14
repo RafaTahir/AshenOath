@@ -1,5 +1,6 @@
 extends RefCounted
 
+const MemorialSites = preload("res://scripts/builders/memorial_sites.gd")
 const RoadHandover = preload("res://scripts/builders/road_handover.gd")
 const Records = preload("res://scripts/campaign_record_presentation.gd")
 const Craft = preload("res://scripts/prop_craft_geometry.gd")
@@ -176,21 +177,8 @@ static func build(game, parent: Node3D, id: String, completed: bool, outcome: St
 				coil.rings = 12
 				coil.ring_segments = 4
 				_mesh(game,assembly,coil,Vector3(0.25,0.04,0.13),LINEN)
-		"saga_var_q05":
-			# Castle keeps a challengeable record; the Hartlands own the stone memorial.
-			for x in [-0.48, 0.48]:
-				_plank(game, assembly, Vector3(x,0.4,0), Vector3(0.065,0.8,0.4))
-			_plank(game, assembly, Vector3(0,0.82,0), Vector3(1.1,0.06,0.46))
-			for x in [-0.32, 0.0, 0.32]:
-				_record(assembly, Vector3(x,0.87,0))
-			_plank(game, assembly, Vector3(0,0.35,0.05), Vector3(0.8,0.045,0.35))
-		"saga_har_q01":
-			for index in range(3):
-				var stone := game._make_role_visual("forest_rock", "environment", Vector3(0.14,0.22,0.10)) as Node3D
-				if stone != null:
-					stone.position.x = float(index-1)*0.45
-					assembly.add_child(stone)
-			_record(assembly,Vector3(0,0.4,0.12))
+		"saga_var_q05", "saga_har_q01":
+			MemorialSites.build(game, assembly, id, outcome)
 		_:
 			_record(assembly,Vector3(0,0.48,0))
 			_plank(game,assembly,Vector3(0,0.44,0),Vector3(0.75,0.05,0.42))
@@ -319,6 +307,9 @@ static func _progress(game, id: String, objective: String) -> float:
 
 static func sync_progress(assembly: Node3D, game, id: String) -> void:
 	if not is_instance_valid(assembly):
+		return
+	if id in ["saga_var_q05", "saga_har_q01"]:
+		MemorialSites.sync(assembly, id, func(step: String) -> float: return _progress(game, id, step))
 		return
 	if id == "saga_roa_q05":
 		var escort_leg: Variant = game.story_state.get_flag(id + ":escort_leg", 0)

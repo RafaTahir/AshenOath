@@ -143,8 +143,8 @@ static func ensure_stations(game, zone: String) -> void:
 static func _choice_arrangements(host, root: Node3D, zone: String) -> void:
 	var table := Node3D.new()
 	table.name = "CommunityPublicTable"
-	var board: Array = Rules.BOARDS[zone].position
-	table.position = Vector3(board[0],0,board[2]-0.7)
+	var board_position: Array = Rules.BOARDS[zone].position
+	table.position = Vector3(board_position[0], 0, board_position[2] - 0.7)
 	root.add_child(table)
 	_table(host,table)
 	for x in [-0.35,0,0.35]: _box(host,table,Vector3(x,0.83,0),Vector3(0.28,0.025,0.35),LINEN)

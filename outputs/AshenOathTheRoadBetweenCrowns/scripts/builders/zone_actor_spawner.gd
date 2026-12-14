@@ -386,13 +386,10 @@ func _make_narrative_aftermath(zone_id: String) -> void:
 			_host._make_all_evidence_safe_edge()
 	elif zone_id == "greyfen":
 		var report_method: Variant = str(_host.story_state.get_flag("evidence_report", ""))
-		if report_method != "":
-			var report_colors: Variant = {
-				"private": Color(0.58, 0.50, 0.34),
-				"public": Color(0.62, 0.18, 0.12),
-				"retained": Color(0.25, 0.22, 0.18)
-			}
-			_host._make_visual_box("GreyfenReportedNotice", Vector3(-1.98, 1.18, 9.34), Vector3(0.46, 0.58, 0.025), report_colors.get(report_method, Color(0.5, 0.45, 0.34)))
+		if report_method in ["public", "retained"]:
+			var paper := Color(0.62, 0.18, 0.12) if report_method == "public" else Color(0.25, 0.22, 0.18)
+			_host._make_visual_box("GreyfenReportedNotice", Vector3(-1.98, 1.18, 9.34), Vector3(0.46, 0.58, 0.025), paper)
+		if report_method in ["public", "retained", "private"]:
 			_host._append_prepared_detail("GreyfenWitnessCandle_2eae43d10b")
 		if bool(_host.story_state.get_flag("cemetery_ambush_cleared", false)):
 			_host._append_prepared_detail("CemeterySettledEarth_8df2d0e6f7")

@@ -332,7 +332,7 @@ static func _greyfen_daily_consequences(game, parent: Node3D) -> void:
 		_notice(game, parent, Vector3(-3.3, 0, 0.9), "MILL REPAIR ACCOUNTS\nClean channels / restitution owed")
 	if bool(_flag(game, "final_choice_completed", false)):
 		var covenant := str(_flag(game, "final_covenant"))
-		var headings := {"witness":"COPIES FOR EVERY HOUSEHOLD", "mercy":"NO HOUSEHOLD OWES A CHILD", "duty":"KAEL BEARS THE OATH", "ash":"THE BINDING IS ENDED", "concord":"THE WILLING KEEPERS SHARE THE WORK", "open_road":"A PLACE TO STAY, A WAY TO LEAVE"}
+		var headings := {"witness":"THE PUBLIC COPY IS OPEN", "mercy":"NO HOUSEHOLD OWES A CHILD", "duty":"KAEL BEARS THE OATH", "ash":"THE BINDING IS ENDED", "concord":"THE WILLING KEEPERS SHARE THE WORK", "open_road":"A PLACE TO STAY, A WAY TO LEAVE"}
 		_notice(game, parent, Vector3(2.6, 0, -4.6), str(headings.get(covenant, "THE NAMES REMAIN")) + "\nTomorrow's work is ours")
 
 static func _mira(game, parent: Node3D) -> void:
@@ -502,10 +502,15 @@ static func _assembly(game, parent: Node3D) -> void:
 	else:
 		_box(game, parent, "RenewalSeal", Vector3(2.7, 0.9, -6.4), Vector3(0.25, 0.07, 0.25), RED)
 		_label(parent, "RenewalAssemblyState", "THE RENEWAL IS PREPARED\nA household has not yet signed", Vector3(0, 2.8, -8.2), RED)
-	for pair in [["rook", -4.0], ["anwen", 4.0], ["edric", 8.0]]:
-		var consent := str(_flag(game, "witness_consent_" + str(pair[0])))
-		var heading := str(pair[0]).capitalize() + " / " + ("CHOSE TO SPEAK" if consent == "voluntary" else "A COMPELLED ACCOUNT" if consent == "compelled" else "A PLACE LEFT OPEN")
-		_label(parent, "Consent_" + str(pair[0]), heading, Vector3(float(pair[1]), 1.8, -2.8), GREEN if consent == "voluntary" else PAPER)
+	for pair in [["mira", -8.0], ["rook", -4.0], ["anwen", 4.0], ["edric", 8.0]]:
+		var actor := str(pair[0])
+		var consent := str(_flag(game, "witness_consent_" + actor))
+		var status := "PLACE OPEN"
+		match consent:
+			"voluntary": status = "WRITTEN ACCOUNT" if actor == "edric" else "CHOSE TO SPEAK"
+			"compelled": status = "COMPELLED ACCOUNT"
+			"refused": status = "DECLINED"
+		_label(parent, "Consent_" + actor, actor.capitalize() + " / " + status, Vector3(float(pair[1]), 1.8, -2.8), GREEN if consent == "voluntary" else PAPER)
 	if bool(_flag(game, "assembly_relief_ready", false)):
 		for index in range(3):
 			_sack(game, parent, Vector3(-10.0 + float(index) * 0.45, 0.02, 6.0))
@@ -516,7 +521,7 @@ static func _hart(game, parent: Node3D) -> void:
 	var resolved := bool(_flag(game, "final_choice_completed", false))
 	if not resolved: return
 	var covenant := str(_flag(game, "final_covenant"))
-	var headings := {"witness": "THE NAMES BELONG TO EVERYONE", "mercy": "NO HOUSEHOLD OWES A CHILD", "duty": "KAEL BEARS THE OATH", "ash": "THE COVENANT IS GONE", "concord":"THE KEEPING IS SHARED", "open_road":"THE ROAD REMAINS OPEN"}
+	var headings := {"witness": "THE PUBLIC COPY IS OPEN", "mercy": "NO HOUSEHOLD OWES A CHILD", "duty": "KAEL BEARS THE OATH", "ash": "THE COVENANT IS GONE", "concord":"THE KEEPING IS SHARED", "open_road":"THE ROAD REMAINS OPEN"}
 	_label(parent, "EndingReturnPromise", str(headings.get(covenant, "THE ROAD REMEMBERS")), Vector3(0, 2.4, 5.8), GREEN if covenant == "mercy" else PAPER)
 	for index in range(3):
 		var pos := Vector3(-4.0 + float(index) * 0.65, 0.02, 6.0)

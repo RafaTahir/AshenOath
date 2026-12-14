@@ -51,7 +51,7 @@ const PART_SITES := {
 	"saga_har_q03:mark_quiet_edge":["edge", "tracks"]
 }
 
-const PRESENTATION_SITES := {"saga_wyc_q04":"blind", "saga_dep_q03":"cellar", "saga_dep_q04":"graft", "saga_gre_q04":"kitchen", "side_escort_02":"blind", "side_escort_04":"causeway"}
+const PRESENTATION_SITES := {"saga_har_q01":"memorial", "saga_wyc_q04":"blind", "saga_dep_q03":"cellar", "saga_dep_q04":"graft", "saga_gre_q04":"kitchen", "side_escort_02":"blind", "side_escort_04":"causeway"}
 
 const BUNDLED_CARRIES := {
 	"saga_dep_q02:prepare_bed":"supplied clean fill",

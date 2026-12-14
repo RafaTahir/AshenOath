@@ -101,6 +101,7 @@ func refresh() -> void:
 					_activities.write_tag(clue, "saga_early_clue", true)
 		if _activities.host.quests.is_completed(id):
 			var aftermath_site: Variant = "arrivals" if id == "side_escort_06" else str(quest.site)
+			if id == "saga_har_q01": aftermath_site = "memorial"
 			if id == "saga_roa_q05":
 				aftermath_site = "supply"
 			var completed: Variant = _activities._point(id + ":after", "Read " + str(quest.title) + " - " + _activities._outcome_name(id), aftermath_site, "aftermath")
@@ -374,6 +375,8 @@ func _secret_available(secret: Array) -> bool:
 
 func _dress_aftermath(area: Node3D, id: String) -> void:
 	_activities._ensure_assembly(id)
+	if id in ["saga_har_q01", "saga_var_q05"]:
+		area.global_position = _activities._assemblies[id].global_position
 	if id == "saga_roa_q05":
 		var workplace: Node3D = _activities._assemblies[id]
 		area.global_position = (workplace.get_node("Supply/TrayApproach") as Node3D).global_position
