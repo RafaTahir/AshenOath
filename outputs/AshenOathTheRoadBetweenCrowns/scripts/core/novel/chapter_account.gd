@@ -56,7 +56,20 @@ static func remember(state: Node, scene: Dictionary, beat: Dictionary, option: D
 	if answer not in ["","Listen",action]: action += " · "+answer
 	state.set_flag("novel_account_"+str(scene.id),{"order":serial,"action":action,"result":words})
 
-static func entry(state: Node, scene: Dictionary) -> Dictionary:
+static func journal_stories(state: Node, quests: Node, acts: Array) -> Array[Dictionary]:
+	var pages: Array[Dictionary] = []
+	if quests != null: pages.append_array(quests.journal_stories())
+	if state == null: return pages
+	var notes: Array[Dictionary] = []
+	for act: Array in acts:
+		for scene: Dictionary in act:
+			var entry := entry_for_scene(state,scene)
+			if not entry.is_empty(): notes.append(entry)
+	notes.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return int(a.order) > int(b.order))
+	pages.append_array(notes)
+	return pages
+
+static func entry_for_scene(state: Node, scene: Dictionary) -> Dictionary:
 	var id := str(scene.id)
 	var count := int(state.get_flag("novel_step_"+id,0))
 	if count <= 0: return {}

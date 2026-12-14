@@ -24,7 +24,7 @@ func construction_steps(zone_id: String) -> Array[Callable]:
 	match zone_id:
 		"vargan_approach": return [_build_approach, _build_approach_fortifications, _build_approach_routes]
 		"vargan_court": return [_build_courtyard, _build_courtyard_workplaces, _build_courtyard_people]
-		"record_hall": return [_build_record_hall, _build_archive_records, _build_archive_people]
+		"record_hall": return [_build_record_hall, _build_archive_records, _build_archive_people, preload("res://scripts/builders/road_workbench.gd").build]
 	return []
 
 func _base(context: ZoneBuildContext, zone_id: String, ground_color: Color, size := Vector2(44, 34)) -> void:
@@ -151,16 +151,7 @@ func _build_record_hall(context: ZoneBuildContext) -> bool:
 	return true
 
 func _build_archive_records(context: ZoneBuildContext) -> bool:
-	# The invisible play-area boundary supplies the room edge. Do not add a
-	# visible side shell here: even a low plinth projects as a dark slab from
-	# the entry camera and hides the archive aisle.
-	# The room boundary is already protected by the invisible play-area wall.
-	# Avoid a second full-width rear shell here: from the entry aisle it reads as
-	# a black slab instead of architecture and hides the archive sightline.
-	# Keep the archive camera-safe. Long ceiling, rear, and head-height framing
-	# pieces projected as dark slabs across the aisle from the raised entry view.
-	# The imported bookcases below own the visible archive stacks. The former
-	# solid box shelves hid them and made the hall read as a row of brown blocks.
+	# Authored cabinets have fitted bodies. Keep the camera aisle free of a second shell.
 	context.make_prepared_prop("SealedLedgerTable_a01fff4145")
 	for x in [-1.25, -0.82, -0.38, 0.42, 0.86, 1.24]:
 		context.make_visual_box("LedgerVisiblePage", Vector3(x, 0.86, -8.02), Vector3(0.22, 0.07, 0.48), Color(0.68, 0.59, 0.39))
@@ -438,7 +429,6 @@ func _make_authored_record_hall_dressing(context: ZoneBuildContext) -> void:
 	archive.set_surface_override_material(0, timber)
 	context.add_node(archive)
 	preload("res://scripts/builders/archive_furniture.gd").fit(archive)
-	preload("res://scripts/builders/road_workbench.gd").new().place(context)
 	for pos in [Vector3(-12.7, 2.7, -7.0), Vector3(12.7, 2.7, -7.0), Vector3(-12.7, 2.7, 7.0), Vector3(12.7, 2.7, 7.0)]:
 		context.make_fitted_environment_role("castle_lantern", pos, Vector3(0.28, 0.55, 0.24), 0.0)
 

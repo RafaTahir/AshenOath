@@ -14,6 +14,12 @@ var marks: Array[MeshInstance3D] = []
 var seal: MeshInstance3D
 var revision := 0
 
+static func build(context: ZoneBuildContext) -> bool:
+	if not SITING.has(context.zone_id): return true
+	var bench := new()
+	bench.place(context)
+	return true
+
 func place(context: ZoneBuildContext) -> void:
 	region = context.zone_id
 	var host: Node = context.construction_host()
@@ -74,15 +80,16 @@ func place(context: ZoneBuildContext) -> void:
 	project(context.story_state)
 
 func project(state: Node) -> void:
-	var count := int(Orders.record(state,region).get("count",0))
+	var saved: Variant = state.get_flag(Orders.key(region),{})
+	var count := int(saved.get("count",0)) if saved is Dictionary else 0
 	for i in marks.size(): marks[i].visible = i < count
 	seal.visible = count == marks.size()
 	state_label = "Read" if seal.visible else "Work"
 
 func visit(game: Node, warning: String = "") -> void:
-	var branch := Orders.route(game.story_state,region)
+	var branch := Orders.route(game.story_state.flags,region)
 	var steps := Orders.job(region,branch)
-	var count := int(Orders.record(game.story_state,region).get("count",0))
+	var count := int(Orders.record(game.story_state.flags,region).get("count",0))
 	var title := str(Orders.SITES[region][0])
 	var words := Orders.invitation(region)
 	var actions: Array = []
@@ -101,9 +108,9 @@ func visit(game: Node, warning: String = "") -> void:
 	game.hud.show_dialogue({"name":title,"pages":[{"speaker":title,"speaker_id":"narrator","text":words}],"actions":actions})
 
 func choose(game: Node, action: Dictionary) -> void:
-	var branch := Orders.route(game.story_state,region)
+	var branch := Orders.route(game.story_state.flags,region)
 	var steps := Orders.job(region,branch)
-	var count := int(Orders.record(game.story_state,region).get("count",0))
+	var count := int(Orders.record(game.story_state.flags,region).get("count",0))
 	if revision != int(action.revision) or not game.zone_root.is_ancestor_of(self) or game.player.global_position.distance_to(global_position)>3.5:
 		game._resume_game()
 		return

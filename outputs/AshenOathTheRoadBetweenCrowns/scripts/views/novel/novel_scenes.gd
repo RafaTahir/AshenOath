@@ -126,17 +126,7 @@ static func _book(act: int) -> Array:
 const Account = preload("res://scripts/core/novel/chapter_account.gd")
 
 static func journal_stories(state: Node, quests: Node) -> Array[Dictionary]:
-	var pages: Array[Dictionary] = []
-	if quests != null: pages.append_array(quests.journal_stories())
-	if state == null: return pages
-	var notes: Array[Dictionary] = []
-	for act in range(1,5):
-		for scene: Dictionary in _book(act):
-			var entry := Account.entry(state,scene)
-			if not entry.is_empty(): notes.append(entry)
-	notes.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return int(a.order) > int(b.order))
-	pages.append_array(notes)
-	return pages
+	return Account.journal_stories(state,quests,[_book(1),_book(2),_book(3),_book(4)])
 
 static func route(state: Node, objective: String, quests: Node = null, sector: String = "") -> Dictionary:
 	if state == null or not objective.begins_with("novel_"): return {}

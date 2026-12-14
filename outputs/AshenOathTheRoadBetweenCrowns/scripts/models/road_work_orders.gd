@@ -13,24 +13,24 @@ const SITES := {
 static func key(zone: String) -> String:
 	return "road_shift_" + zone
 
-static func record(state: Node, zone: String) -> Dictionary:
-	var saved: Variant = state.get_flag(key(zone), {})
+static func record(flags: Dictionary, zone: String) -> Dictionary:
+	var saved: Variant = flags.get(key(zone), {})
 	return saved if saved is Dictionary else {}
 
-static func route(state: Node, zone: String) -> String:
-	var started := str(record(state, zone).get("route",""))
+static func route(flags: Dictionary, zone: String) -> String:
+	var started := str(record(flags, zone).get("route",""))
 	if not started.is_empty(): return started
 	match zone:
 		"wychwood":
-			var water := str(state.get_flag("saga_wyc_q05_outcome",""))
+			var water := str(flags.get("saga_wyc_q05_outcome",""))
 			return water if water in ["natural_run","side_channel"] else ""
 		"old_mill":
-			var fate := str(state.get_flag("mill_fate",""))
+			var fate := str(flags.get("mill_fate",""))
 			return fate if fate in ["burned","exposed","preserved"] else ""
 		"record_hall":
 			for flag: String in ["taken_openly","hidden","left_copied"]:
-				if state.get_flag("vargan_ledger_"+flag,false): return flag
-			if state.get_flag("command_proof_recovered",false): return "proof"
+				if flags.get("vargan_ledger_"+flag,false): return flag
+			if flags.get("command_proof_recovered",false): return "proof"
 			return ""
 	return zone
 
@@ -81,13 +81,13 @@ static func job(zone: String, path: String) -> Array:
 				"Dry linen waits by the door. Whoever comes can sleep before anyone asks for a name."]
 	return []
 
-static func journal(state: Node, here: String) -> Array[Dictionary]:
+static func journal(flags: Dictionary, here: String) -> Array[Dictionary]:
 	var entries: Array[Dictionary] = []
-	if state == null: return entries
+	if flags.is_empty() and not SITES.has(here): return entries
 	for zone: String in SITES:
-		var saved := record(state,zone)
+		var saved := record(flags,zone)
 		if zone != here and saved.is_empty(): continue
-		var steps := job(zone,route(state,zone))
+		var steps := job(zone,route(flags,zone))
 		var count := int(saved.get("count",0))
 		var done := not steps.is_empty() and count >= steps.size()-1
 		var body := str(SITES[zone][1])+". "

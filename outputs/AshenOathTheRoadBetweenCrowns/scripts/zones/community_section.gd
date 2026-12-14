@@ -21,10 +21,8 @@ func build_step(context: ZoneBuildContext, index: int) -> bool:
 	return index >= 0 and index < steps.size() and steps[index].call(context) == true
 
 func construction_steps(zone: String) -> Array[Callable]:
-	if not ACTOR_POSITIONS.has(zone):
-		return []
-	var steps: Array[Callable] = [_ground, _shelters, _work, _people, _routes]
-	return steps
+	if not ACTOR_POSITIONS.has(zone): return []
+	return [_ground, _shelters, _work, preload("res://scripts/builders/road_workbench.gd").build, _people, _routes]
 
 func build(context: ZoneBuildContext) -> void:
 	var steps := construction_steps(context.zone_id)
@@ -105,8 +103,6 @@ func _shelters(context: ZoneBuildContext) -> bool:
 
 func _work(context: ZoneBuildContext) -> bool:
 	Presentation.build(context)
-	if context.zone_id == "hearthward":
-		preload("res://scripts/builders/road_workbench.gd").new().place(context)
 	return true
 
 func _overhead(context: ZoneBuildContext, id: String, position: Vector3, size: Vector3) -> void:

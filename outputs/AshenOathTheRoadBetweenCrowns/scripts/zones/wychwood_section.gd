@@ -5,7 +5,7 @@ const BridgeSurfaceContract = preload("res://scripts/bridge_surface_contract.gd"
 const LandscapePresentation = preload("res://scripts/world_landscape_presentation.gd")
 const CartSites = preload("res://scripts/builders/wychwood_cart_sites.gd")
 const Terrain = preload("res://scripts/core/wychwood_ground_geometry.gd")
-const BUILD_STEPS := 31
+const BUILD_STEPS := 32
 
 func step_count(_zone_id: String) -> int:
 	return BUILD_STEPS
@@ -44,7 +44,8 @@ func build_step(context: ZoneBuildContext, step: int) -> bool:
 		22: _build_gameplay_content(context)
 		23,24,25,26,27: _build_encounter_wave(context,step-23)
 		28,29: _build_bandit(context,step-28)
-		30: context.make_narrative_aftermath()
+		30: preload("res://scripts/builders/road_workbench.gd").build(context)
+		31: context.make_narrative_aftermath()
 		_: return false
 	return true
 
@@ -489,7 +490,6 @@ func _build_combat_clearing(context: ZoneBuildContext) -> void:
 		context.make_ritual_stone(pos)
 
 func _build_gameplay_content(context: ZoneBuildContext) -> void:
-	preload("res://scripts/builders/road_workbench.gd").new().place(context)
 	context.make_zone_gate("Back to Greyfen", Vector3(0, 0, 15), "greyfen", Vector3(0, 1, -13))
 	var sites := context.zone_root.get_node("WychwoodAuthoredPresentation/WychwoodClueSightlines")
 	CartSites.build_sites(context, sites)

@@ -23,9 +23,9 @@ func construction_steps(zone_id: String) -> Array[Callable]:
 	var result: Array[Callable] = [_build_base, _build_landscape, _build_route_dressing]
 	match zone_id:
 		"deep_wood": result.append_array([_build_deep_wood, _build_deep_wood_encounter])
-		"old_mill": result.append_array([_build_old_mill, _build_mill_yard, _build_mill_encounter])
+		"old_mill": result.append_array([_build_old_mill, _build_mill_yard, _build_mill_encounter, preload("res://scripts/builders/road_workbench.gd").build])
 		"burned_farmstead": result.append(_build_farmstead)
-		"marsh_crossing": result.append(_build_marsh)
+		"marsh_crossing": result.append_array([_build_marsh, preload("res://scripts/builders/road_workbench.gd").build])
 		_: return []
 	result.append(_build_gates)
 	return result
@@ -152,7 +152,6 @@ func _build_old_mill(context: ZoneBuildContext) -> bool:
 	_make_mill_shell(context)
 	_make_entry_ramp(context, Vector3(-5.2, 0, -1.65), 0.48, 2.6)
 	_make_authored_mill_dressing(context)
-	preload("res://scripts/builders/road_workbench.gd").new().place(context)
 	context.make_light("AshMillFacadeFill", Vector3(-5.2, 3.4, -2.4), Color(0.58, 0.43, 0.30), 2.2)
 	context.append_prepared_detail("AshMillWindowWarmth_4e218b9fd6")
 	context.make_loose_role("barrel", Vector3(-0.4, 0, -4.2), Vector3.ONE * 0.72, 0.0)
@@ -229,7 +228,6 @@ func _build_farmstead(context: ZoneBuildContext) -> bool:
 
 func _build_marsh(context: ZoneBuildContext) -> bool:
 	preload("res://scripts/builders/marsh_footing.gd").build(context)
-	preload("res://scripts/builders/road_workbench.gd").new().place(context)
 	var marker := Node3D.new()
 	marker.name = "AuthoredMarshCrossing"
 	marker.set_meta("boardwalk_width", 3.2)

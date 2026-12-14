@@ -104,6 +104,7 @@ static func sections(campaign: Dictionary, quests, state, zone_id: String) -> Ar
 		reminder.title = ("Pinned visit · " if resume.id == pin.get("id", "") else "Pick up again · ") + str(resume.title)
 		returns.append(reminder)
 	regional_work.append_array(visits)
+	if state != null: regional_work.append_array(preload("res://scripts/models/road_work_orders.gd").journal(state.flags,zone_id))
 	var work: Array[Dictionary] = _work_entries(quests, state, zone_id, regional_work)
 	var preparation: Array[Dictionary] = _preparation_entries(quests, state)
 	var creatures: Array[Dictionary] = creature_entries(campaign, quests, state)
@@ -644,9 +645,6 @@ static func _work_entries(quests, state, zone_id: String, regional_work: Array[D
 			settled_entries.append(entry)
 		else:
 			open_entries.append(entry)
-	for task: Dictionary in preload("res://scripts/models/road_work_orders.gd").journal(state,zone_id):
-		if task.status == "completed": settled_entries.append(task)
-		else: open_entries.append(task)
 	for table: Array in [
 		["greyfen_bed_water","Two Beds","Mira needs two equal shares of water. Try the washroom table in the west lane.","The clean cloths are folded for both beds."],
 		["greyfen_grain_ferry","Nessa’s Ferry","In the east lane provision room, Nessa has laid out a river in blue paint and four little counters.","The grain made it across. Nessa has set it aside for the next load."]
