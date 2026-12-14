@@ -122,6 +122,8 @@ func _refresh_story_focus() -> void:
 	var formatted := _format_tracker_text(_tracker_source)
 	var lines: PackedStringArray = formatted.split("\n", false)
 	var story_title := str(lines[0]).to_upper() if not lines.is_empty() else "THE ROAD AHEAD"
+	var category := str(_navigation_model.get("category","")).to_upper()
+	if not category.is_empty(): story_title = category + " · " + story_title
 	var action := str(_navigation_model.get("action", ""))
 	if action == "":
 		action = str(lines[1]) if lines.size() > 1 else "Consult your journal for the next known lead."

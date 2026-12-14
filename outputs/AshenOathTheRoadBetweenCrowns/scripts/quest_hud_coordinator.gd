@@ -386,7 +386,7 @@ func build_navigation_model(player: Node3D, zone_id: String, candidates: Array) 
 	var scope: String = str(view.get("guidance_scope", "exploration"))
 	var distant: bool = destination != "" and destination != zone_id
 	var primary: String = str(view.get("zone_name", RouteCatalog.zone_name(zone_id)))
-	var action: String = str(view.get("next_action", ""))
+	var action: String = str(view.get("tracker_action", view.get("next_action", "")))
 	if action == "":
 		action = str(view.get("objective_text", "Explore the road and revisit known promises"))
 	var route_hint: String = str(view.get("route_hint", ""))
@@ -411,7 +411,7 @@ func build_navigation_model(player: Node3D, zone_id: String, candidates: Array) 
 			if nearby_work.size() >= 2:
 				break
 	return {
-		"primary":primary, "action":action, "scope":scope, "quest_title":str(view.get("quest_title", "")),
+		"category":str(view.get("category","")), "primary":primary, "action":action, "scope":scope, "quest_title":str(view.get("quest_title", "")),
 		"destination": destination_name, "destination_zone":destination, "next_zone": next_zone,
 		"landmark": str(SectorManifest.road_landmark(zone_id, next_zone).get("name", "")) if next_zone != "" else "",
 		"distance_m":-1 if distant else objective_distance(view, player, candidates),
@@ -500,8 +500,9 @@ func _next_exit_guidance(zone_id: String, destination: String, candidates: Array
 
 func _road_guidance(edge: Dictionary, destination: String) -> Dictionary:
 	var direction := str(edge.id)
-	var place := RouteCatalog.zone_name(destination)
-	return {"hint": "Take the %s road toward %s" % [direction, place], "short": "%s road · %s" % [direction.capitalize(), place], "next_zone": str(edge.target)}
+	var place := RouteCatalog.zone_name(str(edge.target))
+	var onward := " for " + RouteCatalog.zone_name(destination) if edge.target != destination else ""
+	return {"hint":"Take the %s road to %s%s" % [direction,place,onward], "short":"%s · %s" % [direction.capitalize(),place], "next_zone":str(edge.target)}
 
 func _view() -> Dictionary:
 	if presentation != null and presentation.has_method("get_navigation_view_model"):

@@ -2,6 +2,7 @@ extends Node
 
 const ObjectiveViewModelContract = preload("res://scripts/objective_view_model.gd")
 const RouteCatalog = preload("res://scripts/story_route_catalog.gd")
+const Direction = preload("res://scripts/core/chapter_direction.gd")
 const StoryActivities = preload("res://scripts/story_activity_director.gd")
 
 ## Selects zone-aware HUD and compass objectives from authoritative quest progress.
@@ -110,11 +111,11 @@ func _build_objective_view_model() -> Dictionary:
 	var view := ObjectiveViewModelContract.new()
 	view.zone_id = zone_id
 	view.zone_name = get_zone_display_name()
-	var continuation: Dictionary = RouteCatalog.ending_continuation(story_state, zone_id)
-	if continuation.is_empty():
-		continuation = preload("res://scripts/greyfen_guidance.gd").view(story_state, zone_id)
-	if continuation.is_empty():
-		continuation = preload("res://scripts/core/road_evidence_report.gd").guidance(story_state, quest_manager, zone_id)
+	var continuation: Dictionary = {}
+	if not Direction.selected(quest_manager):
+		continuation = RouteCatalog.ending_continuation(story_state, zone_id)
+		if continuation.is_empty(): continuation = preload("res://scripts/greyfen_guidance.gd").view(story_state, zone_id)
+		if continuation.is_empty(): continuation = preload("res://scripts/core/road_evidence_report.gd").guidance(story_state, quest_manager, zone_id)
 	if not continuation.is_empty():
 		view.objective_id = str(continuation.get("id", ""))
 		view.quest_title = str(continuation.get("title", "THE ROAD HOME"))
@@ -146,7 +147,10 @@ func _build_objective_view_model() -> Dictionary:
 	view.contextual_text = view.next_action if view.next_action != "" else view.objective_text
 	view.compass_text = view.destination_name if view.destination_name != "" else view.zone_name
 	view.save_summary = _build_save_summary(view)
-	return view.to_dictionary()
+	var result := view.to_dictionary()
+	result["category"] = Direction.category(view.quest_id, view.objective_id)
+	result["tracker_action"] = Direction.with_progress(quest_manager,view.quest_id,view.objective_id,view.contextual_text)
+	return result
 
 func get_navigation_view_model() -> Dictionary:
 	if _navigation_cache.is_empty():
@@ -188,9 +192,6 @@ func _build_save_summary(view: ObjectiveViewModelContract) -> Dictionary:
 	}
 
 func _build_tracker_text(view: ObjectiveViewModelContract) -> String:
-	# Build the tracker from the same selected objective that drives the compass
-	# and interaction focus. QuestManager still owns progression, but its
-	# all-active-quest summary is deliberately not used as presentation input.
 	if quest_manager == null or view.quest_id == "":
 		return "No objective in this area\nFollow the road or review the journal."
 	if not quest_manager.active.has(view.quest_id):
@@ -205,15 +206,7 @@ func _build_tracker_text(view: ObjectiveViewModelContract) -> String:
 	if selected.is_empty():
 		return "%s\n- All objectives complete" % title
 	var action := view.next_action if view.next_action != "" else str(selected.get("tracker_text", selected.get("text", view.objective_text))).trim_suffix(".")
-	var group_id := str(selected.get("group", ""))
-	if group_id == "":
-		return "%s\n- %s" % [title, action]
-	var required := maxi(1, int(selected.get("required_count", 1)))
-	var done := 0
-	for raw_objective in objectives:
-		if str(raw_objective.get("group", "")) == group_id and bool(raw_objective.get("optional", false)) and bool(raw_objective.get("done", false)):
-			done += 1
-	return "%s\n- %s (%d/%d)" % [title, action, done, required]
+	return "%s\n- %s" % [title, Direction.with_progress(quest_manager,view.quest_id,view.objective_id,action)]
 
 func save_state() -> Dictionary:
 	return {

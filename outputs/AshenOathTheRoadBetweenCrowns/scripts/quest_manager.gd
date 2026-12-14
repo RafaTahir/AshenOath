@@ -446,7 +446,7 @@ func story_identity(quest_id: String) -> Array:
 	return [quest_id, str(quest_defs.get(quest_id, {}).get("title", quest_id))]
 
 func journal_stories() -> Array[Dictionary]:
-	# Group the 57 retained state/reward owners into 28 journal stories. No save
+	# Group regional quests into journal stories. No save
 	# migration, automatic chapter completion or reward replay is necessary.
 	var groups: Dictionary = {}
 	for id: String in quest_defs:
@@ -461,7 +461,7 @@ func journal_stories() -> Array[Dictionary]:
 		if done: group.done += 1
 		var chapter := str(quest_defs[id].get("title", id))
 		var body := "[x] " if done else "[ ] "
-		body += chapter
+		body += ("Main · " if id.begins_with("main_") else "Side · ") + chapter
 		if active.has(id):
 			var current: String = get_active_objective_id(id) if id == "main_road_of_crows" else ""
 			body += preload("res://scripts/views/journal_route_text.gd").objectives(active[id].get("objectives", []), current)

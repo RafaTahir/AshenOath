@@ -10,6 +10,7 @@ const FirstLoad = preload("res://scripts/models/lantern_first_load.gd")
 const LanternMeal = preload("res://scripts/models/lantern_first_meal.gd")
 const ReliefJournal = preload("res://scripts/models/household_relief_journal.gd")
 const CartAccount = preload("res://scripts/core/novel/road_account.gd")
+const Direction = preload("res://scripts/core/chapter_direction.gd")
 const Routes = preload("res://scripts/story_route_catalog.gd")
 const RouteText = preload("res://scripts/views/journal_route_text.gd")
 const PEOPLE_PATH := "res://data/journal_people.json"
@@ -162,7 +163,7 @@ static func recap_model(campaign: Dictionary, quests, state, zone_id: String) ->
 	for label: String in [ReliefJournal.carried_goods(state), FirstLoad.carried_label(state)]:
 		if not label.is_empty(): goods.append(label)
 	recap["carried_goods"] = " · ".join(goods)
-	var continuation: Dictionary = Routes.ending_continuation(state, zone_id) if state != null else {}
+	var continuation: Dictionary = Routes.ending_continuation(state, zone_id) if state != null and not Direction.selected(quests) else {}
 	if not continuation.is_empty():
 		recap["heading"] = str(continuation.get("title", "What follows the covenant"))
 		recap["next_action"] = str(continuation.get("action", continuation.get("next_action", "Return to the people waiting in Greyfen.")))
@@ -182,7 +183,7 @@ static func recap_model(campaign: Dictionary, quests, state, zone_id: String) ->
 			recap.merge({"heading": "The road remains open", "next_action": "Visit a known place or take up an unfinished task in the journal.", "destination_zone": zone_id, "destination_name": _zone_name(zone_id), "reason": "Kael can choose where to go from here."}, true)
 			return RouteText.complete(recap)
 	var guidance: Dictionary = preload("res://scripts/greyfen_guidance.gd").view(state, zone_id)
-	if not guidance.is_empty() and not _flag_bool(state, "final_choice_completed"):
+	if not Direction.selected(quests) and not guidance.is_empty() and not _flag_bool(state, "final_choice_completed"):
 		recap.merge({"heading": str(guidance.title), "next_action": str(guidance.action), "destination_zone": str(guidance.destination_zone), "destination_name": str(guidance.destination_name), "reason": "Take this practice step whenever you choose. You can return to the main story at any time."}, true)
 		return RouteText.complete(recap)
 	var report_route: Dictionary = preload("res://scripts/core/road_evidence_report.gd").guidance(state, quests, zone_id)
@@ -198,7 +199,8 @@ static func recap_model(campaign: Dictionary, quests, state, zone_id: String) ->
 	if quest_id != "" and quests != null:
 		var objective_id: String = str(quests.get_active_objective_id(quest_id))
 		var definition: Dictionary = quests.quest_defs.get(quest_id, {})
-		recap["heading"] = str(definition.get("title", "The current promise"))
+		var kind := Direction.category(quest_id,objective_id)
+		recap["heading"] = kind + " · " + str(definition.get("title", "The current promise"))
 		if pledge == "" and quest_id != "main_road_of_crows" and not _flag_bool(state, "final_choice_completed"):
 			recap["promise"] = RouteText.current_purpose(campaign, quest_id, str(recap.heading))
 		for objective in definition.get("objectives", []):
@@ -212,6 +214,9 @@ static func recap_model(campaign: Dictionary, quests, state, zone_id: String) ->
 		recap["reason"] = str(route.get("purpose", "Follow the lead already recorded; further conclusions belong to what Kael discovers there."))
 		if str(route.get("next_action", "")) != "":
 			recap["next_action"] = str(route.next_action)
+		recap["next_action"] = Direction.with_progress(quests,quest_id,objective_id,str(recap.next_action))
+		if Direction.MOTIVES.has(quest_id):
+			recap["reason"] = str(Direction.MOTIVES[quest_id]) + " " + str(recap.reason)
 	return RouteText.complete(recap)
 
 static func _people_entries(campaign: Dictionary, quests, state) -> Array[Dictionary]:
