@@ -4,13 +4,12 @@ class_name SeamlessWorldService
 const WorldSectorManifest = preload("res://scripts/world_sector_manifest.gd")
 const APPROACH_RADIUS := 18.0
 const PREVIEW_RELEASE_RADIUS := 22.0
-const COMMIT_RADIUS := 9.0
-const FIRST_CONTROL_GRACE := 2.0
+const RoadWait = preload("res://scripts/views/road_wait.gd")
+const FIRST_CONTROL_GRACE := 0.8
 const BUILD_SLICE_USEC := 1500
 const BASE_SLICE_USEC := 500
 const PRIORITY_INTERVAL := 0.10
-const SWITCH_ADVANTAGE := 4.0
-const SWITCH_DWELL := 0.50
+const SCREEN_DELAY := 0.40
 const ROAD_INTENT_RADIUS := 8.0
 const AUTOMATIC_ROAD_RETRIES := 2
 const PREPARATION_DRAW_TIMEOUT_USEC := 5000000
@@ -46,8 +45,6 @@ var _story_epoch := 0
 var _neighbor_failure := ""
 var _added_nodes: Array[WeakRef] = []
 var _poll := 0.0
-var _foreground := false
-var _first_route_preparation := false
 var _approach_target := ""
 var _cached_root: Node3D
 var _cached_epoch := -1
@@ -61,8 +58,10 @@ var _playable_seconds := 0.0
 var _build_cooldown := 0.0
 var _last_step_usec := 0
 var _selection_reason := ""
-var _challenger := ""
-var _challenger_elapsed := 0.0
+var _intent := preload("res://scripts/core/road_intent.gd").new()
+var _wait_view: RoadWait
+var _wait_elapsed := 0.0
+var _pressing_gate := 0.0
 var _jobs: Dictionary = {}
 var _cache_elapsed := 0.0
 var _road_notice_after := 0
@@ -73,8 +72,7 @@ var _slowest_unit_usec := 0
 var _slowest_unit := ""
 var _render_nodes: Array[WeakRef] = []
 var _render_camera: Camera3D
-var _render_current: GeometryInstance3D
-var _render_layers := 0
+var _render_batch: Dictionary = {}
 var _render_frame := -1
 var _render_drawn_frame := -1
 var _render_done := false
@@ -96,14 +94,9 @@ var _road_commit_queued := false
 var _road_resource_key: Array = []
 const EntryView = preload("res://scripts/views/neighbor_entry_view.gd")
 const PREPARATION_RENDER_LAYER := 1 << 19
-
 func configure(runtime_host: Node, stream_service: Node) -> void:
 	host = runtime_host
 	streaming_service = stream_service
-	_first_route_preparation = not OS.has_feature("web") and OS.get_cmdline_user_args().has("--prepare-first-route")
-	if OS.has_feature("web"):
-		_first_route_preparation = bool(JavaScriptBridge.eval(
-			"new URLSearchParams(window.location.search).get('prepared-road') === '1'", true))
 	for id: String in WorldSectorManifest.all_ids():
 		_jobs[id] = {"state":"queued","error":""}
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -117,23 +110,17 @@ func configure(runtime_host: Node, stream_service: Node) -> void:
 		host.quests.changed.connect(_sources_changed)
 	if not RenderingServer.frame_post_draw.is_connected(_render_finished):
 		RenderingServer.frame_post_draw.connect(_render_finished)
-
 func _sources_changed() -> void:
 	_story_epoch += 1
-
 func uses_prepared_roads() -> bool:
 	return REQUIRE_PREPARED_ROADS or (is_instance_valid(host) and preload("res://scripts/campaign_revision.gd").current_cut(host.story_state))
-
 func preparing_zone_id() -> String:
 	return _neighbor_scope.zone_id if _neighbor_scope != null and not _neighbor_scope.cancelled else ""
-
 func _prepares_first_route(edge: Dictionary) -> bool:
-	if not _first_route_preparation or edge.is_empty(): return false
+	if edge.is_empty(): return false
 	return (edge.source == "greyfen" and edge.target == "wychwood") or (edge.source == "wychwood" and edge.target == "greyfen")
-
 func requires_prepared_road(edge: Dictionary) -> bool:
 	return not edge.is_empty() and (uses_prepared_roads() or _prepares_first_route(edge))
-
 func _background_work_allowed() -> bool:
 	return is_instance_valid(host) and not host.resource_shutdown_prepared \
 		and host.game_started and _playable_seconds >= FIRST_CONTROL_GRACE \
@@ -141,24 +128,27 @@ func _background_work_allowed() -> bool:
 		and is_instance_valid(host.player) and host.player.can_control \
 		and not host.player.bow_aiming and not host._story_has_active_combat() \
 		and not host.zone_transition_pending
-
 func _construction_node_added(node: Node) -> void:
 	if _neighbor_scope != null and is_instance_valid(_neighbor_scope.owned_root) and _neighbor_scope.owned_root.is_ancestor_of(node):
 		_added_nodes.append(weakref(node))
 		if node is GeometryInstance3D: _render_nodes.append(weakref(node))
-
 func _process(delta: float) -> void:
 	var now := Time.get_ticks_usec()
 	_frame_ms = float(now-_frame_usec)/1000.0 if _frame_usec > 0 else delta*1000.0
 	_frame_usec = now
 	if not is_instance_valid(host) or not host.game_started or host.resource_shutdown_prepared:
+		_clear_road_travel()
 		cancel_preparation(); return
 	if host._journey_load_pending():
 		_clear_road_travel()
 		if _neighbor_scope != null: cancel_preparation()
 		else: _release_road_resources()
 		return
-	if _foreground: return
+	if not _road_travel.is_empty():
+		if get_tree().paused or host._story_has_active_combat() or not _road_travel_current() or not host.player.can_control:
+			_clear_road_travel()
+		else:
+			_wait_elapsed += delta
 	if _neighbor_scope != null and (not host.world_transition.accepts(_transition_epoch) or not is_instance_valid(_neighbor_scope.owned_root) or _neighbor_quality != str(host.settings.settings.get("quality_preset","balanced"))): cancel_preparation()
 	if get_tree().paused or not is_instance_valid(host.player) or not host.player.can_control or host._story_has_active_combat(): return
 	if host.zone_transition_pending or host.player.bow_aiming: return
@@ -169,6 +159,7 @@ func _process(delta: float) -> void:
 	_cache_elapsed += delta
 	if _poll >= PRIORITY_INTERVAL:
 		_poll = 0.0
+		var last_target := str(_selected_connection.get("target", ""))
 		_selected_connection = _preparation_connection()
 		var target_id := str(_selected_connection.get("target", ""))
 		var radius := PREVIEW_RELEASE_RADIUS if target_id == _approach_target else APPROACH_RADIUS
@@ -176,14 +167,15 @@ func _process(delta: float) -> void:
 		if _road_travel_current() and not _road_commit_queued and road_ready(_selected_connection):
 			_road_commit_queued = true
 			_commit_road_travel.call_deferred(_road_travel_serial)
+		_present_wait()
 		_refresh_road_status()
 		_update_preview_residency()
-		if _cache_elapsed >= 0.50:
+		if last_target != target_id or _cache_elapsed >= (0.15 if not _approach_target.is_empty() or _intent.anticipate else 0.5):
 			_cache_elapsed = 0.0
 			_cache_next_destination()
 	if host.opening_detail_pending or host.opening_checkpoint_pending: return
 	var approaching: bool = not _approach_target.is_empty() and _approach_target == _selected_connection.get("target")
-	if _selected_connection.is_empty() or not (approaching or _road_travel_current() or _prepares_first_route(_selected_connection)):
+	if _selected_connection.is_empty() or not (approaching or _intent.anticipate or _road_travel_current() or _prepares_first_route(_selected_connection)):
 		if _neighbor_scope != null: cancel_preparation()
 		elif not _road_resource_key.is_empty() and _road_resource_key[0] != _selected_connection.get("target", ""): _release_road_resources()
 		return
@@ -241,7 +233,6 @@ func _process(delta: float) -> void:
 	_build_cooldown = minf(0.25, spent * 4.0)
 	if delta > 1.0 / 30.0: _build_cooldown = maxf(_build_cooldown,0.10)
 	if _last_step_usec > BUILD_SLICE_USEC: _unit_overruns += 1
-
 func _prepare_road_resources(target: String) -> bool:
 	if not is_instance_valid(streaming_service): return true
 	if not streaming_service.can_focus_road(target): return false
@@ -256,13 +247,11 @@ func _prepare_road_resources(target: String) -> bool:
 		_record_job(target, "failed", streaming_service.get_last_error(target))
 		return false
 	return streaming_service.is_ready(target)
-
 func _release_road_resources() -> void:
 	if _road_resource_key.is_empty(): return
 	if is_instance_valid(streaming_service):
 		streaming_service.release_prepared_road(str(_road_resource_key[0]))
 	_road_resource_key.clear()
-
 func _road_job(target: String) -> Dictionary:
 	return preload("res://scripts/core/route_destination_resources.gd").current_job(_jobs, target, host)
 
@@ -286,7 +275,7 @@ func _cache_next_destination(retry: bool = false) -> void:
 	var target := str(_selected_connection.target)
 	var extras: Array[String] = host._zone_encounter_packs(target)
 	var packs: Array[String] = host.runtime_packs.required_zone_packs(target, extras)
-	var approach := _prepares_first_route(_selected_connection) or not _road_travel.is_empty() or _connection_distance(_selected_connection) <= PREVIEW_RELEASE_RADIUS
+	var approach := _intent.anticipate or _prepares_first_route(_selected_connection) or not _road_travel.is_empty() or _connection_distance(_selected_connection) <= PREVIEW_RELEASE_RADIUS
 	host.runtime_packs.prepare_road_packs(packs, approach, retry, not _road_travel.is_empty())
 	var failures: Array[String] = host.runtime_packs.zone_pack_failures(target, extras)
 	if not failures.is_empty():
@@ -301,7 +290,7 @@ func request_road(target: String, retry: bool = false, automatic_retry: bool = f
 	if edge.is_empty() or not WorldSectorManifest.edge_available(edge,host.quests,host.story_state): return false
 	_selected_connection = edge
 	_selection_reason = "deliberate_road"
-	_challenger = ""; _challenger_elapsed = 0.0
+	_intent.reset()
 	if retry:
 		var retries := int(_road_job(target).get("automatic_retries",0)) + 1 if automatic_retry else 0
 		_jobs.erase(target)
@@ -309,7 +298,7 @@ func request_road(target: String, retry: bool = false, automatic_retry: bool = f
 		_jobs[target]["automatic_retries"] = retries
 		if streaming_service != null and streaming_service.get_state(target) == "failed": streaming_service.cancel_request(target)
 	if retry: _cache_next_destination(true)
-	if not road_ready(edge) and Time.get_ticks_msec() >= _road_notice_after:
+	if _road_travel.is_empty() and not road_ready(edge) and Time.get_ticks_msec() >= _road_notice_after:
 		var error := str(_road_job(target).get("error",""))
 		host.hud.post_notice("Preparing the road to %s. You can keep exploring." % host._zone_display_name(target) if error.is_empty() else "Road preparation failed. Use the road to retry.","travel",2.5,"road_preparation")
 		_road_notice_after = Time.get_ticks_msec()+3000
@@ -321,11 +310,13 @@ func request_road_travel(target: String, arrival: Vector3) -> bool:
 		host.hud.toast("That road is not open yet.")
 		return false
 	if not host.game_started or not is_instance_valid(host.player) or host._journey_load_pending(): return false
-	if not requires_prepared_road(edge) and road_ready(edge):
+	if road_ready(edge):
 		_clear_road_travel()
 		if _neighbor_scope != null and not has_prepared(target, false): cancel_preparation()
 		host._systems["zone_lifecycle"]._request_zone_load(str(edge.target),arrival if arrival != Vector3.ZERO else _road_arrival(edge))
 		return true
+	if _road_travel_current() and _road_travel.target == target: return true
+	_clear_road_travel()
 	_road_travel_serial += 1
 	_road_commit_queued = false
 	_road_travel = {"source":str(host.current_zone_id),"target":str(edge.target),"arrival":arrival,
@@ -339,7 +330,27 @@ func _road_arrival(edge: Dictionary) -> Vector3:
 	var authored: Variant = marker.get_meta("spawn_pos", Vector3.ZERO) if is_instance_valid(marker) else null
 	return preload("res://scripts/core/route_destination_resources.gd").arrival_point(edge, authored)
 
+func _present_wait() -> void:
+	if _road_travel.is_empty() or _road_commit_queued: return
+	var target := str(_road_travel.target)
+	var job := _road_job(target)
+	if job.get("state","") == "failed":
+		_clear_road_travel()
+		host.hud.toast("The road to %s could not open. Use the gate to retry." % host._zone_display_name(target))
+		return
+	if _wait_elapsed < SCREEN_DELAY: return
+	if not is_instance_valid(_wait_view):
+		if not host.input_router.is_gameplay_context(): return
+		_wait_view = RoadWait.new()
+		_wait_view.begin(host,target,_clear_road_travel)
+	_wait_view.refresh(self,host)
+
 func _clear_road_travel() -> void:
+	_wait_elapsed = 0.0
+	_pressing_gate = 0.0
+	if is_instance_valid(_wait_view):
+		_wait_view.finish()
+		_wait_view = null
 	if _road_travel.is_empty(): return
 	_road_travel.clear()
 	_road_travel_serial += 1
@@ -377,12 +388,12 @@ func _refresh_road_status() -> void:
 		var job := _road_job(str(edge.target))
 		var status: Node = host.zone_root.get_node_or_null("ConnectedRoads/RoadTo_"+str(edge.target)+"/TravelGate/RoadPreparation")
 		var available := WorldSectorManifest.edge_available(edge,host.quests,host.story_state)
-		var ready := available and (not requires_prepared_road(edge) or has_prepared(str(edge.target)))
+		var ready := available and road_ready(edge)
 		var failed := available and str(job.get("state", "")) == "failed" and not road_ready(edge)
 		var awaiting := str(_road_travel.get("target", "")) == str(edge.target) and not road_ready(edge)
 		if is_instance_valid(status):
 			status.set_interaction_enabled(available and (not ready or failed))
-			status.state_label = "Retry road" if failed else "Prepare road"
+			status.state_label = "Retry road" if failed else "Travel to"
 		if not ready and str(edge.target) != return_road:
 			preload("res://scripts/connected_route_geometry.gd").close_gate(host.zone_root,str(edge.target),host.player.global_position)
 		else:
@@ -402,40 +413,12 @@ func _preparation_connection() -> Dictionary:
 	if _road_travel_current():
 		_selection_reason = "explicit_travel"
 		return WorldSectorManifest.connection_between(source,str(_road_travel.target))
-	var retained: Dictionary = {}
-	if _neighbor_scope != null:
-		retained = WorldSectorManifest.connection_between(source,_neighbor_scope.zone_id)
-	elif not _selected_connection.is_empty() and str(_selected_connection.get("source","")) == source:
-		retained = _selected_connection
-	if not retained.is_empty() and not WorldSectorManifest.edge_available(retained,host.quests,host.story_state): retained = {}
-	var destination := ""
-	if host.quest_presentation != null:
-		destination = host.quest_presentation.get_destination_zone()
-	var best: Dictionary = {}
-	var score := INF
-	for edge: Dictionary in WorldSectorManifest.connections(source,host.story_state):
-		if not WorldSectorManifest.edge_available(edge,host.quests,host.story_state): continue
-		var points := WorldSectorManifest.connector_points(edge)
-		var toward: Vector3 = (points[0]-host.player.position).normalized()
-		var approach := maxf(0.0,host.player.velocity.dot(toward))
-		var value := _connection_distance(edge)-minf(4.0,approach)
-		if str(edge.target) == destination: value -= 2.0
-		if value < score: best = edge; score = value
-	if best.is_empty(): return retained
-	if retained.is_empty() or str(retained.target) == str(best.target):
-		_challenger = ""; _challenger_elapsed = 0.0
-		_selection_reason = "proximity_and_heading"
-		return best
-	var advantage := _connection_distance(retained)-_connection_distance(best)
-	if _connection_distance(best) < COMMIT_RADIUS or advantage >= SWITCH_ADVANTAGE:
-		if _challenger != str(best.target): _challenger = str(best.target); _challenger_elapsed = 0.0
-		_challenger_elapsed += PRIORITY_INTERVAL
-		if _connection_distance(best) < COMMIT_RADIUS or _challenger_elapsed >= SWITCH_DWELL:
-			_selection_reason = "approached_road"; return best
-	else:
-		_challenger = ""; _challenger_elapsed = 0.0
-	_selection_reason = "retained_preparation"
-	return retained
+	var keep := preparing_zone_id()
+	if keep.is_empty() and _selected_connection.get("source", "") == source:
+		keep = str(_selected_connection.get("target",""))
+	var choice := _intent.choose(host,keep,PRIORITY_INTERVAL)
+	_selection_reason = _intent.reason
+	return choice
 
 func _show_neighbor(edge: Dictionary) -> void:
 	if edge.is_empty(): return
@@ -673,6 +656,11 @@ func _build_neighbor_step(context: ZoneBuildContext) -> bool:
 		_neighbor_state = "render_pending"; _neighbor_signature = host._zone_state_signature(context.zone_id)
 	return true
 
+func _restore_layers() -> void:
+	for visual: GeometryInstance3D in _render_batch:
+		if is_instance_valid(visual): visual.layers = _render_batch[visual]
+	_render_batch.clear()
+
 func _render_finished() -> void:
 	if _render_frame >= 0 and not _render_done:
 		_render_done = true
@@ -690,8 +678,8 @@ func _advance_render_preparation() -> void:
 			if Time.get_ticks_usec()-_render_requested_usec >= PREPARATION_DRAW_TIMEOUT_USEC:
 				_fail_neighbor("The destination entry view could not be drawn.")
 			return
-	if is_instance_valid(_render_current): _render_current.layers = _render_layers
-	_render_current = null; _render_frame = -1; _render_done = false
+	_restore_layers()
+	_render_frame = -1; _render_done = false
 	var presentation: Node = host._systems["world"]
 	if not is_instance_valid(_render_camera):
 		_render_camera = Camera3D.new(); _render_camera.name = "NeighborPreparationCamera"
@@ -727,10 +715,10 @@ func _advance_render_preparation() -> void:
 		var key := EntryView.render_group_key(visual)
 		if _render_groups.has(key): continue
 		_render_groups[key] = true
-		_render_current = visual; _render_layers = visual.layers
+		_render_batch[visual] = visual.layers
 		visual.layers = PREPARATION_RENDER_LAYER
-		# Warm this group in the entry camera's actual frustum so LOD and
-		# visibility ranges match the view the player is approaching.
+		if _render_batch.size() >= (1 if _frame_ms >= 28.0 else 3): break
+	if not _render_batch.is_empty():
 		_entry_render_started = true
 		_neighbor_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 		_render_frame = Engine.get_process_frames()
@@ -757,7 +745,7 @@ func _advance_render_preparation() -> void:
 	_render_entry_planes.clear()
 
 func _physics_process(_delta: float) -> void:
-	if _foreground or _neighbor_state != "support_pending" or not _background_work_allowed(): return
+	if _neighbor_state != "support_pending" or not _background_work_allowed(): return
 	if not _neighbor_dependencies_current() or not host.world_transition.accepts(_transition_epoch, _neighbor_scope.zone_id):
 		cancel_preparation(); return
 	var reverse := WorldSectorManifest.connection_between(_neighbor_scope.zone_id, str(host.current_zone_id))
@@ -802,8 +790,8 @@ func publish_prepared(zone_id: String, epoch: int) -> bool:
 func cancel_preparation() -> void:
 	if is_instance_valid(host) and host.world_transition.state == host.world_transition.State.PRELOADING_ADJACENT: host.world_transition.cancel(_transition_epoch)
 	if is_instance_valid(_neighbor_view): _neighbor_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	if is_instance_valid(_render_current): _render_current.layers = _render_layers
-	_render_current = null; _render_camera = null; _render_frame = -1; _render_nodes.clear()
+	_restore_layers()
+	_render_camera = null; _render_frame = -1; _render_nodes.clear()
 	_render_resource_pass.clear()
 	_render_entry_planes.clear()
 	var had_destination := _neighbor_scope != null
@@ -863,6 +851,7 @@ func update_player(actor: Node3D, zone_id: String, delta: float) -> bool:
 	var source := WorldSectorManifest.canonical(zone_id)
 	if current_sector != source:
 		on_zone_activated(source, actor.global_position)
+	var pressing := false
 	if cooldown <= 0.0:
 		for connection: Dictionary in WorldSectorManifest.connections(source,host.story_state):
 			var frame := WorldSectorManifest.crossing_frame(connection)
@@ -875,7 +864,13 @@ func update_player(actor: Node3D, zone_id: String, delta: float) -> bool:
 			var prepared := available and road_ready(connection)
 			if prepared and point.z < 0.0: continue
 			if not prepared:
-				if available: request_road(str(connection.target))
+				if available and _road_travel.is_empty():
+					pressing = true
+					_pressing_gate += delta
+					if _pressing_gate >= 0.25:
+						request_road_travel(str(connection.target),Vector3.ZERO)
+					elif str(_selected_connection.get("target","")) != connection.target:
+						request_road(str(connection.target))
 				# Hold only the unsupported plane; movement along and away from the
 				# road remains owned by the ordinary player controller.
 				if point.z > -0.30:
@@ -898,6 +893,7 @@ func update_player(actor: Node3D, zone_id: String, delta: float) -> bool:
 			if host.request_seamless_boundary_transition(str(connection.target),_crossing.position,str(connection.id)):
 				transition_count += 1; return true
 			_crossing = {}; pending_transition = {}
+	if not pressing: _pressing_gate = 0.0
 	if cooldown > 0.0 or not WorldSectorManifest.is_exterior(source):
 		return false
 	var bounds := _zone_bounds(source)
@@ -946,7 +942,7 @@ func on_zone_activated(zone_id: String, local_position: Vector3 = Vector3.ZERO) 
 	current_sector = normalized
 	_approach_target = ""
 	_selected_connection = {}
-	_challenger = ""; _challenger_elapsed = 0.0
+	_intent.reset()
 	if is_instance_valid(host.audio): host.audio.release_streamed_destination(normalized)
 	_playable_seconds = 0.0
 	_arrival_edge = str(WorldSectorManifest.edge_for_position(normalized, local_position,

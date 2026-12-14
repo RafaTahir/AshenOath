@@ -2980,3 +2980,23 @@ Use `web-portraits-e4872327f323` for the current review. The preceding campaign 
 | Balanced opening | 112,267,222 | 111,188,523 |
 
 The package remains above the 200 MiB warning. The transfer floor for the Balanced opening is 44.48 seconds at 20 Mbps before overhead. No timing, memory or mobile acceptance is implied.
+
+## Playable world work, 14 December 2026
+
+This pass starts at review commit `e5796e7`. The full 266-page manuscript, companion and chapter map are in [narrative/source/2026-11-27](../../narrative/source/2026-11-27/). Use the 36 chapters as the source for motive and consequences. Keep Kael under player control at the start. No automatic film, forced journal reading or single mandatory ending.
+
+| Stage | Work and player outcome | Review route |
+|---|---|---|
+| 1. Roads | Begin the likely journey from first control. Predict the next legal exit from Kael's path and tracked goal. Keep downloaded data separate from the one live prepared neighbour. Give a real wait artwork and measured progress. | Head north, change to the east road, return immediately, interrupt a slow download and come back. Check both directions of every connector. |
+| 2. Solid places | Inventory doors, signs, furniture, buildings, bridges and interaction volumes. Fit colliders to visible surfaces and keep the door leaf, passability and story state together. | Approach from every side, open a door, leave and return. Check NPCs and lines of sight. |
+| 3. Story and direction | Preserve the investigation and testimony limits. Give the player one next action, a reason and a route. Make optional work clearly distinct and allow deliberate tracking. | Skip optional work, discover clues early, follow a side activity, return to the chapter, resume a save. |
+| 4. Play and consequences | Give places actions grounded in the novel. Add optional, replayable puzzles with understandable rules, feedback and persistent outcomes. Keep the main route independent. | Leave a puzzle, retry it, finish, revisit, reload. Check for duplicate rewards. |
+| 5. Cast | Work from the existing dressed models. Improve silhouette, expression and material definition in dialogue and from behind. Carry the edits into the matching outfits. Preserve the existing rig, equipment and story variants. | Compare neutral front, side and rear views. Review in-motion and in dialogue on PC and phone. |
+| 6. Review build | Reuse unchanged packs. Keep the whole release below 256 MiB, record actual bytes and compile the packaged scripts. Push the review branch. | Player judges motion, pacing, appearance and performance. Keep production unchanged pending acceptance. |
+
+### Design commitments
+
+- Walkable links are continuous where the destination is ready. A cold network, a changed quest or missing ground can still prevent a safe handoff. Never publish unsupported ground or fake a percentage with a clock.
+- Interaction should answer a player's intention. A door opens or gives an honest reason it is closed. A work surface supports a useful action. Scenery has physical presence without a screen full of prompts.
+- Greyfen asks who went missing. Wychwood asks what happened. The mill and road ask who paid for safety. The castle asks who authorized that cost. The refuge and the Hart ask who will accept what comes next. Carry the player's admissible evidence and actual choices through each turn.
+- Reuse art and geometry before adding downloads. Keep the small-screen centre unobstructed, show one task at a time and support touch, keyboard and controller. New assets need a named use and an owner.

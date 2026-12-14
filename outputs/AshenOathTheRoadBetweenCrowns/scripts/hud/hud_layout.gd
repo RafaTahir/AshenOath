@@ -78,6 +78,8 @@ func _apply_responsive_layout() -> void:
 	var generation: int = _layout_generation
 	_layout_applying = true
 	_layout_policy = policy
+	var passage = view.get_node_or_null("RoadPassage")
+	if is_instance_valid(passage): passage.fit_to_hud(policy)
 	_cancel_dialogue_press()
 	if is_instance_valid(menu_layer):
 		menu_layer.scale = Vector2.ONE

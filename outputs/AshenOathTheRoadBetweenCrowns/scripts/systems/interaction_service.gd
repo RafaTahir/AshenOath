@@ -15,7 +15,7 @@ func _handle_interaction(area) -> void:
 		area.look(_host)
 		return
 	if area != null and area.interaction_type == "road_status":
-		if seamless_world != null: seamless_world.request_road(str(area.zone_target),true)
+		if seamless_world != null: seamless_world.request_road_travel(str(area.zone_target), Vector3.ZERO)
 		return
 	if preload("res://scripts/story_activity_director.gd").handle_community(_host, area): return
 	if current_zone_id == "greyfen" and area != null:
