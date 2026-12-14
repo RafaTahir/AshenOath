@@ -37,14 +37,13 @@ static func build(canvas_size: Vector2, display: Dictionary = {}, weapon_mode: S
 		var primary := lower - Vector2(spacing * unit, 0.0)
 		var upper := lower - Vector2(0.0, spacing * unit)
 		var in_combat := bool(options.get("combat", false))
-		if in_combat or weapon_mode == "sword":
-			var attack := "fire_bow" if weapon_mode == "bow" else str(options.get("touch_primary", "light_attack"))
-			var label := str({"fire_bow": "DRAW", "light_attack": "STRIKE", "heavy_attack": "HEAVY", "oathfire_beam": "OATH"}.get(attack, "STRIKE"))
-			_add_button(actions, reserved, safe, mirrored, attack, label, primary, nav_radius * unit)
-			if in_combat:
-				_add_button(actions, reserved, safe, mirrored, "dodge", "DODGE", lower, nav_radius * unit)
-				if weapon_mode != "bow":
-					_add_button(actions, reserved, safe, mirrored, "block", "GUARD", upper, nav_radius * unit)
+		var attack := "fire_bow" if weapon_mode == "bow" else str(options.get("touch_primary", "light_attack"))
+		var label := str({"fire_bow": "DRAW", "light_attack": "STRIKE", "heavy_attack": "HEAVY", "oathfire_beam": "OATH"}.get(attack, "STRIKE"))
+		_add_button(actions, reserved, safe, mirrored, attack, label, primary, nav_radius * unit)
+		if in_combat:
+			_add_button(actions, reserved, safe, mirrored, "dodge", "DODGE", lower, nav_radius * unit)
+			if weapon_mode != "bow":
+				_add_button(actions, reserved, safe, mirrored, "block", "GUARD", upper, nav_radius * unit)
 		if bool(options.get("touch_pin_jump", false)):
 			_add_button(actions, reserved, safe, mirrored, "jump", "JUMP", primary - Vector2(spacing * unit, 0.0), nav_radius * unit)
 		move_region = Rect2(safe.position, Vector2(move_width, safe.size.y))
@@ -52,11 +51,27 @@ static func build(canvas_size: Vector2, display: Dictionary = {}, weapon_mode: S
 		controls_rect = Rect2(safe.end - Vector2(controls_width, controls_height) * unit, Vector2(controls_width, controls_height) * unit)
 		center_rect = Rect2(safe.position, safe.size)
 		var text_width := minf(340.0 * unit, safe.size.x * 0.54)
-		prompt_rect = Rect2(Vector2(safe.get_center().x - text_width * 0.5, safe.end.y - 72.0 * unit), Vector2(text_width, 53.0 * unit))
+		var prompt_height := 53.0 * unit
+		prompt_rect = Rect2(Vector2(safe.get_center().x - text_width * 0.5, safe.end.y - 72.0 * unit), Vector2(text_width, prompt_height))
+		message_rect = Rect2(Vector2(prompt_rect.position.x, safe.position.y + 55.0 * unit), Vector2(text_width, 62.0 * unit))
+		# The HUD and touch input build this rectangle independently. Reserve
+		# either handedness, the raised row and the largest optional jump target.
+		var max_radius := 24.0 * 1.15
+		var hit_slop := 4.0
+		var edge_column := (10.0 + 2.0 * max_radius + hit_slop + 4.0) * unit
+		var full_row := edge_column + (4.0 * max_radius + 16.0) * unit
+		if prompt_rect.position.x - safe.position.x < full_row:
+			var corridor_width := safe.size.x - 2.0 * full_row
+			if corridor_width >= text_width - 12.0 * unit:
+				prompt_rect.size.x = corridor_width
+			else:
+				prompt_rect.position.y = safe.end.y - (8.0 + 10.0 + 2.0 * max_radius + hit_slop + 2.0) * unit - prompt_height
+				prompt_rect.size.x = minf(text_width, safe.size.x - 2.0 * edge_column)
+			prompt_rect.position.x = safe.get_center().x - prompt_rect.size.x * 0.5
+		shared_message_prompt = prompt_rect.intersects(message_rect)
 		if bool(options.get("interact", false)):
 			# The actual text is the control. Its displayed rect is shared with the HUD.
 			actions.push_front({"id": "interact", "label": "", "center": prompt_rect.get_center(), "radius": 24.0 * unit, "rect": prompt_rect})
-		message_rect = Rect2(Vector2(prompt_rect.position.x, safe.position.y + 55.0 * unit), Vector2(text_width, 62.0 * unit))
 	if mirrored:
 		move_center.x = safe.end.x - (move_center.x - safe.position.x)
 		move_region.position.x = safe.end.x - (move_region.end.x - safe.position.x)

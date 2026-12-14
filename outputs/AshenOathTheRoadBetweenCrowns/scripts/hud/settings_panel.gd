@@ -129,21 +129,23 @@ func show_controls_menu(back_target: String = "main") -> void:
 	_clear_menu()
 	menu_layer.visible = true
 	var box = _menu_box("Controls", "", "blade | breath | road")
-	if input_source != null and input_source.has_method("describe_action"):
+	if input_device == "touch":
+		var mirrored := bool(_current_settings().get("touch_left_handed", false))
+		var movement := "right" if mirrored else "left"
+		var actions := "left" if mirrored else "right"
+		_add_menu_text(box, "Drag on the %s to move and on the %s to look. Tap a nearby prompt to talk or use it. With a blade drawn, hold Guard to block or tap Dodge to evade.\n\nWith the bow equipped, hold Draw and drag to aim. Lift to shoot. To lower the bow without firing, tap Dodge while still holding Draw.\n\nTap Menu in the top %s corner. Quick Actions has weapons, supplies, arrows and camera controls." % [movement, actions, actions])
+	elif input_source != null and input_source.has_method("describe_action"):
 		var instructions: Array[String] = []
 		for action in ["interact", "run", "block", "dodge", "jump", "light_attack", "heavy_attack", "aim_bow", "weapon_sheath", "oathfire_beam", "use_potion", "throw_bomb", "open_inventory", "pause"]:
 			var descriptor: Dictionary = input_source.describe_action(action)
 			instructions.append("%s: %s" % [str(action).replace("_", " ").capitalize(), str(descriptor.get("instruction", descriptor.get("binding", "Unbound")))])
 		instructions.append("%s: tap to cycle weapons; hold to draw or sheath" % input_source.action_label("weapon_cycle"))
-		_add_menu_text(box, "Move with the movement keys, left stick or touch pad; look with the mouse, right stick or touch look area.\n\n" + "\n".join(instructions))
-		if input_device == "touch":
-			_add_menu_text(box, "Left thumb move | Drag the right side to look\nLandscape orientation is required during gameplay.\nMore contains supplies, weapons, camera and companion actions.")
+		instructions.append("Bow: hold %s to draw, then release to shoot. Press %s while drawing to lower the bow without firing." % [input_source.action_label("fire_bow"), input_source.action_label("dodge")])
+		_add_menu_text(box, "Move with the movement keys or left stick. Look with the mouse or right stick.\n\n" + "\n".join(instructions))
 	elif input_device == "gamepad":
-		_add_menu_text(box, "Left Stick move | Right Stick look | D-Pad Up/Down zoom\nL3 run | B dodge | Y jump | Tap X cycle weapons | Hold X draw/sheath\nRB light attack | RT heavy attack | LT aim bow\nBow: aim, hold RT to draw, release RT to loose; lower aim to cancel\nSword: hold LT Oathfire | Tap/Hold LB parry or block | A interact\nBow: D-Pad Up cycle arrows | D-Pad Left potion | D-Pad Right bomb | View journal | Menu pause")
-	elif input_device == "touch":
-		_add_menu_text(box, "Left thumb move | Drag right side to look\nSword: Strike, Heavy, Guard, Dodge, Jump, Oath\nBow: Aim, hold Draw, lift to loose; lower Aim to cancel\nLock, Arrows, Dodge, Jump remain available\nUse the displayed object with Use\nMore: weapons, draw/sheath, supplies, targets, camera, Bracken\nPause and Book open their menus\nLandscape orientation is required during gameplay")
+		_add_menu_text(box, "Left Stick move | Right Stick look | D-Pad Up/Down zoom\nL3 run | B dodge | Y jump | Tap X cycle weapons | Hold X draw/sheath\nRB light attack | RT heavy attack | LT aim bow\nBow: aim, hold RT to draw, release RT to loose, or press B while drawing to lower the bow\nSword: hold LT Oathfire | Tap/Hold LB parry or block | A interact\nBow: D-Pad Up cycle arrows | D-Pad Left potion | D-Pad Right bomb | View journal | Menu pause")
 	else:
-		_add_menu_text(box, "WASD move | Mouse look | Wheel zoom | Page Up/Down zoom\nShift run | Space dodge | X jump | 1 Steel | 2 Bow | 3 Oathblade | H draw/sheath\nLeft mouse light attack | Right mouse heavy / aim bow\nBow: aim, hold left mouse to draw, release to loose; lower aim to cancel\nHold C Oathfire Beam | Tap Q parry | Hold Q block | E interact\nZ cycle arrows | R potion | F bomb | Tab inventory | Esc pause")
+		_add_menu_text(box, "WASD move | Mouse look | Wheel zoom | Page Up/Down zoom\nShift run | Space dodge | X jump | 1 Steel | 2 Bow | 3 Oathblade | H draw/sheath\nLeft mouse light attack | Right mouse heavy / aim bow\nBow: aim, hold left mouse to draw, release to loose, or press Space while drawing to lower the bow\nHold C Oathfire Beam | Tap Q parry | Hold Q block | E interact\nZ cycle arrows | R potion | F bomb | Tab inventory | Esc pause")
 	_add_menu_button(box, "Customize Controls", func(): show_remap_menu("controls"), false, "customize_bindings")
 	_add_menu_button(box, "Back", _return_from_controls)
 

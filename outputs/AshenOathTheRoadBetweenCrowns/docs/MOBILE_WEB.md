@@ -11,7 +11,7 @@ The primary device for acceptance is the iPhone 12 mini running Chrome. Safari o
 
 ## Touch and HUD
 
-- Gameplay buttons are hidden by default. Drag the left half to move with a floating stick. Drag the right half to look and tap it to strike. A held bow touch can steer before release. Tap the contextual text directly to talk, examine, or use. The upper action-side corner opens the pause menu with Quick Actions and download status.
+- Drag the left half to move with a floating stick. Drag the right half to look and tap it to strike. Menu and the available Draw, Guard and Dodge buttons stay visible by default. Hold Draw, drag to aim and lift to shoot. Tap the contextual text directly to talk, examine, or use. The Menu button opens Quick Actions and download status.
 - A first-play guide explains the touch zones. Settings can show it again or enable small visible hints. The dedicated buttons retain 48 CSS pixel hit areas. The layout accepts both orientations when enough of the game is visible.
 - The Web shell routes actual browser touch contacts during gameplay, including cancellation. Dialogue, journal and activities retain their existing input ownership. Settings save handedness, stick type, button position, size, opacity, sensitivity, pinned jump and the sword button assignment.
 

@@ -8,6 +8,8 @@ const MODE_AUTO := "auto"
 const MODE_ON := "on"
 const MODE_OFF := "off"
 const RELEASE_ACTIONS := ["interact", "pause", "open_inventory", "touch_more", "target_lock", "cycle_arrow", "light_attack", "heavy_attack", "jump", "dodge"]
+const ALWAYS_VISIBLE_ACTIONS := ["pause", "fire_bow", "oathfire_beam", "block", "dodge", "jump"]
+const CHARGE_ACTIONS := ["fire_bow", "oathfire_beam"]
 const TAP_TRAVEL := 8.0
 const TAP_MS := 420
 
@@ -288,16 +290,24 @@ func cancel_active_touches(reason: String) -> void:
 	_cancelling = false
 
 func _clear_touch_ownership() -> void:
+	var held_actions := action_touches.values()
 	for raw_index: Variant in _down_touches:
 		_cancelled_touches[int(raw_index)] = true
 	move_touch = -1
 	look_touch = -1
 	move_value = Vector2.ZERO
+	_look_tap = ""
+	_look_pending = Vector2.ZERO
 	action_touches.clear()
 	_action_targets.clear()
 	_active_button_geometry.clear()
 	if input_router != null:
 		input_router.clear_virtual_input()
+	# Dropping the virtual hold alone is indistinguishable from releasing it.
+	if _charge_cancel.is_valid():
+		for action: String in CHARGE_ACTIONS:
+			if held_actions.has(action):
+				_charge_cancel.call(action)
 	queue_redraw()
 
 func _input(event: InputEvent) -> void:
@@ -496,7 +506,7 @@ func _end_touch(index: int, position: Vector2, cancelled: bool = false) -> void:
 			else:
 				if cancelled:
 					input_router.cancel_virtual_action(StringName(action))
-					if action in ["fire_bow", "oathfire_beam"] and _charge_cancel.is_valid():
+					if action in CHARGE_ACTIONS and _charge_cancel.is_valid():
 						_charge_cancel.call(action)
 				else:
 					input_router.set_virtual_action(StringName(action), false)
@@ -557,14 +567,19 @@ func _draw() -> void:
 		draw_circle(center, radius, Color(0.03, 0.04, 0.05, 0.16))
 		draw_arc(center, radius, 0.0, TAU, 36, Color(0.8, 0.73, 0.58, 0.42), unit, true)
 		draw_circle(center + move_value * radius, 12.0 * unit, Color(0.80, 0.73, 0.58, 0.60))
+	var show_hints := bool(_touch_options.get("touch_show_controls", false))
+	var opacity := clampf(float(_touch_options.get("touch_button_opacity", 0.30)), 0.15, 0.75)
 	for row: Dictionary in _actions:
 		var action := str(row.id)
 		var held := action_touches.values().has(action)
-		if action == "interact" or (not held and not bool(_touch_options.get("touch_show_controls", false))):
+		var show_action := action in ALWAYS_VISIBLE_ACTIONS
+		if action == "interact" or (not held and not show_action and not show_hints):
 			continue
 		var center := Vector2(row.center)
-		var opacity := clampf(float(_touch_options.get("touch_button_opacity", 0.30)), 0.15, 0.75)
-		draw_circle(center, 14.0 * unit, Color(0.04, 0.045, 0.05, opacity))
+		var radius := (20.0 if show_action else 14.0) * unit
+		draw_circle(center, radius, Color(0.04, 0.045, 0.05, minf(opacity + 0.22, 0.95) if show_action else opacity))
+		if held:
+			draw_arc(center, radius, 0.0, TAU, 32, Color(0.86, 0.76, 0.56, 0.81), unit, true)
 		var caption := "LOOSE" if action == "fire_bow" and held else str(row.label)
 		_draw_centered_label(center, caption, maxi(9, roundi(10.0 * unit)))
 	if _guide_visible:
@@ -578,13 +593,13 @@ func _draw_guide(safe: Rect2, unit: float) -> void:
 	var move_side := "Right" if mirrored else "Left"
 	var action_side := "left" if mirrored else "right"
 	var text_size := maxi(12, roundi(minf(15.0, safe.size.x / unit / 20.0) * unit))
-	var fire_hint := "Hold low and inward to draw the bow." if weapon_mode == "bow" else "Tap %s to strike. Drag to look." % action_side
+	var fire_hint := "Hold Draw, aim, release." if weapon_mode == "bow" else "Tap %s to strike. Drag to look." % action_side
 	_draw_centered_label(center - Vector2(0, 55.0 * unit), "Touch controls", roundi(19.0 * unit))
 	_draw_centered_label(center - Vector2(0, 31.0 * unit), "%s thumb: drag to move" % move_side, text_size)
 	_draw_centered_label(center - Vector2(0, 11.0 * unit), fire_hint, text_size)
 	_draw_centered_label(center + Vector2(0, 9.0 * unit), "Tap the prompt to talk or use.", text_size)
 	_draw_centered_label(center + Vector2(0, 29.0 * unit), "Combat corner: Dodge, Guard above.", text_size)
-	_draw_centered_label(center + Vector2(0, 49.0 * unit), "Menu: tap the top %s corner." % action_side, text_size)
+	_draw_centered_label(center + Vector2(0, 49.0 * unit), "Tap Menu to pause.", text_size)
 
 func _draw_centered_label(center: Vector2, text: String, font_size: int, enabled: bool = true) -> void:
 	var font: Font = ThemeDB.fallback_font
