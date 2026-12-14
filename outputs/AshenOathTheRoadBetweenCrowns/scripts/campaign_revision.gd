@@ -45,13 +45,12 @@ static func from_flags(flags: Dictionary) -> int:
 
 static func saved_cut(data: Dictionary) -> int:
 	var story: Variant = data.get("story_state", {})
-	if not story is Dictionary: return 0
-	var flags: Variant = story.get("flags", {})
+	var flags: Variant = story.get("flags", {}) if story is Dictionary else {}
 	if not flags is Dictionary: return 0
 	var cut: Variant = flags.get("campaign_cut", 0)
 	return CUT if typeof(cut) in [TYPE_INT, TYPE_FLOAT] and cut == CUT else 0
 
-static func current_cut(state) -> bool:
+static func current_cut(state: Variant) -> bool:
 	return state != null and state.get_flag("campaign_cut", 0) == CUT
 
 static func from_save(data: Dictionary) -> int:
@@ -95,13 +94,13 @@ static func save_revision_error(data: Dictionary) -> String:
 				if flags.get(key)!=true: return "invalid_departure_consequence"
 	return ""
 
-static func from_state(state) -> int:
+static func from_state(state: Variant) -> int:
 	return from_flags({FLAG:state.get_flag(FLAG, LEGACY)}) if state != null else LEGACY
 
 static func chapter_ids(revision: int) -> Array:
 	return EXPANDED_CHAPTERS.duplicate() if revision == EXPANDED else LEGACY_CHAPTERS.duplicate()
 
-static func zone_available(zone_id: String, state) -> bool:
+static func zone_available(zone_id: String, state: Variant) -> bool:
 	return zone_id not in NEW_ZONES or from_state(state) == EXPANDED
 
 static func project_catalog(data: Dictionary, revision: int) -> Dictionary:
@@ -144,7 +143,7 @@ static func has_complete_expansion(definitions: Dictionary) -> bool:
 			return false
 	return true
 
-static func expansion_completed(quests) -> bool:
+static func expansion_completed(quests: Variant) -> bool:
 	if quests == null:
 		return false
 	for id: String in NEW_CHAPTERS:

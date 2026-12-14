@@ -15,7 +15,7 @@ const ARRANGEMENTS := {
 	"households": "The agreed arrangement is to send household shares out from the landing each morning."
 }
 
-static func supply_note(state) -> String:
+static func supply_note(state: Variant) -> String:
 	if not Revision.current_cut(state): return ""
 	match state.get_flag("mill_operation", ""):
 		"closed": return "The mill wheel is still. This meal comes from the relief reserve."
@@ -23,26 +23,26 @@ static func supply_note(state) -> String:
 		"restitution": return "The first clean flour belongs to the households the mill shorted. Their portions are set aside."
 	return ""
 
-static func arrangement(state) -> String:
+static func arrangement(state: Variant) -> String:
 	if Revision.from_state(state) != Revision.EXPANDED: return ""
 	var choice: Variant = state.get_flag("community_distribution", "")
 	return str(choice) if choice is String and ARRANGEMENTS.has(choice) else ""
 
-static func served(state) -> bool:
+static func served(state: Variant) -> bool:
 	return Revision.from_state(state) == Revision.EXPANDED and _marked(state, "community_aftermath:" + QUEST)
 
-static func _marked(state, key: String) -> bool:
+static func _marked(state: Variant, key: String) -> bool:
 	var value: Variant = state.get_flag(key, false)
 	return value is bool and value
 
-static func journal_entry(state, quests) -> Dictionary:
+static func journal_entry(state: Variant, quests: Variant) -> Dictionary:
 	var objective := ""
 	if quests != null and quests.is_active(QUEST):
 		objective = str(quests.get_active_objective_id(QUEST))
 	return describe(state, objective)
 
 ## The route and the journal can be read before the regional story pack mounts.
-static func describe(state, objective: String) -> Dictionary:
+static func describe(state: Variant, objective: String) -> Dictionary:
 	if Revision.from_state(state) != Revision.EXPANDED: return {}
 	var done: Array[String] = []
 	var remaining: Array[String] = []

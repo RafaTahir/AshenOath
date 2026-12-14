@@ -23,9 +23,8 @@ const POSITIONS := [Vector3(-4.5, 0.0, -2.5), Vector3(0.0, 0.0, -5.0), Vector3(4
 
 static func steps_for(ending: String, state) -> Array:
 	if preload("res://scripts/campaign_revision.gd").current_cut(state) and ending == "expose":
-		var steps: Array = STEPS.expose.duplicate(true)
-		steps[1] = ["Read the names held in the public copy", "Kael reads from the copy and leaves its gaps open. A carter at the back can see the page. The sealed accounts stay closed."]
-		return steps
+		var reading := ["Read the names held in the public copy", "Kael reads from the copy and leaves its gaps open. A carter at the back can see the page. The sealed accounts stay closed."]
+		return [STEPS.expose[0], reading, STEPS.expose[2]]
 	return STEPS[ending] if STEPS.has(ending) else preload("res://scripts/core/novel/departure_rules.gd").expanded_steps(ending,state)
 
 static func relocation_pending(state) -> bool:
@@ -36,8 +35,7 @@ static func ready_to_finish(ending: String, state) -> bool:
 
 static func begin(game, ending: String) -> void:
 	ending = preload("res://scripts/ending_catalog.gd").normalize(ending)
-	if steps_for(ending,game.story_state).is_empty():
-		return
+	if steps_for(ending,game.story_state).is_empty(): return
 	game.pending_ending = ending
 	game.story_state.set_flag("covenant_ritual_started", true)
 	game.story_state.set_flag("covenant_ritual_step", 0)
@@ -53,23 +51,21 @@ static func begin(game, ending: String) -> void:
 	game.call_deferred("_persist_story_action")
 
 static func restore(game) -> void:
-	if game.current_zone_id != "hart_glade" or game.zone_root == null:
-		return
+	if game.current_zone_id != "hart_glade" or game.zone_root == null: return
 	var ending: String = str(game.pending_ending)
 	var steps: Array = steps_for(ending,game.story_state)
 	if steps.is_empty() or bool(game.story_state.get_flag("final_choice_completed", false)):
 		return
 	var completed: int = int(game.story_state.get_flag("covenant_ritual_step", 0))
-	var entries: Array = steps
 	game._remove_interactable("white_hart")
-	if completed >= entries.size():
+	if completed >= steps.size():
 		game.story_state.set_flag("covenant_ritual_ready", ready_to_finish(ending,game.story_state))
 		return
-	for index in entries.size():
+	for index in steps.size():
 		var id := "covenant_%s_%d" % [ending, index]
 		if index < completed or game._has_interactable(id):
 			continue
-		var area = game._make_clue(id, str(entries[index][0]), POSITIONS[index], "", "", Color(0.60, 0.51, 0.34))
+		var area = game._make_clue(id, str(steps[index][0]), POSITIONS[index], "", "", Color(0.60, 0.51, 0.34))
 		if area == null:
 			continue
 		area.interaction_type = "covenant"
@@ -81,7 +77,7 @@ static func restore(game) -> void:
 		else:
 			game._make_token_interaction_visual(area, Vector3.ONE * 0.8)
 		var marker := Label3D.new()
-		marker.text = "%d · %s" % [index + 1, str(entries[index][0])]
+		marker.text = "%d · %s" % [index + 1, str(steps[index][0])]
 		marker.name = "InteractionWorldLabel"
 		marker.font_size = 24
 		marker.pixel_size = 0.003
@@ -91,8 +87,8 @@ static func restore(game) -> void:
 		marker.no_depth_test = false
 		marker.visible = false
 		area.add_child(marker)
-	if completed < entries.size():
-		game.hud.set_guidance_hint(str(entries[completed][0]), 12.0)
+	if completed < steps.size():
+		game.hud.set_guidance_hint(str(steps[completed][0]), 12.0)
 
 static func activate(game, area) -> void:
 	var ending := str(area.get_meta("covenant_ending", ""))

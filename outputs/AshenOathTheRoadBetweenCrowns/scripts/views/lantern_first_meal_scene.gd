@@ -10,12 +10,12 @@ const QUEST := "main_empty_tables"
 static func is_serving(action: Dictionary) -> bool:
 	return action.get("operation") == "aftermath" and action.get("quest") == QUEST
 
-static func words(state) -> Dictionary:
+static func words(state: Variant) -> Dictionary:
 	return Rules.data().get("first_meal", {}).get(Meal.arrangement(state), {})
 
 # The working pose borrows the existing empty bowl or piece of wrapping linen.
 # The persistent portion belongs to the completed serving recorded by the rules.
-static func begin_work(game) -> Dictionary:
+static func begin_work(game: Variant) -> Dictionary:
 	var choice := Meal.arrangement(game.story_state)
 	if choice.is_empty() or Meal.served(game.story_state): return {}
 	var settings = game.input_router.settings_manager if game.input_router != null else null

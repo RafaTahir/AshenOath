@@ -7,26 +7,15 @@ signal quest_completed(quest_id: String)
 func _handle_road_of_crows_clue(area) -> void:
 	if not quests.is_active("main_road_of_crows"):
 		return
-	match area.interaction_id:
-		"corpse":
-			quests.complete_evidence("main_road_of_crows", "bram")
-			story_state.set_flag("road_evidence_bram", true)
-		"black_feathers":
-			quests.complete_evidence("main_road_of_crows", "sella")
-			story_state.set_flag("road_evidence_sella", true)
-		"oren_token":
-			quests.complete_evidence("main_road_of_crows", "oren")
-			story_state.set_flag("road_evidence_oren", true)
-			if bool(story_state.get_flag("opening_coat_sheltered", false)) and not bool(story_state.get_flag("opening_coat_recalled", false)):
-				story_state.set_flag("opening_coat_recalled", true)
-				hud.set_guidance_hint("His coat is still on Anwen's bench. Someone mended the sleeve expecting him home.", 10.0)
-			_try_complete_oren_thread_trace()
-		"claw_marks":
-			quests.complete_evidence("main_road_of_crows", "vargan_wire")
-			story_state.set_flag("road_evidence_vargan_wire", true)
-		"tracks":
-			quests.complete_evidence("main_road_of_crows", "drag_marks")
-			story_state.set_flag("road_evidence_drag_marks", true)
+	var evidence: Variant = preload("res://scripts/core/novel/road_account.gd").CART_CLUES.find_key(str(area.interaction_id))
+	if evidence == null: return
+	quests.complete_evidence("main_road_of_crows", str(evidence))
+	story_state.set_flag("road_evidence_" + str(evidence), true)
+	if evidence == "oren":
+		if bool(story_state.get_flag("opening_coat_sheltered", false)) and not bool(story_state.get_flag("opening_coat_recalled", false)):
+			story_state.set_flag("opening_coat_recalled", true)
+			hud.set_guidance_hint("His coat is still on Anwen's bench. Someone mended the sleeve expecting him home.", 10.0)
+		_try_complete_oren_thread_trace()
 	if _road_evidence_count() >= 5 and not bool(story_state.get_flag("all_road_evidence", false)):
 		story_state.set_flag("all_road_evidence", true)
 		var inference := "Together, the five clues suggest the pack followed the names."
@@ -38,7 +27,7 @@ func _handle_road_of_crows_clue(area) -> void:
 
 func _road_evidence_count() -> int:
 	var count := 0
-	for evidence_id in ["bram", "sella", "oren", "vargan_wire", "drag_marks"]:
+	for evidence_id: String in preload("res://scripts/core/novel/road_account.gd").CART_CLUES:
 		if quests.is_objective_done("main_road_of_crows", evidence_id) or bool(story_state.get_flag("road_evidence_%s" % evidence_id, false)):
 			count += 1
 	return count

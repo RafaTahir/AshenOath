@@ -79,24 +79,24 @@ static func _stones(game: Variant, site: Node3D, outcome: String) -> void:
 		_board(game, chest, "Box", Vector3(0,0.10,-0.64), Vector3(0.54,0.20,0.32))
 		_board(game, chest, "Lid", Vector3(0,0.22,-0.64), Vector3(0.56,0.04,0.34), ASH)
 
-static func sync(site: Node3D, id: String, progress: Callable) -> void:
+static func sync(site: Node3D, id: String, progress: Dictionary) -> void:
 	if id == ARCHIVE:
-		var supports := roundi(float(progress.call("prepare_place")) * 3.0)
-		var replies := roundi(float(progress.call("leave_response_space")) * 2.0)
+		var supports := roundi(float(progress["prepare_place"]) * 3.0)
+		var replies := roundi(float(progress["leave_response_space"]) * 2.0)
 		site.get_node("Left").visible = supports >= 2
 		site.get_node("Right").visible = supports >= 3
 		site.get_node("Desk").visible = supports >= 3
-		site.get_node("Desk/Copies").visible = progress.call("place_accounts") >= 1.0
+		site.get_node("Desk/Copies").visible = progress["place_accounts"] >= 1.0
 		site.get_node("Desk/Replies").visible = replies >= 1
 		var invitation := site.get_node_or_null("Desk/Replies/Invitation") as Node3D
 		if invitation != null: invitation.visible = replies >= 2
 		return
-	var carried_parts := roundi(float(progress.call("set_stones")) * 6.0)
+	var carried_parts := roundi(float(progress["set_stones"]) * 6.0)
 	var delivered := floori(carried_parts / 2.0)
 	for i in range(4):
 		var stone := site.get_node_or_null("Marker" + str(i)) as Node3D
 		var source := site.get_node_or_null("Source" + str(i)) as Node3D
-		if stone != null: stone.visible = i < delivered if i < 3 else progress.call("leave_space") >= 1.0
+		if stone != null: stone.visible = i < delivered if i < 3 else progress["leave_space"] >= 1.0
 		if source != null: source.visible = i < delivered
 	var copies := site.get_node_or_null("ClosedCopies") as Node3D
 	if copies != null: copies.visible = delivered == 3

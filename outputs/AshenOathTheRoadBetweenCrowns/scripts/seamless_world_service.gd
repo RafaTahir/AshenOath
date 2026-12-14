@@ -160,7 +160,7 @@ func _process(delta: float) -> void:
 		return
 	if _foreground: return
 	if _neighbor_scope != null and (not host.world_transition.accepts(_transition_epoch) or not is_instance_valid(_neighbor_scope.owned_root) or _neighbor_quality != str(host.settings.settings.get("quality_preset","balanced"))): cancel_preparation()
-	if get_tree().paused or host._journey_load_pending() or not is_instance_valid(host.player) or not host.player.can_control or host._story_has_active_combat(): return
+	if get_tree().paused or not is_instance_valid(host.player) or not host.player.can_control or host._story_has_active_combat(): return
 	if host.zone_transition_pending or host.player.bow_aiming: return
 	_playable_seconds += delta
 	_build_cooldown = maxf(0.0, _build_cooldown - delta)
@@ -172,9 +172,7 @@ func _process(delta: float) -> void:
 		_selected_connection = _preparation_connection()
 		var target_id := str(_selected_connection.get("target", ""))
 		var radius := PREVIEW_RELEASE_RADIUS if target_id == _approach_target else APPROACH_RADIUS
-		_approach_target = ""
-		if not target_id.is_empty() and _connection_distance(_selected_connection) <= radius:
-			_approach_target = target_id
+		_approach_target = target_id if not target_id.is_empty() and _connection_distance(_selected_connection) <= radius else ""
 		if _road_travel_current() and not _road_commit_queued and road_ready(_selected_connection):
 			_road_commit_queued = true
 			_commit_road_travel.call_deferred(_road_travel_serial)

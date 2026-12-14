@@ -15,7 +15,7 @@ const PAPER := Color("#c4b18b")
 static var _round_mesh: SphereMesh
 static var _ring_mesh: TorusMesh
 
-static func project(work: Node3D, state) -> void:
+static func project(work: Node3D, state: Variant) -> void:
 	_prepare_kitchen(work, state)
 	var choice: String = str(state.get_flag("community_distribution", ""))
 	if choice not in ["central", "households"]: return
@@ -60,13 +60,13 @@ static func project(work: Node3D, state) -> void:
 			loaded.scale = Vector3(0.90, 1.0, 0.80)
 	if food != null: food.visible = served
 
-static func served_subject(zone_root: Node3D, state) -> Node3D:
+static func served_subject(zone_root: Node3D, state: Variant) -> Node3D:
 	return _served_detail(zone_root, state, "FirstServing/FilledBowl", "FirstServing/PackedShare/FoldedShare")
 
-static func arrangement_subject(zone_root: Node3D, state) -> Node3D:
+static func arrangement_subject(zone_root: Node3D, state: Variant) -> Node3D:
 	return _served_detail(zone_root, state, "RationBook/OpenLeaves", "CarryingBasket/BasketBody")
 
-static func _served_detail(zone_root: Node3D, state, common: String, households: String) -> Node3D:
+static func _served_detail(zone_root: Node3D, state: Variant, common: String, households: String) -> Node3D:
 	if not is_instance_valid(zone_root) or state == null or not Rules._true(state, SERVED): return null
 	var choice := str(state.get_flag("community_distribution", ""))
 	if choice not in ["central", "households"]: return null
@@ -77,7 +77,7 @@ static func _served_detail(zone_root: Node3D, state, common: String, households:
 	if subject == null or subject.mesh == null or not subject.is_inside_tree() or not subject.is_visible_in_tree(): return null
 	return subject
 
-static func _prepare_kitchen(work: Node3D, state) -> void:
+static func _prepare_kitchen(work: Node3D, state: Variant) -> void:
 	var trestle := work.get_node_or_null("kitchen_trestle") as Node3D
 	var screen := work.get_node_or_null("kitchen_screen/WorkingPart") as Node3D
 	var places := work.get_node_or_null("kitchen_places") as Node3D

@@ -27,22 +27,22 @@ static func data() -> Dictionary:
 		if parsed is Dictionary and int(parsed.get("version",0)) == 1: _data = parsed
 	return _data
 
-static func enabled(state) -> bool:
+static func enabled(state: Variant) -> bool:
 	return Revision.from_state(state) == Revision.EXPANDED
 
 static func chapter(quest: String) -> Dictionary:
 	return data().get("chapters",{}).get(quest,{})
 
-static func active_chapter(zone: String, quests, state) -> String:
+static func active_chapter(zone: String, quests: Variant, state: Variant) -> String:
 	if not enabled(state) or quests == null: return ""
 	for id: String in Revision.NEW_CHAPTERS:
 		if str(chapter(id).get("region","")) == zone and quests.is_active(id): return id
 	return ""
 
-static func current_objective(quest: String, quests) -> String:
+static func current_objective(quest: String, quests: Variant) -> String:
 	return str(quests.get_active_objective_id(quest)) if quests != null and quests.is_active(quest) else ""
 
-static func actor_available(id: String, state, quests) -> bool:
+static func actor_available(id: String, state: Variant, quests: Variant) -> bool:
 	if not enabled(state) or not ACTORS.has(id): return false
 	if id == "senn": return str(state.get_flag("senn_fate","")) == "testimony"
 	if id == "edric": return str(state.get_flag("edric_stance","")) == "cooperate"
@@ -63,16 +63,16 @@ static func presence_shift(minutes: float) -> String:
 	var time := fposmod(minutes,1440.0)
 	return "morning" if time >= MORNING_SHIFT and time < EVENING_SHIFT else "evening"
 
-static func presence_schedule(zone: String, state) -> Dictionary:
+static func presence_schedule(zone: String, state: Variant) -> Dictionary:
 	var section := "relocated_presence_shifts" if zone == "hearthward" and _true(state, "open_road_route_delivered") else "presence_shifts"
 	return data().get(section, {}).get(zone, {})
 
-static func actor_present(id: String, zone: String, minutes: float, state, quests) -> bool:
+static func actor_present(id: String, zone: String, minutes: float, state: Variant, quests: Variant) -> bool:
 	if not actor_available(id,state,quests) or id not in REGIONAL_ACTORS.get(zone,[]): return false
 	var shifts := presence_schedule(zone, state)
 	return shifts.is_empty() or id in shifts.get(presence_shift(minutes), [])
 
-static func work_ids(quest: String, state) -> Array:
+static func work_ids(quest: String, state: Variant) -> Array:
 	var row := chapter(quest)
 	if quest == "main_what_we_promise":
 		return row.get("work", []).filter(func(id: String) -> bool:
@@ -89,7 +89,7 @@ static func work_quest(id: String) -> String:
 			if id in choice.get("work",[]): return quest
 	return ""
 
-static func work_available(id: String, zone: String, state, quests) -> bool:
+static func work_available(id: String, zone: String, state: Variant, quests: Variant) -> bool:
 	if not enabled(state): return false
 	var task: Dictionary = data().get("work",{}).get(id,{})
 	var quest := work_quest(id)
@@ -98,7 +98,7 @@ static func work_available(id: String, zone: String, state, quests) -> bool:
 	return not task.is_empty() and str(task.region) == zone and current_objective(quest,quests) == str(PREPARATION.get(quest,"!")) \
 		and id in work_ids(quest,state) and not _true(state,"community_work:"+id)
 
-static func complete_work(id: String, zone: String, state, quests) -> bool:
+static func complete_work(id: String, zone: String, state: Variant, quests: Variant) -> bool:
 	if not work_available(id,zone,state,quests): return false
 	var quest := work_quest(id)
 	state.set_flag("community_work:"+id,true)
@@ -112,7 +112,7 @@ static func complete_work(id: String, zone: String, state, quests) -> bool:
 		_complete(quest,PREPARATION[quest],quests)
 	return true
 
-static func board_actions(zone: String, state, quests) -> Array[Dictionary]:
+static func board_actions(zone: String, state: Variant, quests: Variant) -> Array[Dictionary]:
 	var quest := active_chapter(zone,quests,state)
 	var objective := current_objective(quest,quests)
 	var result: Array[Dictionary] = []
@@ -126,7 +126,7 @@ static func board_actions(zone: String, state, quests) -> Array[Dictionary]:
 		result.append({"operation":"vacancies","quest":quest,"label":"Post only the answers actually given; leave every other shift vacant."})
 	return result
 
-static func apply_board_action(action: Dictionary, zone: String, state, quests) -> bool:
+static func apply_board_action(action: Dictionary, zone: String, state: Variant, quests: Variant) -> bool:
 	var accepted := false
 	for allowed: Dictionary in board_actions(zone,state,quests):
 		if str(allowed.operation) == str(action.get("operation","")) and str(allowed.quest) == str(action.get("quest","")) and str(allowed.get("value","")) == str(action.get("value","")):
@@ -152,7 +152,7 @@ static func apply_board_action(action: Dictionary, zone: String, state, quests) 
 		_: return false
 	return true
 
-static func inspect_landing(id: String, zone: String, state, quests) -> bool:
+static func inspect_landing(id: String, zone: String, state: Variant, quests: Variant) -> bool:
 	if not enabled(state) or zone != "lantern_reach" or id not in ["near","far"] or current_objective("main_road_kept_open",quests) != "survey_crossing": return false
 	if _true(state,"community_survey:"+id): return false
 	state.set_flag("community_survey:"+id,true)
@@ -160,7 +160,7 @@ static func inspect_landing(id: String, zone: String, state, quests) -> bool:
 		_complete("main_road_kept_open","survey_crossing",quests)
 	return true
 
-static func aftermath_available(quest: String, zone: String, state, quests) -> bool:
+static func aftermath_available(quest: String, zone: String, state: Variant, quests: Variant) -> bool:
 	if not enabled(state) or not AFTERMATH.has(quest) or str(chapter(quest).get("region","")) != zone: return false
 	var objectives: Array = Revision.OBJECTIVES[quest]
 	if current_objective(quest,quests) != str(objectives.back()): return false
@@ -169,7 +169,7 @@ static func aftermath_available(quest: String, zone: String, state, quests) -> b
 	if READINESS.has(quest) and not _true(state,READINESS[quest]): return false
 	return true
 
-static func finish_aftermath(quest: String, zone: String, state, quests, delivered: bool = false) -> bool:
+static func finish_aftermath(quest: String, zone: String, state: Variant, quests: Variant, delivered: bool = false) -> bool:
 	if not aftermath_available(quest,zone,state,quests): return false
 	if quest == "main_road_kept_open":
 		if not delivered:
@@ -185,35 +185,35 @@ static func finish_aftermath(quest: String, zone: String, state, quests, deliver
 	_complete(quest,str((Revision.OBJECTIVES[quest] as Array).back()),quests)
 	return true
 
-static func record_route_crossing(route: String, state, quests) -> bool:
+static func record_route_crossing(route: String, state: Variant, quests: Variant) -> bool:
 	if not aftermath_available("main_road_kept_open","lantern_reach",state,quests) or not _true(state,"community_route_load_carried") or _true(state,"community_route_load_crossed") or route not in ["crossing","ferry"] or str(state.get_flag("community_route","")) != route: return false
 	state.set_flag("community_route_load_crossed",true)
 	return true
 
-static func consent_available(id: String, state, quests) -> bool:
+static func consent_available(id: String, state: Variant, quests: Variant) -> bool:
 	if not data().get("consent_offers",{}).has(id) or not actor_available(id,state,quests): return false
 	if id == "senn":
-		if not Revision.current_cut(state): return false
+		if not Revision.current_cut(state) or _true(state, "community_aftermath:main_what_we_promise"): return false
 		if _true(state, "senn_watch_shift"): return true
 	if str(state.get_flag("final_covenant","")) != "" and not (str(state.get_flag("final_covenant",""))=="concord" and _true(state,"final_choice_completed")): return false
 	return quests != null and (quests.is_active("main_what_we_promise") or quests.is_completed("main_what_we_promise"))
 
-static func record_consent(id: String, accepted: bool, state, quests) -> bool:
+static func record_consent(id: String, accepted: bool, state: Variant, quests: Variant) -> bool:
 	if not consent_available(id,state,quests): return false
 	if id == "senn":
 		state.set_flag("senn_watch_shift",accepted)
 		return true
 	return Endings.record_keeper_consent(state,id,accepted)
 
-static func aftermath_text(quest: String, state) -> String:
+static func aftermath_text(quest: String, state: Variant) -> String:
 	var row := chapter(quest)
 	var value := str(state.get_flag(str(row.get("choice","")),""))
 	if row.get("choices",{}).has(value): return str(row.choices[value].aftermath)
 	return "The rota lists only freely offered shifts. Vacancies remain visible, with a way to withdraw. Food and shelter stay open to people who refuse."
 
-static func _complete(quest: String, objective: String, quests) -> bool:
+static func _complete(quest: String, objective: String, quests: Variant) -> bool:
 	return quests.complete_choice(quest,objective) if quests.is_choice_objective(quest,objective) else quests.complete_objective(quest,objective)
 
-static func _true(state, key: String) -> bool:
+static func _true(state: Variant, key: String) -> bool:
 	var value: Variant = state.get_flag(key,false)
 	return typeof(value) == TYPE_BOOL and value

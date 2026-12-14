@@ -70,16 +70,18 @@ static func rota_text(game: Node) -> String:
 		var keeper := watch_words("vacant", "label")
 		if Watch.answer(state, id) == "offered":
 			keeper = Text.localize(str(Rules.data().participant_lines[id].name))
+			if id == "senn" and Watch.kept(state):
+				keeper += " (first watch ended)"
 		lines.append("%s · %s" % [Text.localize(str(duties[id].label)), keeper])
 	lines.append("")
 	lines.append(watch_words(heading, "description"))
 	return "\n".join(lines)
 
-static func rota_terms(state) -> Array:
+static func rota_terms(state: Variant) -> Array:
 	var pages: Array = []
 	var book: Dictionary = Rules.data().first_watch_board
 	for id: String in Watch.duties(state):
-		if Watch.answer(state, id) != "offered": continue
+		if Watch.answer(state, id) != "offered" or (id == "senn" and Watch.kept(state)): continue
 		var keeper := Text.localize(str(Rules.data().participant_lines[id].name))
 		var duty := Text.localize(str(book.duties[id].label))
 		var offer := Text.localize(str(Rules.data().consent_offers[id].yes))
@@ -89,7 +91,7 @@ static func rota_terms(state) -> Array:
 
 ## The regional proximity greeting and face-to-face conversation share a
 ## speaker, but only the conversation has a separate page for the table.
-static func elna_kitchen(state, fallback: String) -> Dictionary:
+static func elna_kitchen(state: Variant, fallback: String) -> Dictionary:
 	var row: Dictionary = Rules.data().get("participant_lines", {}).get("elna", {})
 	if fallback.is_empty() or fallback != str(row.get(Meal.ZONE, "")): return {}
 	var kitchen: Dictionary = row.get("kitchen", {})
@@ -132,6 +134,8 @@ static func participant(game: Node, zone: String, id: String, reply: String) -> 
 			if not str(kitchen.record).is_empty():
 				pages.push_front({"speaker":"The landing kitchen", "speaker_id":"", "text":kitchen.record, "read_only":true, "record_in_history":false})
 			visitor_offer = kitchen.offer
+	if id == "senn" and reply.is_empty() and Watch.kept(game.story_state) and Watch.answer(game.story_state, id) == "offered":
+		pages[0].text = "One watch. I gave you my word for one. Whoever takes the door next gets to answer for themselves."
 	if Rules.consent_available(id,game.story_state,game.quests):
 		var offer: Dictionary = Rules.data().consent_offers[id]
 		if Watch.answer(game.story_state, id) == "offered":

@@ -309,7 +309,10 @@ static func sync_progress(assembly: Node3D, game, id: String) -> void:
 	if not is_instance_valid(assembly):
 		return
 	if id in ["saga_var_q05", "saga_har_q01"]:
-		MemorialSites.sync(assembly, id, func(step: String) -> float: return _progress(game, id, step))
+		var progress := {}
+		for step: Array in preload("res://scripts/saga_catalog.gd").QUESTS[id].steps:
+			progress[step[0]] = _progress(game, id, str(step[0]))
+		MemorialSites.sync(assembly, id, progress)
 		return
 	if id == "saga_roa_q05":
 		var escort_leg: Variant = game.story_state.get_flag(id + ":escort_leg", 0)
