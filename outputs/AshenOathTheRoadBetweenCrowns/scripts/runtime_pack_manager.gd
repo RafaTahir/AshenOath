@@ -49,6 +49,17 @@ var _mobile_library_elapsed := 0.0
 var _square_retry_delay := 0.0
 var _mobile_library_request := ""
 var _mobile_library_retry: Dictionary = {}
+var _surface_loader: ResourceFormatLoader
+
+func _enter_tree() -> void:
+	if OS.has_feature("web"):
+		_surface_loader = preload("res://scripts/core/surface_texture_loader.gd").new()
+		ResourceLoader.add_resource_format_loader(_surface_loader, true)
+
+func _exit_tree() -> void:
+	if _surface_loader != null:
+		ResourceLoader.remove_resource_format_loader(_surface_loader)
+		_surface_loader = null
 
 func begin_mobile_library_download() -> void:
 	_mobile_library_active = OS.has_feature("web") and download_limit == 1
