@@ -22,6 +22,7 @@ from deployment_policy import POLICY, check_budget, check_file_size, size_summar
 from runtime_pack_artifacts import copy_runtime_pack_artifacts, copy_shell_assets
 from runtime_pack_validation import require_valid_pack_graph
 from web_engine_owned_buffers import enable_owned_pack_buffers
+from delivery_release import WebDecoder, resource_identity
 
 
 RELEASE_MANIFEST = "release_manifest.json"
@@ -189,7 +190,7 @@ def bind_root_pack_size(sizes: dict, root: Path) -> None:
     sizes["index.pck"] = len(gzip.decompress(payload) if payload.startswith(b"\x1f\x8b") else payload)
 
 
-def prepare_engine_transport(export_dir: Path) -> dict:
+def prepare_engine_transport(export_dir: Path, encoding: str = "gzip", root_size: int | None = None) -> dict:
     """Give unchanged engine bytes an immutable URL independent of game releases."""
     names = ("index.js", "index.wasm", "index.audio.worklet.js", "index.audio.position.worklet.js")
     paths = [export_dir / name for name in names if (export_dir / name).is_file()]
@@ -197,11 +198,14 @@ def prepare_engine_transport(export_dir: Path) -> dict:
         raise ValueError("Engine export is incomplete")
     digest = hashlib.sha256()
     # A transport change gets a new immutable URL, even for identical JS code.
-    digest.update(b"ashen-oath-engine:gzip-js-v1\0")
+    if encoding not in ("br", "gzip"):
+        raise ValueError("Unsupported engine transport")
+    directory = "engine-br" if encoding == "br" else "engine"
+    digest.update(f"ashen-oath-engine:{encoding}-js-v1\0".encode())
     for path in paths:
         digest.update(path.name.encode("utf-8"))
         digest.update(bytes.fromhex(sha256(path)))
-    stem = f"engine/{digest.hexdigest()[:24]}/index"
+    stem = f"{directory}/{digest.hexdigest()[:24]}/index"
     target_dir = (export_dir / stem).parent
     target_dir.mkdir(parents=True, exist_ok=True)
     for path in paths:
@@ -217,7 +221,10 @@ def prepare_engine_transport(export_dir: Path) -> dict:
     config["executable"] = stem
     config["mainPack"] = "index.pck"
     sizes = config.setdefault("fileSizes", {})
-    bind_root_pack_size(sizes, export_dir / "index.pck")
+    if root_size is None:
+        bind_root_pack_size(sizes, export_dir / "index.pck")
+    else:
+        sizes["index.pck"] = root_size
     if "index.wasm" in sizes:
         sizes[stem + ".wasm"] = sizes.pop("index.wasm")
     text = text[:match.start(1)] + json.dumps(config, separators=(",", ":")) + text[match.end(1):]
@@ -225,7 +232,7 @@ def prepare_engine_transport(export_dir: Path) -> dict:
     if count != 1:
         raise ValueError("Export engine script entry is missing")
     html.write_text(text, encoding="utf-8")
-    return {"executable": stem, "script": stem + ".js", "wasm": stem + ".wasm", "script_encoding": "gzip"}
+    return {"executable": stem, "script": stem + ".js", "wasm": stem + ".wasm", "script_encoding": encoding}
 
 
 def sha256(path: Path) -> str:
@@ -386,6 +393,15 @@ def git_value(repo: Path, *args: str) -> str:
         return ""
 
 
+def artifact_encoding(record: dict, engine: dict) -> str:
+    path = record["path"]
+    if path.endswith(".pck") or path.startswith("packs/"):
+        return "gzip"
+    if path == engine["wasm"] or (path == engine["script"] and engine.get("script_encoding")):
+        return "br" if path.startswith("engine-br/") else "gzip"
+    return ""
+
+
 def inspect_packaged_export(export_dir: Path) -> dict:
     """Check stored transport bytes and decoded pack identities before publishing."""
     manifest = json.loads((export_dir / RELEASE_MANIFEST).read_text(encoding="utf-8-sig"))
@@ -400,6 +416,7 @@ def inspect_packaged_export(export_dir: Path) -> dict:
     required = {"index.html", engine["script"], engine["wasm"], "index.pck", "runtime_pack_manifest.json"}
     if not required.issubset(by_path):
         raise ValueError("Required Web artifacts are missing")
+    decoder = WebDecoder(export_dir, manifest["delivery"]) if "delivery" in manifest else None
     total = 0
     for relative, entry in by_path.items():
         path = (export_dir / relative).resolve()
@@ -409,18 +426,17 @@ def inspect_packaged_export(export_dir: Path) -> dict:
         check_file_size(relative, path.stat().st_size)
         if path.stat().st_size != entry["bytes"] or sha256(path) != entry["sha256"]:
             raise ValueError(f"Artifact size/hash mismatch: {relative}")
-        encoded_script = relative == engine["script"] and engine.get("script_encoding") == "gzip"
-        if path.suffix == ".pck" or relative == engine["wasm"] or encoded_script:
-            if entry.get("content_encoding") != "gzip":
-                raise ValueError(f"Hosting requires gzip transport: {relative}")
-            decoded = gzip.decompress(path.read_bytes())
-            magic = b"GDPC" if path.suffix == ".pck" else b"\x00asm"
-            if encoded_script:
+        encoding = artifact_encoding(entry, engine)
+        if encoding:
+            observed = {"path": relative}
+            decoded = resource_identity(observed, path.read_bytes(), encoding, decoder)
+            if relative == engine["script"]:
                 decoded.decode("utf-8")
-            elif not decoded.startswith(magic):
-                raise ValueError(f"Invalid decoded artifact: {relative}")
-            if len(decoded) != entry.get("decoded_bytes") or hashlib.sha256(decoded).hexdigest() != entry.get("decoded_sha256"):
-                raise ValueError(f"Decoded artifact size/hash mismatch: {relative}")
+            if relative == engine["wasm"] and not decoded.startswith(b"\x00asm"):
+                raise ValueError("Engine is not WebAssembly")
+            for field in ("content_encoding", "decoded_bytes", "decoded_sha256", "wire_bytes", "wire_sha256", "delivery", "blocks"):
+                if entry.get(field) != observed.get(field):
+                    raise ValueError(f"Stale {field} in {relative}")
     if total != manifest["artifacts_total_bytes"]:
         raise ValueError("Manifest aggregate size does not match its artifacts")
     directory_bytes = total + (export_dir / RELEASE_MANIFEST).stat().st_size
@@ -486,7 +502,7 @@ def inject_shell_identity(html_path: Path, build_id: str) -> None:
     html_path.write_text(text, encoding="utf-8")
 
 
-def build_manifest(export_dir: Path, runtime_manifest_path: Path, source_commit: str = "", engine: dict | None = None) -> dict:
+def build_manifest(export_dir: Path, runtime_manifest_path: Path, source_commit: str = "", engine: dict | None = None, delivery: dict | None = None) -> dict:
     runtime = json.loads(runtime_manifest_path.read_text(encoding="utf-8-sig"))
     require_valid_pack_graph(runtime)
     build_id = str(runtime.get("release_id") or runtime.get("build_id") or "").strip()
@@ -513,6 +529,8 @@ def build_manifest(export_dir: Path, runtime_manifest_path: Path, source_commit:
         path for path in export_dir.rglob("*")
         if path.is_file() and path.name != RELEASE_MANIFEST
     )
+    engine = engine or {"executable": "index", "script": "index.js", "wasm": "index.wasm"}
+    decoder = WebDecoder(export_dir, delivery) if delivery else None
     records = []
     for path in files:
         record = {
@@ -520,39 +538,15 @@ def build_manifest(export_dir: Path, runtime_manifest_path: Path, source_commit:
             "bytes": path.stat().st_size,
             "sha256": sha256(path),
         }
-        if path.suffix.lower() == ".pck":
-            payload = path.read_bytes()
-            if not payload.startswith(b"\x1f\x8b"):
-                raise ValueError(f"{path.name} is missing gzip transport encoding")
-            decoded = gzip.decompress(payload)
-            if not decoded.startswith(b"GDPC"):
-                raise ValueError(f"{path.name} gzip payload is not a Godot PCK")
-            record.update(
-                content_encoding="gzip",
-                decoded_bytes=len(decoded),
-                decoded_sha256=hashlib.sha256(decoded).hexdigest(),
-            )
+        encoding = artifact_encoding(record, engine)
+        if encoding:
+            decoded = resource_identity(record, path.read_bytes(), encoding, decoder)
+            if record["path"] == engine["wasm"] and not decoded.startswith(b"\x00asm"):
+                raise ValueError("Compressed engine is not WebAssembly")
+            if record["path"] == engine["script"]:
+                decoded.decode("utf-8")
         records.append(record)
-    engine = engine or {"executable": "index", "script": "index.js", "wasm": "index.wasm"}
-    wasm = export_dir / engine["wasm"]
-    if wasm.is_file() and wasm.read_bytes().startswith(b"\x1f\x8b"):
-        decoded = gzip.decompress(wasm.read_bytes())
-        if not decoded.startswith(b"\x00asm"):
-            raise ValueError("Compressed engine is not WebAssembly")
-        wasm_record = next(item for item in records if item["path"] == engine["wasm"])
-        wasm_record.update(content_encoding="gzip", decoded_bytes=len(decoded),
-                           decoded_sha256=hashlib.sha256(decoded).hexdigest())
     by_path = {item["path"]: item for item in records}
-    if engine.get("script_encoding") == "gzip":
-        script_payload = (export_dir / engine["script"]).read_bytes()
-        if not script_payload.startswith(b"\x1f\x8b"):
-            raise ValueError("Engine JavaScript is missing gzip transport encoding")
-        script_decoded = gzip.decompress(script_payload)
-        script_decoded.decode("utf-8")
-        by_path[engine["script"]].update(
-            content_encoding="gzip", decoded_bytes=len(script_decoded),
-            decoded_sha256=hashlib.sha256(script_decoded).hexdigest(),
-        )
     required = {"index.html", engine["script"], engine["wasm"], "index.pck", "runtime_pack_manifest.json"}
     missing = sorted(required - by_path.keys())
     if missing:
@@ -583,7 +577,8 @@ def build_manifest(export_dir: Path, runtime_manifest_path: Path, source_commit:
     total_bytes = sum(int(item["bytes"]) for item in records)
     check_budget(total_bytes)
     return {
-        "schema_version": 2,
+        "schema_version": 3 if delivery else 2,
+        **({"delivery": delivery} if delivery else {}),
         "engine": engine,
         "project": "Ashen Oath",
         "build_id": build_id,

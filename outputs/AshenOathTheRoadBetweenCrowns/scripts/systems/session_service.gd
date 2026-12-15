@@ -118,6 +118,37 @@ func route_unhandled_input(event: InputEvent) -> void:
 func _on_virtual_gameplay_action(request: Dictionary) -> void:
 	_dispatch_gameplay_action(str(request.get("action", "")), int(request.get("target_instance_id", 0)))
 
+const Arrivals = preload("res://scripts/systems/greyfen_arrivals.gd")
+
+# Preserve the original displayed target while its close-up is in flight.
+# Walking out of reach, changing focus or leaving the zone cancels the intent.
+var _conversation_request := 0
+
+func _speak_when_ready(area: Area3D) -> void:
+	_conversation_request += 1
+	var request := _conversation_request
+	var speaker: WeakRef = weakref(area)
+	var site: WeakRef = weakref(zone_root)
+	var id := area.get_instance_id()
+	var valid := func() -> bool:
+		if not is_instance_valid(_host) or request != _conversation_request or resource_shutdown_prepared:
+			return false
+		var target := speaker.get_ref() as Area3D
+		if not is_instance_valid(target) or not is_instance_valid(zone_root) or site.get_ref() != zone_root:
+			return false
+		if not game_started or zone_transition_pending or zone_load_request_pending or _journey_load_pending() or _host.get_tree().paused:
+			return false
+		if not input_router.is_gameplay_context() or not zone_root.is_ancestor_of(target):
+			return false
+		return int(hud.get_interaction_prompt_model().get("target_instance_id", 0)) == id and _interaction_target_valid(target)
+	hud.set_guidance_hint("Preparing this conversation…", 2.0)
+	var ready: bool = await runtime_packs.ensure_story_pack(Arrivals.CLOSEUPS, valid)
+	if not valid.call(): return
+	if ready:
+		_handle_interaction(speaker.get_ref())
+	else:
+		hud.set_guidance_hint("Scene download interrupted. Use again to retry.", 3.0)
+
 func _dispatch_gameplay_action(action: String, target_instance_id: int = 0) -> void:
 	if not game_started or _host.get_tree().paused or input_router == null or not input_router.is_gameplay_context() or _journey_load_pending() or zone_transition_pending or zone_load_request_pending or opening_pack_waiting or campaign_pack_waiting:
 		return
@@ -132,6 +163,10 @@ func _dispatch_gameplay_action(action: String, target_instance_id: int = 0) -> v
 			var chosen_id: int = shown_id
 			var focused_target: Area3D = instance_from_id(chosen_id) as Area3D if chosen_id > 0 else null
 			if is_instance_valid(focused_target) and zone_root != null and zone_root.is_ancestor_of(focused_target) and _interaction_target_valid(focused_target):
+				if current_zone_id == "greyfen" and "interaction_id" in focused_target and focused_target.interaction_id in Arrivals.SPEAKERS and runtime_packs != null and runtime_packs.needs_story_pack(Arrivals.CLOSEUPS):
+					_speak_when_ready(focused_target)
+					return
+				_conversation_request += 1
 				_handle_interaction(focused_target)
 			else:
 				hud.set_guidance_hint("Face the object and move into clear view.", 2.0)

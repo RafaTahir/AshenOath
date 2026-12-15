@@ -351,6 +351,8 @@ func _build_design_pack_ecology(only_index: int = -1) -> void:
 	for index in pending:
 		if only_index >= 0 and index != only_index: continue
 		var sighting: Dictionary = _ecology_sightings[index]
+		if _scope.zone_id == "greyfen" and sighting.role == "reed_choir" and preload("res://scripts/systems/greyfen_arrivals.gd").defer_actor(_host.coordinator, _scope.zone_root, "reed_choir"):
+			continue
 		var id: Variant = "design_ecology:" + str(sighting.role)
 		var publication_key: Variant = id.replace(":", "_")
 		if _scope.zone_root.has_meta(publication_key):

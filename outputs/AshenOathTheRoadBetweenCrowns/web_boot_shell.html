@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>$GODOT_PROJECT_NAME</title>
-  <link rel="preload" href="menu-background.png" as="image">
+  <link id="menu-art" rel="preload" href="menu-background.png" as="fetch" crossorigin="anonymous">
   <style>
     :root { color-scheme: dark; --paper: #e7e0d0; --brass: #c6a66d; --line: #48534d; }
     * { box-sizing: border-box; }
     html, body { width: 100%; height: 100%; height: 100dvh; margin: 0; overflow: hidden; overscroll-behavior: none; }
-    body { background: #0b1010 url('menu-background.png') center / cover no-repeat; color: var(--paper); font-family: system-ui, sans-serif; }
+    body { background: #0b1010 center / cover no-repeat; color: var(--paper); font-family: system-ui, sans-serif; }
     #canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; background: transparent; touch-action: none; }
     #canvas:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; }
     #startup-loading { position: fixed; inset: 0; display: flex; align-items: flex-end; padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); background: #0b101077; }
@@ -174,6 +174,18 @@
       const GODOT_CONFIG = $GODOT_CONFIG;
       let engine = null, engineBooted = false, started = false, failed = false;
       let startupResourceError = '';
+      // One fetch supplies the first paint and the native menu texture.
+      const posterUrl = document.getElementById('menu-art').href;
+      let posterObjectUrl = '';
+      let posterReady = fetch(posterUrl, { cache: 'force-cache' }).then(async response => {
+        if (!response.ok) throw new Error('Menu artwork HTTP ' + response.status);
+        const art = await response.arrayBuffer();
+        posterObjectUrl = URL.createObjectURL(new Blob([art], {
+          type: posterUrl.endsWith('.webp') ? 'image/webp' : 'image/png',
+        }));
+        document.body.style.backgroundImage = 'url("' + posterObjectUrl + '")';
+        return art;
+      }).catch(() => null);
       let rootPackReceipt = null;
       let rootRequest = null;
       class ReleaseIdentityError extends Error {}
@@ -486,6 +498,12 @@
         bootMetrics.ui_ready_ms = performance.now();
         startupProgressAt = visibleNow();
         loading.setAttribute('aria-busy', 'false');
+        posterReady = null;
+        if (posterObjectUrl) {
+          document.body.style.backgroundImage = 'none';
+          URL.revokeObjectURL(posterObjectUrl);
+          posterObjectUrl = '';
+        }
         loading.hidden = true;
         updateAudioNotice();
       });
@@ -588,6 +606,158 @@
         if (!window.crypto?.subtle) throw new Error('browser SHA-256 support unavailable');
         return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', payload)))
           .map((value) => value.toString(16).padStart(2, '0')).join('');
+      }
+      // A dedicated worker is the only owner of the large scratch arena.
+      // Its module has no imports. Only verified private buffers cross back.
+      function deliveryWorker() {
+        let api, basisSize = 0;
+        const hash = async buffer => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', buffer)))
+          .map(byte => byte.toString(16).padStart(2, '0')).join('');
+        async function attachment(spec) {
+          const response = await fetch(spec.href, { cache: 'force-cache' });
+          if (!response.ok) throw new Error('Asset helper HTTP ' + response.status);
+          const body = await response.arrayBuffer();
+          if (body.byteLength !== spec.bytes || await hash(body) !== spec.sha256)
+            throw new Error('Asset helper identity mismatch');
+          return body;
+        }
+        function unpack(input, expected, useBasis, blocks) {
+          const header = new DataView(input);
+          const count = header.getUint32(4, true);
+          const scratch = header.getUint32(8, true);
+          const lengths = blocks || [expected];
+          if (header.getUint32(0, true) !== 0x315a4f41 || count !== expected ||
+              header.getUint32(12, true) !== lengths.length || lengths.length > 4096 ||
+              count > 64 * 1048576 || scratch > 48 * 1048576)
+            throw new Error('Invalid asset decoder bounds');
+          const memory = api.memory;
+          const shared = api.heap();
+          const src = shared + basisSize;
+          const output = new Uint8Array(count);
+          let offset = 16, written = 0;
+          for (const size of lengths) {
+            // Each interval is self-contained except for the shared basis.
+            // Transfer the final buffer and reuse the largest interval's arena.
+            const bytes = header.getUint32(offset, true) + 8;
+            if (!Number.isSafeInteger(size) || size <= 0 || written + size > count ||
+                offset + bytes > input.byteLength) throw new Error('Invalid asset interval');
+            const dst = src + 16 + bytes;
+            const work = dst + size;
+            const extra = work + scratch - memory.buffer.byteLength;
+            if (extra > 0) memory.grow(Math.ceil(extra / 65536));
+            const frame = new DataView(memory.buffer, src, 16);
+            frame.setUint32(0, 0x315a4f41, true);
+            frame.setUint32(4, size, true);
+            frame.setUint32(8, scratch, true);
+            frame.setUint32(12, 1, true);
+            new Uint8Array(memory.buffer, src + 16, bytes).set(new Uint8Array(input, offset, bytes));
+            if (!api.restore(dst, size, src, 16 + bytes, shared, useBasis ? basisSize : 0, work, scratch))
+              throw new Error('Cannot restore this game pack');
+            output.set(new Uint8Array(memory.buffer, dst, size), written);
+            written += size;
+            offset += bytes;
+          }
+          if (written !== count || offset !== input.byteLength) throw new Error('Incomplete asset transfer');
+          return output.buffer;
+        }
+        self.onmessage = async event => {
+          const { body, size, root, codec, blocks } = event.data;
+          try {
+            if (!api) {
+              const binary = await attachment(codec.decoder);
+              api = (await WebAssembly.instantiate(binary, {})).instance.exports;
+            }
+            if (!root && !basisSize) {
+              const spec = codec.basis;
+              const data = unpack(await attachment(spec), spec.decoded_bytes, false);
+              if (await hash(data) !== spec.decoded_sha256) throw new Error('Shared array identity mismatch');
+              new Uint8Array(api.memory.buffer, api.heap(), data.byteLength).set(new Uint8Array(data));
+              basisSize = data.byteLength;
+            }
+            const result = unpack(body, size, !root, blocks);
+            self.postMessage({ result }, [result]);
+          } catch (error) {
+            self.postMessage({ error: String(error) });
+          }
+        };
+      }
+
+      let delivery = null, assetWorker = null, workerUrl = '', idleTimer = 0;
+      const receipts = new Map();
+      let pendingAsset = Promise.resolve();
+      function retireWorker() {
+        window.clearTimeout(idleTimer);
+        assetWorker?.terminate();
+        assetWorker = null;
+        if (workerUrl) URL.revokeObjectURL(workerUrl);
+        workerUrl = '';
+      }
+      function decodeAsset(body, size, root, signal, blocks) {
+        // Serialize actual work, even when the requesting scene is cancelled.
+        // A cancelled job cannot consume the following job's reply.
+        const task = pendingAsset.then(() => new Promise((resolve, reject) => {
+          if (signal.aborted) { reject(signal.reason); return; }
+          window.clearTimeout(idleTimer);
+          if (!assetWorker) {
+            const source = '(' + deliveryWorker.toString() + ')()';
+            workerUrl = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
+            assetWorker = new Worker(workerUrl);
+          }
+          const worker = assetWorker;
+          const timer = window.setTimeout(() => fail('Asset decoder timed out'), 45000);
+          function fail(message) {
+            window.clearTimeout(timer);
+            retireWorker();
+            reject(new Error(message));
+          }
+          worker.onerror = event => fail(event.message || 'Asset decoder could not start');
+          worker.onmessageerror = () => fail('Asset decoder message failed');
+          worker.onmessage = ({ data }) => {
+            if (data.error) return fail(data.error);
+            window.clearTimeout(timer);
+            worker.onmessage = worker.onerror = worker.onmessageerror = null;
+            idleTimer = window.setTimeout(retireWorker, 4500);
+            resolve(data.result);
+          };
+          try {
+            worker.postMessage({ body, size, root, blocks, codec: delivery }, [body]);
+          } catch (error) { fail(error.message); }
+        }));
+        pendingAsset = task.then(() => {}, () => {});
+        return awaitWithAbort(task, signal);
+      }
+      function bindDelivery(desc, artifacts) {
+        if (!desc) return null;
+        if (desc.format !== 'AOZ1') throw new ReleaseIdentityError('Unknown asset transport');
+        const bind = spec => {
+          const url = new URL(spec.path, location.href);
+          const entry = artifacts.get(url.href);
+          if (url.origin !== location.origin || !entry ||
+              (entry.decoded_bytes ?? entry.bytes) !== spec.bytes ||
+              (entry.decoded_sha256 ?? entry.sha256) !== spec.sha256 ||
+              !/^[a-f0-9]{64}$/.test(spec.sha256)) {
+            throw new ReleaseIdentityError('Invalid asset transport metadata');
+          }
+          return { ...spec, href: url.href };
+        };
+        return { decoder: bind(desc.decoder), basis: bind(desc.basis), poster: bind(desc.poster) };
+      }
+      async function restorePack(wire, receipt, signal, root = false) {
+        if (!receipt?.delivery) return wire;
+        if (!delivery || receipt.delivery !== 'AOZ1' || wire.byteLength !== receipt.wire_bytes ||
+            await awaitWithAbort(sha256Hex(wire), signal) !== receipt.wire_sha256)
+          throw new ReleaseIdentityError('Pack transport identity mismatch');
+        const payload = await decodeAsset(wire, receipt.decoded_bytes, root, signal, receipt.blocks);
+        if (root) {
+          const poster = delivery.poster;
+          const art = await awaitWithAbort(posterReady, signal);
+          if (!art || poster.href !== posterUrl || !Number.isSafeInteger(poster.offset) ||
+              poster.offset < 0 || poster.offset + poster.bytes > payload.byteLength ||
+              art.byteLength !== poster.bytes || await sha256Hex(art) !== poster.sha256)
+            throw new ReleaseIdentityError('Menu artwork identity mismatch');
+          new Uint8Array(payload, poster.offset, poster.bytes).set(new Uint8Array(art));
+        }
+        return payload;
       }
       const packOperations = new Map();
       let filesystemReadyResolve;
@@ -696,6 +866,7 @@
           // Bound each download to its exact release-inventory size and hash.
           const artifacts = new Map((release.artifacts || []).map(entry =>
             [new URL(entry.path, window.location.href).href, entry]));
+          const nextDelivery = bindDelivery(release.delivery, artifacts);
           for (const [id, pack] of Object.entries(manifest.packs || {})) {
             if (String(pack.status || '').startsWith('embedded')) continue;
             if (!Number.isSafeInteger(pack.bytes) || pack.bytes <= 0) throw new Error(`Invalid pack size: ${id}`);
@@ -708,7 +879,9 @@
                 String(artifact.decoded_sha256 ?? artifact.sha256).toLowerCase() !== String(pack.sha256).toLowerCase()) {
               throw new Error(`Pack release-inventory mismatch: ${id}`);
             }
+            receipts.set(id, artifact);
           }
+          delivery = nextDelivery;
           rootPackReceipt = release.root_pck;
           return manifest;
       }
@@ -782,12 +955,18 @@
             throw new ReleaseIdentityError('Boot pack does not match this page');
           }
           for (let attempt = 0; attempt < 2; attempt++) {
-            const url = releaseUrl(path, hash, attempt ? String(Date.now()) : '');
+            const url = releaseUrl(path, root.wire_sha256 || hash, attempt ? String(Date.now()) : '');
             const response = await fetch(url, { cache: attempt ? 'reload' : 'force-cache', signal });
             if (!response.ok) throw new Error('Boot pack HTTP ' + response.status);
-            const payload = await readPackBody(response, 'boot', { controller: rootRequest, onProgress }, bytes)
+            const wireSize = root.wire_bytes ?? bytes;
+            const payload = await readPackBody(response, 'boot', {
+              controller: rootRequest,
+              onProgress: n => onProgress(Math.floor(n / wireSize * bytes * 0.95)),
+            }, wireSize).then(data => restorePack(data, root, signal, true))
               .catch(error => {
-                if (signal.aborted || !/pack (byte count mismatch|exceeds declared size)/.test(error.message)) throw error;
+                if (signal.aborted || (!(error instanceof ReleaseIdentityError) &&
+                    !/pack (byte count mismatch|exceeds declared size)/.test(error.message))) throw error;
+                if (error instanceof ReleaseIdentityError && attempt) throw error;
                 return null;
               });
             if (payload?.byteLength === bytes && await awaitWithAbort(sha256Hex(payload), signal) === hash) {
@@ -842,7 +1021,13 @@
           if (!response) response = await awaitWithAbort(fetch(packUrl, { cache: operation.reload ? 'reload' : 'force-cache', signal: controller.signal, priority: operation.cacheOnly ? 'low' : 'high' }), controller.signal);
           if (!response.ok) throw new Error(`${id} pack HTTP ${response.status}`);
           operation.lastProgressAt = visibleNow();
-          const payload = await awaitWithAbort(readPackBody(response, id, operation, pack.bytes), controller.signal);
+          // Cache Storage holds verified, mountable GDPC bytes. Only HTTP
+          // responses go through the delivery filter, exactly once.
+          const receipt = receipts.get(id);
+          const size = fromCache ? pack.bytes : (receipt?.wire_bytes ?? pack.bytes);
+          const wire = await awaitWithAbort(readPackBody(response, id, operation, size), controller.signal);
+          operation.lastProgressAt = visibleNow();
+          const payload = fromCache ? wire : await restorePack(wire, receipt, controller.signal);
           if (payload.byteLength !== pack.bytes) throw new Error(`${id} pack byte count mismatch`);
           operation.lastProgressAt = visibleNow();
           const digest = await awaitWithAbort(sha256Hex(payload), controller.signal);

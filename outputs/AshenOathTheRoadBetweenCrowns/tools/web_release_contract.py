@@ -33,7 +33,7 @@ def hosting_errors(config: dict) -> list[str]:
     for path in ["/index.html", "/index.pck", "/index.js", "/index.wasm"]:
         headers = effective_headers(config, path)
         cache = headers.get("cache-control", "")
-        if "no-cache" not in cache or "must-revalidate" not in cache:
+        if "no-store" not in cache and ("no-cache" not in cache or "must-revalidate" not in cache):
             errors.append(f"{path}: effective headers must use no-cache, must-revalidate")
         if path.endswith((".pck", ".wasm")) and headers.get("content-encoding") != "gzip":
             errors.append(f"{path}: effective headers must declare gzip transport")
@@ -44,6 +44,11 @@ def hosting_errors(config: dict) -> list[str]:
             errors.append(f"{path}: content-addressed transport must use immutable one-year caching")
         if headers.get("content-encoding") != "gzip":
             errors.append(f"{path}: effective headers must declare gzip transport")
+    for name in ("index.js", "index.wasm"):
+        path = "/engine-br/" + "a" * 24 + "/" + name
+        headers = effective_headers(config, path)
+        if headers.get("content-encoding") != "br" or "immutable" not in headers.get("cache-control", ""):
+            errors.append(f"{path}: missing Brotli engine transport or immutable caching")
     if config.get("outputDirectory") != "web":
         errors.append("Vercel production output must remain tracked web/")
     return errors

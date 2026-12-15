@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from deployment_policy import POLICY
+from delivery_release import decoded_pck, http_body
 from runtime_pack_validation import validate_pack_graph
 
 MAX_TOTAL_MB = POLICY["max_deployment_bytes"] / (1024 * 1024)
@@ -26,7 +27,7 @@ EXPECTED_FILES = {
     "release_manifest.json",
 }
 FORBIDDEN_SUFFIXES = {".map", ".debug", ".zip", ".blend"}
-ALLOWED_RUNTIME_SUBDIRECTORIES = {"packs", "engine"}
+ALLOWED_RUNTIME_SUBDIRECTORIES = {"packs", "engine", "engine-br"}
 ENGINE_FILES = ("index.js", "index.wasm", "index.audio.worklet.js", "index.audio.position.worklet.js")
 
 
@@ -35,7 +36,7 @@ def engine_paths(release: dict) -> dict[str, str]:
     if not isinstance(engine, dict):
         raise ValueError("engine identity must be an object")
     stem = str(engine.get("executable", ""))
-    if not re.fullmatch(r"(?:engine/[a-f0-9]{24}/)?index", stem) \
+    if not re.fullmatch(r"(?:engine(?:-br)?/[a-f0-9]{24}/)?index", stem) \
             or engine.get("script") != stem + ".js" or engine.get("wasm") != stem + ".wasm":
         raise ValueError("engine paths are inconsistent or outside the supported layout")
     return {name: stem + name.removeprefix("index") for name in ENGINE_FILES}
@@ -51,11 +52,6 @@ def sha256(path: Path) -> str:
         for chunk in iter(lambda: source.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
-
-
-def decoded_pck(path: Path) -> bytes:
-    payload = path.read_bytes()
-    return gzip.decompress(payload) if payload.startswith(b"\x1f\x8b") else payload
 
 
 def verify_pack_files(export_dir: Path, manifest: dict) -> list[str]:
@@ -92,7 +88,7 @@ def verify_pack_files(export_dir: Path, manifest: dict) -> list[str]:
             continue
         try:
             payload = decoded_pck(path)
-        except (OSError, EOFError):
+        except (OSError, ValueError, EOFError):
             failures.append(f"{pack_id}: compressed pack is corrupt")
             continue
         if not payload.startswith(b"GDPC"):
@@ -121,12 +117,14 @@ def verify_release_identity(export_dir: Path, runtime: dict, release: dict) -> l
         if path.is_file() and path.name != "release_manifest.json"
     }
     engines = engine_paths(release)
-    if engines["index.js"].startswith("engine/") and all(relative in actual for relative in engines.values()):
-        digest = hashlib.sha256(b"ashen-oath-engine:gzip-js-v1\0")
+    if engines["index.js"].startswith(("engine/", "engine-br/")) and all(relative in actual for relative in engines.values()):
+        directory = engines["index.js"].split("/")[0]
+        codec = "br" if directory == "engine-br" else "gzip"
+        digest = hashlib.sha256(f"ashen-oath-engine:{codec}-js-v1\0".encode())
         for name, relative in engines.items():
             digest.update(name.encode("utf-8"))
             digest.update(bytes.fromhex(sha256(actual[relative])))
-        if engines["index.js"] != f"engine/{digest.hexdigest()[:24]}/index.js":
+        if engines["index.js"] != f"{directory}/{digest.hexdigest()[:24]}/index.js":
             failures.append("engine directory identity differs from its actual bytes")
     recorded = release.get("artifacts", [])
     recorded_by_path = {
@@ -150,16 +148,17 @@ def verify_release_identity(export_dir: Path, runtime: dict, release: dict) -> l
                         or item.get("decoded_sha256") != hashlib.sha256(decoded).hexdigest() \
                         or not decoded.startswith(b"GDPC"):
                     failures.append(f"compressed PCK identity is stale or invalid: {relative}")
-            except (OSError, EOFError):
+            except (OSError, ValueError, EOFError):
                 failures.append(f"compressed PCK is corrupt: {relative}")
-        if relative in (engines["index.wasm"], engines["index.js"]) and path.read_bytes().startswith(b"\x1f\x8b"):
+        if relative in (engines["index.wasm"], engines["index.js"]) and (relative.startswith("engine-br/") or path.read_bytes().startswith(b"\x1f\x8b")):
             try:
-                decoded = gzip.decompress(path.read_bytes())
-                if item.get("content_encoding") != "gzip" or (relative == engines["index.wasm"] and not decoded.startswith(b"\x00asm")) \
+                encoding = "br" if relative.startswith("engine-br/") else "gzip"
+                decoded = http_body(path.read_bytes(), encoding)
+                if item.get("content_encoding") != encoding or (relative == engines["index.wasm"] and not decoded.startswith(b"\x00asm")) \
                         or item.get("decoded_bytes") != len(decoded) \
                         or item.get("decoded_sha256") != hashlib.sha256(decoded).hexdigest():
                     failures.append(f"compressed engine decoded identity is stale or invalid: {relative}")
-            except (OSError, EOFError):
+            except (OSError, ValueError, EOFError):
                 failures.append(f"compressed engine is corrupt: {relative}")
     expected_total = sum(path.stat().st_size for path in actual.values())
     if int(release.get("artifacts_total_bytes", -1)) != expected_total:
@@ -349,9 +348,9 @@ def main() -> int:
                 declared = declared_sizes.get(runtime_name)
                 if actual_path is None or declared is None:
                     failures.append(f"index.html fileSizes is missing {runtime_name}")
-                elif declared != (len(gzip.decompress(actual_path.read_bytes()))
-                                  if actual_path.read_bytes().startswith(b"\x1f\x8b")
-                                  else actual_path.stat().st_size):
+                elif declared != (len(decoded_pck(actual_path)) if runtime_name == "index.pck"
+                                  else len(http_body(actual_path.read_bytes(), "br" if runtime_name.startswith("engine-br/")
+                                                     else "gzip" if actual_path.read_bytes().startswith(b"\x1f\x8b") else ""))):
                     failures.append(
                         f"index.html fileSizes.{runtime_name}={declared} does not match "
                         f"artifact bytes {actual_path.stat().st_size}"
@@ -370,7 +369,7 @@ def main() -> int:
         failures.append("empty runtime files: " + ", ".join(sorted(empty)))
 
     for name, path in nested_paths.items():
-        if name.startswith("engine/") and name not in engines.values():
+        if name.startswith(("engine/", "engine-br/")) and name not in engines.values():
             failures.append(f"unexpected engine file: {name}")
         if Path(name).suffix.lower() in FORBIDDEN_SUFFIXES:
             failures.append(f"forbidden development file: {name}")
@@ -378,7 +377,7 @@ def main() -> int:
             try:
                 if not decoded_pck(path).startswith(b"GDPC"):
                     failures.append(f"invalid Godot PCK: {name}")
-            except (OSError, EOFError):
+            except (OSError, ValueError, EOFError):
                 failures.append(f"corrupt compressed Godot PCK: {name}")
 
     compiled = None

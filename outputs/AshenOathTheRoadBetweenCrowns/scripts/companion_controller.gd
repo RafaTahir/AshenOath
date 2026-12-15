@@ -112,6 +112,8 @@ static func install(host: Node, zone_root: Node3D, active_zone: String, unseen_a
 			companion.queue_free()
 		return
 	if companion == null:
+		if active_zone == "greyfen" and preload("res://scripts/systems/greyfen_arrivals.gd").defer_actor(host.coordinator if host is ZoneConstructionApi else host, zone_root, ID):
+			return
 		companion = load("res://scripts/companion_controller.gd").new()
 		companion.name = "Bracken"
 		companion.game = host

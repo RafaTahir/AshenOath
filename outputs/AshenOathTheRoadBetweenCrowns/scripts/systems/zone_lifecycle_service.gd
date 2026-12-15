@@ -645,6 +645,7 @@ func _record_first_control() -> void:
 	opening_startup_metrics["first_control_ms"] = Time.get_ticks_msec()
 	if runtime_packs != null:
 		if current_zone_id == "greyfen":
+			preload("res://scripts/systems/greyfen_arrivals.gd").begin(_host)
 			runtime_packs.square_art_ready()
 		runtime_packs.begin_mobile_library_download()
 	if OS.has_feature("web"):

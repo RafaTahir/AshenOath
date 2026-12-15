@@ -27,7 +27,7 @@ def size_summary(records: list[dict], runtime: dict) -> dict:
     from urllib.parse import urlsplit
 
     def opening(quality: bool) -> dict:
-        paths = {path for path in by_path if not path.startswith("packs/")}
+        paths = {path for path in by_path if not path.startswith("packs/") or path.endswith(".bin")}
         visited = set()
 
         def include(pack_id: str) -> None:
