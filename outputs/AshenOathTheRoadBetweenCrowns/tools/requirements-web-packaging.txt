@@ -3,3 +3,7 @@ zopfli==0.4.0
 # Native resource and exact RGBA texture recompression.
 zstandard==0.23.0
 Pillow==11.2.1
+# AOZ1 plane filters, same-binary pack reconstruction, immutable engine transport.
+numpy==2.2.6
+wasmtime==27.0.2
+Brotli==1.1.0

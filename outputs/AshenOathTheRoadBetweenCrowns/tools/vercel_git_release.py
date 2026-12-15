@@ -5,7 +5,7 @@ are never included in receipts, URLs, or diagnostic output.
 """
 
 import argparse
-import gzip
+from delivery_release import WebDecoder, resource_identity
 import hashlib
 import json
 import os
@@ -139,6 +139,7 @@ def check_http(base, manifest, bypass=None):
     paths = [record["path"] for record in manifest["artifacts"]] + ["release_manifest.json"]
     by_path = {record["path"]: record for record in manifest["artifacts"]}
     checked = []
+    decoder = WebDecoder(WEB, manifest["delivery"]) if "delivery" in manifest else None
     for relative in paths:
         local = (WEB / relative).read_bytes()
         request_path = "/" if relative == "index.html" else "/" + relative
@@ -164,19 +165,20 @@ def check_http(base, manifest, bypass=None):
         record = by_path.get(relative, {})
         if encoding != record.get("content_encoding", ""):
             raise ValueError(f"HTTP encoding mismatch: {relative} ({encoding})")
-        if encoding == "gzip":
-            decoded = gzip.decompress(payload)
-            if len(decoded) != record["decoded_bytes"] or hashlib.sha256(decoded).hexdigest() != record["decoded_sha256"]:
+        if encoding:
+            observed = {"path": relative}
+            resource_identity(observed, payload, encoding, decoder)
+            if any(record.get(field) != value for field, value in observed.items()):
                 raise ValueError(f"HTTP decoded identity mismatch: {relative}")
         expected_mime = {".wasm": {"application/wasm"}, ".js": {"application/javascript", "text/javascript"},
                          ".html": {"text/html"}, ".json": {"application/json"}, ".png": {"image/png"},
-                         ".pck": {"application/octet-stream"}}
+                         ".pck": {"application/octet-stream"}, ".webp": {"image/webp"}}
         if mime not in expected_mime.get(Path(relative).suffix, {mime}):
             raise ValueError(f"HTTP MIME mismatch: {relative} ({mime})")
-        if relative.startswith(("packs/", "engine/")):
+        if relative.startswith(("packs/", "engine/", "engine-br/")):
             if "immutable" not in cache:
                 raise ValueError(f"Missing content-addressed cache header: {relative}")
-        elif relative in {"index.html", "index.pck"} and not ("no-cache" in cache or "must-revalidate" in cache):
+        elif relative in {"index.html", "index.pck"} and not ("no-store" in cache or "no-cache" in cache or "must-revalidate" in cache):
             raise ValueError(f"Missing revalidation header: {relative}")
         checked.append({"path": relative, "bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest(),
                         "content_encoding": encoding, "content_type": mime, "cache_control": cache})

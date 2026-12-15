@@ -7,7 +7,7 @@ All external packs come from the final root's manifest, not a directory glob.
 from __future__ import annotations
 
 import argparse
-import gzip
+from delivery_release import decoded_pck
 import hashlib
 import json
 from pathlib import Path
@@ -64,7 +64,7 @@ def delivered(path: Path, record: dict) -> bytes:
     encoded = content.startswith(b"\x1f\x8b")
     if encoded != (record.get("content_encoding") == "gzip"):
         raise ValueError("transport encoding differs from its release receipt: " + str(path))
-    decoded = gzip.decompress(content) if encoded else content
+    decoded = decoded_pck(path) if encoded else content
     _identity(decoded, record, str(path))
     return decoded
 

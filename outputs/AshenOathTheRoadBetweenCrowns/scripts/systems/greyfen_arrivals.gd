@@ -37,12 +37,12 @@ static func begin(game: Node) -> void:
 		return
 	if game.runtime_packs.needs_story_pack(CLOSEUPS):
 		_owner(game, game.zone_root).pending[CLOSEUPS] = "closeups"
-	var owner := game.zone_root.get_node_or_null(NAME)
+	var owner: Node = game.zone_root.get_node_or_null(NAME)
 	if owner != null:
 		owner._request_pending()
 
 func _current() -> bool:
-	return is_instance_valid(host) and not host.resource_shutdown_prepared and host.game_started \
+	return not is_queued_for_deletion() and is_instance_valid(host) and not host.resource_shutdown_prepared and host.game_started \
 		and host.zone_root == get_parent() and host.current_zone_id == "greyfen" \
 		and not host.zone_transition_pending and not host.zone_load_request_pending \
 		and not host._journey_load_pending() and not host.neighbor_building \

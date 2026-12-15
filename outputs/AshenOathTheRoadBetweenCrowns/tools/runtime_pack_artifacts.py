@@ -9,6 +9,7 @@ import shutil
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from delivery_release import decoded_pck
 from runtime_pack_validation import require_valid_pack_graph
 
 
@@ -42,8 +43,7 @@ def artifact_plan(manifest: dict, pack_dir: Path, *, delivered_paths: bool = Fal
         source = (root / artifact).resolve()
         if not source.is_relative_to(root) or source == root:
             raise ValueError(f"{pack_id}: candidate artifact escapes pack directory")
-        payload = source.read_bytes()
-        decoded = gzip.decompress(payload) if payload.startswith(b"\x1f\x8b") else payload
+        decoded = decoded_pck(source)
         expected = str(pack.get("sha256", "")).lower()
         if not re.fullmatch(r"[a-f0-9]{64}", expected) or expected not in url.query:
             raise ValueError(f"{pack_id}: URL lacks its SHA-256 identity")
@@ -64,7 +64,17 @@ def copy_runtime_pack_artifacts(export_dir: Path, manifest: dict, pack_dir: Path
             raise ValueError(f"Pack destination escapes exported packs/: {relative}")
         target.parent.mkdir(parents=True, exist_ok=True)
         if source != target:
-            shutil.copyfile(source, target)
+            # A filtered envelope cannot be copied without its shared basis.
+            # Leave existing native/gzip artifacts in their original format.
+            with source.open("rb") as pack_file:
+                magic = pack_file.read(4)
+            if magic[:2] == bytes([31, 139]):
+                with gzip.open(source) as envelope:
+                    magic = envelope.read(4)
+            if magic == b"AOZ1":
+                target.write_bytes(decoded_pck(source))
+            else:
+                shutil.copyfile(source, target)
 
 
 def copy_shell_assets(export_dir: Path, project: Path) -> None:
