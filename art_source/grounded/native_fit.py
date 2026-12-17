@@ -147,6 +147,12 @@ def apply(code):
     profiles=load(here.parent/'cast_portrait_fit'/'originals.json')
     for name,r in profiles.get(code,{}).get('variants',{}).items():
         prior=original(P(name))
+        # Bera's supper visit uses Elna's posed mesh and a portable
+        # textile. Carry the body over the restored thread, in that order.
+        if name=='assets/narrative_props/greyfen/bera_at_nessas.res':
+            from restore_story_grain import restore
+            restore('greyfen/bera_at_nessas.res',['thread'])
+            prior=(out/name).read_bytes()
         variant=bytearray(unpack(prior)[0])
         transfer(variant,b,r['posed'])
         save(out/name,repack(prior,variant))

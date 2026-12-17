@@ -3,6 +3,8 @@ extends SceneTree
 ## then return the edit with all the same movement controls and socket metadata.
 var base := OS.get_environment("AO_STUDIO") + "/"
 const SUITS := {
+	"C12":["nera_crossing_scarf","nera_blue_belt_strip","nera_lower_lip_scar","nera_drawn_back_hair"],
+	"C07":["senn_shaving_nick","senn_mail_under_coat"],
 	"P01":["kael_travel_cloak","kael_hunter_hair"],
 	"C04":["tor_forge_hair","tor_silver_beard","tors_healed_cheek"],
 	"C06":["toma_field_forelock"],
@@ -13,6 +15,9 @@ const SUITS := {
 const SLOT := [Mesh.ARRAY_VERTEX,Mesh.ARRAY_NORMAL,Mesh.ARRAY_TEX_UV,Mesh.ARRAY_COLOR,Mesh.ARRAY_BONES,Mesh.ARRAY_WEIGHTS,Mesh.ARRAY_INDEX]
 
 func _initialize() -> void:
+	# This offline converter re-saves every shader input, including normal,
+	# height and roughness maps. Keep their encoded buffers while loading.
+	PortableCompressedTexture2D.set_keep_all_compressed_buffers(true)
 	for file in DirAccess.get_files_at(base+"native"):
 		if file.ends_with(".pck") and file!="index.pck":
 			if not ProjectSettings.load_resource_pack(base+"native/"+file,false):push_error(file)
@@ -102,6 +107,8 @@ func tailor(item:String,original:ArrayMesh,path:String) -> void:
 				assert(image!=null and not image.is_empty())
 				embedded[key]=ImageTexture.create_from_image(image)
 			mat.albedo_texture=embedded[key]
+		if item=="nera_crossing_scarf":
+			mat.albedo_color=mat.albedo_color*Color(.79,.57,.44)
 		if item=="kael_travel_cloak":
 			mat.albedo_color=mat.albedo_color*Color(.87,.92,.88)
 			mat.roughness=.89

@@ -29,11 +29,47 @@
     "sha256": "cc6b33aef5bdf158a49931cedd8226da1abab03cca1c0681fedd05595aeff82e",
     "bytes": 214247
   },
+  "assets/characters/nera_blue_belt_strip.res": {
+    "actor": "C12",
+    "pack": "actor_c12",
+    "sha256": "60f5a5779e78c9126d2b40e2ed33d4d53f56f0aa65866c093f242f98e4b68c19",
+    "bytes": 82570
+  },
+  "assets/characters/nera_crossing_scarf.res": {
+    "actor": "C12",
+    "pack": "actor_c12",
+    "sha256": "f838b499ad02da5a8db8d859144a7fa30962d79544f47e3f5cc90dd77e8b3aad",
+    "bytes": 47342
+  },
+  "assets/characters/nera_drawn_back_hair.res": {
+    "actor": "C12",
+    "pack": "actor_c12",
+    "sha256": "75b31254f0c87c49686f49d4c98a5ae2e54c1f2d07e05111261bea8e3d450ac3",
+    "bytes": 333918
+  },
+  "assets/characters/nera_lower_lip_scar.res": {
+    "actor": "C12",
+    "pack": "actor_c12",
+    "sha256": "76f72321f64f3e031c07c8e02707356f2488030013ca383c3a6059edb911f1da",
+    "bytes": 73934
+  },
   "assets/characters/nessas_baking_kerchief.res": {
     "actor": "C11",
     "pack": "actor_c11",
     "sha256": "0c073a4cd05bf2d4bccf88ada7dd7f6b29bbf55395efb9905fc3fa8eee4ebef2",
     "bytes": 125994
+  },
+  "assets/characters/senn_mail_under_coat.res": {
+    "actor": "C07",
+    "pack": "actor_c07",
+    "sha256": "5a98344e6e04924a78a4071b1ae8b915cd31783ceeb7dc53410bfa5a87698848",
+    "bytes": 94836
+  },
+  "assets/characters/senn_shaving_nick.res": {
+    "actor": "C07",
+    "pack": "actor_c07",
+    "sha256": "237aa232414c79a460dbc108dbf5ee84869b04effcbdb8b3e6455ee62e7122fc",
+    "bytes": 267420
   },
   "assets/characters/toma_field_forelock.res": {
     "actor": "C06",
@@ -107,11 +143,23 @@
     "sha256": "33bd12f3fda2b1eb94dbc4e9486a041ca74a758efd75ebf5053e0cf6c268881c",
     "bytes": 222961
   },
+  "assets/grounded/c07_torso.res": {
+    "actor": "C07",
+    "pack": "actor_c07",
+    "sha256": "4b3d5cbb6c11ec21ebed618db2fdbadf6a02f41568be7574ea8cfd0ce4f80c26",
+    "bytes": 227075
+  },
   "assets/grounded/c11_torso.res": {
     "actor": "C11",
     "pack": "actor_c11",
     "sha256": "714cf28d822135ed26b8084ccb7b5fb3fc63b63e6433a36483b14f0935fb1dc8",
     "bytes": 172326
+  },
+  "assets/grounded/c12_torso.res": {
+    "actor": "C12",
+    "pack": "actor_c12",
+    "sha256": "70f361a29ee325c041ebb7940fd9268897ae92a8f8a711d75583adcb23c822ae",
+    "bytes": 228669
   },
   "assets/grounded/care_linen.res": {
     "group": "village",
@@ -182,8 +230,8 @@
   "assets/narrative_props/greyfen/bera_at_nessas.res": {
     "actor": "C05",
     "pack": "novel_greyfen_bera",
-    "sha256": "76b50a3a0b308d0e29b37cc85c7337b0f92bd1993abf0ba51951570d665bfbbf",
-    "bytes": 2000573
+    "sha256": "26bd43ef78a112468809f96d2ac6ee466fa0d303a03d8e2a0757b0e6937851a5",
+    "bytes": 2004750
   },
   "assets/narrative_props/greyfen/bera_three_marks.res": {
     "group": "story",
@@ -251,6 +299,18 @@
     "bytes": 699987,
     "sha256": "d714bc44ebc8c421c38b87f657a6fa223d9767f53a5244e9c78d9f947fe472ac"
   },
+  "assets_external/characters_prepared/characters/059afcf524f89e085d260a6e.scn": {
+    "actor": "C07",
+    "pack": "actor_c07",
+    "sha256": "6614e6f95d26178697b619f28ab663b3e6a903541c59d56f54b28d20a6b06f88",
+    "bytes": 766203
+  },
+  "assets_external/characters_prepared/characters/senn_cut_oath_ribbon.res": {
+    "actor": "C07",
+    "pack": "actor_c07",
+    "sha256": "63953e41ead924adc1dfcf0a9410bf063eea7b9b8c4d6c9c8abd72de8c7b2fe9",
+    "bytes": 867704
+  },
   "assets_external/characters_prepared/opening/0f2201717a6743db9c87e5eb.scn": {
     "actor": "C02",
     "pack": "actor_c02",
@@ -292,6 +352,12 @@
     "pack": "actor_c01",
     "sha256": "5b22148ef09ee61e4a4a93eb48464ff10e18e7ae0dd9ad9537fa1595a2a48c45",
     "bytes": 126801
+  },
+  "assets_external/characters_prepared/opening/bf1d22ef816048a229ef8e40.scn": {
+    "actor": "C12",
+    "pack": "actor_c12",
+    "sha256": "1cc9a87f86bb8db1a8dd9d0a6478c1a063c99be79191b128ae7d3cd0d0f6bf3b",
+    "bytes": 813757
   },
   "assets_external/characters_prepared/opening/cd7669b118baf13b26544ba4.scn": {
     "actor": "C03",
