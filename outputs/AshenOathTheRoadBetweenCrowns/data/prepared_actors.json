@@ -595,7 +595,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C04.res"
 		],
-		"compiled_sha256": "f0b54592bf60972e1fc615f58ae19c018512fb7d93179d0510301544bd80fbbe",
+		"compiled_sha256": "250633d1310df695c17b14d71264ba826450fd92873ebee9d684066624131cae",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C04_MotionFittedAssembly",
@@ -1176,7 +1176,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C04.res"
 		],
-		"compiled_sha256": "f0b54592bf60972e1fc615f58ae19c018512fb7d93179d0510301544bd80fbbe",
+		"compiled_sha256": "250633d1310df695c17b14d71264ba826450fd92873ebee9d684066624131cae",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C04_MotionFittedAssembly",
@@ -1554,7 +1554,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C06.res"
 		],
-		"compiled_sha256": "ded5e4d8b620add746df7dab5e42526ee36cb09757ecd3b6d084a2207261ce32",
+		"compiled_sha256": "0917a95885141cc2b884451f5b575f9b5af754189fee5edaa20550c37bf9c7a7",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C06_MotionFittedAssembly",
@@ -1609,7 +1609,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C04.res"
 		],
-		"compiled_sha256": "f0b54592bf60972e1fc615f58ae19c018512fb7d93179d0510301544bd80fbbe",
+		"compiled_sha256": "250633d1310df695c17b14d71264ba826450fd92873ebee9d684066624131cae",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C04_MotionFittedAssembly",
@@ -1717,7 +1717,7 @@
 	},
 	"generic_villager_01|res://assets_external/design_pack_v1/humans/C06_Farmer_Toma.glb": {
 		"animation_resources": [],
-		"compiled_sha256": "ded5e4d8b620add746df7dab5e42526ee36cb09757ecd3b6d084a2207261ce32",
+		"compiled_sha256": "0917a95885141cc2b884451f5b575f9b5af754189fee5edaa20550c37bf9c7a7",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C06_MotionFittedAssembly",
@@ -2855,7 +2855,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C06.res"
 		],
-		"compiled_sha256": "ded5e4d8b620add746df7dab5e42526ee36cb09757ecd3b6d084a2207261ce32",
+		"compiled_sha256": "0917a95885141cc2b884451f5b575f9b5af754189fee5edaa20550c37bf9c7a7",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C06_MotionFittedAssembly",
@@ -2910,7 +2910,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C04.res"
 		],
-		"compiled_sha256": "f0b54592bf60972e1fc615f58ae19c018512fb7d93179d0510301544bd80fbbe",
+		"compiled_sha256": "250633d1310df695c17b14d71264ba826450fd92873ebee9d684066624131cae",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C04_MotionFittedAssembly",
@@ -3401,7 +3401,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C04.res"
 		],
-		"compiled_sha256": "f0b54592bf60972e1fc615f58ae19c018512fb7d93179d0510301544bd80fbbe",
+		"compiled_sha256": "250633d1310df695c17b14d71264ba826450fd92873ebee9d684066624131cae",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C04_MotionFittedAssembly",
@@ -3771,7 +3771,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C06.res"
 		],
-		"compiled_sha256": "ded5e4d8b620add746df7dab5e42526ee36cb09757ecd3b6d084a2207261ce32",
+		"compiled_sha256": "0917a95885141cc2b884451f5b575f9b5af754189fee5edaa20550c37bf9c7a7",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C06_MotionFittedAssembly",
@@ -3915,7 +3915,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C04.res"
 		],
-		"compiled_sha256": "f0b54592bf60972e1fc615f58ae19c018512fb7d93179d0510301544bd80fbbe",
+		"compiled_sha256": "250633d1310df695c17b14d71264ba826450fd92873ebee9d684066624131cae",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C04_MotionFittedAssembly",
@@ -4529,7 +4529,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C02.res"
 		],
-		"compiled_sha256": "0c8f9202821943d489a79ab31a93575123ae8a85d4f88bb51337ded5e8b99542",
+		"compiled_sha256": "b3a73bb83449c5b351b33b6ad3eb679073e6a59b87d6eda8cf93518b2b9cb2f3",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C02_MotionFittedAssembly",
@@ -4584,7 +4584,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C02.res"
 		],
-		"compiled_sha256": "0c8f9202821943d489a79ab31a93575123ae8a85d4f88bb51337ded5e8b99542",
+		"compiled_sha256": "b3a73bb83449c5b351b33b6ad3eb679073e6a59b87d6eda8cf93518b2b9cb2f3",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C02_MotionFittedAssembly",
@@ -4639,7 +4639,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C02.res"
 		],
-		"compiled_sha256": "0c8f9202821943d489a79ab31a93575123ae8a85d4f88bb51337ded5e8b99542",
+		"compiled_sha256": "b3a73bb83449c5b351b33b6ad3eb679073e6a59b87d6eda8cf93518b2b9cb2f3",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C02_MotionFittedAssembly",
@@ -4824,7 +4824,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C04.res"
 		],
-		"compiled_sha256": "f0b54592bf60972e1fc615f58ae19c018512fb7d93179d0510301544bd80fbbe",
+		"compiled_sha256": "250633d1310df695c17b14d71264ba826450fd92873ebee9d684066624131cae",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C04_MotionFittedAssembly",
@@ -4931,7 +4931,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C06.res"
 		],
-		"compiled_sha256": "ded5e4d8b620add746df7dab5e42526ee36cb09757ecd3b6d084a2207261ce32",
+		"compiled_sha256": "0917a95885141cc2b884451f5b575f9b5af754189fee5edaa20550c37bf9c7a7",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C06_MotionFittedAssembly",
@@ -4986,7 +4986,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C04.res"
 		],
-		"compiled_sha256": "f0b54592bf60972e1fc615f58ae19c018512fb7d93179d0510301544bd80fbbe",
+		"compiled_sha256": "250633d1310df695c17b14d71264ba826450fd92873ebee9d684066624131cae",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C04_MotionFittedAssembly",
@@ -5301,7 +5301,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C06.res"
 		],
-		"compiled_sha256": "ded5e4d8b620add746df7dab5e42526ee36cb09757ecd3b6d084a2207261ce32",
+		"compiled_sha256": "0917a95885141cc2b884451f5b575f9b5af754189fee5edaa20550c37bf9c7a7",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C06_MotionFittedAssembly",
@@ -5356,7 +5356,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C04.res"
 		],
-		"compiled_sha256": "f0b54592bf60972e1fc615f58ae19c018512fb7d93179d0510301544bd80fbbe",
+		"compiled_sha256": "250633d1310df695c17b14d71264ba826450fd92873ebee9d684066624131cae",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C04_MotionFittedAssembly",
@@ -5462,7 +5462,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C02.res"
 		],
-		"compiled_sha256": "0c8f9202821943d489a79ab31a93575123ae8a85d4f88bb51337ded5e8b99542",
+		"compiled_sha256": "b3a73bb83449c5b351b33b6ad3eb679073e6a59b87d6eda8cf93518b2b9cb2f3",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C02_MotionFittedAssembly",
@@ -5941,7 +5941,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C02.res"
 		],
-		"compiled_sha256": "0c8f9202821943d489a79ab31a93575123ae8a85d4f88bb51337ded5e8b99542",
+		"compiled_sha256": "b3a73bb83449c5b351b33b6ad3eb679073e6a59b87d6eda8cf93518b2b9cb2f3",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C02_MotionFittedAssembly",
@@ -5996,7 +5996,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C06.res"
 		],
-		"compiled_sha256": "ded5e4d8b620add746df7dab5e42526ee36cb09757ecd3b6d084a2207261ce32",
+		"compiled_sha256": "0917a95885141cc2b884451f5b575f9b5af754189fee5edaa20550c37bf9c7a7",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C06_MotionFittedAssembly",
@@ -6051,7 +6051,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C04.res"
 		],
-		"compiled_sha256": "f0b54592bf60972e1fc615f58ae19c018512fb7d93179d0510301544bd80fbbe",
+		"compiled_sha256": "250633d1310df695c17b14d71264ba826450fd92873ebee9d684066624131cae",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C04_MotionFittedAssembly",
@@ -6104,7 +6104,7 @@
 	},
 	"traveler|res://assets_external/design_pack_v1/humans/C02_Rook.glb": {
 		"animation_resources": [],
-		"compiled_sha256": "0c8f9202821943d489a79ab31a93575123ae8a85d4f88bb51337ded5e8b99542",
+		"compiled_sha256": "b3a73bb83449c5b351b33b6ad3eb679073e6a59b87d6eda8cf93518b2b9cb2f3",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C02_MotionFittedAssembly",
@@ -6265,7 +6265,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C02.res"
 		],
-		"compiled_sha256": "0c8f9202821943d489a79ab31a93575123ae8a85d4f88bb51337ded5e8b99542",
+		"compiled_sha256": "b3a73bb83449c5b351b33b6ad3eb679073e6a59b87d6eda8cf93518b2b9cb2f3",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C02_MotionFittedAssembly",
@@ -6574,7 +6574,7 @@
 	},
 	"villager_human|res://assets_external/design_pack_v1/humans/C06_Farmer_Toma.glb": {
 		"animation_resources": [],
-		"compiled_sha256": "ded5e4d8b620add746df7dab5e42526ee36cb09757ecd3b6d084a2207261ce32",
+		"compiled_sha256": "0917a95885141cc2b884451f5b575f9b5af754189fee5edaa20550c37bf9c7a7",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C06_MotionFittedAssembly",
@@ -6626,7 +6626,7 @@
 	},
 	"villager_worker_human|res://assets_external/design_pack_v1/humans/C04_Blacksmith_Tor.glb": {
 		"animation_resources": [],
-		"compiled_sha256": "f0b54592bf60972e1fc615f58ae19c018512fb7d93179d0510301544bd80fbbe",
+		"compiled_sha256": "250633d1310df695c17b14d71264ba826450fd92873ebee9d684066624131cae",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C04_MotionFittedAssembly",
@@ -6678,7 +6678,7 @@
 	},
 	"villager|res://assets_external/design_pack_v1/humans/C06_Farmer_Toma.glb": {
 		"animation_resources": [],
-		"compiled_sha256": "ded5e4d8b620add746df7dab5e42526ee36cb09757ecd3b6d084a2207261ce32",
+		"compiled_sha256": "0917a95885141cc2b884451f5b575f9b5af754189fee5edaa20550c37bf9c7a7",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C06_MotionFittedAssembly",
@@ -6732,7 +6732,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C02.res"
 		],
-		"compiled_sha256": "0c8f9202821943d489a79ab31a93575123ae8a85d4f88bb51337ded5e8b99542",
+		"compiled_sha256": "b3a73bb83449c5b351b33b6ad3eb679073e6a59b87d6eda8cf93518b2b9cb2f3",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C02_MotionFittedAssembly",
@@ -7069,7 +7069,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C02.res"
 		],
-		"compiled_sha256": "0c8f9202821943d489a79ab31a93575123ae8a85d4f88bb51337ded5e8b99542",
+		"compiled_sha256": "b3a73bb83449c5b351b33b6ad3eb679073e6a59b87d6eda8cf93518b2b9cb2f3",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C02_MotionFittedAssembly",

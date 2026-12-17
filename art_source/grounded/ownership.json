@@ -2,8 +2,8 @@
   "assets/characters/kael_hand_exam_body.res": {
     "actor": "P01",
     "pack": "novel_road_accounts",
-    "sha256": "44fe4c10b8efc2d87a4f0b190eebaaa925e09f73686bdf398dd7d6949c6b6e38",
-    "bytes": 450987
+    "sha256": "1c4e8772dd0d8228a561c174f1eab65a001af585642f3678e2ba0a73b013fd16",
+    "bytes": 453009
   },
   "assets/characters/kael_hunter_hair.res": {
     "actor": "P01",
@@ -16,6 +16,30 @@
     "pack": "actor_p01",
     "sha256": "2a4f5fc3cc9de4ed55bebf1d74c1b5f22269e776d580bf7f16fe2a46c3ca2f8d",
     "bytes": 658871
+  },
+  "assets/characters/toma_field_forelock.res": {
+    "actor": "C06",
+    "pack": "actor_c06",
+    "sha256": "a985539ed3246f3044d3f8485b0f4a1d24bb3053d9dddb976d9d4379781a4e34",
+    "bytes": 41576
+  },
+  "assets/characters/tor_forge_hair.res": {
+    "actor": "C04",
+    "pack": "actor_c04",
+    "sha256": "6b84dc83dc30d001469d2d932dbc17cf343cd44a7791597ba242ffdc3e42dd77",
+    "bytes": 743454
+  },
+  "assets/characters/tor_silver_beard.res": {
+    "actor": "C04",
+    "pack": "actor_c04",
+    "sha256": "d05ac090395aba94ae88733b2f34729bf591e1882a7f935f8763e6115dcde768",
+    "bytes": 312335
+  },
+  "assets/characters/tors_healed_cheek.res": {
+    "actor": "C04",
+    "pack": "actor_c04",
+    "sha256": "ec7118433a18f29a84ce4c4b99a7405653aac90e810759afa806c98e572fa33f",
+    "bytes": 9313
   },
   "assets/grounded/bank_carpentry.res": {
     "group": "village",
@@ -34,6 +58,24 @@
     "pack": "opening",
     "bytes": 5827,
     "sha256": "bdee5d972019f26696e8da339e0db18500c8f1e10b6a350f95a0b61e4303a244"
+  },
+  "assets/grounded/c02_torso.res": {
+    "actor": "C02",
+    "pack": "actor_c02",
+    "sha256": "7b06bc67c0ab3b65ae05bf2db8d110f415f0f8bb8ab927b3328a750951c861e8",
+    "bytes": 238030
+  },
+  "assets/grounded/c04_torso.res": {
+    "actor": "C04",
+    "pack": "actor_c04",
+    "sha256": "7a2f957e88d197eecb81ec6a395308e2d78ef714085e484644d3e37ee6f1d56e",
+    "bytes": 121913
+  },
+  "assets/grounded/c06_torso.res": {
+    "actor": "C06",
+    "pack": "actor_c06",
+    "sha256": "33bd12f3fda2b1eb94dbc4e9486a041ca74a758efd75ebf5053e0cf6c268881c",
+    "bytes": 222961
   },
   "assets/grounded/care_linen.res": {
     "group": "village",
@@ -131,6 +173,18 @@
     "bytes": 198962,
     "sha256": "95c1c4ec57f880bd68a96cae640f51220dddf99ea9d6cd3084ba509fa53d0cfb"
   },
+  "assets/narrative_props/greyfen/tor_at_the_yew.res": {
+    "actor": "C04",
+    "pack": "novel_greyfen_tor",
+    "sha256": "586a920000ceafc5e874f190f26ab38501c5814f486c2f328ed9ad160e04a086",
+    "bytes": 2287363
+  },
+  "assets/narrative_props/greyfen/tor_sets_out_evins_plant.res": {
+    "actor": "C04",
+    "pack": "novel_greyfen_tor",
+    "sha256": "84201162253abf785cb1136ec106858d2bf5d9d18f189a681ec2efd556675ae1",
+    "bytes": 3013841
+  },
   "assets/narrative_props/prologue/anwen_and_sellas_forearm.res": {
     "group": "story",
     "pack": "novel_prologue",
@@ -142,6 +196,12 @@
     "pack": "novel_road_accounts",
     "bytes": 699987,
     "sha256": "d714bc44ebc8c421c38b87f657a6fa223d9767f53a5244e9c78d9f947fe472ac"
+  },
+  "assets_external/characters_prepared/opening/0f2201717a6743db9c87e5eb.scn": {
+    "actor": "C02",
+    "pack": "actor_c02",
+    "sha256": "b3a73bb83449c5b351b33b6ad3eb679073e6a59b87d6eda8cf93518b2b9cb2f3",
+    "bytes": 959157
   },
   "assets_external/characters_prepared/opening/1fec61ee4b81b380819ea472.scn": {
     "actor": "P01",
@@ -155,6 +215,18 @@
     "sha256": "41d959acd3293336ba6e21a3458d6a74a04d394ad4b15797742f1627cd04abf0",
     "bytes": 1607038
   },
+  "assets_external/characters_prepared/opening/78c1c4ab9ec59dce9a7a9a34.scn": {
+    "actor": "C04",
+    "pack": "actor_c04",
+    "sha256": "250633d1310df695c17b14d71264ba826450fd92873ebee9d684066624131cae",
+    "bytes": 879533
+  },
+  "assets_external/characters_prepared/opening/8b8833ae23bc1a88a28781a8.scn": {
+    "actor": "C06",
+    "pack": "actor_c06",
+    "sha256": "0917a95885141cc2b884451f5b575f9b5af754189fee5edaa20550c37bf9c7a7",
+    "bytes": 982474
+  },
   "assets_external/characters_prepared/opening/anwen_keeper_groom.res": {
     "actor": "C01",
     "pack": "actor_c01",
@@ -166,5 +238,11 @@
     "pack": "actor_c01",
     "sha256": "5b22148ef09ee61e4a4a93eb48464ff10e18e7ae0dd9ad9537fa1595a2a48c45",
     "bytes": 126801
+  },
+  "assets_external/characters_prepared/opening/tor_forge_apron.res": {
+    "actor": "C04",
+    "pack": "actor_c04",
+    "sha256": "dae3b1007f6da1033386800d7247e9edc3ed283f5d8387596b5692c5c3ca1e45",
+    "bytes": 925811
   }
 }

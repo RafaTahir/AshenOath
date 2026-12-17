@@ -3,7 +3,9 @@ extends SceneTree
 ## then return the edit with all the same movement controls and socket metadata.
 var base := OS.get_environment("AO_STUDIO") + "/"
 const SUITS := {
-	"P01":["kael_travel_cloak","kael_hunter_hair"]
+	"P01":["kael_travel_cloak","kael_hunter_hair"],
+	"C04":["tor_forge_hair","tor_silver_beard","tors_healed_cheek"],
+	"C06":["toma_field_forelock"]
 }
 const SLOT := [Mesh.ARRAY_VERTEX,Mesh.ARRAY_NORMAL,Mesh.ARRAY_TEX_UV,Mesh.ARRAY_COLOR,Mesh.ARRAY_BONES,Mesh.ARRAY_WEIGHTS,Mesh.ARRAY_INDEX]
 
@@ -17,6 +19,7 @@ func _initialize() -> void:
 	for j in range(1,opts.size()):
 		for item:String in SUITS.get(opts[j],[]):
 			var path:="assets/characters/"+item+".res"
+			if not ResourceLoader.exists("res://"+path):push_error(path);continue
 			var mesh:ArrayMesh=load("res://"+path)
 			if opts[0]=="capture":capture(item,mesh)
 			if opts[0]=="return":tailor(item,mesh,path)
@@ -30,8 +33,8 @@ func capture(item:String,mesh:ArrayMesh) -> void:
 	for i in mesh.get_blend_shape_count():keys.append(mesh.get_blend_shape_name(i))
 	for i in mesh.get_surface_count():
 		var a:=mesh.surface_get_arrays(i)
-		var mat:=mesh.surface_get_material(i) as StandardMaterial3D
-		var info:Dictionary={"name":mat.resource_name,"color":mat.albedo_color.to_html(false),"arrays":[],"morphs":[]}
+		var mat:=mesh.surface_get_material(i)
+		var info:Dictionary={"name":mat.resource_name,"color":mat.albedo_color.to_html(false) if mat is StandardMaterial3D else "ffffff","arrays":[],"morphs":[]}
 		for k in SLOT:
 			var buf:PackedByteArray=a[k].to_byte_array() if a[k]!=null else PackedByteArray()
 			out.store_buffer(buf)
@@ -82,7 +85,10 @@ func tailor(item:String,original:ArrayMesh,path:String) -> void:
 			arrays[Mesh.ARRAY_COLOR]=tint
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays,shapes)
 		m.surface_set_name(i,original.surface_get_name(i))
-		var mat:StandardMaterial3D=original.surface_get_material(i).duplicate()
+		var mat:=original.surface_get_material(i).duplicate() as StandardMaterial3D
+		if mat==null:
+			m.surface_set_material(i,original.surface_get_material(i))
+			continue
 		if mat.albedo_texture!=null:
 			var key=mat.albedo_texture
 			if not embedded.has(key):

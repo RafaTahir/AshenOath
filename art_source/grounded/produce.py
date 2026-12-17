@@ -117,16 +117,16 @@ def write_layers(b,arm,layers,collection):
         group=getattr(layer,'target','torso')
         basis=b.parts[getattr(layer,'basis',0)]
         assert basis.bind, (b.id,basis.name)
-        if 'near' in layer.bind and basis.name not in trees:
+        if 'near' in layer.bind and basis not in trees:
             kd=kdtree.KDTree(basis.n)
             for idx,pos in enumerate(basis.v):kd.insert(pos,idx)
             kd.balance()
-            trees[basis.name]=kd
+            trees[basis]=kd
         bones=np.zeros((len(v),4),dtype='<i4')
         weights=np.zeros((len(v),4),dtype='<f4')
         for i,k in enumerate(layer.bind):
             if k=='near':
-                _,idx,_=trees[basis.name].find(v[i])
+                _,idx,_=trees[basis].find(v[i])
                 bones[i]=basis.bones[idx,:4]
                 weights[i]=basis.weights[idx,:4]
             elif isinstance(k,str):

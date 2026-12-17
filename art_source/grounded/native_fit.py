@@ -98,13 +98,18 @@ def transfer(data,b,posed):
     # Apply only relative changes. A burn, a wound and each posed transform
     # already in the story variant are independent of a portrait correction.
     from fit import Surface
-    for j,p in enumerate(b.parts[:2]):
+    for j,p in enumerate(b.parts[:2] if posed else b.parts):
         slot=Surface(data,j,posed)
         assert len(slot.v)==len(p.v)
         moved=np.any(p.v!=p.orig,axis=1)
         if moved.any():
             assert np.allclose(p.uv[moved],slot.uv[moved],atol=1.e-6)
             delta=p.v-p.orig
+            # The forge apron variant had its own, earlier fitting pass.
+            # The new hand-fitted panel supersedes that offset, not its UV
+            # map, material, weights, working tools or story alterations.
+            if not posed and b.id=='C04' and j==1:
+                delta=p.v-slot.v
             if posed:
                 sel=(p.orig[:,1]>1.56)&(p.orig[:,2]>.018)
                 if sel.sum()<8:sel=np.ones(len(slot.v),bool)
