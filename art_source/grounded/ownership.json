@@ -23,11 +23,71 @@
     "sha256": "6fd90278b3ffc48d7812dd87095850e24e91381e8ca770c485f45b1183e5f097",
     "bytes": 120116
   },
+  "assets/narrative_props/deep_wood/kaels_open_travel_pack.res": {
+    "group": "story",
+    "pack": "novel_road_accounts",
+    "bytes": 290789,
+    "sha256": "4ec92b51fbe34928fda3d93814ce2cc9ce77ee39f4c3637dcea2dea5b7d25d70"
+  },
   "assets/narrative_props/field/willow_kael_at_the_graves.res": {
     "actor": "P01",
     "pack": "novel_field_willow",
     "sha256": "9b3c9d7c25ec71be4c5ed1c46e2b415be3ab7fffb73f6465f01f6158d9ef51ab",
     "bytes": 1647122
+  },
+  "assets/narrative_props/greyfen/bera_at_nessas.res": {
+    "group": "story",
+    "pack": "novel_greyfen_bera",
+    "bytes": 1951254,
+    "sha256": "1b1de17bea3e67e505a481ecafe6fad491e1a886475e431625fcda4851269652"
+  },
+  "assets/narrative_props/greyfen/bera_three_marks.res": {
+    "group": "story",
+    "pack": "opening",
+    "bytes": 150026,
+    "sha256": "ac10c32d85cd3e13e8609522f27a93b3158eed76a3e1b626125f2d7f1ecef305"
+  },
+  "assets/narrative_props/greyfen/harl_warms_elnas_shoes.res": {
+    "group": "story",
+    "pack": "novel_greyfen_closeups",
+    "bytes": 1411293,
+    "sha256": "c00bda59ce869bbeb125b384ed26e314e8b146df3e4d6953df43efe78fc1efa8"
+  },
+  "assets/narrative_props/greyfen/harl_warms_elnas_shoes_left.res": {
+    "group": "story",
+    "pack": "novel_greyfen_closeups",
+    "bytes": 134062,
+    "sha256": "2a78d55c63cef0528a9f346f661eada5794a4f44b6698cb3a3f0c30810b74c69"
+  },
+  "assets/narrative_props/greyfen/harl_warms_elnas_shoes_right.res": {
+    "group": "story",
+    "pack": "novel_greyfen_closeups",
+    "bytes": 128588,
+    "sha256": "85cf24a7aa4a2e2733f81b4c28ada1ff9217c797c21d3ba7da8bbbf6826b23ba"
+  },
+  "assets/narrative_props/greyfen/harl_warms_elnas_shoes_stone.res": {
+    "group": "story",
+    "pack": "novel_greyfen_closeups",
+    "bytes": 27471,
+    "sha256": "750aa8b4268f9ef99052dc3e2d123d4dd4e211da4995f1f97736e28b8bca15c8"
+  },
+  "assets/narrative_props/greyfen/mira_examination_lamp.res": {
+    "group": "story",
+    "pack": "opening",
+    "bytes": 198962,
+    "sha256": "95c1c4ec57f880bd68a96cae640f51220dddf99ea9d6cd3084ba509fa53d0cfb"
+  },
+  "assets/narrative_props/prologue/anwen_and_sellas_forearm.res": {
+    "group": "story",
+    "pack": "novel_prologue",
+    "bytes": 910292,
+    "sha256": "6224ba9602a14faa12ff6813883b68fefe0802d86fe15ef99d85fd996f3d34ee"
+  },
+  "assets/narrative_props/wychwood/brams_little_purse.res": {
+    "group": "story",
+    "pack": "novel_road_accounts",
+    "bytes": 699987,
+    "sha256": "d714bc44ebc8c421c38b87f657a6fa223d9767f53a5244e9c78d9f947fe472ac"
   },
   "assets_external/characters_prepared/opening/1fec61ee4b81b380819ea472.scn": {
     "actor": "P01",
