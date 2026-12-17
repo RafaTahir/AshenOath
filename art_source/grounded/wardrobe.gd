@@ -3,6 +3,9 @@ extends SceneTree
 ## then return the edit with all the same movement controls and socket metadata.
 var base := OS.get_environment("AO_STUDIO") + "/"
 const SUITS := {
+	"C08":["edric_court_coat"],
+	"C09":["vale_silver_coils","vale_torn_cuff","vales_reading_brow","vales_three_pens"],
+	"C10":["merrows_office_coat","merrows_worn_key","merrow_counting_cuffs"],
 	"C12":["nera_crossing_scarf","nera_blue_belt_strip","nera_lower_lip_scar","nera_drawn_back_hair"],
 	"C07":["senn_shaving_nick","senn_mail_under_coat"],
 	"P01":["kael_travel_cloak","kael_hunter_hair"],

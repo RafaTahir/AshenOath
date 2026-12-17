@@ -1,4 +1,10 @@
 {
+  "assets/characters/edric_court_coat.res": {
+    "actor": "C08",
+    "pack": "actor_c08",
+    "sha256": "15c7cfe124d40d487666937e4e4baf0fe1bd211b7ce155b4f0d68f59c1f0337a",
+    "bytes": 674988
+  },
   "assets/characters/kael_hand_exam_body.res": {
     "actor": "P01",
     "pack": "novel_road_accounts",
@@ -16,6 +22,12 @@
     "pack": "actor_p01",
     "sha256": "2a4f5fc3cc9de4ed55bebf1d74c1b5f22269e776d580bf7f16fe2a46c3ca2f8d",
     "bytes": 658871
+  },
+  "assets/characters/merrows_office_coat.res": {
+    "actor": "C10",
+    "pack": "actor_c10",
+    "sha256": "ed057b28c5a6942b3c593dd2bb1b411d9d89c7b05994f448e9489af5935f4028",
+    "bytes": 227307
   },
   "assets/characters/mira_stillroom_apron.res": {
     "actor": "C03",
@@ -95,6 +107,24 @@
     "sha256": "ec7118433a18f29a84ce4c4b99a7405653aac90e810759afa806c98e572fa33f",
     "bytes": 9313
   },
+  "assets/characters/vale_silver_coils.res": {
+    "actor": "C09",
+    "pack": "actor_c09",
+    "sha256": "602e539f3868d9a3dc7b376cb942557001b74dd60eb8f78acd378d969cc3bb88",
+    "bytes": 162824
+  },
+  "assets/characters/vales_reading_brow.res": {
+    "actor": "C09",
+    "pack": "actor_c09",
+    "sha256": "878317b3a7ff9a84142e9626461eeb61a5142cd43994b928025fdfaba6b05387",
+    "bytes": 36916
+  },
+  "assets/characters/vales_three_pens.res": {
+    "actor": "C09",
+    "pack": "actor_c09",
+    "sha256": "9064ed1fb75bdca730b70cb745c5e20d3b9a66f13b13338e7dc59c2bc906c0db",
+    "bytes": 26160
+  },
   "assets/grounded/bank_carpentry.res": {
     "group": "village",
     "pack": "opening",
@@ -148,6 +178,24 @@
     "pack": "actor_c07",
     "sha256": "4b3d5cbb6c11ec21ebed618db2fdbadf6a02f41568be7574ea8cfd0ce4f80c26",
     "bytes": 227075
+  },
+  "assets/grounded/c08_torso.res": {
+    "actor": "C08",
+    "pack": "actor_c08",
+    "sha256": "0f06cc176b9ed738d8630456da7230ce3fcd78c932313541d1a705a38d3f5d26",
+    "bytes": 267916
+  },
+  "assets/grounded/c09_torso.res": {
+    "actor": "C09",
+    "pack": "actor_c09",
+    "sha256": "bcdbfbd13d7a3f74e6869560613c45fa676922b37b02a854a4e92c74a237804e",
+    "bytes": 262316
+  },
+  "assets/grounded/c10_torso.res": {
+    "actor": "C10",
+    "pack": "actor_c10",
+    "sha256": "be58bf4c41c73fa65167de89029db000f3983e87e84235deb6a6dc3a51a97f4e",
+    "bytes": 259346
   },
   "assets/grounded/c11_torso.res": {
     "actor": "C11",
@@ -304,6 +352,24 @@
     "pack": "actor_c07",
     "sha256": "6614e6f95d26178697b619f28ab663b3e6a903541c59d56f54b28d20a6b06f88",
     "bytes": 766203
+  },
+  "assets_external/characters_prepared/characters/ae95719dd448b9118c0d59d7.scn": {
+    "actor": "C09",
+    "pack": "actor_c09",
+    "sha256": "400df2d0a37bdfe6f5a2e6ce2b2bcc4d5bc9aa471e64e91f9ac02b7b707fb329",
+    "bytes": 798988
+  },
+  "assets_external/characters_prepared/characters/c9923220f8ae43aede56298d.scn": {
+    "actor": "C08",
+    "pack": "actor_c08",
+    "sha256": "c2e9f9f62c3a1badf89d01689bdd9fa80fc1637d35405a1f3c9480bfaa1c6cd2",
+    "bytes": 987458
+  },
+  "assets_external/characters_prepared/characters/e68f11b9d12fdb3421675a5a.scn": {
+    "actor": "C10",
+    "pack": "actor_c10",
+    "sha256": "eb12a2eb9c3a3b8494cbf1740a59b95660cf0a5bbd72aab28b4cef51de026189",
+    "bytes": 1001737
   },
   "assets_external/characters_prepared/characters/senn_cut_oath_ribbon.res": {
     "actor": "C07",
