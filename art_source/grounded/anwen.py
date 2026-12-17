@@ -1,0 +1,278 @@
+"""Anwen. Fit to the 76-bone prepared keeper, in millimetres before the 0.9297 rig scale."""
+from loom import *
+from bind_body import hill, ramp, islands
+
+def face(body):
+    face,brow=body.parts[2:4]
+    for s in (face,brow):
+        x,y,z=s.orig.T.astype(float)*1000
+        a=abs(x)
+        front=ramp((z-28)/52)
+        # Shorter lower third, less angular mass over the buccal fat pad.
+        # Use the same continuous displacement through the split UV seams.
+        jaw=hill(y,1569,39)*ramp((a-23)/41)
+        mouth=hill(y,1596,19)*hill(a,24,12)*front
+        orbit=hill(y,1664,12)*hill(a,31,17)*front
+        arch=hill(y,1688,15)*hill(a,31,23)*front
+        cheek=hill(y,1639,23)*hill(a,43,25)*front
+        nose=hill(y,1635,30)*hill(x,0,15)*front
+        chin=hill(y,1565,32)*hill(x,0,28)*front
+        temple=hill(y,1690,57)*ramp((a-38)/32)
+        ear=hill(y,1620,32)*ramp((a-60)/17)*(1-ramp((z-25)/35))
+        s.v[:,0] += .001*np.sign(x)*(-5.2*jaw-3.6*cheek-4*ear+2.5*temple-1.7*nose+mouth)
+        s.v[:,1] += .001*(4*chin+2.1*mouth-1.4*arch+1.4*cheek)
+        s.v[:,2] += .001*(1.5*chin+1.25*mouth-2.8*nose-1.2*cheek+1.4*orbit-0.3*arch)
+        if s.color is not None:
+            # Rosy bridge and cheeks, warmer lips, natural orbital falloff.
+            t=hill(y,1597,6)*hill(x,0,22)*front
+            lid=hill(y,1672,7)*hill(a,30,19)*front
+            f=1-.155*arch-.11*lid-.18*hill(y,1550,20)*front-.18*temple
+            s.tint(np.column_stack([f*(.97-.045*cheek),f*(1.04+.15*cheek-.15*t),f*(1.055+.09*cheek-.04*t)]))
+    eye=face.influence('Face_Eye_L','Face_Eye_R')
+    lid=face.influence('Face_LidUpper_L','Face_LidUpper_R')
+    face.v[:,2]+=.0014*eye
+    face.v[:,1]+=.0009*lid
+    face.tint(np.column_stack((1-.07*eye,1+.04*eye,1+.05*eye)))
+    # Several small UV islands on the earlier neck share the former outfit's
+    # piping and collar. Resample them on an adjacent plain section of the
+    # SAME head atlas, including the two panels beneath the jaw hinges.
+    x,y,z=face.orig.T*1000
+    for rows in islands(face):
+        if y[rows].max()>1580 or y[rows].min()>1520: continue
+        uv=np.column_stack((89.+.50*x[rows]+.30*z[rows],325.-.46*(y[rows]-1510)))
+        face.uv[rows]=uv/1024.
+        face.color[rows,:3]*=np.array([.92,.89,.89])
+    # Shift the rim of the large cheek charts off the two old gold seams.
+    for rows in islands(face):
+        if y[rows].min()>1520 or y[rows].max()<1660 or z[rows].max()<70: continue
+        u,v=face.uv[rows].T.copy()*1024
+        if x[rows].mean()>0:
+            t=ramp((854-v)/27)*ramp((420-u)/35)
+            face.uv[rows,1]+=(t*10.)/1024.
+        else:
+            t=ramp((450-v)/25)*ramp((u-604)/35)
+            face.uv[rows,1]+=(t*13.)/1024.
+    # Suppress the old neck piping in the broad cheek side-charts.
+    for rows in islands(face):
+        if y[rows].min()>1540 or y[rows].max()<1680: continue
+        uv=face.uv[rows].copy()
+        ratio=ramp((1611-y[rows])/45)*ramp((62.-z[rows])/40)
+        if np.mean(x[rows])<-22:
+            face.uv[rows,0]+=.022*ratio
+            face.uv[rows,1]+=.014*ratio
+            face.color[rows,:3]*=np.column_stack((1+.045*ratio,1+.16*ratio,1+.15*ratio))
+        # Leave original jaw, cheek and ear landmarks intact.
+    # Give the heavy skirt real gores and a stronger lower sweep. Keep cuffs
+    # and the belt clear. No change to wrist, ankle or foot positions.
+    garment=body.parts[0]
+    x,y,z=garment.orig.T*1000
+    a=np.arctan2(x,z)
+    skirt=ramp((1100-y)/520)*ramp((y-183)/65)*ramp((np.hypot(x,z)-70)/70)
+    seam=1+.115*skirt+skirt*(.058*np.cos(11*a+y*.002)+.036*np.sin(17*a-.12))
+    garment.v[:,0]*=seam
+    garment.v[:,2]*=seam
+    garment.v[:,1]+=.001*(4*np.sin(a*7)+4*np.cos(2*a))*skirt
+    # Pull the upper garment closer under the diagonal wool wrap.
+    yoke=ramp((y-1230)/80)*ramp((1492-y)/32)*ramp((247-abs(x))/48)
+    garment.v[:,2]*=1-.062*yoke
+    for slot in body.parts[:2]:
+        x,y,z=slot.orig.T*1000
+        chest=ramp((y-1400)/75)*ramp((143-abs(x))/55)*ramp((z+35)/66)
+        slot.v[:,2]-=.024*chest
+        slot.v[:,1]-=.029*chest
+        peak=ramp((y-1370)/42)*ramp((160-abs(x))/40)*ramp((70-z)/31)
+        slot.v[:,1]-=.014*peak
+
+def plait(layer,guide,width,side,colour):
+    # Braid the three sections over and under along a pinned guide.
+    points=cubic(guide,5)
+    dirs=unit(np.gradient(points,axis=0))
+    cross=np.array([0.,1.,0.])
+    frames=[]
+    for j,v in enumerate(dirs):
+        axis=unit(np.cross(v,cross))
+        cross=unit(np.cross(axis,v))
+        frames.append((axis,cross))
+    for t in range(3):
+        strand=[];thick=[]
+        for j,(axis,cross) in enumerate(frames):
+            p=j/(len(points)-1)
+            r=width*(.5+.5*sin(p*pi)**.4)
+            a=j*1.02+tau*t/3
+            strand.append(points[j]+cross*sin(a)*r*.68+axis*sin(2*a)*r*.31)
+            thick.append(r*(.47+.045*cos(a)))
+        layer.line(strand,thick,colour[t],"Head",1,6,.90,rough=.12)
+
+def keeper_hair(f):
+    hair=f.add('Braid and knot','hair')
+    rows=[]
+    for j in range(12):
+        row=[]
+        for i in range(40):
+            a=tau*i/40
+            # Slightly off-centre part. The hairline opens above both ears.
+            lat=-.26+.94*max(0,cos(a))**1.45-.65*max(0,-cos(a))**1.75
+            lat+=.05*sin(3*a)-.066*exp(-((min(abs(a-.12),tau-abs(a-.12)))/.18)**2)
+            h=lat+(1.565-lat)*j/11
+            w=.9+sin(a*13+1.15*h)*.08+sin(a*4-2*h)*.06
+            row.append(hair.vertex([91*sin(a)*cos(h),1690+123*sin(h),15+110*cos(a)*cos(h)],tint("776552",w),"Head"))
+        rows.append(row)
+    hair.rows(rows,True,True)
+    tones=["88725f","a48e76","947e6c","b69e85","917e6d","b29f89","857263"]
+    for side in [-1,1]:
+        # Fan the roots over the dome rather than cutting them all at the part.
+        # Depth and height at the crown follow an ellipse to keep the head round.
+        for j in range(12):
+            w=j/11
+            ph=.49+1.4*w
+            lift=cos(j*1.7+side)*3
+            xoff=5+3*sin(j*1.17)
+            points=[(xoff-side*4,1690+107*sin(ph),16+97*cos(ph)),
+              (xoff+side*(5+6*w),1692+121*sin(ph),16+111*cos(ph)),
+              (side*(30+6*w)+xoff*.42,1693+119*sin(ph+.08)+lift,18+109*cos(ph+.08)),
+              (side*(56+4*w),1692+100*sin(ph+.1)+lift,12+94*cos(ph+.14)),
+              (side*(75-6*w),1682+78*sin(ph+.12)+lift+4*side,11+86*cos(ph+.32)),
+              (side*(84-12*w),1660+61*sin(ph+.25)+lift,14+76*cos(ph+.88)),
+              (side*(81-21*w),1663+38*sin(ph+.2)+lift,-35-54*w),
+              (side*(57-30*w),1630+32*w,-78-23*w)]
+            hair.line(points,[2,7,9,10,10,10,9,3],tones[(j+side)%7],"Head",3,7,.72,rough=.07)
+            if j%2==0:
+                offset=np.array([[0,0,0],[0,5*sin(ph),5*cos(ph)],[2*side,8*sin(ph+.1),8*cos(ph+.04)],[5*side,6*sin(ph+.1),6*cos(ph+.14)],[7*side,4,2],[7*side,2,0],[2*side,0,-4],[0,0,0]])
+                hair.line(np.array(points)+offset,[.1,1.1,1.8,1.6,1.8,1.6,1,.2],"c6b29b","Head",3,4)
+        # A little lifted edge on either side of the part. Both roots disappear
+        # under the fringe. Allow the left side to fall more heavily.
+        for j in range(4):
+            h=j*3+side*3
+            lock=[(4*side+3,1748,96),(side*13+5,1752+h,108),(side*28,1756+h,108),(side*48,1745+h,103),
+                  (side*67,1725+h,87),(side*77,1705+h,60),(side*89,1696+h,27),(side*84,1680,-15)]
+            hair.line(lock,[.7,4,6,6,5,6,5,1],['ac9880','9f886e','7b644f','c4ad94'][j],"Head",3,6,.78,rough=.079)
+        for j in range(9):
+            q=(j+.05)/9
+            hair.line([(2*side,1806,-15),(side*(3+43*q),1812-23*q,-39),
+                       (side*(5+56*q),1757-8*q,-96+24*q),
+                       (side*(5+54*q),1695,-108+24*q),
+                       (side*(15+32*q),1654,-97+17*q),(side*(10+20*q),1626,-86)],
+                      [1,8,10,11,9,4],tones[(7-j*2)%7],"Head",2,6,.78,rough=.075)
+        plait(hair,[(side*58,1757,90),(side*86,1725,60),(side*91,1681,5),(side*85,1653,-41),(side*58,1627,-80),(side*13,1629,-95)],11.5,side,["78614d","b8a288","96826e"])
+        # Ear tendrils are rooted and taper at the point of release.
+        for j in range(3):
+            hair.line([(side*69,1743,77),(side*75,1714,74),(side*(76+j*3),1682,65),(side*(69+j*5),1658,61),(side*(73+j*3),1642-j*4,63),(side*(72-5*j),1607+15*j,66+5*j)],[4,4,3,2,1,.12],tones[j+1],"Head",3,5)
+        for i in range(5):
+            q=i/4
+            hair.line([(side*71,1734+8*q,58),(side*81,1713+17*q,52),(side*89,1691+18*q,29),
+                       (side*88,1670+21*q,-19),(side*80,1649+27*q,-51),
+                       (side*55,1632+22*q,-86),(side*28,1620+16*q,-98)],
+                      [3,4,5,5,6,7,2],tones[i],"Head",2,6,.68,rough=.12)
+        # Escaped fine hairs leave the braid, then settle against a cheek.
+        for j in (0,2):
+            hair.line([(side*55,1730+6*j,91),(side*(71-2*j),1706,86+j*4),
+            (side*(76-j),1685,78+j*3),(side*(73-j*2),1661,71+j*4),
+            (side*(65-j),1640,77+j*4),(side*(70-j*3),1619+j*9,77+j*4)],
+            [.6,1,.85,.7,.65,.09],tones[j+1],"Head",3,3)
+    hair.oval([0,1619,-94],[56,42,40],"695744","Head",18,10)
+    for k in range(3):
+        path=[]
+        for a in np.linspace(0,2.5*pi,23):
+            w=1-.074*a
+            path.append([51*w*cos(a+k*2.1),1619+39*w*sin(a+k*2.1),-105-30*(1-w)-9*cos(a*3)])
+        hair.line(path,9.5,["a28a6f","84705f","ab947b"][k],"Head",1,7,.9,rough=.10)
+    pin=f.add("Bone bodkin","horn")
+    pin.line([(-41,1601,-108),(0,1625,-122),(51,1640,-114)],[1.1,2.2,2.8],"c1a880","Head",2,6)
+    pin.oval([50,1640,-114],[5,6,5],"b09059","Head",7,4)
+
+def expression(f):
+    brow=f.add("Ash brows","hair")
+    for side in (-1,1):
+        # These ride the same eyebrow controls as the face surface.
+        name="Face_Brow_"+("L" if side==1 else "R")
+        x=[10,18,28,36,44,51,56]
+        for j in range(2):
+            y=[1682,1684,1687,1689,1689,1687,1685]
+            z=[117,116,114,111,105,98,91]
+            brow.line([(s*side,v+j*2.4,u+1.2) for s,v,u in zip(x,y,z)],[.35,2.66,3.12,2.65,2.09,1.1,.1],["584334","806957"][j],name,2,5,.56,ref=(0,1,0))
+
+def wrap(f):
+    shirt=f.add("Linen standing collar")
+    def fall(p,t):
+        collar=ramp((p[1]-1455)/63)
+        clav=ramp((abs(p[0])-72)/122)*.74
+        side='clavicle_l' if p[0]>0 else 'clavicle_r'
+        return {'neck_01':collar*.73,side:clav,'spine_03':1-collar*.73-clav}
+    def notch(p,a,t):
+        p[1]-=(1-t)**1.1*(4*cos(a)+57*max(0,cos(a+.12))**21)
+        p[0]+=2*cos(a*6)
+        return p
+    shirt.band([(1521,46,45,1),(1534,58,59,0),(1535,61,62,1),(1504,69,67,3),
+                (1479,71,71,4),(1458,76,78,4),(1390,99,96,0)],"ae9678",fall,40,
+                lambda a,t,c:tint(c,(1+.06*cos(a*11+t*2))*(1.13-.49*t-.11*cos(t*tau*2))),notch)
+
+    for s in [-1,1]:
+        shirt.line([(s*35,1525,48),(s*26,1504,61),(s*15,1480,73),(s*7,1455,84),(s*3,1430,89)],
+                   [2,4,5,4,3],"c4ad89",fall,2,5,.64)
+    shawl=f.add('Charcoal broadcloth')
+    # Offset fold lines. The two selvages cross at the heart rather than
+    # forming concentric rings above the shoulders.
+    def fold(p,a,t):
+        front=max(0,cos(a))
+        back=max(0,-cos(a))
+        p[1]-=(11+22*t)*sin(a+.32)+front*(30+43*t)+back**3*(24+44*t)
+        p[1]+=(31*sin(a)**2)*(t**1.6)+sin(a*4+4*t)*4
+        drape=2.7*cos(10*a+t*1.6)+4*cos(4*a+3*t)+5*cos(15*t+a*1.8)+2*sin(19*a+7*t)
+        p[0]+=sin(a)*drape
+        p[2]+=cos(a)*drape-5*back
+        return p
+    def velvet(a,t,c):
+        return tint(c,.9+.08*cos(4*a-7*t)+.09*cos(13*a+t*6)-.25*cos(5*pi*t+1.76*sin(a))+.08*sin(a*11+t*3)+.15*t)
+    levels=[(1509,65,59,-8),(1514,82,81,-8),(1506,108,104,-6),(1493,129,113,-5),
+        (1491,144,121,-3),(1496,162,134,-7),(1489,181,145,-9),(1466,200,150,-8),
+        (1464,219,160,-6),(1451,231,173,-4),(1435,233,173,-5),(1393,233,182,-4),(1390,217,160,-3)]
+    shawl.band(levels,'423e43',fall,48,velvet,fold)
+    # Drape over the far shoulder and tuck behind the upper arm.
+    for k in range(2):
+        seam=[]
+        for a in np.linspace(-1.67,1.56,26):
+            t=.38+k*.215
+            u=t*(len(levels)-1)
+            vals=np.array(levels[int(u)])*(1-u%1)+np.array(levels[int(u)+1])*(u%1)
+            y,x,z,o=vals
+            seam.append(fold(np.array([(x+3)*sin(a),y+1,(z+4)*cos(a)+o]),a,t))
+        shawl.line(seam,[2.2]+[7-1*k]*24+[2.1],['464149','5a5050','504749'][k],fall,1,7,.75,ref=[0,1,0],rough=.06)
+    for a in np.arange(0,tau,.073):
+        p=fold(np.array([233*sin(a),1393,182*cos(a)-4]),a,11/12)
+        q=p+np.array([2*sin(a),-7-9*(.5+.5*sin(19*a)),4*cos(a)])
+        shawl.line([p+[0,2,0],(p+q)*.5,q],[1.25,.86,.20],'75645a',fall,1,3)
+    # Thin lapped edging to suggest the split fronts above the belt.
+    for sign in [-1,1]:
+        shirt.line([(sign*x,y,z) for x,y,z in [(70,1313,159),(46,1240,151),(38,1192,144),(21,1133,138),(3,1089,135)]],
+                   [10,8,9,8,4],"495266","near",3,6,.52,ref=[1,0,0])
+        cuff='lowerarm_'+('l' if sign>0 else 'r')
+        for j in range(3):
+            t=sign*(529+15*j)
+            shirt.line([(t-8*sign,1415,-50),(t,1415,-50),(t+9*sign,1415,-50)],
+                 [56-j,61-j,55-j],['4e4643','967859','3c4655'][j],cuff,2,16,.92,rough=.055,close=False)
+    strap=f.add("Scuffed edges","leather")
+    for y in (1016,1047):
+        strap.band([(y+3,160,139,6),(y,162,140,6),(y-3,161,139,6)],'855a39','pelvis',34,
+            lambda a,w,c:tint(c,.96+.22*sin(5*a)+.19*cos(a*16)+.16*(.5-w)),
+            lambda v,a,t:v+[0,8*sin(a+.45),4*cos(a*4)])
+    metal=f.add("Buckles and brass","metal")
+    for center,radius,colour in [([3,1036,151],23,'a27a4e'),([143,970,121],9,'92714f')]:
+        pts=[np.array(center)+[radius*sin(a),radius*cos(a),2*sin(a)] for a in np.linspace(0,tau,19)]
+        metal.line(pts,3,colour,"pelvis",1,6)
+    metal.line([(-6,1034,155),(12,1036,157),(28,1037,154)],[1,2,1.2],"aa875c",'pelvis',2,6)
+    # Leather gaiters and crossed laces.
+    for side in [-1,1]:
+        leg="foot_"+("l" if side==1 else "r")
+        for k in range(4):
+            t=k/3
+            p=[side*111,117-60*t,1+62*t]
+            for j in [-1,1]:
+                strap.line([np.array(p)+[x,-.15*abs(x)+x*j*.22,-.31*abs(x)] for x in [-37,-17,0,19,37]],
+                      3.1,"62432e",leg,1,5)
+        strap.band([(145,43,58,-67,side*111),(153,49,61,-66,side*111),(140,53,61,-63,side*111),(112,55,74,-61,side*111)],'593925',leg,14)
+
+def design(f):
+    face(f.actor)
+    keeper_hair(f)
+    expression(f)
+    wrap(f)

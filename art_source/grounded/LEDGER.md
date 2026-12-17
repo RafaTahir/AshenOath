@@ -11,7 +11,7 @@ The working limits are below 180 MiB for every deployed file together and below 
 | Stage | Status | Evidence and work remaining |
 |---|---|---|
 | 0. Recover source | Mapped | All 5,407 shipped entries decoded. All 129 role mappings resolve to 33 distinct prepared bodies with identical decoded mesh resources in Git. See [inventory](baseline.json) and the comparison sheets. |
-| 1. Anwen | Pending | Anatomy, pinned braid, cloth layers and personal objects |
+| 1. Anwen | Fitted and reviewed in isolation | [Before](review/original-C01.png) and [after](review/fitted-C01.png). Body and eyelid edits, linen collar, diagonal wrap, pinned braid, belt and worn boot detail. Existing staff and chapel sleeve owners retained. Faint colour seam on neck in close profile. Check again in Greyfen. |
 | 2. Kael | Pending | Face, travel clothing, back silhouette and equipment |
 | 3. Greyfen | Pending | House, shrine, forge, bridge, ground and the two people together |
 | 4. Human cast | Pending | Eleven individual fittings, appearances and alternate poses |
@@ -25,3 +25,9 @@ The working limits are below 180 MiB for every deployed file together and below 
 ## Method
 
 The original Blender files precede several edits to the native prepared geometry. Preserve them. Match each GLB and its source master to the actual packed surfaces, skin binding order, outfit and animation resources. Retain the original transforms. Document visual limitations against the illustrations even when the files compile. Never use the presence of a file or a neutral pose as evidence of in-game acceptance.
+
+### Keeper fitting
+
+The shipped body is the sculpt base. Blender 5.2.6 saves the previous positions as a shape key on each edited surface. The Godot skin, UV charts, texture identity and animation tracks remain authoritative. The keeper’s loose locks and braid replace the previous keeper groom at its existing resource path. The linen and wrap use the existing body fitting path. A legacy neck UV sampled shirt piping. The small neck panels now sample unmarked skin from the same atlas. The ash staff already has its hand and story owners, so no duplicate staff was attached. The knot, lower garment and posture were checked at both sampled walk phases. Close-up hair is still sculpted in locks. Fine isolated wisps can alias.
+
+Editable masters live in `masters/`. Offline scale and joint landmarks are for fitting. Only the prepared resources in [the ownership record](ownership.json) enter the actor packs. First and final art sheets are isolated Godot captures under the same camera. In-world equipment, actual camera and control remain separate checks.

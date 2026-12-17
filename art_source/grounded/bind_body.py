@@ -31,6 +31,7 @@ class Part:
         self.v=self.orig.copy()
         self.norm=read(1)
         self.uv=read(2)
+        self.orig_uv=self.uv.copy() if self.uv is not None else None
         self.color=read(3)
         self.bones=read(4,'<i4')
         self.weights=read(5)

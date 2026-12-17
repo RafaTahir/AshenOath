@@ -3,7 +3,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C01.res"
 		],
-		"compiled_sha256": "dc27b12bba3877f94171186b1e33840422f0d3eacdada64abc29bf1561a355f8",
+		"compiled_sha256": "41d959acd3293336ba6e21a3458d6a74a04d394ad4b15797742f1627cd04abf0",
 		"material_bindings": [
 			{
 				"mesh": "C01_Anwen_Rig/Skeleton3D/Anwen_Review_body",
@@ -5580,7 +5580,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C01.res"
 		],
-		"compiled_sha256": "dc27b12bba3877f94171186b1e33840422f0d3eacdada64abc29bf1561a355f8",
+		"compiled_sha256": "41d959acd3293336ba6e21a3458d6a74a04d394ad4b15797742f1627cd04abf0",
 		"material_bindings": [
 			{
 				"mesh": "C01_Anwen_Rig/Skeleton3D/Anwen_Review_body",
@@ -5778,7 +5778,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C01.res"
 		],
-		"compiled_sha256": "dc27b12bba3877f94171186b1e33840422f0d3eacdada64abc29bf1561a355f8",
+		"compiled_sha256": "41d959acd3293336ba6e21a3458d6a74a04d394ad4b15797742f1627cd04abf0",
 		"material_bindings": [
 			{
 				"mesh": "C01_Anwen_Rig/Skeleton3D/Anwen_Review_body",
@@ -5832,7 +5832,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C01.res"
 		],
-		"compiled_sha256": "dc27b12bba3877f94171186b1e33840422f0d3eacdada64abc29bf1561a355f8",
+		"compiled_sha256": "41d959acd3293336ba6e21a3458d6a74a04d394ad4b15797742f1627cd04abf0",
 		"material_bindings": [
 			{
 				"mesh": "C01_Anwen_Rig/Skeleton3D/Anwen_Review_body",
@@ -7176,7 +7176,7 @@
 		"animation_resources": [
 			"res://assets_external/characters_prepared/animations/life_C01.res"
 		],
-		"compiled_sha256": "dc27b12bba3877f94171186b1e33840422f0d3eacdada64abc29bf1561a355f8",
+		"compiled_sha256": "41d959acd3293336ba6e21a3458d6a74a04d394ad4b15797742f1627cd04abf0",
 		"material_bindings": [
 			{
 				"mesh": "C01_Anwen_Rig/Skeleton3D/Anwen_Review_body",
