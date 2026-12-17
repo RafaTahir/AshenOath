@@ -347,7 +347,11 @@ func _make_dark_track(name: String, pos: Vector3, size: Vector3, color: Color) -
 		trace.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_scope.zone_root.add_child(trace)
 		return
-	var track = _host._make_visual_box(name, pos, size, color)
+	var mud:=preload("res://scripts/builders/road_deposition.gd").new()
+	mud.tracks(size,color)
+	var track:=mud.finish(_scope.zone_root,name,.71)
+	track.position=_host.river_safe_position(pos,size.z*.5+.18)
+	_host.write_construction_tag(track, "visual_name", name)
 	track.rotation_degrees.y = _host._scene_randf_range(-8.0, 8.0)
 func _make_claw_marks(name: String, pos: Vector3, vertical: bool) -> void:
 	for i in range(3):

@@ -58,7 +58,7 @@ func run() -> void:
 	root.add_child(game)
 	await frames(3)
 	note("Scene created")
-	game.settings.set_quality_preset("balanced")
+	game.settings.set_quality_preset("quality" if "quality" in options else "balanced")
 	game.call("_new_game")
 	var until:=Time.get_ticks_msec()+245000
 	while not game.game_started or game.zone_transition_pending or game.zone_root==null or not is_instance_valid(game.player):
@@ -81,8 +81,15 @@ func run() -> void:
 	await frames(22)
 	await shot("arrival")
 	var zone:Node=game.zone_root
+	if "terrain" in options:
+		trace_paving(zone)
+		for c in game.player.find_children("*","MeshInstance3D",true,false):
+			if c.name=="GroundedFit" or c.has_meta("prepared_actor_source"):note(["player",c.name,c.global_position])
+	for label_name in ["GreyfenShrineStoneArch","GreyfenAuthoredOathstone","VillageAdjoiningLandscape","Causeway","MiraRaisedDryingRack"]:
+		var xray=zone.find_child(label_name,true,false)
+		if xray is Node3D:note([label_name,xray.global_position, xray.global_transform*xray.get_aabb() if xray is MeshInstance3D else "node"])
 	for n in zone.find_children("*","Node3D",true,false):
-		if str(n.name).to_lower() in ["anwen","tor","mira","rook","toma","nessa","shrine_pilgrim"] or n.has_meta("prepared_actor_source") or "House_" in str(n.name):
+		if str(n.name) in ["mira_apothecary","MiraRaisedDryingRack","Player","GroundedFit","AnwenCareTable"] or str(n.name).to_lower() in ["anwen","tor","mira","rook","toma","nessa","shrine_pilgrim"] or n.has_meta("prepared_actor_source") or "House_" in str(n.name):
 			note([n.name,n.global_position,n.get_meta("prepared_actor_source","")])
 	await stage(Vector3(0,0.23,7.8))
 	await shot("bridge")
@@ -95,11 +102,46 @@ func run() -> void:
 	var speaker=zone.find_child("sister_anwen_human",true,false)
 	if speaker is Node3D:
 		await stage(speaker.global_position+Vector3(-.2,.23,1.55))
+		paused=true
 		game.camera_rig.frame_dialogue_target(speaker)
-		await frames(16)
+		await create_timer(.77,true).timeout
 		await shot("keeper")
+		game.camera_rig.frame_dialogue_beat(speaker,"anwen","authored_close")
+		await create_timer(.94,true).timeout
+		await shot("word")
+		if "terrain" in options:
+			var cam:=root.get_camera_3d()
+			var state:=cam.global_transform
+			var point:Vector3=speaker.global_position+Vector3(.03,1.24,0)
+			cam.global_position=point+Vector3(1.18,.33,1.03)
+			cam.look_at(point)
+			cam.fov=34.
+			await frames(3)
+			await shot("hand")
+			cam.global_transform=state
+			cam.fov=51.
 		game.camera_rig.release_dialogue_frame()
-	game.day_night.set_time(1102.)
+		paused=false
+	var house=zone.find_child("DressedVillageHouse_WestLane",true,false) as Node3D
+	if house!=null:
+		await stage(house.to_global(Vector3(0,.18,-3.1)),3.27,-.08)
+		await shot("westdoor")
+		await stage(house.to_global(Vector3(.42,.16,-.68)),3.27,-.08)
+		await shot("room")
+	await stage(Vector3(10.6,.18,-3.7),PI,-.08)
+	await shot("works")
+	if "terrain" in options:
+		var smith:=zone.find_child("blacksmith_tor",true,false) as Node3D
+		if is_instance_valid(smith):
+			await stage(smith.global_position+Vector3(.36,.2,1.8))
+			paused=true
+			game.camera_rig.frame_dialogue_target(smith)
+			game.camera_rig.frame_dialogue_beat(smith,"tor","authored_close")
+			await create_timer(1.01,true).timeout
+			await shot("blacksmith")
+			game.camera_rig.release_dialogue_frame()
+			paused=false
+	game.day_night.set_time(1154.)
 	await stage(Vector3(0,.23,7.8))
 	await shot("dusk")
 	await finish()
@@ -112,3 +154,23 @@ func finish() -> void:
 	await frames(5)
 	ResourceLoader.remove_resource_format_loader(loader)
 	quit()
+
+func trace_paving(zone:Node) -> void:
+	for piece:MeshInstance3D in zone.find_children("*","MeshInstance3D",true,false):
+		if not is_instance_valid(piece.mesh) or not piece.is_visible_in_tree():continue
+		var bounds:=piece.global_transform*piece.get_aabb()
+		if bounds.position.y>.08 or bounds.end.y<.013 or bounds.position.x>.4 or bounds.end.x<-.35 or bounds.position.z>0. or bounds.end.z< -11.:continue
+		note(["possible",zone.get_path_to(piece),piece.mesh.resource_path,bounds])
+		for i in piece.mesh.get_surface_count():
+			var a:=piece.mesh.surface_get_arrays(i)
+			if a.size()<1 or a[0]==null or a[0].size()>45000:continue
+			var hits:=0
+			var example:Array=[]
+			for j in a[0].size():
+				var point:Vector3=piece.global_transform*a[0][j]
+				if point.y>.085 or point.y<.013 or absf(point.x)>.81 or point.z< -11. or point.z>0.:continue
+				hits+=1
+				if hits<4:example.append([point, a[3][j] if a[3]!=null else ""])
+			if hits>0:
+				var mat:=piece.get_active_material(i)
+				note([piece.name,piece.mesh.surface_get_name(i),i,hits,mat.albedo_color if mat is StandardMaterial3D else mat,example])

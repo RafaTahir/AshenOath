@@ -424,19 +424,38 @@ static func _villager_cloth_color(role: String) -> Color:
 		return Color(0.26, 0.18, 0.10)
 	return Color(0.22, 0.18, 0.13)
 
+static var _contact_plane: PlaneMesh
+
 static func _add_contact_shadow(owner: Node3D, scale_value: Vector3, y: float) -> void:
-	var shadow = MeshInstance3D.new()
-	shadow.name = "CharacterContactShadow"
-	shadow.set_meta("visual_name", "CharacterContactShadow")
-	var mesh = CylinderMesh.new()
-	mesh.top_radius = 0.5
-	mesh.bottom_radius = 0.5
-	mesh.height = 0.018
-	mesh.radial_segments = 24
-	shadow.mesh = mesh
-	shadow.position = Vector3(0, y + 0.028, 0)
-	shadow.scale = scale_value
-	shadow.material_override = _mat(Color(0.018, 0.014, 0.010), 0.96)
+	if not is_instance_valid(_contact_plane):
+		var shadow_mat:=StandardMaterial3D.new()
+		shadow_mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+		shadow_mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+		shadow_mat.depth_draw_mode=BaseMaterial3D.DEPTH_DRAW_DISABLED
+		shadow_mat.render_priority=-1
+		var falloff:=Gradient.new()
+		falloff.offsets=PackedFloat32Array([0.,.24,.57,.81,1.])
+		falloff.colors=PackedColorArray([
+			Color(.055,.046,.068,.68),Color(.065,.055,.068,.56),
+			Color(.069,.063,.079,.32),Color(.085,.077,.094,.09),Color(.09,.081,.1,0.)])
+		var stamp:=GradientTexture2D.new()
+		stamp.width=48
+		stamp.height=48
+		stamp.gradient=falloff
+		stamp.fill=GradientTexture2D.FILL_RADIAL
+		stamp.fill_from=Vector2(.5,.5)
+		stamp.fill_to=Vector2(1.,.5)
+		shadow_mat.albedo_texture=stamp
+		_contact_plane=PlaneMesh.new()
+		_contact_plane.size=Vector2(1.59,1.62)
+		_contact_plane.material=shadow_mat
+	var shadow:=MeshInstance3D.new()
+	shadow.name="CharacterContactShadow"
+	shadow.set_meta("visual_name","CharacterContactShadow")
+	shadow.mesh=_contact_plane
+	shadow.position=Vector3(0,y+.029,0)
+	shadow.scale=Vector3(scale_value.x,1.,scale_value.z)
+	shadow.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	owner.add_child(shadow)
 
 static func _add_anwen_staff(owner: Node3D) -> void:

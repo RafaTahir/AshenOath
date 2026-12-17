@@ -141,14 +141,14 @@ static func _make_route_details(parent: Node3D, edge: Dictionary, points: Packed
 				var border := side[segment].lerp(side[segment+1],fraction)
 				var outward := (border-center).normalized()
 				var height := 0.22+float(index%3)*0.035
-				masonry.append(Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3(0.38,height,length/float(count)-0.04)),border+outward*0.28+Vector3.UP*height*0.5))
-				drainage.append(Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3(0.16,0.012,length/float(count))),border-outward*0.12+Vector3.UP*0.018))
+				masonry.append(Transform3D(Basis(Vector3.UP,yaw) * Basis.from_scale(Vector3(0.38,height,length/float(count)-0.04)),border+outward*0.28+Vector3.UP*height*0.5))
+				drainage.append(Transform3D(Basis(Vector3.UP,yaw) * Basis.from_scale(Vector3(0.16,0.012,length/float(count))),border-outward*0.12+Vector3.UP*0.018))
 				if style == "causeway" and index%2 == 0:
 					wood.append(_landmark_part(border+outward*0.34+Vector3.UP*0.55,Vector3(0.14,1.10,0.14)))
 			if style == "causeway":
 				var middle := (side[segment]+side[segment+1])*0.5
 				var outward := (middle-(points[segment]+points[segment+1])*0.5).normalized()
-				wood.append(Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3(0.12,0.12,length)),middle+outward*0.34+Vector3.UP*0.92))
+				wood.append(Transform3D(Basis(Vector3.UP,yaw) * Basis.from_scale(Vector3(0.12,0.12,length)),middle+outward*0.34+Vector3.UP*0.92))
 	# Repeated masonry ribs explain how the cutting roof is supported. They sit
 	# outside its retained camera/collision envelope, preserving head clearance.
 	for fraction in [0.08,0.5,0.92]:
@@ -156,23 +156,28 @@ static func _make_route_details(parent: Node3D, edge: Dictionary, points: Packed
 		var b := right[1].lerp(right[2],fraction)
 		var across := (b-a).normalized()
 		var mid := (a+b)*0.5
-		var forward := (points[2]-points[1]).normalized()
-		var yaw := atan2(forward.x,forward.z)
+		var along:=across.cross(Vector3.UP).normalized()
+		var frame:=Basis(across,along.cross(across),along)
+		var yaw:=atan2(along.x,along.z)
 		for sign_value in [-1.0,1.0]:
 			var foot: Vector3 = mid+across*float(sign_value)*(a.distance_to(b)*0.5+0.24)
 			for course in range(6):
-				masonry.append(Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3(0.42,0.72,0.54)),foot+Vector3.UP*(0.36+float(course)*0.75)))
-		for arch_step in range(9):
-			var f := (float(arch_step)+0.5)/9.0
-			var position := a.lerp(b,f)+Vector3.UP*(4.62+sin(f*PI)*0.70)
+				masonry.append(Transform3D(Basis(Vector3.UP,yaw) * Basis.from_scale(Vector3(0.463,0.748,0.59)),foot+Vector3.UP*(0.36+float(course)*0.75)))
+			var cap:=foot+Vector3.UP*4.365
+			masonry.append(Transform3D(frame*Basis.from_scale(Vector3(.59,.336,.747)),cap))
+			masonry.append(Transform3D(frame*Basis.from_scale(Vector3(.53,.54,.72)),foot+Vector3.UP*.27))
+			masonry.append(Transform3D(frame*Basis.from_scale(Vector3(.52,.31,.68)),foot+Vector3.UP*4.543))
+		for arch_step in range(13):
+			var f := (float(arch_step)+0.5)/13.0
+			var position := a.lerp(b,f)+Vector3.UP*(4.585+sin(f*PI)*0.70)
 			var slope := cos(f*PI)*PI*0.70/a.distance_to(b)
-			var basis := Basis(Vector3.UP,yaw)*Basis(Vector3.BACK,atan(slope))
-			masonry.append(Transform3D(basis.scaled(Vector3(a.distance_to(b)/9.0+0.03,0.22,0.54)),position))
+			var basis := frame*Basis(Vector3.BACK,atan(slope))
+			masonry.append(Transform3D(basis * Basis.from_scale(Vector3(a.distance_to(b)*sqrt(1.+slope*slope)/13.+.01,.344 if arch_step==6 else .282,.653)),position))
 	# The road's work differs by region, using the retained timber/stone set.
 	var shoulder := right[0]+(right[0]-points[0]).normalized()*0.6
 	if style == "haul_road":
 		for index in range(4):
-			wood.append(Transform3D(Basis(Vector3.UP,0.12).scaled(Vector3(0.25,0.18,2.0)),shoulder+Vector3(float(index%2)*0.27,0.10+float(index/2)*0.19,1.5)))
+			wood.append(Transform3D(Basis(Vector3.UP,0.12) * Basis.from_scale(Vector3(0.25,0.18,2.0)),shoulder+Vector3(float(index%2)*0.27,0.10+float(index/2)*0.19,1.5)))
 	elif style == "sanctuary":
 		for index in range(3):
 			masonry.append(_landmark_part(shoulder+Vector3(0,0.22+float(index)*0.40,1.1),Vector3(0.50-float(index)*0.08,0.40,0.45),0.04*float(index)))
@@ -242,12 +247,14 @@ static func _make_landmark(parent: Node3D, edge: Dictionary, half: float, timber
 	var kind := str(definition.kind)
 	if kind in ["aqueduct", "ruined_arch"]:
 		for side in [-1.0, 1.0]:
-			pieces.append(_landmark_part(Vector3(side*x,h*0.36,-1.6),Vector3(1.1,h*0.72,1.6)))
-			pieces.append(_landmark_part(Vector3(side*(x-0.6),h*0.78,-1.6),Vector3(2.0,0.65,1.6),-side*0.28))
-			pieces.append(_landmark_part(Vector3(side*(x-1.5),h*0.88,-1.6),Vector3(1.3,0.58,1.6),-side*0.56))
+			pieces.append(_landmark_part(Vector3(side*x,h*0.36,-1.6),Vector3(1.14,h*0.72,1.6)))
+			pieces.append(_landmark_part(Vector3(side*(x-0.51),h*0.757,-1.6),Vector3(1.84,h*.12,1.6),-side*0.54))
+			pieces.append(_landmark_part(Vector3(side*(x-1.48),h*0.852,-1.6),Vector3(1.18,h*.107,1.6),-side*0.29))
 		if kind == "aqueduct":
 			for side in [-1.0, 1.0]:
-				pieces.append(_landmark_part(Vector3(side*(x-0.3),h,-1.6),Vector3(2.4,0.45,1.9)))
+				pieces.append(_landmark_part(Vector3(side*x,h*.855,-1.6),Vector3(1.09,h*.29,1.61)))
+				pieces.append(_landmark_part(Vector3(side*(x-0.46),h*.94,-1.6),Vector3(2.2,h*.125,1.62)))
+				pieces.append(_landmark_part(Vector3(side*(x-0.46),h,-1.6),Vector3(2.54,0.45,1.9)))
 	elif kind in ["archive_walk", "cellar_lintel"]:
 		for sign_value: float in [-1.0, 1.0]:
 			for z: float in [-2.4, -0.8]:
@@ -262,7 +269,13 @@ static func _make_landmark(parent: Node3D, edge: Dictionary, half: float, timber
 	else:
 		for side in [-1.0, 1.0]:
 			for offset in [-0.7, 0.7]:
-				pieces.append(_landmark_part(Vector3(side*x+offset,h*0.46,-1.8),Vector3(0.28,h*0.92,0.32)))
+				for depth in [-2.49,-1.11]:
+					pieces.append(_landmark_part(Vector3(side*x+offset,h*.468,depth),Vector3(.27,h*.936,.266)))
+					pieces.append(_landmark_part(Vector3(side*x+offset,h*.094,depth),Vector3(.442,h*.188,.436)))
+					pieces.append(_landmark_part(Vector3(side*x+offset*.66,h*.679,depth),Vector3(.146,h*.158,.158),signf(offset)*.55))
+				pieces.append(_landmark_part(Vector3(side*x+offset*.83,h*1.023,-1.8),Vector3(1.61,.166,2.794),-signf(offset)*.47))
+			pieces.append(_landmark_part(Vector3(side*x,h*1.064,-1.8),Vector3(.92,.27,2.512)))
+			pieces.append(_landmark_part(Vector3(side*x,h*.44,-1.8),Vector3(1.61,.165,1.568)))
 			pieces.append(_landmark_part(Vector3(side*x,h*0.74,-1.8),Vector3(2.0,0.24,2.3)))
 			pieces.append(_landmark_part(Vector3(side*x,h*0.95,-1.8),Vector3(2.5,0.30,2.7)))
 			if kind == "bell_frame":
@@ -284,7 +297,7 @@ static func _make_landmark(parent: Node3D, edge: Dictionary, half: float, timber
 	landmark.add_child(visual)
 
 static func _landmark_part(position: Vector3, size: Vector3, roll: float = 0.0) -> Transform3D:
-	return Transform3D(Basis(Vector3.BACK,roll).scaled(size),position)
+	return Transform3D(Basis(Vector3.BACK,roll) * Basis.from_scale(size),position)
 
 static func _make_gate(parent: Node3D, edge: Dictionary, half: float, material: Material) -> void:
 	var gate := Node3D.new(); gate.name = "TravelGate"
@@ -303,7 +316,7 @@ static func _make_gate(parent: Node3D, edge: Dictionary, half: float, material: 
 		pieces.append(_landmark_part(Vector3(0,y,-0.13),Vector3(half*2.0,0.15,0.12)))
 	var brace_start := Vector3(-half+0.15,-1.55,-0.14)
 	var brace_end := Vector3(half-0.15,1.45,-0.14)
-	pieces.append(Transform3D(Basis(Quaternion(Vector3.UP,(brace_end-brace_start).normalized())).scaled(Vector3(0.15,brace_start.distance_to(brace_end),0.12)),(brace_start+brace_end)*0.5))
+	pieces.append(Transform3D(Basis(Quaternion(Vector3.UP,(brace_end-brace_start).normalized())) * Basis.from_scale(Vector3(0.15,brace_start.distance_to(brace_end),0.12)),(brace_start+brace_end)*0.5))
 	_add_box_batch(leaf,"GateJoinery",pieces,material)
 	var body := StaticBody3D.new()
 	body.name = "GateBody"

@@ -65,9 +65,17 @@ func _make_quality_greyfen_overhaul() -> void:
 	var marker = Node3D.new()
 	marker.name = "QualityGreyfenVisualOverhaul"
 	_scope.zone_root.add_child(marker)
+	var rain:=preload("res://scripts/builders/road_deposition.gd").new()
+	var leaves:=preload("res://scripts/builders/road_deposition.gd").new()
 	for z in [-13.0, -10.5, -8.0, -5.5, -3.0, -0.5, 2.0, 4.5, 7.0, 9.5, 12.0]:
-		_host._make_visual_box("QualityWetRoadSheen", Vector3(_host._scene_randf_range(-0.45, 0.45), 0.058, z), Vector3(_host._scene_randf_range(0.55, 1.35), 0.012, _host._scene_randf_range(0.42, 1.15)), Color(0.045, 0.037, 0.030))
-		_host._make_visual_box("QualityRoadLeafLitter", Vector3(_host._scene_randf_range(-1.9, 1.9), 0.066, z + _host._scene_randf_range(-0.75, 0.75)), Vector3(_host._scene_randf_range(0.18, 0.55), 0.012, _host._scene_randf_range(0.08, 0.20)), Color(0.12, 0.060, 0.030))
+		var wet:=Vector3(_host._scene_randf_range(-.45,.45),.043,z)
+		var dimensions:=Vector3(_host._scene_randf_range(.55,1.35),.012,_host._scene_randf_range(.42,1.15))
+		rain.sheen(_host.river_safe_position(wet,dimensions.z*.5+.18),dimensions)
+		var shed:=Vector3(_host._scene_randf_range(-1.9,1.9),.047,z+_host._scene_randf_range(-.75,.75))
+		dimensions=Vector3(_host._scene_randf_range(.18,.55),.012,_host._scene_randf_range(.08,.20))
+		leaves.scatter(_host.river_safe_position(shed,dimensions.z*.5+.18),dimensions)
+	rain.finish(marker,"QualityWetRoadSheen",.33)
+	leaves.finish(marker,"QualityRoadLeafLitter",.86)
 	for pos in [Vector3(-5.8,0,2.5), Vector3(-7.0,0,-3.2), Vector3(7.2,0,-0.2), Vector3(9.8,0,1.8), Vector3(-10.0,0,8.8), Vector3(11.2,0,-7.4)]:
 		_host._make_quality_survival_cluster(pos)
 	for pos in [Vector3(4.0,0,-6.0), Vector3(5.2,0,-4.5), Vector3(7.5,0,-7.2), Vector3(6.8,0,-5.8)]:

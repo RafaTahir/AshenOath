@@ -70,6 +70,12 @@ func _make_village_house_dressed(pos: Vector3, yaw: float, node_name: String) ->
 		var material_role: Variant = surface_name if _host.world_materials.SURFACES.has(surface_name) else "metal"
 		var surface_material: StandardMaterial3D = _host._mat(authored_tints[surface_name]) if surface_name == "glazing" else _host.world_materials.get_material(material_role, house_quality, authored_tints[surface_name], 0.0, false)
 		house_visual.set_surface_override_material(surface_index, surface_material)
+	var finish := {
+		"plaster":authored_tints.plaster.lightened(.37),
+		"roof_tiles":[Color("c79d84"),Color("af9892"),Color("d99776"),Color("908e89")][house_variant],
+		"timber":authored_tints.timber.lightened(.39),
+	}
+	preload("res://scripts/builders/weathered_frame.gd").place(root,_host.world_materials,house_quality,"greyfen_frame",Vector3.ZERO,finish)
 	_host.write_construction_tag(root, "roof_treatment", "authored_mesh")
 	return
 func _make_house_collision(parent: Node3D) -> void:

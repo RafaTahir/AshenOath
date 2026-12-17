@@ -114,7 +114,8 @@ func build() -> void:
 	for x: float in [-0.60, 0.60]:
 		box(tray_area, "ScreenPost", Vector3(x, 0.91, -0.54), Vector3(0.055, 1.82, 0.055), TIMBER)
 	box(tray_area, "ScreenCrossbar", Vector3(0, 1.79, -0.54), Vector3(1.28, 0.055, 0.055), TIMBER)
-	box(tray_area, "PrivacyLinen", Vector3(0, 1.02, -0.54), Vector3(1.17, 1.42, 0.018), LINEN)
+	var linen:=preload("res://scripts/builders/weathered_frame.gd").place(tray_area,host.world_materials,str(host.settings.settings.get("quality_preset","balanced")),"care_linen")
+	if linen!=null: linen.name="PrivacyLinen"
 	var screen_clearance := StaticBody3D.new()
 	screen_clearance.collision_layer = 1 << 6
 	screen_clearance.collision_mask = 0
@@ -323,7 +324,11 @@ func box(parent: Node3D, id: String, pos: Vector3, size: Vector3, color: Color) 
 	shape.size = size
 	mesh.mesh = shape
 	mesh.position = pos
-	mesh.material_override = host._mat(color)
+	if color==TIMBER or id=="StoneStep":
+		var kind:="timber" if color==TIMBER else "medieval_brick"
+		mesh.material_override=host.world_materials.get_material(kind,str(host.settings.settings.get("quality_preset","balanced")),Color("a99478") if color==TIMBER else Color("89867e"),0.,false)
+	else:
+		mesh.material_override = host._mat(color)
 	parent.add_child(mesh)
 	return mesh
 

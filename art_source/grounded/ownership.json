@@ -17,11 +17,65 @@
     "sha256": "2a4f5fc3cc9de4ed55bebf1d74c1b5f22269e776d580bf7f16fe2a46c3ca2f8d",
     "bytes": 658871
   },
+  "assets/grounded/bank_carpentry.res": {
+    "group": "village",
+    "pack": "opening",
+    "bytes": 187926,
+    "sha256": "212eed595bfb3feced9fda2ea1b512092d00e82b85abf53cb68cffcbbefb1ae2"
+  },
+  "assets/grounded/beds_pots.res": {
+    "group": "village",
+    "pack": "opening",
+    "bytes": 26760,
+    "sha256": "078b93e185d4d0ffe641138c80032f75ead3322621e1149bfb7b763506f36929"
+  },
+  "assets/grounded/buttercups.res": {
+    "group": "village",
+    "pack": "opening",
+    "bytes": 5827,
+    "sha256": "bdee5d972019f26696e8da339e0db18500c8f1e10b6a350f95a0b61e4303a244"
+  },
+  "assets/grounded/care_linen.res": {
+    "group": "village",
+    "pack": "opening",
+    "bytes": 34218,
+    "sha256": "d3557e0b484f3573d3b9db836b058f44056d6066ec98175dbbfbb37deeafe466"
+  },
+  "assets/grounded/forge_joinery.res": {
+    "group": "village",
+    "pack": "opening",
+    "bytes": 57691,
+    "sha256": "bd1ee836bc47232d11b70a116413c669a487306f4a47e2421c01ff7d245a8c2d"
+  },
+  "assets/grounded/greyfen_frame.res": {
+    "group": "village",
+    "pack": "opening",
+    "bytes": 88382,
+    "sha256": "42f49a902f8812acc5ce5f3486c5f4b08e24ab95c58a471890e9aa3fcbe6560b"
+  },
+  "assets/grounded/keeper_arch.res": {
+    "group": "village",
+    "pack": "opening",
+    "bytes": 27269,
+    "sha256": "decdc95e3d36333a25d212d053b67d52df714c415ad8fd2bfe5469d11050bb16"
+  },
   "assets/grounded/p01_torso.res": {
     "actor": "P01",
     "pack": "actor_p01",
     "sha256": "6fd90278b3ffc48d7812dd87095850e24e91381e8ca770c485f45b1183e5f097",
     "bytes": 120116
+  },
+  "assets/grounded/village_verge.res": {
+    "group": "village",
+    "pack": "opening",
+    "bytes": 49800,
+    "sha256": "3986072bda4ac1147355ccd1adc9bef32e25cf5bffe935b607a95cb54660379b"
+  },
+  "assets/grounded/workroom.res": {
+    "group": "village",
+    "pack": "opening",
+    "bytes": 36058,
+    "sha256": "2d7a46ca8441732b60d18afe3538878f37ce5f5d43112ebdcb1829bb460cf979"
   },
   "assets/narrative_props/deep_wood/kaels_open_travel_pack.res": {
     "group": "story",

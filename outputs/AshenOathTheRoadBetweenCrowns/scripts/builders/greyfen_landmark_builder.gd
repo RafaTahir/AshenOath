@@ -30,6 +30,7 @@ static func make_shrine(host: Api, root: Node3D, pos: Vector3) -> void:
 		var material_role: Variant = surface_name if host.world_materials.SURFACES.has(surface_name) else "metal"
 		var material: StandardMaterial3D = host._mat(shrine_tints[surface_name]) if surface_name == "glazing" else host.world_materials.get_material(material_role, shrine_quality, shrine_tints[surface_name], 0.0, false)
 		shrine.set_surface_override_material(surface_index, material)
+	preload("res://scripts/builders/weathered_frame.gd").place(shrine,host.world_materials,shrine_quality,"keeper_arch")
 	host._make_collision_box("ShrinePlinth", pos + Vector3(0, 0.18, 0), Vector3(2.36, 0.36, 1.64))
 	host._make_collision_box("ShrineOathstone", pos + Vector3(0, 0.96, 0), Vector3(0.88, 1.10, 0.62))
 	host._make_loose_role("crate", pos + Vector3(-1.15, 0, -0.65), Vector3.ONE * 0.48, -12.0)
@@ -68,6 +69,7 @@ static func make_blacksmith(host: Api, root: Node3D, pos: Vector3) -> void:
 		var material_role: Variant = surface_name if host.world_materials.SURFACES.has(surface_name) else "metal"
 		var material: StandardMaterial3D = host._mat(forge_tints[surface_name]) if surface_name == "glazing" else host.world_materials.get_material(material_role, forge_quality, forge_tints[surface_name], 0.0, false)
 		workshop.set_surface_override_material(surface_index, material)
+	preload("res://scripts/builders/weathered_frame.gd").place(shop,host.world_materials,forge_quality,"forge_joinery")
 	host._make_collision_box("BlacksmithRearWall", pos + Vector3(0, 1.27, 2.33), Vector3(3.4, 1.94, 0.20))
 	for side in [-1.0, 1.0]:
 		host._make_collision_box("BlacksmithSideWall", pos + Vector3(side * 1.69, 1.27, 1.2), Vector3(0.20, 1.94, 2.4))

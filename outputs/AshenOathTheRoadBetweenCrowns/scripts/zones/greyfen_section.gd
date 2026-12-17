@@ -147,7 +147,7 @@ func _build_detail_stage(context: ZoneBuildContext, stage: String) -> void:
 		"opening_river_visual":
 			var river := context.zone_root.find_child("LivingRiverSection", true, false) as Node3D
 			if river != null:
-				RiverSection.new().hydrate_visuals(river, 4.5, 42.0, 3.4)
+				RiverSection.new().hydrate_visuals(context, river, 4.5, 42.0, 3.4)
 		"opening_terrain":
 			if not bool(context.zone_root.get_meta("opening_terrain_ready", false)):
 				context.make_greyfen_terrain_layers()
@@ -337,7 +337,7 @@ func _build_horizon_forest(context: ZoneBuildContext) -> void:
 			var index := local_index * 2 + species_index
 			var height := 7.2 + float((index * 3) % 7) * 0.85
 			var scale_factor := height / maxf(bounds.size.y, 0.01)
-			var basis := Basis(Vector3.UP, float(index) * 1.71).scaled(Vector3(0.82, 1.0, 0.88) * scale_factor)
+			var basis := Basis(Vector3.UP, float(index) * 1.71) * Basis.from_scale(Vector3(1.11 + .17*sin(index*2.7), 1.0, 1.17 + .16*cos(index*1.34)) * scale_factor)
 			multimesh.set_instance_transform(local_index, Transform3D(basis, positions[index] - basis * bottom_center))
 
 func _add_horizon_ridge(parent: Node3D, node_name: String, position: Vector3, width: float, height: float, color: Color, yaw: float) -> void:
@@ -417,6 +417,8 @@ func _build_authored_greyfen_details(context: ZoneBuildContext, segment: int = -
 			return
 		frontages.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		layer.add_child(frontages)
+		context.dress_structure(layer,"village_verge")
+		preload("res://scripts/builders/planting.gd").greyfen(layer)
 		for detail in [
 		["GreyfenWestDrainStone", Vector3(-5.0, 0.09, -4.90), Vector3(3.0, 0.18, 0.22), Color(0.31, 0.30, 0.27)],
 		["GreyfenEastDrainStone", Vector3(7.0, 0.09, 2.95), Vector3(2.8, 0.18, 0.22), Color(0.29, 0.29, 0.27)],
@@ -429,12 +431,12 @@ func _build_authored_greyfen_details(context: ZoneBuildContext, segment: int = -
 
 	# A fitted stone arch frames the altar without walling off Anwen's approach.
 	if segment in [-1, 1]:
-		var shrine_arch: Node3D = context.make_fitted_environment_role("castle_arch", Vector3(6.0, 0.0, -7.75), Vector3(2.70, 2.22, 0.24), 0.0, false)
+		var shrine_arch: Node3D = context.make_fitted_environment_role("castle_arch", Vector3(6.0, 0.0, -7.75), Vector3(1.80, 1.48, 0.21), 0.0, false)
 		if shrine_arch != null:
 			shrine_arch.name = "GreyfenShrineStoneArch"
 			preload("res://scripts/camera_controller.gd").install_visual_clearance(shrine_arch)
 			if shrine_arch is MeshInstance3D:
-				(shrine_arch as MeshInstance3D).material_override = context.make_world_material("medieval_brick", Color(0.72, 0.75, 0.70))
+				(shrine_arch as MeshInstance3D).material_override = context.make_world_material("medieval_brick", Color(0.46, 0.48, 0.42))
 		_mark_detail(layer, "GreyfenShrineArchDetail")
 	# The planted back edge frames the oathstone without narrowing the approach
 	# from Anwen or adding a collider beside the Castle road.
@@ -619,7 +621,8 @@ func _build_gameplay_place(context: ZoneBuildContext, place_index: int) -> void:
 		2:
 			context.make_village_place("tor_forge", "vendor", "Buy arrows and gear from Tor", Vector3(10.2,0,-0.3), Vector3(1.8,0.78,1.35), Color(0.34,0.20,0.10))
 		3:
-			var apothecary := context.make_village_place("mira_apothecary", "vendor", "Buy remedies from Mira", Vector3(-5.4,0,-1.2), Vector3(1.75,0.78,1.25), Color(0.20,0.34,0.24)) as Area3D
+			# Keep the counter and its rear working aisle outside the west wall.
+			var apothecary := context.make_village_place("mira_apothecary", "vendor", "Buy remedies from Mira", Vector3(-5.1,0,0.71), Vector3(1.75,0.78,1.25), Color(0.20,0.34,0.24)) as Area3D
 			preload("res://scripts/views/mira_preserved_fragment.gd").install(apothecary, context.story_state)
 		4:
 			var bench := context.make_village_place("shrine_prayer", "village_place", "Sit at the shrine bench", Vector3(8.0,0,-6.2), Vector3(2.4,0.55,0.7), Color(0.22,0.15,0.09)) as Node3D

@@ -7,6 +7,7 @@ var key: String
 var pieces: Array[MeshInstance3D] = []
 var keepsake: Node3D
 var turn := 0
+var water_discs:Array[MeshInstance3D]=[]
 
 func place(host: Node, house: Node3D, west: bool) -> void:
 	wash = west
@@ -31,18 +32,23 @@ func place(host: Node, house: Node3D, west: bool) -> void:
 	keepsake = host._add_visual_box_child(self,"Ready",Vector3(0.64,0.915,0.04),Vector3(0.29,0.10,0.36),Color("ede2bc") if wash else Color("be8940"))
 	if wash:
 		for i in 3:
-			var vessel := MeshInstance3D.new()
-			var cup := CylinderMesh.new()
-			cup.radial_segments = 12
-			cup.rings = 1
-			cup.height = 0.15 + 0.026 * int(Game.SIZES[i])
-			cup.top_radius = 0.15 - i*0.025
-			cup.bottom_radius = cup.top_radius * 0.74
-			vessel.mesh = cup
-			vessel.material_override = host._mat(Color("ae6943").lightened(i*0.07))
-			vessel.position = Vector3(-0.52 + i*0.38, 0.86 + cup.height/2, 0)
-			add_child(vessel)
-			var level: MeshInstance3D = host._add_visual_box_child(self,"Measure",Vector3(vessel.position.x,0.865,-cup.top_radius), Vector3(0.042,0.01,0.018),Color("88c3cb"))
+			# The offline pots share this radius and centre. The washroom
+			# shows the saved fill at the meniscus as well as the front scale.
+			var x:=-.52+i*.38
+			var r:=.15-i*.025
+			var water:=CylinderMesh.new()
+			water.radial_segments=14
+			water.rings=1
+			water.top_radius=r
+			water.bottom_radius=r
+			water.height=.004
+			var disc:=MeshInstance3D.new()
+			disc.mesh=water
+			disc.position=Vector3(x,.87,0)
+			disc.material_override=host._mat(Color("628988"))
+			add_child(disc)
+			water_discs.append(disc)
+			var level:MeshInstance3D=host._add_visual_box_child(self,"Measure",Vector3(x,.865,-r-.004),Vector3(.023,.01,.008),Color("92cac1"))
 			pieces.append(level)
 	else:
 		host._add_visual_box_child(self,"River",Vector3(-0.14,0.868,0),Vector3(0.28,0.014,0.70),Color("436879"))
@@ -60,6 +66,11 @@ func project(state: Node) -> void:
 			var height := maxf(0.006, float(board[i])/int(Game.SIZES[i])*(0.15 + 0.026*int(Game.SIZES[i])))
 			pieces[i].scale.y = height
 			pieces[i].position.y = 0.86 + height/2
+			var amount:=float(board[i])/int(Game.SIZES[i])
+			water_discs[i].visible=amount>.001
+			water_discs[i].position.y=.861+lerpf(.14,.943,amount)*(.15+.026*int(Game.SIZES[i]))
+			var width:=lerpf(.551,.827,smoothstep(.0,.57,amount))
+			water_discs[i].scale=Vector3(width,1.,width)
 		else:
 			pieces[i].position.x = 0.23 if board[i] else -0.53
 

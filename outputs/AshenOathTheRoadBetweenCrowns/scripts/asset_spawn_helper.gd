@@ -824,12 +824,12 @@ func _load_obj_mesh(path: String) -> ArrayMesh:
 func _is_forest_tree(path: String) -> bool:
 	return PreparedForestTrees.is_source(path)
 
-func _forest_tree_material(surface_name: String) -> StandardMaterial3D:
+func _forest_tree_material(surface_name: String) -> Material:
 	var bark := surface_name.begins_with("Bark_")
-	var key := "forest_tree_bark" if bark else "forest_tree_leaves"
+	var key := "forest_tree_bark" if bark else "forest_tree_leaves_"+surface_name
 	if material_cache.has(key):
 		return material_cache[key]
-	var material := PreparedForestTrees.material(surface_name)
+	var material := preload("res://scripts/views/forest_finishes.gd").dress(surface_name,PreparedForestTrees.material(surface_name))
 	material_cache[key] = material
 	return material
 

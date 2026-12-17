@@ -359,6 +359,14 @@ func spawn_enemy(id: String, pos: Vector3, visual_role: String = ""):
 func enemy_exists(id: String) -> bool:
 	return enemy_defs.has(id)
 
+func dress_structure(parent: Node3D, id: String, pos:=Vector3.ZERO, tints:Dictionary={}, detail_limit:=0.) -> MeshInstance3D:
+	if cancelled or not is_instance_valid(parent) or not is_instance_valid(zone_root):
+		return null
+	if parent!=zone_root and not zone_root.is_ancestor_of(parent):
+		push_error("Prepared structure is outside its destination")
+		return null
+	return preload("res://scripts/builders/weathered_frame.gd").place(parent, _host.world_materials, quality_preset(), id, pos, tints, detail_limit)
+
 func make_material(color: Color) -> StandardMaterial3D:
 	return construction_host()._mat(color)
 

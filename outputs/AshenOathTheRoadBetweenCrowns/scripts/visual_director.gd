@@ -20,7 +20,7 @@ var cloud_layer: Node3D
 var moon_disc: MeshInstance3D
 var moon_halo: MeshInstance3D
 var star_field: MultiMeshInstance3D
-var cloud_materials: Array[StandardMaterial3D] = []
+var cloud_materials: Array[ShaderMaterial] = []
 var celestial_disc_texture: ImageTexture
 var sky_canvas: CanvasLayer
 var sky_backdrop: Control
@@ -64,10 +64,19 @@ func _ready() -> void:
 	sun = DirectionalLight3D.new()
 	sun.name = "SliceSun"
 	sun.shadow_enabled = false
+	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance=26.
+	sun.directional_shadow_fade_start=.71
+	sun.shadow_opacity=.68
+	sun.shadow_blur=1.45
+	sun.shadow_bias=.045
+	sun.shadow_normal_bias=1.3
+	sun.sky_mode=DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	add_child(sun)
 	moon = DirectionalLight3D.new()
 	moon.name = "SliceMoon"
 	moon.shadow_enabled = false
+	moon.sky_mode=DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	moon.light_color = Color(0.38, 0.52, 0.72)
 	add_child(moon)
 	_build_sky_backdrop()
@@ -115,6 +124,7 @@ func _hide_celestial_geometry() -> void:
 func apply_settings(settings: Dictionary) -> void:
 	current_quality_preset = str(settings.get("quality_preset", "balanced"))
 	reduced_motion = bool(settings.get("reduced_motion", false))
+	preload("res://scripts/views/forest_finishes.gd").motion(reduced_motion)
 	if current_environment != null:
 		force_time_update = true
 		set_time(current_time_minutes, current_phase, 0)
@@ -142,6 +152,10 @@ func set_time(minutes: float, phase: String, _day_count: int = 0) -> void:
 	var daylight: float = weights.daylight
 	var night: float = weights.night
 	var twilight: float = weights.twilight
+	var sunlit:bool=bool(profile.outdoor) and daylight+twilight>.10
+	# One near shadow map on Quality. Balanced and phone fallbacks use the
+	# contact terms baked into the carpentry and the shared soft foot stamp.
+	sun.shadow_enabled=sunlit and not opening_boot_budget_active and _quality_preset()=="quality"
 	if not bool(profile.outdoor):
 		moon.light_energy = 0.0
 		sun.rotation_degrees = Vector3(-55.0, -28.0, 0.0)
@@ -204,32 +218,19 @@ func set_time(minutes: float, phase: String, _day_count: int = 0) -> void:
 func _update_sky_cycle(daylight: float, twilight: float, night: float, minutes: float, profile: Dictionary) -> void:
 	var camera := get_viewport().get_camera_3d()
 	var sky_origin: Vector3 = camera.global_position if camera != null else Vector3.ZERO
-	var view_forward: Vector3 = Vector3(0, 0, -1)
-	var view_right: Vector3 = Vector3.RIGHT
-	var view_up: Vector3 = Vector3.UP
-	if camera != null:
-		view_forward = -camera.global_transform.basis.z.normalized()
-		view_right = camera.global_transform.basis.x.normalized()
-		view_up = camera.global_transform.basis.y.normalized()
 	var sun_direction := _solar_direction(minutes)
 	var moon_direction := -sun_direction
-	# Keep the procedural celestial bodies on a believable, camera-readable arc.
-	# The directional lights still use the physical solar vector above; this only
-	# prevents a valid sun or moon from disappearing outside the normal gameplay
-	# composition on low-FOV laptop cameras.
-	var arc_t := clampf((fposmod(minutes, 1440.0) - 330.0) / 870.0, 0.0, 1.0)
-	var sun_screen_x := lerpf(-34.0, 34.0, arc_t)
-	var sun_screen_y := 10.0 + sin(clampf((fposmod(minutes, 1440.0) - 420.0) / 690.0, 0.0, 1.0) * PI) * 12.0
-	# Preserve apparent disc sizes while keeping celestial bodies behind clouds.
-	var sun_position: Vector3 = sky_origin + (view_forward * 48.0 + view_right * sun_screen_x * 0.55 + view_up * sun_screen_y * 0.55) * CELESTIAL_DEPTH_SCALE
-	var moon_position: Vector3 = sky_origin + (view_forward * 46.0 - view_right * sun_screen_x * 0.55 + view_up * 16.0) * CELESTIAL_DEPTH_SCALE
+	# The visible disc, halo and the actual light occupy one place in the sky.
+	# A turn or camera collision must never tow the sun back into the frame.
+	var sun_position:=sky_origin+sun_direction*48.*CELESTIAL_DEPTH_SCALE
+	var moon_position:=sky_origin+moon_direction*46.*CELESTIAL_DEPTH_SCALE
 	sun_disc.position = sun_position
 	sun_halo.position = sun_position + Vector3(0, 0, 0.4)
 	sun_rays.position = sun_position
 	moon_disc.position = moon_position
 	moon_halo.position = moon_position + Vector3(0, 0, 0.4)
 	star_field.position = sky_origin
-	star_field.global_transform = Transform3D(Basis(view_right, view_up, -view_forward), sky_origin)
+	star_field.global_transform = Transform3D(Basis(Vector3.UP,minutes*TAU/1440.), sky_origin)
 	cloud_layer.position = sky_origin
 	if opening_boot_budget_active:
 		_hide_celestial_geometry()
@@ -266,24 +267,15 @@ func _update_sky_cycle(daylight: float, twilight: float, night: float, minutes: 
 	if night > 0.55:
 		cloud_color = Color(0.18,0.23,0.34)
 	for material in cloud_materials:
-		material.albedo_color = cloud_color
+		material.set_shader_parameter("weather",cloud_color)
 	for i in range(cloud_layer.get_child_count()):
 		var cloud := cloud_layer.get_child(i) as Node3D
 		cloud.visible = bool(profile.clouds) and i < cloud_count
-		var cloud_drift := 0.0 if _reduced_motion() else fmod(minutes * (0.018 + i * 0.002), 28.0) - 14.0
-		var cloud_positions := [-13.0, 12.0, -27.0, 28.0, -2.0, 21.0, -21.0]
-		var cloud_anchor := Vector3(float(cloud_positions[i]), 13.0 + float(i % 3) * 3.0, 36.0 + float(i % 3) * 4.0) * 2.25
-		cloud_drift *= 2.25
-		cloud.position = view_right * (cloud_anchor.x + cloud_drift) + view_up * cloud_anchor.y + view_forward * cloud_anchor.z
-		# Reserve a small angular opening around the authored celestial disc.
-		# Clouds remain depth tested rather than drawing the moon over them.
-		var celestial_position: Vector3 = sun_position if sun_disc.visible else moon_position
-		var body_direction := celestial_position - sky_origin
-		var celestial_x := body_direction.dot(view_right) / body_direction.dot(view_forward)
-		var celestial_y := body_direction.dot(view_up) / body_direction.dot(view_forward)
-		var cloud_x := (cloud_anchor.x + cloud_drift) / cloud_anchor.z
-		if (sun_disc.visible or moon_disc.visible) and absf(cloud_x - celestial_x) < 0.16 and absf(cloud_anchor.y / cloud_anchor.z - celestial_y) < 0.09:
-			cloud.position += view_right * (12.0 if cloud_x >= celestial_x else -12.0)
+		var angle:=float(i)*2.39-.17
+		var drift:=0. if _reduced_motion() else sin(minutes*TAU/1440.+angle)*.25
+		var distance:=72.+float(i%3)*11.
+		cloud.rotation.y=-angle-drift
+		cloud.position=Vector3(sin(angle+drift)*distance,13.5+float(i%4)*4.2,-cos(angle+drift)*distance)
 
 func _sky_backdrop_palette(profile: Dictionary) -> Dictionary:
 	var day: Color = profile.get("day_sky", Color(0.24, 0.39, 0.56))
@@ -292,7 +284,7 @@ func _sky_backdrop_palette(profile: Dictionary) -> Dictionary:
 	var night_color: Color = profile.get("night_sky", Color(0.020, 0.045, 0.090))
 	return {
 		"day_top": day.darkened(0.42),
-		"day_horizon": day.lightened(0.30),
+		"day_horizon": day.lerp(Color("c6c3b5"),.392),
 		"dusk_top": dusk.darkened(0.40),
 		"dusk_horizon": dawn.lightened(0.16),
 		"night_top": night_color.darkened(0.48),
@@ -441,20 +433,20 @@ func _lighting_profile(zone_id: String) -> Dictionary:
 		"interior_fog_color": Color(0.018, 0.015, 0.014),
 		"interior_fog_day": 0.004,
 		"interior_fog_night": 0.007,
-		"ambient_day": Color(0.48, 0.44, 0.38),
+		"ambient_day": Color(0.53, 0.54, 0.55),
 		"ambient_night": Color(0.22, 0.29, 0.43),
-		"ambient_day_energy": 0.88,
+		"ambient_day_energy": 0.98,
 		"ambient_night_energy": 0.88,
-		"fog_day_color": Color(0.38, 0.43, 0.49),
+		"fog_day_color": Color("828d96"),
 		"fog_night_color": Color(0.12, 0.19, 0.31),
-		"fog_day": 0.014,
+		"fog_day": 0.010,
 		"fog_night": 0.027,
 		"fog_sky_affect": 0.22,
 		"day_brightness": 1.03,
 		"night_brightness": 1.16,
-		"contrast": 1.28,
+		"contrast": 1.22,
 		"saturation": 0.94,
-		"day_sun": Color(1.0, 0.94, 0.82),
+		"day_sun": Color(1.0, 0.931, 0.822),
 		"dawn_sun": Color(1.0, 0.54, 0.30),
 		"dusk_sun": Color(1.0, 0.42, 0.20),
 		"sun_energy": 1.02,
@@ -531,7 +523,7 @@ func _lighting_profile(zone_id: String) -> Dictionary:
 				"ambient_day": Color(0.34, 0.30, 0.28), "ambient_night": Color(0.28, 0.30, 0.36),
 				"ambient_day_energy": 1.42, "ambient_night_energy": 1.34,
 				"day_brightness": 1.42, "night_brightness": 1.38,
-				"contrast": 1.12, "saturation": 0.88, "interior_directional": 0.42,
+				"contrast": 1.22, "saturation": 0.88, "interior_directional": 0.42,
 			}, true)
 	return profile
 
@@ -589,8 +581,8 @@ func _build_sky_layer() -> void:
 		body.name = "CloudBody"
 		body.mesh = CLOUD_VOLUMES[i % CLOUD_VOLUMES.size()]
 		body.material_override = cloud_materials[0]
-		body.scale = Vector3(1.0 + float(i % 3) * 0.16, 0.82 + float(i % 2) * 0.18, 1.0)
-		body.rotation.y = float(i) * 0.37
+		body.scale = Vector3(2.98 + float(i % 3) * 0.34, 1.05 + float(i % 2) * 0.28, 1.77)
+		body.rotation.y = 0.
 		body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		cloud.add_child(body)
 		cloud_layer.add_child(cloud)
@@ -705,7 +697,7 @@ func _set_sky_colors(dome_color: Color, sun_color: Color, cloud_color: Color) ->
 		sun_disc.material_override = _emissive_billboard_material(sun_color, 1.45, 0.90)
 	if cloud_layer != null:
 		for material in cloud_materials:
-			material.albedo_color = cloud_color
+			material.set_shader_parameter("weather",cloud_color)
 
 func _build_celestial_disc_texture() -> ImageTexture:
 	var image := Image.create(64, 64, false, Image.FORMAT_RGBA8)
@@ -718,11 +710,42 @@ func _build_celestial_disc_texture() -> ImageTexture:
 	image.generate_mipmaps()
 	return ImageTexture.create_from_image(image)
 
-func _cloud_material(color: Color) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.vertex_color_use_as_albedo = true
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+func _cloud_material(color: Color) -> ShaderMaterial:
+	# The original three sculpted cloud forms carry their own height shading.
+	# Fray their silhouette in object space to keep the skyline quiet when
+	# the camera pans, with no screen-space pass or per-cloud noise texture.
+	var shader:=Shader.new()
+	shader.code="""
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_back;
+uniform vec4 weather : source_color = vec4(1.0);
+varying vec3 puff;
+void vertex() {
+	puff=VERTEX;
+}
+float mote(vec2 cell) {
+	vec3 q=fract(cell.xyx*vec3(.1031,.1013,.0973));
+	q+=dot(q,q.yzx+29.81);
+	return fract((q.x+q.y)*q.z);
+}
+float veil(vec2 p){
+	vec2 z=floor(p);
+	vec2 a=fract(p);
+	a=a*a*(3.0-2.0*a);
+	return mix(mix(mote(z),mote(z+vec2(1.,0.)),a.x),
+		mix(mote(z+vec2(0.,1.)),mote(z+vec2(1.)),a.x),a.y);
+}
+void fragment() {
+	vec2 p=vec2(puff.x+.35*puff.z,puff.y*1.3+.47*puff.z);
+	float n=.59*veil(.98*p)+.27*veil(2.37*p)+.14*veil(6.22*p);
+	float face=smoothstep(.02,.64,dot(normalize(NORMAL),VIEW));
+	ALBEDO=weather.rgb*mix(vec3(.68,.76,.84),vec3(1.06,1.04,.99),COLOR.r*.8+n*.2);
+	ALPHA=face*.56*smoothstep(.23,.78,n)*weather.a;
+}
+"""
+	var material:=ShaderMaterial.new()
+	material.shader=shader
+	material.set_shader_parameter("weather",color)
 	return material
 
 func _sky_material(color: Color) -> StandardMaterial3D:

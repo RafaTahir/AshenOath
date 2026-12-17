@@ -46,6 +46,13 @@ func furnish(host: Node, root: Node3D, body: StaticBody3D, variant: int) -> void
 		block(body, Vector3(side*1.45,1.18,-1.70),Vector3(1.58,2.56,0.32))
 	block(body, Vector3(0,1.18,1.70),Vector3(4.4,2.56,0.30))
 	block(body, Vector3(0,2.26,-1.70),Vector3(1.32,0.38,0.32))
+	# Only the two enterable homes get these fittings. The private doors
+	# retain their knock interaction and original solid wall.
+	var finish:=preload("res://scripts/builders/weathered_frame.gd")
+	var quality:=str(host.settings.settings.get("quality_preset","balanced"))
+	finish.place(root,host.world_materials,quality,"workroom",Vector3.ZERO,{},13.)
+	if home==1:
+		finish.place(root,host.world_materials,quality,"beds_pots",Vector3(0,0,1.06),{},13.)
 	var table := preload("res://scripts/builders/greyfen_worktable.gd").new()
 	table.place(host,root,home == 1)
 	var leaf := StaticBody3D.new()
