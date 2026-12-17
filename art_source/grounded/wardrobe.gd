@@ -5,7 +5,10 @@ var base := OS.get_environment("AO_STUDIO") + "/"
 const SUITS := {
 	"P01":["kael_travel_cloak","kael_hunter_hair"],
 	"C04":["tor_forge_hair","tor_silver_beard","tors_healed_cheek"],
-	"C06":["toma_field_forelock"]
+	"C06":["toma_field_forelock"],
+	"C03":["mira_stillroom_apron","mira_work_braid","mira_pot_mark","mira_collar_flour"],
+	"C05":["elna_dress_pockets","elna_iron_grey_coil","elna_elbow_patch"],
+	"C11":["nessa_oven_cuffs","nessas_baking_kerchief"]
 }
 const SLOT := [Mesh.ARRAY_VERTEX,Mesh.ARRAY_NORMAL,Mesh.ARRAY_TEX_UV,Mesh.ARRAY_COLOR,Mesh.ARRAY_BONES,Mesh.ARRAY_WEIGHTS,Mesh.ARRAY_INDEX]
 
@@ -20,7 +23,10 @@ func _initialize() -> void:
 		for item:String in SUITS.get(opts[j],[]):
 			var path:="assets/characters/"+item+".res"
 			if not ResourceLoader.exists("res://"+path):push_error(path);continue
-			var mesh:ArrayMesh=load("res://"+path)
+			var mesh:=load("res://"+path) as ArrayMesh
+			if mesh==null:
+				push_error("Fitting requires an ArrayMesh "+path)
+				continue
 			if opts[0]=="capture":capture(item,mesh)
 			if opts[0]=="return":tailor(item,mesh,path)
 	ResourceLoader.remove_resource_format_loader(loader)

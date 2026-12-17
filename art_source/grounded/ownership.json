@@ -17,6 +17,24 @@
     "sha256": "2a4f5fc3cc9de4ed55bebf1d74c1b5f22269e776d580bf7f16fe2a46c3ca2f8d",
     "bytes": 658871
   },
+  "assets/characters/mira_stillroom_apron.res": {
+    "actor": "C03",
+    "pack": "actor_c03",
+    "sha256": "a4dd851a38830491b518f46f161eeeeeb8deeff1eeba81a8715e9c0039dca0d6",
+    "bytes": 51095
+  },
+  "assets/characters/mira_work_braid.res": {
+    "actor": "C03",
+    "pack": "actor_c03",
+    "sha256": "cc6b33aef5bdf158a49931cedd8226da1abab03cca1c0681fedd05595aeff82e",
+    "bytes": 214247
+  },
+  "assets/characters/nessas_baking_kerchief.res": {
+    "actor": "C11",
+    "pack": "actor_c11",
+    "sha256": "0c073a4cd05bf2d4bccf88ada7dd7f6b29bbf55395efb9905fc3fa8eee4ebef2",
+    "bytes": 125994
+  },
   "assets/characters/toma_field_forelock.res": {
     "actor": "C06",
     "pack": "actor_c06",
@@ -65,17 +83,35 @@
     "sha256": "7b06bc67c0ab3b65ae05bf2db8d110f415f0f8bb8ab927b3328a750951c861e8",
     "bytes": 238030
   },
+  "assets/grounded/c03_torso.res": {
+    "actor": "C03",
+    "pack": "actor_c03",
+    "sha256": "f83408dc3d6b978a9a7be2a07f66b107c1fd658d809cb33842653c527911701a",
+    "bytes": 202238
+  },
   "assets/grounded/c04_torso.res": {
     "actor": "C04",
     "pack": "actor_c04",
     "sha256": "7a2f957e88d197eecb81ec6a395308e2d78ef714085e484644d3e37ee6f1d56e",
     "bytes": 121913
   },
+  "assets/grounded/c05_torso.res": {
+    "actor": "C05",
+    "pack": "actor_c05",
+    "sha256": "5aea0ee043dcbd138b0f9650778083f97adc39f760680f5c476ddf6f9e0f77b1",
+    "bytes": 151389
+  },
   "assets/grounded/c06_torso.res": {
     "actor": "C06",
     "pack": "actor_c06",
     "sha256": "33bd12f3fda2b1eb94dbc4e9486a041ca74a758efd75ebf5053e0cf6c268881c",
     "bytes": 222961
+  },
+  "assets/grounded/c11_torso.res": {
+    "actor": "C11",
+    "pack": "actor_c11",
+    "sha256": "714cf28d822135ed26b8084ccb7b5fb3fc63b63e6433a36483b14f0935fb1dc8",
+    "bytes": 172326
   },
   "assets/grounded/care_linen.res": {
     "group": "village",
@@ -131,17 +167,35 @@
     "sha256": "9b3c9d7c25ec71be4c5ed1c46e2b415be3ab7fffb73f6465f01f6158d9ef51ab",
     "bytes": 1647122
   },
-  "assets/narrative_props/greyfen/bera_at_nessas.res": {
-    "group": "story",
+  "assets/narrative_props/field/willow_mira_at_the_graves.res": {
+    "actor": "C03",
+    "pack": "novel_field_willow",
+    "sha256": "c40c301cc20d222ba2a3239da807e4bcc4bdd8ba11c2e98a2980bb4616e0aaf4",
+    "bytes": 1259335
+  },
+  "assets/narrative_props/greyfen/bera_after_supper.res": {
+    "actor": "C05",
     "pack": "novel_greyfen_bera",
-    "bytes": 1951254,
-    "sha256": "1b1de17bea3e67e505a481ecafe6fad491e1a886475e431625fcda4851269652"
+    "sha256": "d74c578e092734bb8d310ecc49f00ad7d03ef95869af8e385ba32fe57f20e72e",
+    "bytes": 2163119
+  },
+  "assets/narrative_props/greyfen/bera_at_nessas.res": {
+    "actor": "C05",
+    "pack": "novel_greyfen_bera",
+    "sha256": "76b50a3a0b308d0e29b37cc85c7337b0f92bd1993abf0ba51951570d665bfbbf",
+    "bytes": 2000573
   },
   "assets/narrative_props/greyfen/bera_three_marks.res": {
     "group": "story",
     "pack": "opening",
     "bytes": 150026,
     "sha256": "ac10c32d85cd3e13e8609522f27a93b3158eed76a3e1b626125f2d7f1ecef305"
+  },
+  "assets/narrative_props/greyfen/elna_tends_harls_herbs.res": {
+    "actor": "C05",
+    "pack": "novel_greyfen_elna",
+    "sha256": "95f96970c35f582a21ebf09c4df940f39d9cdd6c14a6c3517b9b66cfe001c482",
+    "bytes": 3288545
   },
   "assets/narrative_props/greyfen/harl_warms_elnas_shoes.res": {
     "group": "story",
@@ -238,6 +292,24 @@
     "pack": "actor_c01",
     "sha256": "5b22148ef09ee61e4a4a93eb48464ff10e18e7ae0dd9ad9537fa1595a2a48c45",
     "bytes": 126801
+  },
+  "assets_external/characters_prepared/opening/cd7669b118baf13b26544ba4.scn": {
+    "actor": "C03",
+    "pack": "actor_c03",
+    "sha256": "8d09c460beb41d0537c17d1cc169fb31ba2f7d0ee6eb1089ef8f42613186315b",
+    "bytes": 865956
+  },
+  "assets_external/characters_prepared/opening/dbd096eb4800fa65005f7037.scn": {
+    "actor": "C11",
+    "pack": "actor_c11",
+    "sha256": "a0d4645d2f515bccbb9e81fd0b301659965f7f4fbe01a412bb4994e154d16435",
+    "bytes": 850468
+  },
+  "assets_external/characters_prepared/opening/f29c74d5a5f88898d0e0a68e.scn": {
+    "actor": "C05",
+    "pack": "actor_c05",
+    "sha256": "f457db98f0476c3b5f53e72e0650bd08c6a35fe3188366c31d20776cfe08a376",
+    "bytes": 1964927
   },
   "assets_external/characters_prepared/opening/tor_forge_apron.res": {
     "actor": "C04",

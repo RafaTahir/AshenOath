@@ -218,5 +218,5 @@ def tor(f):
     buckle(iron,202,1042,147,22,29,"ad8353","near",3.7)
 
 def design(f):
-    import fieldwork,rook
-    {"C02":rook.make,"C04":tor,"C06":fieldwork.toma}[f.actor.id](f)
+    import fieldwork,rook,homespun
+    {"C05":homespun.elna,"C11":homespun.nessa,"C03":homespun.mira,"C02":rook.make,"C04":tor,"C06":fieldwork.toma}[f.actor.id](f)
