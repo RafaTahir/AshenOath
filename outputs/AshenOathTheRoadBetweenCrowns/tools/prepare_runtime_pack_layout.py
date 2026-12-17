@@ -571,7 +571,16 @@ def compile_layout(defer_environment=False, require_prepared_forest=False):
     design_owners = {row["path"].removeprefix("res://"): "Runtime Pack " + row["owner"].capitalize()
                      for row in designs.get("assets", {}).values()}
     if designs:
-        design_owners[designs["staff"]["path"].removeprefix("res://")] = "Runtime Pack Opening"
+        staff = designs["staff"]["path"].removeprefix("res://")
+        design_owners[staff] = "Runtime Pack Opening"
+        # GLB leaves extracted by Godot live beside the staff, outside the
+        # actor-atlas folders. Select actual resources for each import pair.
+        for piece in ("AshWood", "Grip"):
+            for finish in ("authored_grain", "fine_normal"):
+                leaf = staff.removesuffix(".glb") + f"_C01_Staff{piece}_{finish}.png"
+                if not (PROJECT / leaf).is_file():
+                    raise ValueError("Missing keeper staff texture " + leaf)
+                design_owners[leaf] = "Runtime Pack Opening"
         for relative, destination in design_owners.items():
             for name in sections:
                 files[name].discard("res://" + relative)

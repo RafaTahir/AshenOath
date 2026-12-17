@@ -68,6 +68,9 @@ func shoot(id:String, role:String, entry:Dictionary) -> void:
 	var actor:Node3D=load(entry.path).instantiate()
 	viewport.add_child(actor)
 	var human:=not id.begins_with("M")
+	if rendering != "original":
+		var fitter:Script=load(OS.get_environment("AO_PROJECT")+"/scripts/views/grounded_fit.gd")
+		fitter.attach(actor,entry.source)
 	if human: wardrobe.attach(actor,role)
 	var ext:=AABB()
 	var start:=true

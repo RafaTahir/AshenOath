@@ -81,6 +81,10 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
         pack = "actor_" + asset.lower()
         roles[actor["role"]] = pack
         paths = {actor["path"], *actor["resource_dependencies"], *actor["animation_resources"]}
+        # One authored fit for every alias, owned by the canonical body pack.
+        fitting = "assets/grounded/" + asset.lower() + "_torso.res"
+        if (project / fitting).is_file():
+            paths.add("res://" + fitting)
         if actor["source"].removeprefix("res://") not in standalone:
             paths.add(actor["source"])
         for path in paths:

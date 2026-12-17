@@ -1,4 +1,40 @@
 {
+  "assets/characters/kael_hand_exam_body.res": {
+    "actor": "P01",
+    "pack": "novel_road_accounts",
+    "sha256": "44fe4c10b8efc2d87a4f0b190eebaaa925e09f73686bdf398dd7d6949c6b6e38",
+    "bytes": 450987
+  },
+  "assets/characters/kael_hunter_hair.res": {
+    "actor": "P01",
+    "pack": "actor_p01",
+    "sha256": "31ef4869095fd062432292243d73bc7310369fd5b67a32d61a5da4d7f972491a",
+    "bytes": 454629
+  },
+  "assets/characters/kael_travel_cloak.res": {
+    "actor": "P01",
+    "pack": "actor_p01",
+    "sha256": "2a4f5fc3cc9de4ed55bebf1d74c1b5f22269e776d580bf7f16fe2a46c3ca2f8d",
+    "bytes": 658871
+  },
+  "assets/grounded/p01_torso.res": {
+    "actor": "P01",
+    "pack": "actor_p01",
+    "sha256": "6fd90278b3ffc48d7812dd87095850e24e91381e8ca770c485f45b1183e5f097",
+    "bytes": 120116
+  },
+  "assets/narrative_props/field/willow_kael_at_the_graves.res": {
+    "actor": "P01",
+    "pack": "novel_field_willow",
+    "sha256": "9b3c9d7c25ec71be4c5ed1c46e2b415be3ab7fffb73f6465f01f6158d9ef51ab",
+    "bytes": 1647122
+  },
+  "assets_external/characters_prepared/opening/1fec61ee4b81b380819ea472.scn": {
+    "actor": "P01",
+    "pack": "actor_p01",
+    "sha256": "db0cb83266a5aab897c70a09877fd0c5e188b4b161e60d9dcd566c0dc6317356",
+    "bytes": 760685
+  },
   "assets_external/characters_prepared/opening/389b6010725c3e16267ca9af.scn": {
     "actor": "C01",
     "pack": "actor_c01",

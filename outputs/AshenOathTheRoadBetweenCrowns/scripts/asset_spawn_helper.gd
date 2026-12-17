@@ -1135,6 +1135,8 @@ func _prepare_spawned_asset(root: Node3D, path: String, role_name: String = "", 
 			return
 		if not building_prepared_assets:
 			preload("res://scripts/views/creature_contours.gd").new().dress(root,path)
+	if character and prepared and not building_prepared_assets:
+		preload("res://scripts/views/grounded_fit.gd").attach(root, path)
 	if not prepared and CharacterAnimationFusion.is_shared_body(path):
 		# Retain both the imported source and immutable retargeted variants with
 		# this helper; actor AnimationPlayers own independent playback state.

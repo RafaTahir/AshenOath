@@ -55,21 +55,45 @@ func tailor(item:String,original:ArrayMesh,path:String) -> void:
 	m.blend_shape_mode=original.blend_shape_mode
 	for label in original.get_meta_list():m.set_meta(label,original.get_meta(label))
 	for i in original.get_blend_shape_count():m.add_blend_shape(original.get_blend_shape_name(i))
+	var embedded:Dictionary={}
 	for i in original.get_surface_count():
 		var arrays:=original.surface_get_arrays(i)
 		var shapes:=original.surface_get_blend_shape_arrays(i)
 		var n:int=arrays[Mesh.ARRAY_VERTEX].size()
 		arrays[Mesh.ARRAY_VERTEX]=src.get_buffer(n*12).to_vector3_array()
 		arrays[Mesh.ARRAY_NORMAL]=src.get_buffer(n*12).to_vector3_array()
+		arrays[Mesh.ARRAY_BONES]=src.get_buffer(n*16).to_int32_array()
+		arrays[Mesh.ARRAY_WEIGHTS]=src.get_buffer(n*16).to_float32_array()
 		for shape in shapes:
 			shape[Mesh.ARRAY_VERTEX]=src.get_buffer(n*12).to_vector3_array()
 			shape[Mesh.ARRAY_NORMAL]=src.get_buffer(n*12).to_vector3_array()
+		var wool:=item=="kael_travel_cloak" and i==0
+		if wool:
+			var tint:=PackedColorArray()
+			var texels:PackedVector2Array=arrays[Mesh.ARRAY_TEX_UV]
+			for uv:Vector2 in texels:
+				var a:=uv.x/4.7
+				var t:=uv.y/4.3
+				var ridge:=sin(11*a+.64*cos(6*a+3*t)+1.4*t)
+				var shadow:=.80+.13*ridge+.06*cos(4*a-2.3*t)
+				shadow*=smoothstep(-.15,.18,t)
+				var earth:=smoothstep(.73,1.,t)*(.08+.04*cos(8*a))
+				tint.append(Color(shadow+earth,shadow,shadow+.035-earth))
+			arrays[Mesh.ARRAY_COLOR]=tint
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays,shapes)
 		m.surface_set_name(i,original.surface_get_name(i))
 		var mat:StandardMaterial3D=original.surface_get_material(i).duplicate()
+		if mat.albedo_texture!=null:
+			var key=mat.albedo_texture
+			if not embedded.has(key):
+				var image:=mat.albedo_texture.get_image()
+				assert(image!=null and not image.is_empty())
+				embedded[key]=ImageTexture.create_from_image(image)
+			mat.albedo_texture=embedded[key]
 		if item=="kael_travel_cloak":
 			mat.albedo_color=mat.albedo_color*Color(.87,.92,.88)
 			mat.roughness=.89
+			if wool:mat.vertex_color_use_as_albedo=true
 		m.surface_set_material(i,mat)
 	assert(src.get_position()==src.get_length())
 	src.close()

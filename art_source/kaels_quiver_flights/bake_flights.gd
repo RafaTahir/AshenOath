@@ -34,7 +34,7 @@ func _initialize() -> void:
 		var slot:=mesh.get_surface_count()-1
 		mesh.surface_set_name(slot,mat.resource_name)
 		mesh.surface_set_material(slot,mat.duplicate(false))
-	var result:=ResourceSaver.save(mesh,OUT,ResourceSaver.FLAG_COMPRESS|ResourceSaver.FLAG_BUNDLE_RESOURCES)
+	var result:=ResourceSaver.save(mesh,OUT,ResourceSaver.FLAG_COMPRESS)
 	if result==OK: print("Cooked carried arrow shafts and both reserve silhouettes: ",FileAccess.get_size(OUT)," bytes.")
 	actor.free()
 	quit(result)
@@ -100,6 +100,8 @@ func _sew_vanes(mesh: ArrayMesh, original: PackedVector3Array) -> void:
 	arrays[Mesh.ARRAY_INDEX]=near_faces
 	var index:=mesh.get_surface_count()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays,[],{.012:far_faces})
+	# The shared road shader is preloaded from the root pack. Bundling a
+	# second copy emits a broken external slot in Godot 4.6.3.
 	var mat:=ShaderMaterial.new()
 	mat.shader=FINISH
 	mat.resource_name="Kael's road feathers"

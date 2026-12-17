@@ -214,6 +214,9 @@ def make(code):
             mesh.hide_set(True)
     np.savez(base/(code+'.npz'),**patch)
     write_layers(b,arm,fitting.layers,ornaments)
+    for label,fn in getattr(fitting,'accessories',[]):
+        from outfit import dress
+        dress(label,fn,globals(),arm,b,ornaments)
     frame=getattr(fitting,'frame',None)
     if code=='C01':frame=((0,1.566,.012),.612)
     if frame is None:

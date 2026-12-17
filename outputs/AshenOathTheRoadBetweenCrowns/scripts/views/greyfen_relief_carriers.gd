@@ -77,8 +77,13 @@ func _watch(state: Node, other_load: bool) -> void:
 
 func _changed(changes: Dictionary) -> void:
 	var flags: Dictionary = changes.get("flags", {})
-	if changes.has("*") or RECEIPTS.any(flags.has):
+	if changes.has("*") or flags.has("*"):
 		_arrange()
+		return
+	for receipt in RECEIPTS:
+		if flags.has(receipt):
+			_arrange()
+			return
 
 func _arrange() -> void:
 	var model := Relief.describe(_state)

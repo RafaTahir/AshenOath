@@ -12,7 +12,7 @@ The working limits are below 180 MiB for every deployed file together and below 
 |---|---|---|
 | 0. Recover source | Mapped | All 5,407 shipped entries decoded. All 129 role mappings resolve to 33 distinct prepared bodies with identical decoded mesh resources in Git. See [inventory](baseline.json) and the comparison sheets. |
 | 1. Anwen | Fitted and reviewed in isolation | [Before](review/original-C01.png) and [after](review/fitted-C01.png). Body and eyelid edits, linen collar, diagonal wrap, pinned braid, belt and worn boot detail. Existing staff and chapel sleeve owners retained. Faint colour seam on neck in close profile. Check again in Greyfen. |
-| 2. Kael | Pending | Face, travel clothing, back silhouette and equipment |
+| 2. Kael | Fitted and reviewed in isolation | [Before](review/original-P01.png) and [after](review/fitted-P01.png). Fitted beard, lower brow, mantle, leather harness and weathered boots. Two existing alternate scenes transferred. Inspect equipment in the live camera and action review. |
 | 3. Greyfen | Pending | House, shrine, forge, bridge, ground and the two people together |
 | 4. Human cast | Pending | Eleven individual fittings, appearances and alternate poses |
 | 5. Creatures | Pending | Twenty original designs and their runtime consumers |
@@ -31,3 +31,9 @@ The original Blender files precede several edits to the native prepared geometry
 The shipped body is the sculpt base. Blender 5.2.6 saves the previous positions as a shape key on each edited surface. The Godot skin, UV charts, texture identity and animation tracks remain authoritative. The keeper’s loose locks and braid replace the previous keeper groom at its existing resource path. The linen and wrap use the existing body fitting path. A legacy neck UV sampled shirt piping. The small neck panels now sample unmarked skin from the same atlas. The ash staff already has its hand and story owners, so no duplicate staff was attached. The knot, lower garment and posture were checked at both sampled walk phases. Close-up hair is still sculpted in locks. Fine isolated wisps can alias.
 
 Editable masters live in `masters/`. Offline scale and joint landmarks are for fitting. Only the prepared resources in [the ownership record](ownership.json) enter the actor packs. First and final art sheets are isolated Godot captures under the same camera. In-world equipment, actual camera and control remain separate checks.
+
+### Kael and first district inspection
+
+Kael has no separate illustrated sheet in the supplied set. Body and facial planes use his retained identity in the other travellers’ visual language. The beard shell clips to the face triangles and their weights. The cloak retains all seven shape controls, Harl’s bell ties and the original cloth. The lifted hair retains both weather and turn shapes. Each original texture is embedded once. The player still has a stylized silhouette and large locks.
+
+On the stock package the isolated level viewer stopped preparing Greyfen because the staff’s four PNG import pairs were absent. The comparison baseline includes only that dependency repair. All four original pixel arrays matched the 256 by 256 lossless imports. This also exposed a broken bundled shader slot on carried arrow fletching and a story-change callback reading a Dictionary method as a key. Rebuilt the existing fletching using the shared root shader. Corrected the ring and relief callback paths. Full game review remains pending.
