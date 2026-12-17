@@ -1,0 +1,7234 @@
+{
+  "baseline": "0da9a5826823230be7099c6d1155dd3390dead7b",
+  "scope": "Native surfaces at rest before costume and story attachments",
+  "actors": {
+    "C01": {
+      "source": "art_source/art_recovery_v2/models/refinement_20261101/humans/C01_tailored_v001.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/characters/C01_Anwen.png",
+      "export": "res://assets_external/design_pack_v1/humans/C01_Anwen.glb",
+      "prepared": "res://assets_external/characters_prepared/opening/389b6010725c3e16267ca9af.scn",
+      "original_sha256": "dc27b12bba3877f94171186b1e33840422f0d3eacdada64abc29bf1561a355f8",
+      "release_owner": "actor_c01",
+      "release_native_sha256": "f52e863f50f46f04f4b1734abf04fd1e480f03d2e404d95996d7fe4bd4d8b4c8",
+      "roles": [
+        "anwen",
+        "shrine_pilgrim",
+        "sister_anwen",
+        "sister_anwen_human",
+        "witness_3"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/humans/textures/color_0f0e1b2d2ba9cf327b9ac36d0c276e703813ed3ef839bdfb127c1d1161130ed9.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_bbcadf602a087d580391a696930eb102859352a14ca6f068679507510c940ec5.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_91348e9916137292ea8ef781b2bdd6a9c0496508200f7dacf70c1f30dffa841d.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_241cc49951cc8b7d4f4047ff2568e08ba4b37345c8be90cf87cd06e65a72ecd7.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_7298ef8a15335cbccc164fe8b6d10fa544dbae60042f9eff2045fafed5ad9ee5.png"
+      ],
+      "motion": [
+        "res://assets_external/characters_prepared/animations/life_C01.res"
+      ],
+      "rig": 76,
+      "triangles": 51066,
+      "materials": 5,
+      "bind_bones": [
+        "Face_Brow_L",
+        "Face_Brow_R",
+        "Face_Eye_L",
+        "Face_Eye_R",
+        "Face_Jaw",
+        "Face_LidLower_L",
+        "Face_LidLower_R",
+        "Face_LidUpper_L",
+        "Face_LidUpper_R",
+        "Face_Mouth_L",
+        "Face_Mouth_R",
+        "Head",
+        "ball_l",
+        "ball_leaf_l",
+        "ball_leaf_r",
+        "ball_r",
+        "calf_l",
+        "calf_r",
+        "clavicle_l",
+        "clavicle_r",
+        "foot_l",
+        "foot_r",
+        "hand_l",
+        "hand_r",
+        "index_01_l",
+        "index_01_r",
+        "index_02_l",
+        "index_02_r",
+        "index_03_l",
+        "index_03_r",
+        "index_04_leaf_l",
+        "index_04_leaf_r",
+        "lowerarm_l",
+        "lowerarm_r",
+        "middle_01_l",
+        "middle_01_r",
+        "middle_02_l",
+        "middle_02_r",
+        "middle_03_l",
+        "middle_03_r",
+        "middle_04_leaf_l",
+        "middle_04_leaf_r",
+        "neck_01",
+        "pelvis",
+        "pinky_01_l",
+        "pinky_01_r",
+        "pinky_02_l",
+        "pinky_02_r",
+        "pinky_03_l",
+        "pinky_03_r",
+        "pinky_04_leaf_l",
+        "pinky_04_leaf_r",
+        "ring_01_l",
+        "ring_01_r",
+        "ring_02_l",
+        "ring_02_r",
+        "ring_03_l",
+        "ring_03_r",
+        "ring_04_leaf_l",
+        "ring_04_leaf_r",
+        "root",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "thigh_l",
+        "thigh_r",
+        "thumb_01_l",
+        "thumb_01_r",
+        "thumb_02_l",
+        "thumb_02_r",
+        "thumb_03_l",
+        "thumb_03_r",
+        "thumb_04_leaf_l",
+        "thumb_04_leaf_r",
+        "upperarm_l",
+        "upperarm_r"
+      ],
+      "clips": {
+        "Death01": [
+          2.40000009536743,
+          46,
+          0
+        ],
+        "Directional_RunLeft": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_RunRight": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_WalkBack": [
+          1.04166662693024,
+          20,
+          1
+        ],
+        "Hit_Chest": [
+          0.333333343267441,
+          46,
+          0
+        ],
+        "Hit_Head": [
+          0.433333337306976,
+          46,
+          0
+        ],
+        "Idle": [
+          2.5,
+          46,
+          1
+        ],
+        "Idle_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Idle_Torch": [
+          1.26666665077209,
+          46,
+          1
+        ],
+        "Interact": [
+          2.0,
+          46,
+          0
+        ],
+        "Jump_Start": [
+          1.33333337306976,
+          46,
+          0
+        ],
+        "Life_Idle_A": [
+          6.0,
+          52,
+          1
+        ],
+        "Life_Idle_B": [
+          8.0,
+          52,
+          1
+        ],
+        "Life_Listen": [
+          4.0,
+          52,
+          1
+        ],
+        "Life_Speak": [
+          4.0,
+          52,
+          1
+        ],
+        "Life_Work": [
+          4.0,
+          52,
+          1
+        ],
+        "Roll": [
+          1.46666669845581,
+          46,
+          0
+        ],
+        "Sitting_Idle": [
+          1.66666662693024,
+          46,
+          1
+        ],
+        "Sitting_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Spell_Simple_Idle": [
+          2.09999990463257,
+          46,
+          1
+        ],
+        "Sprint": [
+          0.666666686534882,
+          46,
+          1
+        ],
+        "Sword_Attack": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Attack_RM": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Idle": [
+          1.66666662693024,
+          46,
+          0
+        ],
+        "Walk": [
+          1.33333337306976,
+          46,
+          1
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "Anwen_Review_body",
+          "material": "Anwen_Review_body_PBR",
+          "triangles": 14000,
+          "vertices": 16534,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": false
+        },
+        {
+          "node": "Anwen_Review_body",
+          "material": "C01_TailoredPalette_PBR",
+          "triangles": 8233,
+          "vertices": 4940,
+          "atlas": [
+            112,
+            16
+          ],
+          "normal": false,
+          "vertex_color": false
+        },
+        {
+          "node": "Anwen_Review_face",
+          "material": "Anwen_Review_face_PBR",
+          "triangles": 14549,
+          "vertices": 9807,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "Anwen_Review_fine_details",
+          "material": "Anwen_Soft_Brow_Fibers",
+          "triangles": 1152,
+          "vertices": 686,
+          "atlas": [
+            512,
+            128
+          ],
+          "normal": false,
+          "vertex_color": false
+        },
+        {
+          "node": "Anwen_Review_hair",
+          "material": "Anwen_Review_hair_PBR",
+          "triangles": 13132,
+          "vertices": 9036,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": false
+        }
+      ],
+      "body_triangles": 51066,
+      "release_path": "actor_c01.pck"
+    },
+    "C02": {
+      "source": "art_source/art_recovery_v2/models/lower_face_repair_20261111/C02/C02_face_repaired.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/characters/C02_Rook.png",
+      "export": "res://assets_external/design_pack_v1/humans/C02_Rook.glb",
+      "prepared": "res://assets_external/characters_prepared/opening/0f2201717a6743db9c87e5eb.scn",
+      "original_sha256": "0c8f9202821943d489a79ab31a93575123ae8a85d4f88bb51337ded5e8b99542",
+      "release_owner": "actor_c02",
+      "release_native_sha256": "6b3969abcdb0ce7c0d7fd195a35f4efc4263c3780fbdaf1bd01983f69fe44a0c",
+      "roles": [
+        "rook",
+        "rook_human",
+        "rook_smuggler",
+        "saga_tavin",
+        "tavin",
+        "traveler",
+        "vargan_patrol",
+        "walker_board",
+        "witness_-3"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/humans/textures/color_6ee640e049ef78939ec2d07d4be7569242000dce12fe70cd094aa052d4ac4bca.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_66bcc3a97d21b94f66470a23c116c4669c2ea721545b612c2fa134712d066ab2.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_765275038fdba5277756a07514e812cfeb66d976ff1b3077a201c8e51030ccf7.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_efb12074ef2149a2f554ddb649fa66acb6e471d36995adc6ed9e765a8944e8fa.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_bbcadf602a087d580391a696930eb102859352a14ca6f068679507510c940ec5.png"
+      ],
+      "motion": [
+        "res://assets_external/characters_prepared/animations/life_C02.res"
+      ],
+      "rig": 76,
+      "triangles": 28362,
+      "materials": 5,
+      "bind_bones": [
+        "Face_Brow_L",
+        "Face_Brow_R",
+        "Face_Eye_L",
+        "Face_Eye_R",
+        "Face_Jaw",
+        "Face_LidLower_L",
+        "Face_LidLower_R",
+        "Face_LidUpper_L",
+        "Face_LidUpper_R",
+        "Face_Mouth_L",
+        "Face_Mouth_R",
+        "Head",
+        "ball_l",
+        "ball_leaf_l",
+        "ball_leaf_r",
+        "ball_r",
+        "calf_l",
+        "calf_r",
+        "clavicle_l",
+        "clavicle_r",
+        "foot_l",
+        "foot_r",
+        "hand_l",
+        "hand_r",
+        "index_01_l",
+        "index_01_r",
+        "index_02_l",
+        "index_02_r",
+        "index_03_l",
+        "index_03_r",
+        "index_04_leaf_l",
+        "index_04_leaf_r",
+        "lowerarm_l",
+        "lowerarm_r",
+        "middle_01_l",
+        "middle_01_r",
+        "middle_02_l",
+        "middle_02_r",
+        "middle_03_l",
+        "middle_03_r",
+        "middle_04_leaf_l",
+        "middle_04_leaf_r",
+        "neck_01",
+        "pelvis",
+        "pinky_01_l",
+        "pinky_01_r",
+        "pinky_02_l",
+        "pinky_02_r",
+        "pinky_03_l",
+        "pinky_03_r",
+        "pinky_04_leaf_l",
+        "pinky_04_leaf_r",
+        "ring_01_l",
+        "ring_01_r",
+        "ring_02_l",
+        "ring_02_r",
+        "ring_03_l",
+        "ring_03_r",
+        "ring_04_leaf_l",
+        "ring_04_leaf_r",
+        "root",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "thigh_l",
+        "thigh_r",
+        "thumb_01_l",
+        "thumb_01_r",
+        "thumb_02_l",
+        "thumb_02_r",
+        "thumb_03_l",
+        "thumb_03_r",
+        "thumb_04_leaf_l",
+        "thumb_04_leaf_r",
+        "upperarm_l",
+        "upperarm_r"
+      ],
+      "clips": {
+        "Death01": [
+          2.40000009536743,
+          46,
+          0
+        ],
+        "Directional_RunLeft": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_RunRight": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_WalkBack": [
+          1.04166662693024,
+          20,
+          1
+        ],
+        "Hit_Chest": [
+          0.333333343267441,
+          46,
+          0
+        ],
+        "Hit_Head": [
+          0.433333337306976,
+          46,
+          0
+        ],
+        "Idle": [
+          2.5,
+          46,
+          1
+        ],
+        "Idle_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Idle_Torch": [
+          1.26666665077209,
+          46,
+          1
+        ],
+        "Interact": [
+          2.0,
+          46,
+          0
+        ],
+        "Jump_Start": [
+          1.33333337306976,
+          46,
+          0
+        ],
+        "Life_Idle_A": [
+          6.0,
+          52,
+          1
+        ],
+        "Life_Idle_B": [
+          8.0,
+          52,
+          1
+        ],
+        "Life_Listen": [
+          4.0,
+          52,
+          1
+        ],
+        "Life_Speak": [
+          4.0,
+          52,
+          1
+        ],
+        "Life_Work": [
+          4.0,
+          52,
+          1
+        ],
+        "Roll": [
+          1.46666669845581,
+          46,
+          0
+        ],
+        "Sitting_Idle": [
+          1.66666662693024,
+          46,
+          1
+        ],
+        "Sitting_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Spell_Simple_Idle": [
+          2.09999990463257,
+          46,
+          1
+        ],
+        "Sprint": [
+          0.666666686534882,
+          46,
+          1
+        ],
+        "Sword_Attack": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Attack_RM": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Idle": [
+          1.66666662693024,
+          46,
+          0
+        ],
+        "Walk": [
+          1.33333337306976,
+          46,
+          1
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "C02_MotionFittedAssembly",
+          "material": "Rook_C02_PrivateAnatomyAtlas",
+          "triangles": 3530,
+          "vertices": 2064,
+          "atlas": [
+            1024,
+            512
+          ],
+          "normal": false,
+          "vertex_color": true
+        },
+        {
+          "node": "C02_MotionFittedAssembly",
+          "material": "Rook_C02_AuthoredClothesAtlas",
+          "triangles": 9746,
+          "vertices": 5081,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C02_MotionFittedAssembly",
+          "material": "Rook_MI_Peasant",
+          "triangles": 8964,
+          "vertices": 6382,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C02_MotionFittedAssembly",
+          "material": "Rook_MI_Regular_Male",
+          "triangles": 3930,
+          "vertices": 2499,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C02_MotionFittedAssembly",
+          "material": "C02_TailoredPalette_PBR",
+          "triangles": 2192,
+          "vertices": 1308,
+          "atlas": [
+            112,
+            16
+          ],
+          "normal": false,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 28362,
+      "release_path": "actor_c02.pck"
+    },
+    "C03": {
+      "source": "art_source/art_recovery_v2/models/lower_face_repair_20261111/C03/C03_face_repaired.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/characters/C03_Mira_Fen.png",
+      "export": "res://assets_external/design_pack_v1/humans/C03_Mira_Fen.glb",
+      "prepared": "res://assets_external/characters_prepared/opening/cd7669b118baf13b26544ba4.scn",
+      "original_sha256": "820fa457b2a328b6d460a0702b6c42678a1096a8023a5043482ae13a51acf3cb",
+      "release_owner": "actor_c03",
+      "release_native_sha256": "4c35af9d084d792e640744b06562ad89f635b805a53f8c5ba9d089111e026459",
+      "roles": [
+        "edda",
+        "maelin",
+        "mira",
+        "mira_herbalist",
+        "mira_human",
+        "saga_edda",
+        "saga_maelin",
+        "witness_-7"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/humans/textures/color_def77b91159061abce2a632d1d878c2e871a466bb956dd81ee5b92a2343260cc.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_d3bb3af9606a4754055e1ae6c605f541be3504aaec0d64f1f13e6811355b69e5.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_15aca17b69faf25b18994c1e9318a08915f241126bc238f4ce320bc1b42b8b83.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_15aca17b69faf25b18994c1e9318a08915f241126bc238f4ce320bc1b42b8b83.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_bbcadf602a087d580391a696930eb102859352a14ca6f068679507510c940ec5.png"
+      ],
+      "motion": [
+        "res://assets_external/characters_prepared/animations/life_C03.res"
+      ],
+      "rig": 76,
+      "triangles": 24619,
+      "materials": 5,
+      "bind_bones": [
+        "Face_Brow_L",
+        "Face_Brow_R",
+        "Face_Eye_L",
+        "Face_Eye_R",
+        "Face_Jaw",
+        "Face_LidLower_L",
+        "Face_LidLower_R",
+        "Face_LidUpper_L",
+        "Face_LidUpper_R",
+        "Face_Mouth_L",
+        "Face_Mouth_R",
+        "Head",
+        "ball_l",
+        "ball_leaf_l",
+        "ball_leaf_r",
+        "ball_r",
+        "calf_l",
+        "calf_r",
+        "clavicle_l",
+        "clavicle_r",
+        "foot_l",
+        "foot_r",
+        "hand_l",
+        "hand_r",
+        "index_01_l",
+        "index_01_r",
+        "index_02_l",
+        "index_02_r",
+        "index_03_l",
+        "index_03_r",
+        "index_04_leaf_l",
+        "index_04_leaf_r",
+        "lowerarm_l",
+        "lowerarm_r",
+        "middle_01_l",
+        "middle_01_r",
+        "middle_02_l",
+        "middle_02_r",
+        "middle_03_l",
+        "middle_03_r",
+        "middle_04_leaf_l",
+        "middle_04_leaf_r",
+        "neck_01",
+        "pelvis",
+        "pinky_01_l",
+        "pinky_01_r",
+        "pinky_02_l",
+        "pinky_02_r",
+        "pinky_03_l",
+        "pinky_03_r",
+        "pinky_04_leaf_l",
+        "pinky_04_leaf_r",
+        "ring_01_l",
+        "ring_01_r",
+        "ring_02_l",
+        "ring_02_r",
+        "ring_03_l",
+        "ring_03_r",
+        "ring_04_leaf_l",
+        "ring_04_leaf_r",
+        "root",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "thigh_l",
+        "thigh_r",
+        "thumb_01_l",
+        "thumb_01_r",
+        "thumb_02_l",
+        "thumb_02_r",
+        "thumb_03_l",
+        "thumb_03_r",
+        "thumb_04_leaf_l",
+        "thumb_04_leaf_r",
+        "upperarm_l",
+        "upperarm_r"
+      ],
+      "clips": {
+        "Death01": [
+          2.40000009536743,
+          46,
+          0
+        ],
+        "Directional_RunLeft": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_RunRight": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_WalkBack": [
+          1.04166662693024,
+          20,
+          1
+        ],
+        "Hit_Chest": [
+          0.333333343267441,
+          46,
+          0
+        ],
+        "Hit_Head": [
+          0.433333337306976,
+          46,
+          0
+        ],
+        "Idle": [
+          2.5,
+          46,
+          1
+        ],
+        "Idle_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Idle_Torch": [
+          1.26666665077209,
+          46,
+          1
+        ],
+        "Interact": [
+          2.0,
+          46,
+          0
+        ],
+        "Jump_Start": [
+          1.33333337306976,
+          46,
+          0
+        ],
+        "Life_Idle_A": [
+          6.0,
+          52,
+          1
+        ],
+        "Life_Idle_B": [
+          8.0,
+          52,
+          1
+        ],
+        "Life_Listen": [
+          4.0,
+          52,
+          1
+        ],
+        "Life_Speak": [
+          4.0,
+          52,
+          1
+        ],
+        "Life_Work": [
+          4.0,
+          52,
+          1
+        ],
+        "Roll": [
+          1.46666669845581,
+          46,
+          0
+        ],
+        "Sitting_Idle": [
+          1.66666662693024,
+          46,
+          1
+        ],
+        "Sitting_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Spell_Simple_Idle": [
+          2.09999990463257,
+          46,
+          1
+        ],
+        "Sprint": [
+          0.666666686534882,
+          46,
+          1
+        ],
+        "Sword_Attack": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Attack_RM": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Idle": [
+          1.66666662693024,
+          46,
+          0
+        ],
+        "Walk": [
+          1.33333337306976,
+          46,
+          1
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "C03_MotionFittedAssembly",
+          "material": "Mira_Fen_C03_PrivateAnatomyAtlas",
+          "triangles": 3758,
+          "vertices": 2184,
+          "atlas": [
+            1024,
+            512
+          ],
+          "normal": false,
+          "vertex_color": true
+        },
+        {
+          "node": "C03_MotionFittedAssembly",
+          "material": "Mira_Fen_C03_AuthoredClothesAtlas",
+          "triangles": 4683,
+          "vertices": 2550,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C03_MotionFittedAssembly",
+          "material": "Mira_Fen_MI_Peasant",
+          "triangles": 8792,
+          "vertices": 7116,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C03_MotionFittedAssembly",
+          "material": "Mira_Fen_MI_Peasant.001",
+          "triangles": 4776,
+          "vertices": 3650,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C03_MotionFittedAssembly",
+          "material": "C03_TailoredPalette_PBR",
+          "triangles": 2610,
+          "vertices": 1591,
+          "atlas": [
+            112,
+            16
+          ],
+          "normal": false,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 24619,
+      "release_path": "actor_c03.pck"
+    },
+    "C04": {
+      "source": "art_source/art_recovery_v2/models/lower_face_repair_20261111/C04/C04_face_repaired.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/characters/C04_Blacksmith_Tor.png",
+      "export": "res://assets_external/design_pack_v1/humans/C04_Blacksmith_Tor.glb",
+      "prepared": "res://assets_external/characters_prepared/opening/78c1c4ab9ec59dce9a7a9a34.scn",
+      "original_sha256": "f0b54592bf60972e1fc615f58ae19c018512fb7d93179d0510301544bd80fbbe",
+      "release_owner": "actor_c04",
+      "release_native_sha256": "f60b30352335c1dc85486789ad0aba6fc87c57f1c1a47a2c243d01e469870928",
+      "roles": [
+        "blacksmith_tor",
+        "dain",
+        "forge_helper",
+        "jory",
+        "mill_worker",
+        "oris",
+        "saga_dain",
+        "saga_jory",
+        "saga_oris",
+        "tor",
+        "villager_worker_human"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/humans/textures/color_0d389ea7d5b17d63e22a5d82ad27b48a333592e400bad855838e526f511c0538.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_4389cdc909cc1816f980a62bb19da07d8384d76d949d1df672be9e68016c33d3.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_b08803379788c525861b5fe8a61bf28c366feda14b926da3fdf1d63faf73baa3.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_efb12074ef2149a2f554ddb649fa66acb6e471d36995adc6ed9e765a8944e8fa.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_bbcadf602a087d580391a696930eb102859352a14ca6f068679507510c940ec5.png"
+      ],
+      "motion": [
+        "res://assets_external/characters_prepared/animations/life_C04.res"
+      ],
+      "rig": 76,
+      "triangles": 25106,
+      "materials": 5,
+      "bind_bones": [
+        "Face_Brow_L",
+        "Face_Brow_R",
+        "Face_Eye_L",
+        "Face_Eye_R",
+        "Face_Jaw",
+        "Face_LidLower_L",
+        "Face_LidLower_R",
+        "Face_LidUpper_L",
+        "Face_LidUpper_R",
+        "Face_Mouth_L",
+        "Face_Mouth_R",
+        "Head",
+        "ball_l",
+        "ball_leaf_l",
+        "ball_leaf_r",
+        "ball_r",
+        "calf_l",
+        "calf_r",
+        "clavicle_l",
+        "clavicle_r",
+        "foot_l",
+        "foot_r",
+        "hand_l",
+        "hand_r",
+        "index_01_l",
+        "index_01_r",
+        "index_02_l",
+        "index_02_r",
+        "index_03_l",
+        "index_03_r",
+        "index_04_leaf_l",
+        "index_04_leaf_r",
+        "lowerarm_l",
+        "lowerarm_r",
+        "middle_01_l",
+        "middle_01_r",
+        "middle_02_l",
+        "middle_02_r",
+        "middle_03_l",
+        "middle_03_r",
+        "middle_04_leaf_l",
+        "middle_04_leaf_r",
+        "neck_01",
+        "pelvis",
+        "pinky_01_l",
+        "pinky_01_r",
+        "pinky_02_l",
+        "pinky_02_r",
+        "pinky_03_l",
+        "pinky_03_r",
+        "pinky_04_leaf_l",
+        "pinky_04_leaf_r",
+        "ring_01_l",
+        "ring_01_r",
+        "ring_02_l",
+        "ring_02_r",
+        "ring_03_l",
+        "ring_03_r",
+        "ring_04_leaf_l",
+        "ring_04_leaf_r",
+        "root",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "thigh_l",
+        "thigh_r",
+        "thumb_01_l",
+        "thumb_01_r",
+        "thumb_02_l",
+        "thumb_02_r",
+        "thumb_03_l",
+        "thumb_03_r",
+        "thumb_04_leaf_l",
+        "thumb_04_leaf_r",
+        "upperarm_l",
+        "upperarm_r"
+      ],
+      "clips": {
+        "Death01": [
+          2.40000009536743,
+          46,
+          0
+        ],
+        "Directional_RunLeft": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_RunRight": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_WalkBack": [
+          1.04166662693024,
+          20,
+          1
+        ],
+        "Hit_Chest": [
+          0.333333343267441,
+          46,
+          0
+        ],
+        "Hit_Head": [
+          0.433333337306976,
+          46,
+          0
+        ],
+        "Idle": [
+          2.5,
+          46,
+          1
+        ],
+        "Idle_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Idle_Torch": [
+          1.26666665077209,
+          46,
+          1
+        ],
+        "Interact": [
+          2.0,
+          46,
+          0
+        ],
+        "Jump_Start": [
+          1.33333337306976,
+          46,
+          0
+        ],
+        "Life_Idle_A": [
+          6.0,
+          52,
+          1
+        ],
+        "Life_Idle_B": [
+          8.0,
+          52,
+          1
+        ],
+        "Life_Listen": [
+          4.0,
+          52,
+          1
+        ],
+        "Life_Speak": [
+          4.0,
+          52,
+          1
+        ],
+        "Life_Work": [
+          4.0,
+          52,
+          1
+        ],
+        "Roll": [
+          1.46666669845581,
+          46,
+          0
+        ],
+        "Sitting_Idle": [
+          1.66666662693024,
+          46,
+          1
+        ],
+        "Sitting_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Spell_Simple_Idle": [
+          2.09999990463257,
+          46,
+          1
+        ],
+        "Sprint": [
+          0.666666686534882,
+          46,
+          1
+        ],
+        "Sword_Attack": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Attack_RM": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Idle": [
+          1.66666662693024,
+          46,
+          0
+        ],
+        "Walk": [
+          1.33333337306976,
+          46,
+          1
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "C04_MotionFittedAssembly",
+          "material": "Blacksmith_Tor_C04_PrivateAnatomyAtlas",
+          "triangles": 3530,
+          "vertices": 2064,
+          "atlas": [
+            1024,
+            512
+          ],
+          "normal": false,
+          "vertex_color": true
+        },
+        {
+          "node": "C04_MotionFittedAssembly",
+          "material": "Blacksmith_Tor_C04_AuthoredClothesAtlas",
+          "triangles": 6440,
+          "vertices": 3726,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C04_MotionFittedAssembly",
+          "material": "Blacksmith_Tor_MI_Peasant",
+          "triangles": 8964,
+          "vertices": 6382,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C04_MotionFittedAssembly",
+          "material": "Blacksmith_Tor_MI_Regular_Male",
+          "triangles": 3930,
+          "vertices": 2499,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C04_MotionFittedAssembly",
+          "material": "C04_TailoredPalette_PBR",
+          "triangles": 2242,
+          "vertices": 1320,
+          "atlas": [
+            112,
+            16
+          ],
+          "normal": false,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 25106,
+      "release_path": "actor_c04.pck"
+    },
+    "C05": {
+      "source": "art_source/art_recovery_v2/models/refinement_20261101/humans/C05_tailored_v001.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/characters/C05_Widow_Elna.png",
+      "export": "res://assets_external/design_pack_v1/humans/C05_Widow_Elna.glb",
+      "prepared": "res://assets_external/characters_prepared/opening/f29c74d5a5f88898d0e0a68e.scn",
+      "original_sha256": "8cdc76d52ffcb30b3b04e087a7d3293183ff3de08d41c9901b68e2f31cd55cbd",
+      "release_owner": "actor_c05",
+      "release_native_sha256": "a257475f0404eaaecabe9629ba880b0cbd61b38576961b7f900ee23e8cb9b66c",
+      "roles": [
+        "elna",
+        "generic_villager_02",
+        "injured_traveler",
+        "ressa",
+        "saga_ressa",
+        "villager_female_human",
+        "walker_well",
+        "widow_elna"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/humans/textures/color_2ed9e7342998fee6b8d8e64a26a8e68d8aee5668647352636f196d53c32fbad2.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_44930b6e8bed8e475f3815fc4d9ba491147e4ebdcffe9c7746fcbc0c04c3738c.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_10e8b72d114b29935cfe14a99cfe43b93bfb06242c9023d19519b6d819ea0a6b.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_10e8b72d114b29935cfe14a99cfe43b93bfb06242c9023d19519b6d819ea0a6b.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_bbcadf602a087d580391a696930eb102859352a14ca6f068679507510c940ec5.png"
+      ],
+      "motion": [
+        "res://assets_external/characters_prepared/animations/life_C05.res"
+      ],
+      "rig": 76,
+      "triangles": 73869,
+      "materials": 5,
+      "bind_bones": [
+        "Face_Brow_L",
+        "Face_Brow_R",
+        "Face_Eye_L",
+        "Face_Eye_R",
+        "Face_Jaw",
+        "Face_LidLower_L",
+        "Face_LidLower_R",
+        "Face_LidUpper_L",
+        "Face_LidUpper_R",
+        "Face_Mouth_L",
+        "Face_Mouth_R",
+        "Head",
+        "ball_l",
+        "ball_leaf_l",
+        "ball_leaf_r",
+        "ball_r",
+        "calf_l",
+        "calf_r",
+        "clavicle_l",
+        "clavicle_r",
+        "foot_l",
+        "foot_r",
+        "hand_l",
+        "hand_r",
+        "index_01_l",
+        "index_01_r",
+        "index_02_l",
+        "index_02_r",
+        "index_03_l",
+        "index_03_r",
+        "index_04_leaf_l",
+        "index_04_leaf_r",
+        "lowerarm_l",
+        "lowerarm_r",
+        "middle_01_l",
+        "middle_01_r",
+        "middle_02_l",
+        "middle_02_r",
+        "middle_03_l",
+        "middle_03_r",
+        "middle_04_leaf_l",
+        "middle_04_leaf_r",
+        "neck_01",
+        "pelvis",
+        "pinky_01_l",
+        "pinky_01_r",
+        "pinky_02_l",
+        "pinky_02_r",
+        "pinky_03_l",
+        "pinky_03_r",
+        "pinky_04_leaf_l",
+        "pinky_04_leaf_r",
+        "ring_01_l",
+        "ring_01_r",
+        "ring_02_l",
+        "ring_02_r",
+        "ring_03_l",
+        "ring_03_r",
+        "ring_04_leaf_l",
+        "ring_04_leaf_r",
+        "root",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "thigh_l",
+        "thigh_r",
+        "thumb_01_l",
+        "thumb_01_r",
+        "thumb_02_l",
+        "thumb_02_r",
+        "thumb_03_l",
+        "thumb_03_r",
+        "thumb_04_leaf_l",
+        "thumb_04_leaf_r",
+        "upperarm_l",
+        "upperarm_r"
+      ],
+      "clips": {
+        "Death01": [
+          2.40000009536743,
+          46,
+          0
+        ],
+        "Directional_RunLeft": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_RunRight": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_WalkBack": [
+          1.04166662693024,
+          20,
+          1
+        ],
+        "Hit_Chest": [
+          0.333333343267441,
+          46,
+          0
+        ],
+        "Hit_Head": [
+          0.433333337306976,
+          46,
+          0
+        ],
+        "Idle": [
+          2.5,
+          46,
+          1
+        ],
+        "Idle_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Idle_Torch": [
+          1.26666665077209,
+          46,
+          1
+        ],
+        "Interact": [
+          2.0,
+          46,
+          0
+        ],
+        "Jump_Start": [
+          1.33333337306976,
+          46,
+          0
+        ],
+        "Life_Idle_A": [
+          6.0,
+          52,
+          1
+        ],
+        "Life_Idle_B": [
+          8.0,
+          52,
+          1
+        ],
+        "Life_Listen": [
+          4.0,
+          52,
+          1
+        ],
+        "Life_Speak": [
+          4.0,
+          53,
+          1
+        ],
+        "Life_Work": [
+          4.0,
+          53,
+          1
+        ],
+        "Roll": [
+          1.46666669845581,
+          46,
+          0
+        ],
+        "Sitting_Idle": [
+          1.66666662693024,
+          46,
+          1
+        ],
+        "Sitting_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Spell_Simple_Idle": [
+          2.09999990463257,
+          46,
+          1
+        ],
+        "Sprint": [
+          0.666666686534882,
+          46,
+          1
+        ],
+        "Sword_Attack": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Attack_RM": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Idle": [
+          1.66666662693024,
+          46,
+          0
+        ],
+        "Walk": [
+          1.33333337306976,
+          46,
+          1
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "C05_MotionFittedAssembly",
+          "material": "Widow_Elna_C05_PrivateAnatomyAtlas",
+          "triangles": 3758,
+          "vertices": 2184,
+          "atlas": [
+            1024,
+            512
+          ],
+          "normal": false,
+          "vertex_color": true
+        },
+        {
+          "node": "C05_MotionFittedAssembly",
+          "material": "Widow_Elna_C05_AuthoredClothesAtlas",
+          "triangles": 55499,
+          "vertices": 27951,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C05_MotionFittedAssembly",
+          "material": "Widow_Elna_MI_Peasant",
+          "triangles": 8792,
+          "vertices": 7126,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C05_MotionFittedAssembly",
+          "material": "Widow_Elna_MI_Peasant.001",
+          "triangles": 4776,
+          "vertices": 3650,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C05_MotionFittedAssembly",
+          "material": "C05_TailoredPalette_PBR",
+          "triangles": 1044,
+          "vertices": 557,
+          "atlas": [
+            112,
+            16
+          ],
+          "normal": false,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 73869,
+      "release_path": "actor_c05.pck"
+    },
+    "C06": {
+      "source": "art_source/art_recovery_v2/models/lower_face_repair_20261111/C06/C06_face_repaired.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/characters/C06_Farmer_Toma.png",
+      "export": "res://assets_external/design_pack_v1/humans/C06_Farmer_Toma.glb",
+      "prepared": "res://assets_external/characters_prepared/opening/8b8833ae23bc1a88a28781a8.scn",
+      "original_sha256": "ded5e4d8b620add746df7dab5e42526ee36cb09757ecd3b6d084a2207261ce32",
+      "release_owner": "actor_c06",
+      "release_native_sha256": "f7ce5ac0e0a5cd2e279193cadd3b5042240d2694e146886d2a5de6378f17aaed",
+      "roles": [
+        "farmer_toma",
+        "generic_villager_01",
+        "iven",
+        "odran",
+        "saga_iven",
+        "saga_odran",
+        "toma",
+        "villager",
+        "villager_human"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/humans/textures/color_ebe5dd3db2f7a3e896d2250fdab4b4b3eb694005ebdf3a1cd396b85701fb7cb1.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_fa383e674281f6863393bb380214dfa3edc485a5048a5f26c92a9ec37f609e5a.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_bf70f96cd7b148868dc2c1d95b0526f2890413881864591c8477ec684e9317d1.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_efb12074ef2149a2f554ddb649fa66acb6e471d36995adc6ed9e765a8944e8fa.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_bbcadf602a087d580391a696930eb102859352a14ca6f068679507510c940ec5.png"
+      ],
+      "motion": [
+        "res://assets_external/characters_prepared/animations/life_C06.res"
+      ],
+      "rig": 76,
+      "triangles": 29217,
+      "materials": 5,
+      "bind_bones": [
+        "Face_Brow_L",
+        "Face_Brow_R",
+        "Face_Eye_L",
+        "Face_Eye_R",
+        "Face_Jaw",
+        "Face_LidLower_L",
+        "Face_LidLower_R",
+        "Face_LidUpper_L",
+        "Face_LidUpper_R",
+        "Face_Mouth_L",
+        "Face_Mouth_R",
+        "Head",
+        "ball_l",
+        "ball_leaf_l",
+        "ball_leaf_r",
+        "ball_r",
+        "calf_l",
+        "calf_r",
+        "clavicle_l",
+        "clavicle_r",
+        "foot_l",
+        "foot_r",
+        "hand_l",
+        "hand_r",
+        "index_01_l",
+        "index_01_r",
+        "index_02_l",
+        "index_02_r",
+        "index_03_l",
+        "index_03_r",
+        "index_04_leaf_l",
+        "index_04_leaf_r",
+        "lowerarm_l",
+        "lowerarm_r",
+        "middle_01_l",
+        "middle_01_r",
+        "middle_02_l",
+        "middle_02_r",
+        "middle_03_l",
+        "middle_03_r",
+        "middle_04_leaf_l",
+        "middle_04_leaf_r",
+        "neck_01",
+        "pelvis",
+        "pinky_01_l",
+        "pinky_01_r",
+        "pinky_02_l",
+        "pinky_02_r",
+        "pinky_03_l",
+        "pinky_03_r",
+        "pinky_04_leaf_l",
+        "pinky_04_leaf_r",
+        "ring_01_l",
+        "ring_01_r",
+        "ring_02_l",
+        "ring_02_r",
+        "ring_03_l",
+        "ring_03_r",
+        "ring_04_leaf_l",
+        "ring_04_leaf_r",
+        "root",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "thigh_l",
+        "thigh_r",
+        "thumb_01_l",
+        "thumb_01_r",
+        "thumb_02_l",
+        "thumb_02_r",
+        "thumb_03_l",
+        "thumb_03_r",
+        "thumb_04_leaf_l",
+        "thumb_04_leaf_r",
+        "upperarm_l",
+        "upperarm_r"
+      ],
+      "clips": {
+        "Death01": [
+          2.40000009536743,
+          46,
+          0
+        ],
+        "Directional_RunLeft": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_RunRight": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_WalkBack": [
+          1.04166662693024,
+          20,
+          1
+        ],
+        "Hit_Chest": [
+          0.333333343267441,
+          46,
+          0
+        ],
+        "Hit_Head": [
+          0.433333337306976,
+          46,
+          0
+        ],
+        "Idle": [
+          2.5,
+          46,
+          1
+        ],
+        "Idle_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Idle_Torch": [
+          1.26666665077209,
+          46,
+          1
+        ],
+        "Interact": [
+          2.0,
+          46,
+          0
+        ],
+        "Jump_Start": [
+          1.33333337306976,
+          46,
+          0
+        ],
+        "Life_Idle_A": [
+          6.0,
+          52,
+          1
+        ],
+        "Life_Idle_B": [
+          8.0,
+          52,
+          1
+        ],
+        "Life_Listen": [
+          4.0,
+          52,
+          1
+        ],
+        "Life_Speak": [
+          4.0,
+          52,
+          1
+        ],
+        "Life_Work": [
+          4.0,
+          53,
+          1
+        ],
+        "Roll": [
+          1.46666669845581,
+          46,
+          0
+        ],
+        "Sitting_Idle": [
+          1.66666662693024,
+          46,
+          1
+        ],
+        "Sitting_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Spell_Simple_Idle": [
+          2.09999990463257,
+          46,
+          1
+        ],
+        "Sprint": [
+          0.666666686534882,
+          46,
+          1
+        ],
+        "Sword_Attack": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Attack_RM": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Idle": [
+          1.66666662693024,
+          46,
+          0
+        ],
+        "Walk": [
+          1.33333337306976,
+          46,
+          1
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "C06_MotionFittedAssembly",
+          "material": "Farmer_Toma_C06_PrivateAnatomyAtlas",
+          "triangles": 3530,
+          "vertices": 2064,
+          "atlas": [
+            1024,
+            512
+          ],
+          "normal": false,
+          "vertex_color": true
+        },
+        {
+          "node": "C06_MotionFittedAssembly",
+          "material": "Farmer_Toma_C06_AuthoredClothesAtlas",
+          "triangles": 10492,
+          "vertices": 5460,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C06_MotionFittedAssembly",
+          "material": "Farmer_Toma_MI_Peasant",
+          "triangles": 8964,
+          "vertices": 6382,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C06_MotionFittedAssembly",
+          "material": "Farmer_Toma_MI_Regular_Male",
+          "triangles": 3930,
+          "vertices": 2499,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C06_MotionFittedAssembly",
+          "material": "C06_TailoredPalette_PBR",
+          "triangles": 2301,
+          "vertices": 1370,
+          "atlas": [
+            112,
+            16
+          ],
+          "normal": false,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 29217,
+      "release_path": "actor_c06.pck"
+    },
+    "C07": {
+      "source": "art_source/art_recovery_v2/models/lower_face_repair_20261111/C07/C07_face_repaired.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/characters/C07_Captain_Senn.png",
+      "export": "res://assets_external/design_pack_v1/humans/C07_Captain_Senn.glb",
+      "prepared": "res://assets_external/characters_prepared/characters/059afcf524f89e085d260a6e.scn",
+      "original_sha256": "63910a67f3abc24f7a28580182eea1e8e924d41dac2f53e197bf562e5f4244d3",
+      "release_owner": "actor_c07",
+      "release_native_sha256": "5bdb8952b9b105d7be386b690b1474b4256e56e13c884b805fdb94b5830b83dc",
+      "roles": [
+        "captain_senn",
+        "road_ranger",
+        "road_ranger_human",
+        "senn"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/humans/textures/color_ccf31ac294eb1dd1d34c67db3f23656ab231a11c1e8683216f7c61cc6b706c91.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_35456ab8e4b0f0bff043394494928d05a18afbf34b8d84e09161f65ae33aac98.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_4e333c769a5ccfb598fe146d01cc9b1fd9102fc0c5873e621c023699cfc67b5c.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_d6cd7ab3f11b954fb2730afff7b52423646c842db4871ebfb428557ef989080f.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_be8c0c35601285afab8473707370559b32eceaf8019fdb191fec6ed16774ad5f.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_bbcadf602a087d580391a696930eb102859352a14ca6f068679507510c940ec5.png"
+      ],
+      "motion": [
+        "res://assets_external/characters_prepared/animations/life_C07.res"
+      ],
+      "rig": 76,
+      "triangles": 20391,
+      "materials": 6,
+      "bind_bones": [
+        "Face_Brow_L",
+        "Face_Brow_R",
+        "Face_Eye_L",
+        "Face_Eye_R",
+        "Face_Jaw",
+        "Face_LidLower_L",
+        "Face_LidLower_R",
+        "Face_LidUpper_L",
+        "Face_LidUpper_R",
+        "Face_Mouth_L",
+        "Face_Mouth_R",
+        "Head",
+        "ball_l",
+        "ball_leaf_l",
+        "ball_leaf_r",
+        "ball_r",
+        "calf_l",
+        "calf_r",
+        "clavicle_l",
+        "clavicle_r",
+        "foot_l",
+        "foot_r",
+        "hand_l",
+        "hand_r",
+        "index_01_l",
+        "index_01_r",
+        "index_02_l",
+        "index_02_r",
+        "index_03_l",
+        "index_03_r",
+        "index_04_leaf_l",
+        "index_04_leaf_r",
+        "lowerarm_l",
+        "lowerarm_r",
+        "middle_01_l",
+        "middle_01_r",
+        "middle_02_l",
+        "middle_02_r",
+        "middle_03_l",
+        "middle_03_r",
+        "middle_04_leaf_l",
+        "middle_04_leaf_r",
+        "neck_01",
+        "pelvis",
+        "pinky_01_l",
+        "pinky_01_r",
+        "pinky_02_l",
+        "pinky_02_r",
+        "pinky_03_l",
+        "pinky_03_r",
+        "pinky_04_leaf_l",
+        "pinky_04_leaf_r",
+        "ring_01_l",
+        "ring_01_r",
+        "ring_02_l",
+        "ring_02_r",
+        "ring_03_l",
+        "ring_03_r",
+        "ring_04_leaf_l",
+        "ring_04_leaf_r",
+        "root",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "thigh_l",
+        "thigh_r",
+        "thumb_01_l",
+        "thumb_01_r",
+        "thumb_02_l",
+        "thumb_02_r",
+        "thumb_03_l",
+        "thumb_03_r",
+        "thumb_04_leaf_l",
+        "thumb_04_leaf_r",
+        "upperarm_l",
+        "upperarm_r"
+      ],
+      "clips": {
+        "Death01": [
+          2.40000009536743,
+          46,
+          0
+        ],
+        "Directional_RunLeft": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_RunRight": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_WalkBack": [
+          1.04166662693024,
+          20,
+          1
+        ],
+        "Hit_Chest": [
+          0.333333343267441,
+          46,
+          0
+        ],
+        "Hit_Head": [
+          0.433333337306976,
+          46,
+          0
+        ],
+        "Idle": [
+          2.5,
+          46,
+          1
+        ],
+        "Idle_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Idle_Torch": [
+          1.26666665077209,
+          46,
+          1
+        ],
+        "Interact": [
+          2.0,
+          46,
+          0
+        ],
+        "Jump_Start": [
+          1.33333337306976,
+          46,
+          0
+        ],
+        "Life_Idle_A": [
+          6.0,
+          52,
+          1
+        ],
+        "Life_Idle_B": [
+          8.0,
+          52,
+          1
+        ],
+        "Life_Listen": [
+          4.0,
+          52,
+          1
+        ],
+        "Life_Speak": [
+          4.0,
+          52,
+          1
+        ],
+        "Life_Work": [
+          4.0,
+          52,
+          1
+        ],
+        "Roll": [
+          1.46666669845581,
+          46,
+          0
+        ],
+        "Sitting_Idle": [
+          1.66666662693024,
+          46,
+          1
+        ],
+        "Sitting_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Spell_Simple_Idle": [
+          2.09999990463257,
+          46,
+          1
+        ],
+        "Sprint": [
+          0.666666686534882,
+          46,
+          1
+        ],
+        "Sword_Attack": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Attack_RM": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Idle": [
+          1.66666662693024,
+          46,
+          0
+        ],
+        "Walk": [
+          1.33333337306976,
+          46,
+          1
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "C07_MotionFittedAssembly",
+          "material": "Captain_Senn_C07_PrivateAnatomyAtlas",
+          "triangles": 3530,
+          "vertices": 2064,
+          "atlas": [
+            1024,
+            512
+          ],
+          "normal": false,
+          "vertex_color": true
+        },
+        {
+          "node": "C07_MotionFittedAssembly",
+          "material": "Captain_Senn_C07_AuthoredClothesAtlas",
+          "triangles": 3294,
+          "vertices": 1741,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C07_MotionFittedAssembly",
+          "material": "Captain_Senn_MI_Ranger",
+          "triangles": 7174,
+          "vertices": 5480,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C07_MotionFittedAssembly",
+          "material": "Captain_Senn_MI_Regular_Male",
+          "triangles": 1880,
+          "vertices": 1206,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C07_MotionFittedAssembly",
+          "material": "Captain_Senn_MI_Peasant",
+          "triangles": 2588,
+          "vertices": 1878,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C07_MotionFittedAssembly",
+          "material": "C07_TailoredPalette_PBR",
+          "triangles": 1925,
+          "vertices": 1172,
+          "atlas": [
+            112,
+            16
+          ],
+          "normal": false,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 20391,
+      "release_path": "actor_c07.pck"
+    },
+    "C08": {
+      "source": "art_source/art_recovery_v2/models/lower_face_repair_20261111/C08/C08_face_repaired.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/characters/C08_Lord_Edric_Vargan.png",
+      "export": "res://assets_external/design_pack_v1/humans/C08_Lord_Edric_Vargan.glb",
+      "prepared": "res://assets_external/characters_prepared/characters/c9923220f8ae43aede56298d.scn",
+      "original_sha256": "abfa02ff2a60b11fca5b0129a130a92bb9a377c8c8e1404ee50fb3be4edd4234",
+      "release_owner": "actor_c08",
+      "release_native_sha256": "4e4ebd5e2d6c221f996994828f166f72872fc37b50deaccc1291a89736410b78",
+      "roles": [
+        "edric",
+        "edric_campaign",
+        "edric_castle",
+        "edric_vargan",
+        "lord_edric"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/humans/textures/color_7e26c9fb2128315816f8f58898347c05e749e7a751f086e9ae84e612b79826f1.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_b0a7f095a0e67d55883248d0b98f74d837ac01a5162d3ef7d2292ccfefc57b8d.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_2b58bcf64fb6ae29b5e381d96ecfe39801b69a69e2caf6d4822cf4f81e27961d.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_efb12074ef2149a2f554ddb649fa66acb6e471d36995adc6ed9e765a8944e8fa.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_bbcadf602a087d580391a696930eb102859352a14ca6f068679507510c940ec5.png"
+      ],
+      "motion": [
+        "res://assets_external/characters_prepared/animations/life_C08.res"
+      ],
+      "rig": 76,
+      "triangles": 29902,
+      "materials": 5,
+      "bind_bones": [
+        "Face_Brow_L",
+        "Face_Brow_R",
+        "Face_Eye_L",
+        "Face_Eye_R",
+        "Face_Jaw",
+        "Face_LidLower_L",
+        "Face_LidLower_R",
+        "Face_LidUpper_L",
+        "Face_LidUpper_R",
+        "Face_Mouth_L",
+        "Face_Mouth_R",
+        "Head",
+        "ball_l",
+        "ball_leaf_l",
+        "ball_leaf_r",
+        "ball_r",
+        "calf_l",
+        "calf_r",
+        "clavicle_l",
+        "clavicle_r",
+        "foot_l",
+        "foot_r",
+        "hand_l",
+        "hand_r",
+        "index_01_l",
+        "index_01_r",
+        "index_02_l",
+        "index_02_r",
+        "index_03_l",
+        "index_03_r",
+        "index_04_leaf_l",
+        "index_04_leaf_r",
+        "lowerarm_l",
+        "lowerarm_r",
+        "middle_01_l",
+        "middle_01_r",
+        "middle_02_l",
+        "middle_02_r",
+        "middle_03_l",
+        "middle_03_r",
+        "middle_04_leaf_l",
+        "middle_04_leaf_r",
+        "neck_01",
+        "pelvis",
+        "pinky_01_l",
+        "pinky_01_r",
+        "pinky_02_l",
+        "pinky_02_r",
+        "pinky_03_l",
+        "pinky_03_r",
+        "pinky_04_leaf_l",
+        "pinky_04_leaf_r",
+        "ring_01_l",
+        "ring_01_r",
+        "ring_02_l",
+        "ring_02_r",
+        "ring_03_l",
+        "ring_03_r",
+        "ring_04_leaf_l",
+        "ring_04_leaf_r",
+        "root",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "thigh_l",
+        "thigh_r",
+        "thumb_01_l",
+        "thumb_01_r",
+        "thumb_02_l",
+        "thumb_02_r",
+        "thumb_03_l",
+        "thumb_03_r",
+        "thumb_04_leaf_l",
+        "thumb_04_leaf_r",
+        "upperarm_l",
+        "upperarm_r"
+      ],
+      "clips": {
+        "Death01": [
+          2.40000009536743,
+          46,
+          0
+        ],
+        "Directional_RunLeft": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_RunRight": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_WalkBack": [
+          1.04166662693024,
+          20,
+          1
+        ],
+        "Hit_Chest": [
+          0.333333343267441,
+          46,
+          0
+        ],
+        "Hit_Head": [
+          0.433333337306976,
+          46,
+          0
+        ],
+        "Idle": [
+          2.5,
+          46,
+          1
+        ],
+        "Idle_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Idle_Torch": [
+          1.26666665077209,
+          46,
+          1
+        ],
+        "Interact": [
+          2.0,
+          46,
+          0
+        ],
+        "Jump_Start": [
+          1.33333337306976,
+          46,
+          0
+        ],
+        "Life_Idle_A": [
+          6.0,
+          52,
+          1
+        ],
+        "Life_Idle_B": [
+          8.0,
+          52,
+          1
+        ],
+        "Life_Listen": [
+          4.0,
+          52,
+          1
+        ],
+        "Life_Speak": [
+          4.0,
+          52,
+          1
+        ],
+        "Life_Work": [
+          4.0,
+          53,
+          1
+        ],
+        "Roll": [
+          1.46666669845581,
+          46,
+          0
+        ],
+        "Sitting_Idle": [
+          1.66666662693024,
+          46,
+          1
+        ],
+        "Sitting_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Spell_Simple_Idle": [
+          2.09999990463257,
+          46,
+          1
+        ],
+        "Sprint": [
+          0.666666686534882,
+          46,
+          1
+        ],
+        "Sword_Attack": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Attack_RM": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Idle": [
+          1.66666662693024,
+          46,
+          0
+        ],
+        "Walk": [
+          1.33333337306976,
+          46,
+          1
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "C08_MotionFittedAssembly",
+          "material": "Lord_Edric_Vargan_C08_PrivateAnatomyAtlas",
+          "triangles": 3530,
+          "vertices": 2064,
+          "atlas": [
+            1024,
+            512
+          ],
+          "normal": false,
+          "vertex_color": true
+        },
+        {
+          "node": "C08_MotionFittedAssembly",
+          "material": "Lord_Edric_Vargan_C08_AuthoredClothesAtlas",
+          "triangles": 11132,
+          "vertices": 6018,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C08_MotionFittedAssembly",
+          "material": "Lord_Edric_Vargan_MI_Peasant",
+          "triangles": 8964,
+          "vertices": 6382,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C08_MotionFittedAssembly",
+          "material": "Lord_Edric_Vargan_MI_Regular_Male",
+          "triangles": 3930,
+          "vertices": 2499,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C08_MotionFittedAssembly",
+          "material": "C08_TailoredPalette_PBR",
+          "triangles": 2346,
+          "vertices": 1381,
+          "atlas": [
+            112,
+            16
+          ],
+          "normal": false,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 29902,
+      "release_path": "actor_c08.pck"
+    },
+    "C09": {
+      "source": "art_source/art_recovery_v2/models/lower_face_repair_20261111/C09/C09_face_repaired.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/characters/C09_Record_Keeper_Vale.png",
+      "export": "res://assets_external/design_pack_v1/humans/C09_Record_Keeper_Vale.glb",
+      "prepared": "res://assets_external/characters_prepared/characters/ae95719dd448b9118c0d59d7.scn",
+      "original_sha256": "c40e8b2ff39a9324d80bf9f12a8c8c4f825bcdbdb40fc8763407b6d2aa076981",
+      "release_owner": "actor_c09",
+      "release_native_sha256": "bf87b68663145909fb13987248f214c3bbc3098e9859d97dfe06f6fca3832b32",
+      "roles": [
+        "lysa",
+        "record_keeper_vale",
+        "saga_lysa",
+        "vale",
+        "vargan_record_keeper"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/humans/textures/color_42331a46629516104eca645ad05b1fe82867ed77efc95b1f88cb9f66f98d10b4.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_09239060d097ac83cf042070b4f6d07c5282c17898329dc0d8d7ffc038ad84f9.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_dea818dd1d8e19c616c16b937e24f86cf159c72025c50a7901f9c8a3760673c9.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_dea818dd1d8e19c616c16b937e24f86cf159c72025c50a7901f9c8a3760673c9.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_bbcadf602a087d580391a696930eb102859352a14ca6f068679507510c940ec5.png"
+      ],
+      "motion": [
+        "res://assets_external/characters_prepared/animations/life_C09.res"
+      ],
+      "rig": 76,
+      "triangles": 21312,
+      "materials": 5,
+      "bind_bones": [
+        "Face_Brow_L",
+        "Face_Brow_R",
+        "Face_Eye_L",
+        "Face_Eye_R",
+        "Face_Jaw",
+        "Face_LidLower_L",
+        "Face_LidLower_R",
+        "Face_LidUpper_L",
+        "Face_LidUpper_R",
+        "Face_Mouth_L",
+        "Face_Mouth_R",
+        "Head",
+        "ball_l",
+        "ball_leaf_l",
+        "ball_leaf_r",
+        "ball_r",
+        "calf_l",
+        "calf_r",
+        "clavicle_l",
+        "clavicle_r",
+        "foot_l",
+        "foot_r",
+        "hand_l",
+        "hand_r",
+        "index_01_l",
+        "index_01_r",
+        "index_02_l",
+        "index_02_r",
+        "index_03_l",
+        "index_03_r",
+        "index_04_leaf_l",
+        "index_04_leaf_r",
+        "lowerarm_l",
+        "lowerarm_r",
+        "middle_01_l",
+        "middle_01_r",
+        "middle_02_l",
+        "middle_02_r",
+        "middle_03_l",
+        "middle_03_r",
+        "middle_04_leaf_l",
+        "middle_04_leaf_r",
+        "neck_01",
+        "pelvis",
+        "pinky_01_l",
+        "pinky_01_r",
+        "pinky_02_l",
+        "pinky_02_r",
+        "pinky_03_l",
+        "pinky_03_r",
+        "pinky_04_leaf_l",
+        "pinky_04_leaf_r",
+        "ring_01_l",
+        "ring_01_r",
+        "ring_02_l",
+        "ring_02_r",
+        "ring_03_l",
+        "ring_03_r",
+        "ring_04_leaf_l",
+        "ring_04_leaf_r",
+        "root",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "thigh_l",
+        "thigh_r",
+        "thumb_01_l",
+        "thumb_01_r",
+        "thumb_02_l",
+        "thumb_02_r",
+        "thumb_03_l",
+        "thumb_03_r",
+        "thumb_04_leaf_l",
+        "thumb_04_leaf_r",
+        "upperarm_l",
+        "upperarm_r"
+      ],
+      "clips": {
+        "Death01": [
+          2.40000009536743,
+          46,
+          0
+        ],
+        "Directional_RunLeft": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_RunRight": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_WalkBack": [
+          1.04166662693024,
+          20,
+          1
+        ],
+        "Hit_Chest": [
+          0.333333343267441,
+          46,
+          0
+        ],
+        "Hit_Head": [
+          0.433333337306976,
+          46,
+          0
+        ],
+        "Idle": [
+          2.5,
+          46,
+          1
+        ],
+        "Idle_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Idle_Torch": [
+          1.26666665077209,
+          46,
+          1
+        ],
+        "Interact": [
+          2.0,
+          46,
+          0
+        ],
+        "Jump_Start": [
+          1.33333337306976,
+          46,
+          0
+        ],
+        "Life_Idle_A": [
+          6.0,
+          52,
+          1
+        ],
+        "Life_Idle_B": [
+          8.0,
+          52,
+          1
+        ],
+        "Life_Listen": [
+          4.0,
+          52,
+          1
+        ],
+        "Life_Settle_Ledger": [
+          4.0,
+          53,
+          0
+        ],
+        "Life_Speak": [
+          4.0,
+          52,
+          1
+        ],
+        "Life_Work": [
+          4.0,
+          53,
+          1
+        ],
+        "Roll": [
+          1.46666669845581,
+          46,
+          0
+        ],
+        "Sitting_Idle": [
+          1.66666662693024,
+          46,
+          1
+        ],
+        "Sitting_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Spell_Simple_Idle": [
+          2.09999990463257,
+          46,
+          1
+        ],
+        "Sprint": [
+          0.666666686534882,
+          46,
+          1
+        ],
+        "Sword_Attack": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Attack_RM": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Idle": [
+          1.66666662693024,
+          46,
+          0
+        ],
+        "Walk": [
+          1.33333337306976,
+          46,
+          1
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "C09_MotionFittedAssembly",
+          "material": "Record_Keeper_Vale_C09_PrivateAnatomyAtlas",
+          "triangles": 3758,
+          "vertices": 2184,
+          "atlas": [
+            1024,
+            512
+          ],
+          "normal": false,
+          "vertex_color": true
+        },
+        {
+          "node": "C09_MotionFittedAssembly",
+          "material": "Record_Keeper_Vale_C09_AuthoredClothesAtlas",
+          "triangles": 3844,
+          "vertices": 2258,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C09_MotionFittedAssembly",
+          "material": "Record_Keeper_Vale_MI_Peasant",
+          "triangles": 8792,
+          "vertices": 7090,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C09_MotionFittedAssembly",
+          "material": "Record_Keeper_Vale_MI_Peasant.001",
+          "triangles": 4776,
+          "vertices": 3650,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C09_MotionFittedAssembly",
+          "material": "C09_TailoredPalette_PBR",
+          "triangles": 142,
+          "vertices": 103,
+          "atlas": [
+            112,
+            16
+          ],
+          "normal": false,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 21312,
+      "release_path": "actor_c09.pck"
+    },
+    "C10": {
+      "source": "art_source/art_recovery_v2/models/lower_face_repair_20261111/C10/C10_face_repaired.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/characters/C10_Steward_Merrow.png",
+      "export": "res://assets_external/design_pack_v1/humans/C10_Steward_Merrow.glb",
+      "prepared": "res://assets_external/characters_prepared/characters/e68f11b9d12fdb3421675a5a.scn",
+      "original_sha256": "37e9983d5a8a68d0acf0970db29c90a2c2da3a71c479b9a6db1326cce47a0137",
+      "release_owner": "actor_c10",
+      "release_native_sha256": "cd159a06dbe6d56ba60a2a92e48087f292b70cf46daa9a37cf3be7f4f90fb07f",
+      "roles": [
+        "castle_guard",
+        "castle_guard_human",
+        "guard",
+        "merrow",
+        "steward_merrow",
+        "vargan_gate_guard",
+        "vargan_steward"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/humans/textures/color_0c038645fb8ee205e5ce61d8942d228143c4e13ed9a53052a658b2e50230b064.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_c89792226e119dc6cc3bc51cf8321dec5f668be7642fd840915e0301f338ea79.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_5616406d5216c22fb8ace1331600fcb09a1fbcb0042fd0c7a49f0a612f0904d3.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_efb12074ef2149a2f554ddb649fa66acb6e471d36995adc6ed9e765a8944e8fa.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_bbcadf602a087d580391a696930eb102859352a14ca6f068679507510c940ec5.png"
+      ],
+      "motion": [],
+      "rig": 76,
+      "triangles": 30194,
+      "materials": 5,
+      "bind_bones": [
+        "Face_Brow_L",
+        "Face_Brow_R",
+        "Face_Eye_L",
+        "Face_Eye_R",
+        "Face_Jaw",
+        "Face_LidLower_L",
+        "Face_LidLower_R",
+        "Face_LidUpper_L",
+        "Face_LidUpper_R",
+        "Face_Mouth_L",
+        "Face_Mouth_R",
+        "Head",
+        "ball_l",
+        "ball_leaf_l",
+        "ball_leaf_r",
+        "ball_r",
+        "calf_l",
+        "calf_r",
+        "clavicle_l",
+        "clavicle_r",
+        "foot_l",
+        "foot_r",
+        "hand_l",
+        "hand_r",
+        "index_01_l",
+        "index_01_r",
+        "index_02_l",
+        "index_02_r",
+        "index_03_l",
+        "index_03_r",
+        "index_04_leaf_l",
+        "index_04_leaf_r",
+        "lowerarm_l",
+        "lowerarm_r",
+        "middle_01_l",
+        "middle_01_r",
+        "middle_02_l",
+        "middle_02_r",
+        "middle_03_l",
+        "middle_03_r",
+        "middle_04_leaf_l",
+        "middle_04_leaf_r",
+        "neck_01",
+        "pelvis",
+        "pinky_01_l",
+        "pinky_01_r",
+        "pinky_02_l",
+        "pinky_02_r",
+        "pinky_03_l",
+        "pinky_03_r",
+        "pinky_04_leaf_l",
+        "pinky_04_leaf_r",
+        "ring_01_l",
+        "ring_01_r",
+        "ring_02_l",
+        "ring_02_r",
+        "ring_03_l",
+        "ring_03_r",
+        "ring_04_leaf_l",
+        "ring_04_leaf_r",
+        "root",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "thigh_l",
+        "thigh_r",
+        "thumb_01_l",
+        "thumb_01_r",
+        "thumb_02_l",
+        "thumb_02_r",
+        "thumb_03_l",
+        "thumb_03_r",
+        "thumb_04_leaf_l",
+        "thumb_04_leaf_r",
+        "upperarm_l",
+        "upperarm_r"
+      ],
+      "clips": {
+        "Death01": [
+          2.40000009536743,
+          46,
+          0
+        ],
+        "Directional_RunLeft": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_RunRight": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_WalkBack": [
+          1.04166662693024,
+          20,
+          1
+        ],
+        "Hit_Chest": [
+          0.333333343267441,
+          46,
+          0
+        ],
+        "Hit_Head": [
+          0.433333337306976,
+          46,
+          0
+        ],
+        "Idle": [
+          2.5,
+          46,
+          1
+        ],
+        "Idle_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Idle_Torch": [
+          1.26666665077209,
+          46,
+          1
+        ],
+        "Interact": [
+          2.0,
+          46,
+          0
+        ],
+        "Jump_Start": [
+          1.33333337306976,
+          46,
+          0
+        ],
+        "Roll": [
+          1.46666669845581,
+          46,
+          0
+        ],
+        "Sitting_Idle": [
+          1.66666662693024,
+          46,
+          1
+        ],
+        "Sitting_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Spell_Simple_Idle": [
+          2.09999990463257,
+          46,
+          1
+        ],
+        "Sprint": [
+          0.666666686534882,
+          46,
+          1
+        ],
+        "Sword_Attack": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Attack_RM": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Idle": [
+          1.66666662693024,
+          46,
+          0
+        ],
+        "Walk": [
+          1.33333337306976,
+          46,
+          1
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "C10_MotionFittedAssembly",
+          "material": "Steward_Merrow_C10_PrivateAnatomyAtlas",
+          "triangles": 3530,
+          "vertices": 2064,
+          "atlas": [
+            1024,
+            512
+          ],
+          "normal": false,
+          "vertex_color": true
+        },
+        {
+          "node": "C10_MotionFittedAssembly",
+          "material": "Steward_Merrow_C10_AuthoredClothesAtlas",
+          "triangles": 11568,
+          "vertices": 6696,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C10_MotionFittedAssembly",
+          "material": "Steward_Merrow_MI_Peasant",
+          "triangles": 8964,
+          "vertices": 6382,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C10_MotionFittedAssembly",
+          "material": "Steward_Merrow_MI_Regular_Male",
+          "triangles": 3930,
+          "vertices": 2499,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C10_MotionFittedAssembly",
+          "material": "C10_TailoredPalette_PBR",
+          "triangles": 2202,
+          "vertices": 1326,
+          "atlas": [
+            112,
+            16
+          ],
+          "normal": false,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 30194,
+      "release_path": "actor_c10.pck"
+    },
+    "C11": {
+      "source": "art_source/art_recovery_v2/models/lower_face_repair_20261111/C11/C11_face_repaired.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/characters/C11_Nessa.png",
+      "export": "res://assets_external/design_pack_v1/humans/C11_Nessa.glb",
+      "prepared": "res://assets_external/characters_prepared/opening/dbd096eb4800fa65005f7037.scn",
+      "original_sha256": "f837f2c62173787da0efe56cc51218cc685942933df26854a8862252e94a5a29",
+      "release_owner": "actor_c11",
+      "release_native_sha256": "ed1f1b45b8b7ac9b990378e7ab5093ac7a6525792ad149e41afd300e49671d11",
+      "roles": [
+        "mill_second_worker",
+        "nessa",
+        "saga_nessa",
+        "vargan_servant"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/humans/textures/color_b6637a3a91a0977d8ba1dcdb2408bac25529858b6aaad1bb493bdcc48ee79463.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_79538f82019fcf2377ff900ba856822f4c67fce9760d470f3a5d64a4ec8e7c4e.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_430872605f1c3dd30718531fcca9c6f55ff91966c52b576076f988ac9cbefba6.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_430872605f1c3dd30718531fcca9c6f55ff91966c52b576076f988ac9cbefba6.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_bbcadf602a087d580391a696930eb102859352a14ca6f068679507510c940ec5.png"
+      ],
+      "motion": [
+        "res://assets_external/characters_prepared/animations/life_C11.res"
+      ],
+      "rig": 76,
+      "triangles": 23549,
+      "materials": 5,
+      "bind_bones": [
+        "Face_Brow_L",
+        "Face_Brow_R",
+        "Face_Eye_L",
+        "Face_Eye_R",
+        "Face_Jaw",
+        "Face_LidLower_L",
+        "Face_LidLower_R",
+        "Face_LidUpper_L",
+        "Face_LidUpper_R",
+        "Face_Mouth_L",
+        "Face_Mouth_R",
+        "Head",
+        "ball_l",
+        "ball_leaf_l",
+        "ball_leaf_r",
+        "ball_r",
+        "calf_l",
+        "calf_r",
+        "clavicle_l",
+        "clavicle_r",
+        "foot_l",
+        "foot_r",
+        "hand_l",
+        "hand_r",
+        "index_01_l",
+        "index_01_r",
+        "index_02_l",
+        "index_02_r",
+        "index_03_l",
+        "index_03_r",
+        "index_04_leaf_l",
+        "index_04_leaf_r",
+        "lowerarm_l",
+        "lowerarm_r",
+        "middle_01_l",
+        "middle_01_r",
+        "middle_02_l",
+        "middle_02_r",
+        "middle_03_l",
+        "middle_03_r",
+        "middle_04_leaf_l",
+        "middle_04_leaf_r",
+        "neck_01",
+        "pelvis",
+        "pinky_01_l",
+        "pinky_01_r",
+        "pinky_02_l",
+        "pinky_02_r",
+        "pinky_03_l",
+        "pinky_03_r",
+        "pinky_04_leaf_l",
+        "pinky_04_leaf_r",
+        "ring_01_l",
+        "ring_01_r",
+        "ring_02_l",
+        "ring_02_r",
+        "ring_03_l",
+        "ring_03_r",
+        "ring_04_leaf_l",
+        "ring_04_leaf_r",
+        "root",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "thigh_l",
+        "thigh_r",
+        "thumb_01_l",
+        "thumb_01_r",
+        "thumb_02_l",
+        "thumb_02_r",
+        "thumb_03_l",
+        "thumb_03_r",
+        "thumb_04_leaf_l",
+        "thumb_04_leaf_r",
+        "upperarm_l",
+        "upperarm_r"
+      ],
+      "clips": {
+        "Death01": [
+          2.40000009536743,
+          46,
+          0
+        ],
+        "Directional_RunLeft": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_RunRight": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_WalkBack": [
+          1.04166662693024,
+          20,
+          1
+        ],
+        "Hit_Chest": [
+          0.333333343267441,
+          46,
+          0
+        ],
+        "Hit_Head": [
+          0.433333337306976,
+          46,
+          0
+        ],
+        "Idle": [
+          2.5,
+          46,
+          1
+        ],
+        "Idle_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Idle_Torch": [
+          1.26666665077209,
+          46,
+          1
+        ],
+        "Interact": [
+          2.0,
+          46,
+          0
+        ],
+        "Jump_Start": [
+          1.33333337306976,
+          46,
+          0
+        ],
+        "Life_Idle_A": [
+          6.0,
+          52,
+          1
+        ],
+        "Life_Idle_B": [
+          8.0,
+          52,
+          1
+        ],
+        "Life_Listen": [
+          4.0,
+          52,
+          1
+        ],
+        "Life_Speak": [
+          4.0,
+          52,
+          1
+        ],
+        "Life_Work": [
+          4.0,
+          53,
+          1
+        ],
+        "Roll": [
+          1.46666669845581,
+          46,
+          0
+        ],
+        "Sitting_Idle": [
+          1.66666662693024,
+          46,
+          1
+        ],
+        "Sitting_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Spell_Simple_Idle": [
+          2.09999990463257,
+          46,
+          1
+        ],
+        "Sprint": [
+          0.666666686534882,
+          46,
+          1
+        ],
+        "Sword_Attack": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Attack_RM": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Idle": [
+          1.66666662693024,
+          46,
+          0
+        ],
+        "Walk": [
+          1.33333337306976,
+          46,
+          1
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "C11_MotionFittedAssembly",
+          "material": "Nessa_C11_PrivateAnatomyAtlas",
+          "triangles": 3758,
+          "vertices": 2184,
+          "atlas": [
+            1024,
+            512
+          ],
+          "normal": false,
+          "vertex_color": true
+        },
+        {
+          "node": "C11_MotionFittedAssembly",
+          "material": "Nessa_C11_AuthoredClothesAtlas",
+          "triangles": 5239,
+          "vertices": 3070,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C11_MotionFittedAssembly",
+          "material": "Nessa_MI_Peasant",
+          "triangles": 8792,
+          "vertices": 7147,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C11_MotionFittedAssembly",
+          "material": "Nessa_MI_Peasant.001",
+          "triangles": 4776,
+          "vertices": 3650,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C11_MotionFittedAssembly",
+          "material": "C11_TailoredPalette_PBR",
+          "triangles": 984,
+          "vertices": 541,
+          "atlas": [
+            112,
+            16
+          ],
+          "normal": false,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 23549,
+      "release_path": "actor_c11.pck"
+    },
+    "C12": {
+      "source": "art_source/art_recovery_v2/models/lower_face_repair_20261111/C12/C12_face_repaired.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/characters/C12_Nera.png",
+      "export": "res://assets_external/design_pack_v1/humans/C12_Nera.glb",
+      "prepared": "res://assets_external/characters_prepared/opening/bf1d22ef816048a229ef8e40.scn",
+      "original_sha256": "391f5845c3a3f46108aceb162a0f07c7d13825efbbd7c4526cd6143042f499b2",
+      "release_owner": "actor_c12",
+      "release_native_sha256": "ed8b3274df85d4962f2c34148500736e120d9385fe5d1f4d799f7464ba011491",
+      "roles": [
+        "maren",
+        "nera",
+        "saga_maren",
+        "saga_nera",
+        "villager_hooded_human"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/humans/textures/color_5a8972406ebfb044eae14fd6281e63a5f4baf7984cf116367f3c895345f15c20.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_fd3776fce64b8f0e6190bcced5ef3da423405fc9878894b8e6840f940eeacffa.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_beabbca278430acdec492e5a49954c055eddd5706941551a4afc3515ca0d8c37.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_beabbca278430acdec492e5a49954c055eddd5706941551a4afc3515ca0d8c37.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_bbcadf602a087d580391a696930eb102859352a14ca6f068679507510c940ec5.png"
+      ],
+      "motion": [
+        "res://assets_external/characters_prepared/animations/life_C12.res"
+      ],
+      "rig": 76,
+      "triangles": 22473,
+      "materials": 5,
+      "bind_bones": [
+        "Face_Brow_L",
+        "Face_Brow_R",
+        "Face_Eye_L",
+        "Face_Eye_R",
+        "Face_Jaw",
+        "Face_LidLower_L",
+        "Face_LidLower_R",
+        "Face_LidUpper_L",
+        "Face_LidUpper_R",
+        "Face_Mouth_L",
+        "Face_Mouth_R",
+        "Head",
+        "ball_l",
+        "ball_leaf_l",
+        "ball_leaf_r",
+        "ball_r",
+        "calf_l",
+        "calf_r",
+        "clavicle_l",
+        "clavicle_r",
+        "foot_l",
+        "foot_r",
+        "hand_l",
+        "hand_r",
+        "index_01_l",
+        "index_01_r",
+        "index_02_l",
+        "index_02_r",
+        "index_03_l",
+        "index_03_r",
+        "index_04_leaf_l",
+        "index_04_leaf_r",
+        "lowerarm_l",
+        "lowerarm_r",
+        "middle_01_l",
+        "middle_01_r",
+        "middle_02_l",
+        "middle_02_r",
+        "middle_03_l",
+        "middle_03_r",
+        "middle_04_leaf_l",
+        "middle_04_leaf_r",
+        "neck_01",
+        "pelvis",
+        "pinky_01_l",
+        "pinky_01_r",
+        "pinky_02_l",
+        "pinky_02_r",
+        "pinky_03_l",
+        "pinky_03_r",
+        "pinky_04_leaf_l",
+        "pinky_04_leaf_r",
+        "ring_01_l",
+        "ring_01_r",
+        "ring_02_l",
+        "ring_02_r",
+        "ring_03_l",
+        "ring_03_r",
+        "ring_04_leaf_l",
+        "ring_04_leaf_r",
+        "root",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "thigh_l",
+        "thigh_r",
+        "thumb_01_l",
+        "thumb_01_r",
+        "thumb_02_l",
+        "thumb_02_r",
+        "thumb_03_l",
+        "thumb_03_r",
+        "thumb_04_leaf_l",
+        "thumb_04_leaf_r",
+        "upperarm_l",
+        "upperarm_r"
+      ],
+      "clips": {
+        "Death01": [
+          2.40000009536743,
+          46,
+          0
+        ],
+        "Directional_RunLeft": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_RunRight": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_WalkBack": [
+          1.04166662693024,
+          20,
+          1
+        ],
+        "Hit_Chest": [
+          0.333333343267441,
+          46,
+          0
+        ],
+        "Hit_Head": [
+          0.433333337306976,
+          46,
+          0
+        ],
+        "Idle": [
+          2.5,
+          46,
+          1
+        ],
+        "Idle_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Idle_Torch": [
+          1.26666665077209,
+          46,
+          1
+        ],
+        "Interact": [
+          2.0,
+          46,
+          0
+        ],
+        "Jump_Start": [
+          1.33333337306976,
+          46,
+          0
+        ],
+        "Life_Idle_A": [
+          6.0,
+          52,
+          1
+        ],
+        "Life_Idle_B": [
+          8.0,
+          52,
+          1
+        ],
+        "Life_Listen": [
+          4.0,
+          52,
+          1
+        ],
+        "Life_Speak": [
+          4.0,
+          52,
+          1
+        ],
+        "Life_Work": [
+          4.0,
+          52,
+          1
+        ],
+        "Roll": [
+          1.46666669845581,
+          46,
+          0
+        ],
+        "Sitting_Idle": [
+          1.66666662693024,
+          46,
+          1
+        ],
+        "Sitting_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Spell_Simple_Idle": [
+          2.09999990463257,
+          46,
+          1
+        ],
+        "Sprint": [
+          0.666666686534882,
+          46,
+          1
+        ],
+        "Sword_Attack": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Attack_RM": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Idle": [
+          1.66666662693024,
+          46,
+          0
+        ],
+        "Walk": [
+          1.33333337306976,
+          46,
+          1
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "C12_MotionFittedAssembly",
+          "material": "Nera_C12_PrivateAnatomyAtlas",
+          "triangles": 3758,
+          "vertices": 2184,
+          "atlas": [
+            1024,
+            512
+          ],
+          "normal": false,
+          "vertex_color": true
+        },
+        {
+          "node": "C12_MotionFittedAssembly",
+          "material": "Nera_C12_AuthoredClothesAtlas",
+          "triangles": 2668,
+          "vertices": 1483,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C12_MotionFittedAssembly",
+          "material": "Nera_MI_Peasant",
+          "triangles": 8792,
+          "vertices": 7115,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C12_MotionFittedAssembly",
+          "material": "Nera_MI_Peasant.001",
+          "triangles": 4776,
+          "vertices": 3650,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "C12_MotionFittedAssembly",
+          "material": "C12_TailoredPalette_PBR",
+          "triangles": 2479,
+          "vertices": 1497,
+          "atlas": [
+            112,
+            16
+          ],
+          "normal": false,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 22473,
+      "release_path": "actor_c12.pck"
+    },
+    "M01": {
+      "source": "art_source/art_recovery_v2/models/refinement_20261101/bipeds/M01_refined_timing_skin_v004.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/monsters/M01_Ghoulkin.png",
+      "export": "res://assets_external/design_pack_v1/creatures/M01_Ghoulkin.glb",
+      "prepared": "res://assets_external/characters_prepared/monsters/167225684a08f30a29e2ea17.scn",
+      "original_sha256": "6d1bd2008cc4c0604fe5e10ee1eeb57c51e2a6c5ccb6681fed0a12a99df63b8f",
+      "release_owner": "actor_m01",
+      "release_native_sha256": "d8bd8a15890d85489d8fac807099ab58f28d1d798b676cf8f2296d962eca1184",
+      "roles": [
+        "ghoul_gaunt_real",
+        "ghoulkin",
+        "ghoulkin_creature",
+        "ghoulkin_skeleton"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/creatures/textures/color_f000cf478ca45fa2cf626e83290e5862749f495b5f0dee728873ac7bc90bcef3.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_025b22d919c650d02f73fa93624f1c153cf70b860de34fb5bd99be315344d466.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_962e202cc9cf1f7a689113c59f2d704d0dbfc96143283e5037e55c6a70a01b81.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_2e4b4f21c69c9104ba7905f7c2eb724671069c30af3e17e164c0ef919d133a5e.png"
+      ],
+      "motion": [],
+      "rig": 65,
+      "triangles": 14550,
+      "materials": 4,
+      "bind_bones": [
+        "Head",
+        "ball_l",
+        "ball_leaf_l",
+        "ball_leaf_r",
+        "ball_r",
+        "calf_l",
+        "calf_r",
+        "clavicle_l",
+        "clavicle_r",
+        "foot_l",
+        "foot_r",
+        "hand_l",
+        "hand_r",
+        "index_01_l",
+        "index_01_r",
+        "index_02_l",
+        "index_02_r",
+        "index_03_l",
+        "index_03_r",
+        "index_04_leaf_l",
+        "index_04_leaf_r",
+        "lowerarm_l",
+        "lowerarm_r",
+        "middle_01_l",
+        "middle_01_r",
+        "middle_02_l",
+        "middle_02_r",
+        "middle_03_l",
+        "middle_03_r",
+        "middle_04_leaf_l",
+        "middle_04_leaf_r",
+        "neck_01",
+        "pelvis",
+        "pinky_01_l",
+        "pinky_01_r",
+        "pinky_02_l",
+        "pinky_02_r",
+        "pinky_03_l",
+        "pinky_03_r",
+        "pinky_04_leaf_l",
+        "pinky_04_leaf_r",
+        "ring_01_l",
+        "ring_01_r",
+        "ring_02_l",
+        "ring_02_r",
+        "ring_03_l",
+        "ring_03_r",
+        "ring_04_leaf_l",
+        "ring_04_leaf_r",
+        "root",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "thigh_l",
+        "thigh_r",
+        "thumb_01_l",
+        "thumb_01_r",
+        "thumb_02_l",
+        "thumb_02_r",
+        "thumb_03_l",
+        "thumb_03_r",
+        "thumb_04_leaf_l",
+        "thumb_04_leaf_r",
+        "upperarm_l",
+        "upperarm_r"
+      ],
+      "clips": {
+        "Attack": [
+          1.83333337306976,
+          56,
+          0
+        ],
+        "AttackHeavy": [
+          0.708333313465118,
+          56,
+          0
+        ],
+        "Block": [
+          1.625,
+          56,
+          0
+        ],
+        "Death": [
+          1.58333337306976,
+          56,
+          0
+        ],
+        "Feed": [
+          2.08333325386047,
+          56,
+          0
+        ],
+        "HitReact": [
+          0.875,
+          56,
+          0
+        ],
+        "Idle": [
+          1.375,
+          56,
+          0
+        ],
+        "Interact": [
+          1.70833337306976,
+          56,
+          0
+        ],
+        "Investigate": [
+          2.08333325386047,
+          56,
+          0
+        ],
+        "Recovery": [
+          0.583333313465118,
+          56,
+          0
+        ],
+        "Running": [
+          0.833333313465118,
+          56,
+          0
+        ],
+        "Sleep": [
+          0.375,
+          56,
+          0
+        ],
+        "Threaten": [
+          1.70833337306976,
+          56,
+          0
+        ],
+        "Walking": [
+          1.375,
+          56,
+          0
+        ],
+        "Windup": [
+          0.541666686534882,
+          56,
+          0
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "M01_Connected_Anatomy_SkinnedAssembly",
+          "material": "M01_PeatSkin",
+          "triangles": 13510,
+          "vertices": 7912,
+          "atlas": [
+            256,
+            256
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "M01_Connected_Anatomy_SkinnedAssembly",
+          "material": "M01_PaleEyes",
+          "triangles": 808,
+          "vertices": 521,
+          "atlas": [
+            256,
+            256
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "M01_Connected_Anatomy_SkinnedAssembly",
+          "material": "M01_Recessed_mouth",
+          "triangles": 168,
+          "vertices": 336,
+          "atlas": [
+            16,
+            16
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "M01_Connected_Anatomy_SkinnedAssembly",
+          "material": "M01_Uneven_worn_teeth",
+          "triangles": 64,
+          "vertices": 120,
+          "atlas": [
+            16,
+            16
+          ],
+          "normal": true,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 14550,
+      "release_path": "actor_m01.pck"
+    },
+    "M02": {
+      "source": "art_source/art_recovery_v2/models/refinement_20261101/bipeds/M02_refined_timing_v003.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/monsters/M02_Wychwood_Stalker.png",
+      "export": "res://assets_external/design_pack_v1/creatures/M02_Wychwood_Stalker.glb",
+      "prepared": "res://assets_external/characters_prepared/monsters/9b917237c5f1da73cb1ee634.scn",
+      "original_sha256": "ebf75f154a454f6e773759bd70070993c3ec30507aefd7ae9dfafe2c53128074",
+      "release_owner": "actor_m02",
+      "release_native_sha256": "4d2c5a8e7763a798f13e9f2e2f27b9c58e0c2d0eb4f089b1c9eb4081ae9f8805",
+      "roles": [
+        "ghoul_stalker_real",
+        "wychwood_stalker",
+        "wychwood_stalker_creature"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/creatures/textures/color_76f32f9413ee56694f841a85523b6540c259ffa2a9c8a1cdbc5585d6cab15b70.png"
+      ],
+      "motion": [],
+      "rig": 55,
+      "triangles": 15852,
+      "materials": 1,
+      "bind_bones": [
+        "Arm1.L",
+        "Arm1.R",
+        "Arm2.L",
+        "Arm2.R",
+        "Chest",
+        "ElbowIK.L",
+        "ElbowIK.R",
+        "FindA2.L",
+        "FindA2.R",
+        "FingA1.L",
+        "FingA1.R",
+        "FingB1.L",
+        "FingB1.R",
+        "FingB2.L",
+        "FingB2.R",
+        "FingB3.L",
+        "FingB3.R",
+        "FingC1.L",
+        "FingC1.R",
+        "FingC2.L",
+        "FingC2.R",
+        "FingC3.L",
+        "FingC3.R",
+        "FingD1.L",
+        "FingD1.R",
+        "FingD2.L",
+        "FingD2.R",
+        "Foot.L",
+        "Foot.R",
+        "Hand.L",
+        "Hand.R",
+        "Head",
+        "Jaw1",
+        "Jaw2",
+        "KneeIK.L",
+        "KneeIK.R",
+        "Leg1.L",
+        "Leg1.R",
+        "Leg2.L",
+        "Leg2.R",
+        "Leg3.L",
+        "Leg3.R",
+        "Neck",
+        "Shoulder.L",
+        "Shoulder.R",
+        "StepA1.L",
+        "StepA1.R",
+        "StepA2.L",
+        "StepA2.R",
+        "StepB1.L",
+        "StepB1.R",
+        "StepB2.L",
+        "StepB2.R",
+        "Tongue",
+        "Torso"
+      ],
+      "clips": {
+        "Attack": [
+          4.79166650772095,
+          63,
+          0
+        ],
+        "AttackHeavy": [
+          4.79166650772095,
+          63,
+          0
+        ],
+        "Block": [
+          4.83333349227905,
+          63,
+          0
+        ],
+        "Death": [
+          2.375,
+          63,
+          0
+        ],
+        "Feed": [
+          4.83333349227905,
+          63,
+          0
+        ],
+        "HitReact": [
+          1.16666662693024,
+          63,
+          0
+        ],
+        "Idle": [
+          4.83333349227905,
+          63,
+          0
+        ],
+        "Interact": [
+          4.83333349227905,
+          63,
+          0
+        ],
+        "Investigate": [
+          4.83333349227905,
+          63,
+          0
+        ],
+        "Recovery": [
+          4.83333349227905,
+          63,
+          0
+        ],
+        "Running": [
+          4.83333349227905,
+          63,
+          0
+        ],
+        "Sleep": [
+          2.375,
+          63,
+          0
+        ],
+        "Threaten": [
+          4.83333349227905,
+          63,
+          0
+        ],
+        "Walking": [
+          4.83333349227905,
+          63,
+          0
+        ],
+        "Windup": [
+          4.83333349227905,
+          63,
+          0
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "Body_lod0",
+          "material": "Wychwood_Stalker_Main",
+          "triangles": 15852,
+          "vertices": 9142,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": false
+        }
+      ],
+      "body_triangles": 15852,
+      "release_path": "actor_m02.pck"
+    },
+    "M03": {
+      "source": "art_source/art_recovery_v2/models/refinement_20261101/bipeds/M03_refined_timing_skin_v004.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/monsters/M03_Bog_Wretch.png",
+      "export": "res://assets_external/design_pack_v1/creatures/M03_Bog_Wretch.glb",
+      "prepared": "res://assets_external/characters_prepared/monsters/b7ba76fa9ecf7af2932916c3.scn",
+      "original_sha256": "3bf5b5a2a384b8817bcfc3bc7497fd89ea19c4557e266fcb64e5ae628c59675d",
+      "release_owner": "actor_m03",
+      "release_native_sha256": "8a25263d225d6b18068a3d0426f47020005df4605d6a0bcfd2a2cf3f65774c15",
+      "roles": [
+        "bog_wretch",
+        "bog_wretch_creature"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/creatures/textures/color_9b842a967088b28cd22315cc67437936b3ae9e86006ac55ec5585c7f3aa3f5a4.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_025b22d919c650d02f73fa93624f1c153cf70b860de34fb5bd99be315344d466.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_27baeebc2a81c8f28783c54a556cde2494a64acd8798c2acd5f059d5defedd8e.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_16258fcd2902e0ed099ba7b89e114af951d8676eaaa8e2470504f8b9582d696d.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_962e202cc9cf1f7a689113c59f2d704d0dbfc96143283e5037e55c6a70a01b81.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_2e4b4f21c69c9104ba7905f7c2eb724671069c30af3e17e164c0ef919d133a5e.png"
+      ],
+      "motion": [],
+      "rig": 65,
+      "triangles": 14680,
+      "materials": 6,
+      "bind_bones": [
+        "Head",
+        "ball_l",
+        "ball_leaf_l",
+        "ball_leaf_r",
+        "ball_r",
+        "calf_l",
+        "calf_r",
+        "clavicle_l",
+        "clavicle_r",
+        "foot_l",
+        "foot_r",
+        "hand_l",
+        "hand_r",
+        "index_01_l",
+        "index_01_r",
+        "index_02_l",
+        "index_02_r",
+        "index_03_l",
+        "index_03_r",
+        "index_04_leaf_l",
+        "index_04_leaf_r",
+        "lowerarm_l",
+        "lowerarm_r",
+        "middle_01_l",
+        "middle_01_r",
+        "middle_02_l",
+        "middle_02_r",
+        "middle_03_l",
+        "middle_03_r",
+        "middle_04_leaf_l",
+        "middle_04_leaf_r",
+        "neck_01",
+        "pelvis",
+        "pinky_01_l",
+        "pinky_01_r",
+        "pinky_02_l",
+        "pinky_02_r",
+        "pinky_03_l",
+        "pinky_03_r",
+        "pinky_04_leaf_l",
+        "pinky_04_leaf_r",
+        "ring_01_l",
+        "ring_01_r",
+        "ring_02_l",
+        "ring_02_r",
+        "ring_03_l",
+        "ring_03_r",
+        "ring_04_leaf_l",
+        "ring_04_leaf_r",
+        "root",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "thigh_l",
+        "thigh_r",
+        "thumb_01_l",
+        "thumb_01_r",
+        "thumb_02_l",
+        "thumb_02_r",
+        "thumb_03_l",
+        "thumb_03_r",
+        "thumb_04_leaf_l",
+        "thumb_04_leaf_r",
+        "upperarm_l",
+        "upperarm_r"
+      ],
+      "clips": {
+        "Attack": [
+          0.75,
+          56,
+          0
+        ],
+        "AttackHeavy": [
+          0.958333313465118,
+          56,
+          0
+        ],
+        "Block": [
+          1.625,
+          56,
+          0
+        ],
+        "Death": [
+          1.58333337306976,
+          56,
+          0
+        ],
+        "Feed": [
+          1.95833337306976,
+          56,
+          0
+        ],
+        "HitReact": [
+          0.875,
+          56,
+          0
+        ],
+        "Idle": [
+          2.08333325386047,
+          56,
+          0
+        ],
+        "Interact": [
+          1.70833337306976,
+          56,
+          0
+        ],
+        "Investigate": [
+          2.08333325386047,
+          56,
+          0
+        ],
+        "Recovery": [
+          0.375,
+          56,
+          0
+        ],
+        "Running": [
+          1.70833337306976,
+          56,
+          0
+        ],
+        "Sleep": [
+          0.375,
+          56,
+          0
+        ],
+        "Threaten": [
+          1.70833337306976,
+          56,
+          0
+        ],
+        "Walking": [
+          2.70833325386047,
+          56,
+          0
+        ],
+        "Windup": [
+          0.375,
+          56,
+          0
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "M03_Connected_Anatomy_SkinnedAssembly",
+          "material": "M03_WaterloggedOliveHide",
+          "triangles": 13500,
+          "vertices": 7928,
+          "atlas": [
+            256,
+            256
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "M03_Connected_Anatomy_SkinnedAssembly",
+          "material": "M03_PaleEyes",
+          "triangles": 808,
+          "vertices": 521,
+          "atlas": [
+            256,
+            256
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "M03_Connected_Anatomy_SkinnedAssembly",
+          "material": "M03_OpaqueAmberCore",
+          "triangles": 16,
+          "vertices": 16,
+          "atlas": [
+            256,
+            256
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "M03_Connected_Anatomy_SkinnedAssembly",
+          "material": "M03_PeatRootLigature",
+          "triangles": 124,
+          "vertices": 72,
+          "atlas": [
+            256,
+            256
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "M03_Connected_Anatomy_SkinnedAssembly",
+          "material": "M03_Recessed_mouth",
+          "triangles": 168,
+          "vertices": 336,
+          "atlas": [
+            16,
+            16
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "M03_Connected_Anatomy_SkinnedAssembly",
+          "material": "M03_Uneven_worn_teeth",
+          "triangles": 64,
+          "vertices": 120,
+          "atlas": [
+            16,
+            16
+          ],
+          "normal": true,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 14680,
+      "release_path": "actor_m03.pck"
+    },
+    "M04": {
+      "source": "art_source/art_recovery_v2/models/refinement_20261101/bipeds/M04_refined_timing_v004.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/monsters/M04_Gravebound_Knight.png",
+      "export": "res://assets_external/design_pack_v1/creatures/M04_Gravebound_Knight.glb",
+      "prepared": "res://assets_external/characters_prepared/monsters/5da1537a47b82ffbd14adf0d.scn",
+      "original_sha256": "892479a75270688892c37b64e2993e711cb906f223552cce91bd7251203bac89",
+      "release_owner": "actor_m04",
+      "release_native_sha256": "b84bd1aa9ac135d56f95d939c73cee01faef87b0aaa3e70e14f76689d67d8a2b",
+      "roles": [
+        "bandit",
+        "bandit_deserter",
+        "bandit_tracker",
+        "gravebound_knight",
+        "gravebound_knight_creature",
+        "halvern",
+        "halvern_boss",
+        "returned_soldier"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/creatures/textures/color_c6d138d3203fddf6f4d66ff610deaefed0fef2a3fd25aa160165d11cc84b1653.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_d0be7380365a214d7761dd80b21cb72fedc317b091acae9a724530e4c137fc8a.png"
+      ],
+      "motion": [],
+      "rig": 65,
+      "triangles": 21121,
+      "materials": 2,
+      "bind_bones": [
+        "Head",
+        "ball_l",
+        "ball_leaf_l",
+        "ball_leaf_r",
+        "ball_r",
+        "calf_l",
+        "calf_r",
+        "clavicle_l",
+        "clavicle_r",
+        "foot_l",
+        "foot_r",
+        "hand_l",
+        "hand_r",
+        "index_01_l",
+        "index_01_r",
+        "index_02_l",
+        "index_02_r",
+        "index_03_l",
+        "index_03_r",
+        "index_04_leaf_l",
+        "index_04_leaf_r",
+        "lowerarm_l",
+        "lowerarm_r",
+        "middle_01_l",
+        "middle_01_r",
+        "middle_02_l",
+        "middle_02_r",
+        "middle_03_l",
+        "middle_03_r",
+        "middle_04_leaf_l",
+        "middle_04_leaf_r",
+        "neck_01",
+        "pelvis",
+        "pinky_01_l",
+        "pinky_01_r",
+        "pinky_02_l",
+        "pinky_02_r",
+        "pinky_03_l",
+        "pinky_03_r",
+        "pinky_04_leaf_l",
+        "pinky_04_leaf_r",
+        "ring_01_l",
+        "ring_01_r",
+        "ring_02_l",
+        "ring_02_r",
+        "ring_03_l",
+        "ring_03_r",
+        "ring_04_leaf_l",
+        "ring_04_leaf_r",
+        "root",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "thigh_l",
+        "thigh_r",
+        "thumb_01_l",
+        "thumb_01_r",
+        "thumb_02_l",
+        "thumb_02_r",
+        "thumb_03_l",
+        "thumb_03_r",
+        "thumb_04_leaf_l",
+        "thumb_04_leaf_r",
+        "upperarm_l",
+        "upperarm_r"
+      ],
+      "clips": {
+        "Attack": [
+          0.541666686534882,
+          56,
+          0
+        ],
+        "AttackHeavy": [
+          0.75,
+          56,
+          0
+        ],
+        "Block": [
+          1.5,
+          56,
+          0
+        ],
+        "Death": [
+          1.58333337306976,
+          56,
+          0
+        ],
+        "Feed": [
+          2.08333325386047,
+          56,
+          0
+        ],
+        "HitReact": [
+          0.875,
+          56,
+          0
+        ],
+        "Idle": [
+          1.58333337306976,
+          56,
+          0
+        ],
+        "Interact": [
+          1.70833337306976,
+          56,
+          0
+        ],
+        "Investigate": [
+          2.08333325386047,
+          56,
+          0
+        ],
+        "Recovery": [
+          1.16666662693024,
+          56,
+          0
+        ],
+        "Running": [
+          0.833333313465118,
+          56,
+          0
+        ],
+        "Sleep": [
+          0.375,
+          56,
+          0
+        ],
+        "Threaten": [
+          1.70833337306976,
+          56,
+          0
+        ],
+        "Walking": [
+          1.375,
+          56,
+          0
+        ],
+        "Windup": [
+          0.375,
+          56,
+          0
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "M04_FittedArmourAssembly",
+          "material": "M04_PittedIron",
+          "triangles": 18705,
+          "vertices": 13961,
+          "atlas": [
+            256,
+            256
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "M04_FittedArmourAssembly",
+          "material": "M04_FuneraryLinen",
+          "triangles": 2416,
+          "vertices": 1309,
+          "atlas": [
+            256,
+            256
+          ],
+          "normal": true,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 21121,
+      "release_path": "actor_m04.pck"
+    },
+    "M05": {
+      "source": "art_source/art_recovery_v2/models/refinement_20261101/bipeds/M05_refined_timing_skin_v004.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/monsters/M05_The_Bell_Eater.png",
+      "export": "res://assets_external/design_pack_v1/creatures/M05_Bell_Eater.glb",
+      "prepared": "res://assets_external/characters_prepared/monsters/54231b1314fe455ab60b9d77.scn",
+      "original_sha256": "b126ede5e0c12daddec3d9e284e18d303dd292d7e52e01d9dddd577a810856c5",
+      "release_owner": "actor_m05",
+      "release_native_sha256": "72ad6a0c6d01aee63235e6467ec70062cfa16be50522e1981b2f24979981e3df",
+      "roles": [
+        "bell_eater",
+        "bell_eater_boss"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/creatures/textures/color_0f5e3116608045e3feb233b646cb274b43113306c40c1ef172cbc31717f072df.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_025b22d919c650d02f73fa93624f1c153cf70b860de34fb5bd99be315344d466.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_bcc3e4b7cc580d27603334ac0f53e34463d2e3399d46c833474de12c8ade6d85.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_27d309afa00e92aa0db5ae6fe35854a9ba480ef1ac297f510051e299a6783cbe.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_641a0e9e8361d0b3a7382b60f3e551f6b9bb717d204b086b462b1f9864bb0158.png"
+      ],
+      "motion": [],
+      "rig": 65,
+      "triangles": 21428,
+      "materials": 5,
+      "bind_bones": [
+        "Head",
+        "ball_l",
+        "ball_leaf_l",
+        "ball_leaf_r",
+        "ball_r",
+        "calf_l",
+        "calf_r",
+        "clavicle_l",
+        "clavicle_r",
+        "foot_l",
+        "foot_r",
+        "hand_l",
+        "hand_r",
+        "index_01_l",
+        "index_01_r",
+        "index_02_l",
+        "index_02_r",
+        "index_03_l",
+        "index_03_r",
+        "index_04_leaf_l",
+        "index_04_leaf_r",
+        "lowerarm_l",
+        "lowerarm_r",
+        "middle_01_l",
+        "middle_01_r",
+        "middle_02_l",
+        "middle_02_r",
+        "middle_03_l",
+        "middle_03_r",
+        "middle_04_leaf_l",
+        "middle_04_leaf_r",
+        "neck_01",
+        "pelvis",
+        "pinky_01_l",
+        "pinky_01_r",
+        "pinky_02_l",
+        "pinky_02_r",
+        "pinky_03_l",
+        "pinky_03_r",
+        "pinky_04_leaf_l",
+        "pinky_04_leaf_r",
+        "ring_01_l",
+        "ring_01_r",
+        "ring_02_l",
+        "ring_02_r",
+        "ring_03_l",
+        "ring_03_r",
+        "ring_04_leaf_l",
+        "ring_04_leaf_r",
+        "root",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "thigh_l",
+        "thigh_r",
+        "thumb_01_l",
+        "thumb_01_r",
+        "thumb_02_l",
+        "thumb_02_r",
+        "thumb_03_l",
+        "thumb_03_r",
+        "thumb_04_leaf_l",
+        "thumb_04_leaf_r",
+        "upperarm_l",
+        "upperarm_r"
+      ],
+      "clips": {
+        "Attack": [
+          0.666666686534882,
+          56,
+          0
+        ],
+        "AttackHeavy": [
+          0.708333313465118,
+          56,
+          0
+        ],
+        "Block": [
+          1.625,
+          56,
+          0
+        ],
+        "Death": [
+          2.25,
+          56,
+          0
+        ],
+        "Feed": [
+          2.08333325386047,
+          56,
+          0
+        ],
+        "HitReact": [
+          1.08333337306976,
+          56,
+          0
+        ],
+        "Idle": [
+          1.70833337306976,
+          56,
+          0
+        ],
+        "Interact": [
+          1.70833337306976,
+          56,
+          0
+        ],
+        "Investigate": [
+          2.08333325386047,
+          56,
+          0
+        ],
+        "Recovery": [
+          0.375,
+          56,
+          0
+        ],
+        "Running": [
+          1.25,
+          56,
+          0
+        ],
+        "Sleep": [
+          0.375,
+          56,
+          0
+        ],
+        "Threaten": [
+          1.70833337306976,
+          56,
+          0
+        ],
+        "Walking": [
+          1.95833337306976,
+          56,
+          0
+        ],
+        "Windup": [
+          0.375,
+          56,
+          0
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "M05_Connected_Anatomy_SkinnedAssembly",
+          "material": "M05_ClaySkin",
+          "triangles": 13510,
+          "vertices": 7911,
+          "atlas": [
+            256,
+            256
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "M05_Connected_Anatomy_SkinnedAssembly",
+          "material": "M05_PaleEyes",
+          "triangles": 808,
+          "vertices": 521,
+          "atlas": [
+            256,
+            256
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "M05_Connected_Anatomy_SkinnedAssembly",
+          "material": "M05_Bronze",
+          "triangles": 2358,
+          "vertices": 1303,
+          "atlas": [
+            256,
+            256
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "M05_Connected_Anatomy_SkinnedAssembly",
+          "material": "M05_Iron",
+          "triangles": 4608,
+          "vertices": 2808,
+          "atlas": [
+            256,
+            256
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "M05_Connected_Anatomy_SkinnedAssembly",
+          "material": "M05_Harness",
+          "triangles": 144,
+          "vertices": 151,
+          "atlas": [
+            256,
+            256
+          ],
+          "normal": true,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 21428,
+      "release_path": "actor_m05.pck"
+    },
+    "M06": {
+      "source": "art_source/art_recovery_v2/models/refinement_20261101/bipeds/M06_refined_timing_v003.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/monsters/M06_Rootbound_Colossus.png",
+      "export": "res://assets_external/design_pack_v1/creatures/M06_Rootbound_Colossus.glb",
+      "prepared": "res://assets_external/characters_prepared/monsters/a35a2660e935cd9714969a25.scn",
+      "original_sha256": "db9050380818081314f60981956b93d2491b9a3da749ded0ec3705719fd4dacf",
+      "release_owner": "actor_m06",
+      "release_native_sha256": "d936f1b18a62bfe0b65407fbff46669dff7a6395210b3b4d1e27ce2ebe4c3db2",
+      "roles": [
+        "rootbound_colossus",
+        "rootbound_colossus_boss"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/creatures/textures/color_c0863104425bd02ee54ea163b5d547d0f6ba76c0634a810dbf08d764cd2c20ec.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_59ddfa655149036ec467b0bb2ad5ae9e67f9d70f624de09499c90880938311fc.png"
+      ],
+      "motion": [],
+      "rig": 14,
+      "triangles": 29914,
+      "materials": 2,
+      "bind_bones": [
+        "Arm-1_0",
+        "Arm-1_1",
+        "Arm1_0",
+        "Arm1_1",
+        "Body",
+        "Head",
+        "Jaw",
+        "Leg-1_0",
+        "Leg-1_1",
+        "Leg1_0",
+        "Leg1_1",
+        "Neck",
+        "Pelvis",
+        "Root"
+      ],
+      "clips": {
+        "Attack": [
+          1.04166662693024,
+          15,
+          0
+        ],
+        "AttackHeavy": [
+          1.41666662693024,
+          15,
+          0
+        ],
+        "Block": [
+          1.0,
+          15,
+          0
+        ],
+        "Death": [
+          1.70833337306976,
+          15,
+          0
+        ],
+        "Feed": [
+          3.20833325386047,
+          15,
+          0
+        ],
+        "HitReact": [
+          0.583333313465118,
+          15,
+          0
+        ],
+        "Idle": [
+          4.0,
+          15,
+          0
+        ],
+        "Interact": [
+          2.0,
+          15,
+          0
+        ],
+        "Investigate": [
+          2.79166674613953,
+          15,
+          0
+        ],
+        "Recovery": [
+          0.791666686534882,
+          15,
+          0
+        ],
+        "Running": [
+          0.708333313465118,
+          15,
+          0
+        ],
+        "Sleep": [
+          4.58333349227905,
+          15,
+          0
+        ],
+        "Threaten": [
+          2.29166674613953,
+          15,
+          0
+        ],
+        "Walking": [
+          1.16666662693024,
+          15,
+          0
+        ],
+        "Windup": [
+          0.708333313465118,
+          15,
+          0
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "M06_Connected_Anatomy_SkinnedAssembly",
+          "material": "M06_WeatheredBark",
+          "triangles": 29848,
+          "vertices": 80317,
+          "atlas": [
+            256,
+            256
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "M06_Connected_Anatomy_SkinnedAssembly",
+          "material": "M06_OldHeartwood",
+          "triangles": 66,
+          "vertices": 118,
+          "atlas": [
+            256,
+            256
+          ],
+          "normal": true,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 29914,
+      "release_path": "actor_m06.pck"
+    },
+    "M07": {
+      "source": "art_source/art_recovery_v2/models/refinement_20261101/wildlife/M07/M07_refined_20261101.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/monsters/M07_Ashwing_Carrion_Drake.png",
+      "export": "res://assets_external/design_pack_v1/creatures/M07_Ashwing_Carrion_Drake.glb",
+      "prepared": "res://assets_external/characters_prepared/monsters/1f7e54e03f6e264c9ff42813.scn",
+      "original_sha256": "eebf52d063c2aa412f5cddea5e48807c9b29182973b7a5f23dca6cdefc8257e0",
+      "release_owner": "actor_m07",
+      "release_native_sha256": "31e75730136e05ca380a9900bbdce90463954d03a4242b69541f2f70ca5c6aca",
+      "roles": [
+        "ashwing",
+        "ashwing_boss",
+        "ashwing_creature"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/creatures/textures/color_0cf96dfc752a853c67fe15ea7282ba98171f160a15887bf8428af5f22c36206b.png"
+      ],
+      "motion": [],
+      "rig": 28,
+      "triangles": 33999,
+      "materials": 1,
+      "bind_bones": [
+        "Body",
+        "Head",
+        "HindLeg-1_0",
+        "HindLeg-1_1",
+        "HindLeg-1_2",
+        "HindLeg1_0",
+        "HindLeg1_1",
+        "HindLeg1_2",
+        "Jaw",
+        "Neck",
+        "Pelvis",
+        "Root",
+        "Tail_0",
+        "Tail_1",
+        "Tail_2",
+        "Tail_3",
+        "Wing-1_0",
+        "Wing-1_1",
+        "Wing1_0",
+        "Wing1_1",
+        "WingFinger-1_0",
+        "WingFinger-1_1",
+        "WingFinger-1_2",
+        "WingFinger-1_3",
+        "WingFinger1_0",
+        "WingFinger1_1",
+        "WingFinger1_2",
+        "WingFinger1_3"
+      ],
+      "clips": {
+        "Attack": [
+          1.04166662693024,
+          29,
+          0
+        ],
+        "AttackHeavy": [
+          1.41666662693024,
+          29,
+          0
+        ],
+        "Block": [
+          1.0,
+          29,
+          0
+        ],
+        "Death": [
+          1.70833337306976,
+          29,
+          0
+        ],
+        "Feed": [
+          3.20833325386047,
+          29,
+          0
+        ],
+        "HitReact": [
+          0.583333313465118,
+          29,
+          0
+        ],
+        "Idle": [
+          4.0,
+          29,
+          0
+        ],
+        "Interact": [
+          2.0,
+          29,
+          0
+        ],
+        "Investigate": [
+          2.79166674613953,
+          29,
+          0
+        ],
+        "Recovery": [
+          0.791666686534882,
+          29,
+          0
+        ],
+        "Running": [
+          0.708333313465118,
+          29,
+          0
+        ],
+        "Sleep": [
+          4.58333349227905,
+          29,
+          0
+        ],
+        "Threaten": [
+          2.29166674613953,
+          29,
+          0
+        ],
+        "Walking": [
+          1.16666662693024,
+          29,
+          0
+        ],
+        "Windup": [
+          0.708333313465118,
+          29,
+          0
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "M07_CompiledPrivateBody",
+          "material": "M07_RecoveryAtlas",
+          "triangles": 33999,
+          "vertices": 20990,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": false,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 33999,
+      "release_path": "actor_m07.pck"
+    },
+    "M08": {
+      "source": "art_source/art_recovery_v2/models/refinement_20261101/wildlife/M08/M08_refined_20261101.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/monsters/M08_White_Hart_Avatar.png",
+      "export": "res://assets_external/design_pack_v1/creatures/M08_White_Hart_Avatar.glb",
+      "prepared": "res://assets_external/characters_prepared/monsters/882b182b58b1daeaf7c8846b.scn",
+      "original_sha256": "9f1b0f262f286b06e82a92a75b027934732efe39970c74a0fb29f9bc0024f962",
+      "release_owner": "actor_m08",
+      "release_native_sha256": "036fa6e2789a3b4ef6545cf316f0a3bba85a1c7fe6407682711455fc15eebed8",
+      "roles": [
+        "white_hart",
+        "white_hart_avatar",
+        "white_hart_boss"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/creatures/textures/color_627cd3f3fd3b9aa4c41ba7064e7cf20662998f7cc01f43117b50556dfd044c1a.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_627cd3f3fd3b9aa4c41ba7064e7cf20662998f7cc01f43117b50556dfd044c1a.png"
+      ],
+      "motion": [],
+      "rig": 38,
+      "triangles": 3670,
+      "materials": 1,
+      "bind_bones": [
+        "Back",
+        "BackLeg.L",
+        "BackLeg.R",
+        "BackLowerLeg.L",
+        "BackLowerLeg.R",
+        "BackShoulder.L",
+        "BackShoulder.R",
+        "BackUpperLeg.L",
+        "BackUpperLeg.R",
+        "Body",
+        "FF.L",
+        "FF.R",
+        "FFB.L",
+        "FFB.R",
+        "FrontLowerLeg.L",
+        "FrontLowerLeg.R",
+        "FrontShoulder.L",
+        "FrontShoulder.R",
+        "FrontUpperLeg.L",
+        "FrontUpperLeg.R",
+        "Head",
+        "IKBackLeg.L",
+        "IKBackLeg.R",
+        "IKFrontLeg.L",
+        "IKFrontLeg.R",
+        "Neck1",
+        "Neck2",
+        "Neck3",
+        "PoleTarget.L",
+        "PoleTarget.R",
+        "PoleTargetBack.L",
+        "PoleTargetBack.R",
+        "Tail1",
+        "Tail2",
+        "Tail3",
+        "Torso",
+        "Torso2",
+        "Torso3"
+      ],
+      "clips": {
+        "Attack": [
+          0.791666686534882,
+          42,
+          0
+        ],
+        "AttackHeavy": [
+          0.791666686534882,
+          42,
+          0
+        ],
+        "Attack_Headbutt": [
+          0.791666686534882,
+          42,
+          0
+        ],
+        "Attack_Kick": [
+          0.791666686534882,
+          42,
+          0
+        ],
+        "Block": [
+          3.33333325386047,
+          42,
+          0
+        ],
+        "Death": [
+          1.08333337306976,
+          42,
+          0
+        ],
+        "Eating": [
+          12.0833330154419,
+          42,
+          0
+        ],
+        "Feed": [
+          12.0833330154419,
+          42,
+          0
+        ],
+        "Gallop": [
+          0.5,
+          42,
+          0
+        ],
+        "Gallop_Jump": [
+          1.375,
+          42,
+          0
+        ],
+        "HitReact": [
+          0.458333343267441,
+          42,
+          0
+        ],
+        "Idle": [
+          3.33333325386047,
+          42,
+          0
+        ],
+        "Idle_2": [
+          3.33333325386047,
+          42,
+          0
+        ],
+        "Idle_Headlow": [
+          3.33333325386047,
+          42,
+          0
+        ],
+        "Idle_HitReact1": [
+          0.458333343267441,
+          42,
+          0
+        ],
+        "Idle_HitReact2": [
+          0.5,
+          42,
+          0
+        ],
+        "Interact": [
+          3.33333325386047,
+          42,
+          0
+        ],
+        "Investigate": [
+          3.33333325386047,
+          42,
+          0
+        ],
+        "Jump_toIdle": [
+          1.5,
+          42,
+          0
+        ],
+        "Recovery": [
+          3.33333325386047,
+          42,
+          0
+        ],
+        "Running": [
+          0.5,
+          42,
+          0
+        ],
+        "Sleep": [
+          3.33333325386047,
+          42,
+          0
+        ],
+        "Threaten": [
+          3.33333325386047,
+          42,
+          0
+        ],
+        "Walk": [
+          1.16666662693024,
+          42,
+          0
+        ],
+        "Walking": [
+          1.16666662693024,
+          42,
+          0
+        ],
+        "Windup": [
+          3.33333325386047,
+          42,
+          0
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "Stag",
+          "material": "M08_RecoveryAtlas",
+          "triangles": 2054,
+          "vertices": 4442,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": false,
+          "vertex_color": false
+        },
+        {
+          "node": "Stag_Horns",
+          "material": "M08_RecoveryAtlas",
+          "triangles": 1616,
+          "vertices": 3422,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": false,
+          "vertex_color": false
+        }
+      ],
+      "body_triangles": 3670,
+      "release_path": "actor_m08.pck"
+    },
+    "M09": {
+      "source": "art_source/art_recovery_v2/models/refinement_20261101/wildlife/M09/v002/M09_refined_20261101.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/monsters/M09_Silt_Maw.png",
+      "export": "res://assets_external/design_pack_v1/creatures/M09_Silt_Maw.glb",
+      "prepared": "res://assets_external/characters_prepared/monsters/a7339a4811b4f65ff472dfe5.scn",
+      "original_sha256": "b20492df49407c11aa83c621af28ff7c9a34003bf323ceca1e603de8f431dc5b",
+      "release_owner": "actor_m09",
+      "release_native_sha256": "d3b0c4258b65ef16564f46a811fac6134a6f693109539da1e8af09478b2faf25",
+      "roles": [
+        "silt_maw"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/creatures/textures/color_afa8c4b21cccf906c896c5fe8311c21d1465f0b75ac55163901264f06e955bc8.png"
+      ],
+      "motion": [],
+      "rig": 10,
+      "triangles": 15728,
+      "materials": 1,
+      "bind_bones": [
+        "Body",
+        "Head",
+        "Jaw",
+        "Root",
+        "Segment0",
+        "Segment1",
+        "Segment2",
+        "Segment3",
+        "Segment4",
+        "Segment5"
+      ],
+      "clips": {
+        "Attack": [
+          1.04166662693024,
+          12,
+          0
+        ],
+        "AttackHeavy": [
+          1.41666662693024,
+          12,
+          0
+        ],
+        "Block": [
+          1.0,
+          12,
+          0
+        ],
+        "Death": [
+          1.70833337306976,
+          12,
+          0
+        ],
+        "Feed": [
+          3.20833325386047,
+          12,
+          0
+        ],
+        "HitReact": [
+          0.583333313465118,
+          12,
+          0
+        ],
+        "Idle": [
+          4.0,
+          12,
+          0
+        ],
+        "Interact": [
+          2.0,
+          12,
+          0
+        ],
+        "Investigate": [
+          2.79166674613953,
+          12,
+          0
+        ],
+        "Recovery": [
+          0.791666686534882,
+          12,
+          0
+        ],
+        "Running": [
+          0.708333313465118,
+          12,
+          0
+        ],
+        "Sleep": [
+          4.58333349227905,
+          12,
+          0
+        ],
+        "Threaten": [
+          2.29166674613953,
+          12,
+          0
+        ],
+        "Walking": [
+          1.16666662693024,
+          12,
+          0
+        ],
+        "Windup": [
+          0.708333313465118,
+          12,
+          0
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "M09_RuntimeAssembly",
+          "material": "M09_RecoveryAtlas",
+          "triangles": 15728,
+          "vertices": 10660,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": false,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 15728,
+      "release_path": "actor_m09.pck"
+    },
+    "M10": {
+      "source": "art_source/art_recovery_v2/models/refinement_20261101/wildlife/M10/v002/M10_refined_20261101.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/monsters/M10_Millback.png",
+      "export": "res://assets_external/design_pack_v1/creatures/M10_Millback.glb",
+      "prepared": "res://assets_external/characters_prepared/monsters/dba592f95e6445d8f28a5632.scn",
+      "original_sha256": "23f7b3d4c135f43f1873bf78ad6b6dbfa6c607925fe23ff1234d3c72cdcb2bca",
+      "release_owner": "actor_m10",
+      "release_native_sha256": "f66f1a6a8248c505c4ba56fb2e67a38c504af04993cb23180f9e3f507f425d70",
+      "roles": [
+        "millback"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/creatures/textures/color_4ea981715797d97e987d9f5e09ac138ab062b50c740c722a605b29680fa10934.png"
+      ],
+      "motion": [],
+      "rig": 20,
+      "triangles": 11910,
+      "materials": 1,
+      "bind_bones": [
+        "Body",
+        "ClawArm-1_0",
+        "ClawArm-1_1",
+        "ClawArm1_0",
+        "ClawArm1_1",
+        "Head",
+        "Jaw",
+        "Leg-1_0_0",
+        "Leg-1_0_1",
+        "Leg-1_1_0",
+        "Leg-1_1_1",
+        "Leg-1_2_0",
+        "Leg-1_2_1",
+        "Leg1_0_0",
+        "Leg1_0_1",
+        "Leg1_1_0",
+        "Leg1_1_1",
+        "Leg1_2_0",
+        "Leg1_2_1",
+        "Root"
+      ],
+      "clips": {
+        "Attack": [
+          1.04166662693024,
+          22,
+          0
+        ],
+        "AttackHeavy": [
+          1.41666662693024,
+          22,
+          0
+        ],
+        "Block": [
+          1.0,
+          22,
+          0
+        ],
+        "Death": [
+          1.70833337306976,
+          22,
+          0
+        ],
+        "Feed": [
+          3.20833325386047,
+          22,
+          0
+        ],
+        "HitReact": [
+          0.583333313465118,
+          22,
+          0
+        ],
+        "Idle": [
+          4.0,
+          22,
+          0
+        ],
+        "Interact": [
+          2.0,
+          22,
+          0
+        ],
+        "Investigate": [
+          2.79166674613953,
+          22,
+          0
+        ],
+        "Recovery": [
+          0.791666686534882,
+          22,
+          0
+        ],
+        "Running": [
+          0.708333313465118,
+          22,
+          0
+        ],
+        "Sleep": [
+          4.58333349227905,
+          22,
+          0
+        ],
+        "Threaten": [
+          2.29166674613953,
+          22,
+          0
+        ],
+        "Walking": [
+          1.16666662693024,
+          22,
+          0
+        ],
+        "Windup": [
+          0.708333313465118,
+          22,
+          0
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "M10_RuntimeAssembly",
+          "material": "M10_RecoveryAtlas",
+          "triangles": 11910,
+          "vertices": 7216,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": false,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 11910,
+      "release_path": "actor_m10.pck"
+    },
+    "M11": {
+      "source": "art_source/art_recovery_v2/models/refinement_20261101/wildlife/M11/M11_refined_20261101.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/monsters/M11_Glassmoth.png",
+      "export": "res://assets_external/design_pack_v1/creatures/M11_Glassmoth.glb",
+      "prepared": "res://assets_external/characters_prepared/monsters/095b7a187a44dc0010ec1c27.scn",
+      "original_sha256": "28af48c401c429bbf86ec1978b15de37adaa232713d99b904a3fa6fa8c804267",
+      "release_owner": "actor_m11",
+      "release_native_sha256": "25d23fdf8a85781f72064f26a4a9a54407bb1dc00a5b471cd5cb0edf93ca85d6",
+      "roles": [
+        "glassmoth"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/creatures/textures/color_971c8aa6d6b74c3e79bc52c6d82853706199faba23ce8f5785c125f40d9419fa.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_971c8aa6d6b74c3e79bc52c6d82853706199faba23ce8f5785c125f40d9419fa.png"
+      ],
+      "motion": [],
+      "rig": 20,
+      "triangles": 13542,
+      "materials": 2,
+      "bind_bones": [
+        "Body",
+        "ForeWing-1",
+        "ForeWing1",
+        "Head",
+        "HindWing-1",
+        "HindWing1",
+        "Jaw",
+        "Leg-1_0_0",
+        "Leg-1_0_1",
+        "Leg-1_1_0",
+        "Leg-1_1_1",
+        "Leg-1_2_0",
+        "Leg-1_2_1",
+        "Leg1_0_0",
+        "Leg1_0_1",
+        "Leg1_1_0",
+        "Leg1_1_1",
+        "Leg1_2_0",
+        "Leg1_2_1",
+        "Root"
+      ],
+      "clips": {
+        "Attack": [
+          1.04166662693024,
+          22,
+          0
+        ],
+        "AttackHeavy": [
+          1.41666662693024,
+          22,
+          0
+        ],
+        "Block": [
+          1.0,
+          22,
+          0
+        ],
+        "Death": [
+          1.70833337306976,
+          22,
+          0
+        ],
+        "Feed": [
+          3.20833325386047,
+          22,
+          0
+        ],
+        "HitReact": [
+          0.583333313465118,
+          22,
+          0
+        ],
+        "Idle": [
+          4.0,
+          22,
+          0
+        ],
+        "Interact": [
+          2.0,
+          22,
+          0
+        ],
+        "Investigate": [
+          2.79166674613953,
+          22,
+          0
+        ],
+        "Recovery": [
+          0.791666686534882,
+          22,
+          0
+        ],
+        "Running": [
+          0.708333313465118,
+          22,
+          0
+        ],
+        "Sleep": [
+          4.58333349227905,
+          22,
+          0
+        ],
+        "Threaten": [
+          2.29166674613953,
+          22,
+          0
+        ],
+        "Walking": [
+          1.16666662693024,
+          22,
+          0
+        ],
+        "Windup": [
+          0.708333313465118,
+          22,
+          0
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "M11_RuntimeAssembly",
+          "material": "M11_RecoveryAtlas",
+          "triangles": 10022,
+          "vertices": 5861,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": false,
+          "vertex_color": true
+        },
+        {
+          "node": "M11_RuntimeAssembly",
+          "material": "M11_BoundedWingMembrane",
+          "triangles": 3520,
+          "vertices": 6864,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": false,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 13542,
+      "release_path": "actor_m11.pck"
+    },
+    "M12": {
+      "source": "art_source/art_recovery_v2/models/refinement_20261101/wildlife/M12/v002/M12_refined_20261101.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/monsters/M12_Knell_Leech.png",
+      "export": "res://assets_external/design_pack_v1/creatures/M12_Knell_Leech.glb",
+      "prepared": "res://assets_external/characters_prepared/monsters/519e2aed32e63781ce1a2d2f.scn",
+      "original_sha256": "05c7029b581909dfc3c00324d64db344223fc9cac4f1cd55a1eb27ed05098060",
+      "release_owner": "actor_m12",
+      "release_native_sha256": "79ab59064cb47bd3c05e31317a4e9717cf363e79c3a33e6bb503ab372de02a6e",
+      "roles": [
+        "knell_leech"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/creatures/textures/color_40b61e6121fb21358adbb95ec345b0e1e2a201c2050b5da582416051a93b5cc1.png"
+      ],
+      "motion": [],
+      "rig": 10,
+      "triangles": 13410,
+      "materials": 1,
+      "bind_bones": [
+        "Body",
+        "Head",
+        "Jaw",
+        "Root",
+        "Segment0",
+        "Segment1",
+        "Segment2",
+        "Segment3",
+        "Segment4",
+        "Segment5"
+      ],
+      "clips": {
+        "Attack": [
+          1.04166662693024,
+          12,
+          0
+        ],
+        "AttackHeavy": [
+          1.41666662693024,
+          12,
+          0
+        ],
+        "Block": [
+          1.0,
+          12,
+          0
+        ],
+        "Death": [
+          1.70833337306976,
+          12,
+          0
+        ],
+        "Feed": [
+          3.20833325386047,
+          12,
+          0
+        ],
+        "HitReact": [
+          0.583333313465118,
+          12,
+          0
+        ],
+        "Idle": [
+          4.0,
+          12,
+          0
+        ],
+        "Interact": [
+          2.0,
+          12,
+          0
+        ],
+        "Investigate": [
+          2.79166674613953,
+          12,
+          0
+        ],
+        "Recovery": [
+          0.791666686534882,
+          12,
+          0
+        ],
+        "Running": [
+          0.708333313465118,
+          12,
+          0
+        ],
+        "Sleep": [
+          4.58333349227905,
+          12,
+          0
+        ],
+        "Threaten": [
+          2.29166674613953,
+          12,
+          0
+        ],
+        "Walking": [
+          1.16666662693024,
+          12,
+          0
+        ],
+        "Windup": [
+          0.708333313465118,
+          12,
+          0
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "M12_RuntimeAssembly",
+          "material": "M12_RecoveryAtlas",
+          "triangles": 13410,
+          "vertices": 7706,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": false,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 13410,
+      "release_path": "actor_m12.pck"
+    },
+    "M13": {
+      "source": "art_source/art_recovery_v2/models/refinement_20261101/wildlife/M13/M13_refined_20261101.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/monsters/M13_Hearthscale.png",
+      "export": "res://assets_external/design_pack_v1/creatures/M13_Hearthscale.glb",
+      "prepared": "res://assets_external/characters_prepared/opening/c261a9a645913615e5e58e3f.scn",
+      "original_sha256": "b8d5ec5bfd401f5e6c747713c6b5f8fddb947bed38a33b82c92f5b54da3ba32c",
+      "release_owner": "actor_m13",
+      "release_native_sha256": "2ef749bbc0cea159a7db3eeb08639e766b83b9e9c35f919dc94d4ef0f91d65d2",
+      "roles": [
+        "bracken",
+        "bracken_companion",
+        "hearthscale"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/creatures/textures/color_2351fb05d815755187e1a70726f00e6e7acbee0bf59aa636016bb11b4b7cf453.png"
+      ],
+      "motion": [],
+      "rig": 15,
+      "triangles": 20000,
+      "materials": 1,
+      "bind_bones": [
+        "Body",
+        "Fore-1_0",
+        "Fore-1_1",
+        "Fore1_0",
+        "Fore1_1",
+        "Head",
+        "Hind-1_0",
+        "Hind-1_1",
+        "Hind1_0",
+        "Hind1_1",
+        "Jaw",
+        "Root",
+        "Tail_0",
+        "Tail_1",
+        "Tail_2"
+      ],
+      "clips": {
+        "Attack": [
+          1.04166662693024,
+          18,
+          0
+        ],
+        "AttackHeavy": [
+          1.41666662693024,
+          18,
+          0
+        ],
+        "Block": [
+          1.0,
+          18,
+          0
+        ],
+        "Death": [
+          1.70833337306976,
+          18,
+          0
+        ],
+        "Feed": [
+          3.20833325386047,
+          18,
+          0
+        ],
+        "HitReact": [
+          0.583333313465118,
+          18,
+          0
+        ],
+        "Idle": [
+          4.0,
+          18,
+          0
+        ],
+        "Interact": [
+          2.0,
+          18,
+          0
+        ],
+        "Investigate": [
+          2.79166674613953,
+          18,
+          0
+        ],
+        "Recovery": [
+          0.791666686534882,
+          18,
+          0
+        ],
+        "Running": [
+          0.708333313465118,
+          18,
+          0
+        ],
+        "Sleep": [
+          4.58333349227905,
+          18,
+          0
+        ],
+        "Threaten": [
+          2.29166674613953,
+          18,
+          0
+        ],
+        "Walking": [
+          1.16666662693024,
+          18,
+          0
+        ],
+        "Windup": [
+          0.708333313465118,
+          18,
+          0
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "M13_CompiledPrivateBody",
+          "material": "M13_RecoveryAtlas",
+          "triangles": 20000,
+          "vertices": 18296,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": false,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 20000,
+      "release_path": "actor_m13.pck"
+    },
+    "M14": {
+      "source": "art_source/art_recovery_v2/models/refinement_20261101/wildlife/M14/v002/M14_refined_20261101.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/monsters/M14_Gallows_Weaver.png",
+      "export": "res://assets_external/design_pack_v1/creatures/M14_Gallows_Weaver.glb",
+      "prepared": "res://assets_external/characters_prepared/monsters/2933affd98209470461dfb24.scn",
+      "original_sha256": "d471e467a63893932f8825348863be9a5a3b3800b9090c3e9dded8ced49e5c71",
+      "release_owner": "actor_m14",
+      "release_native_sha256": "80859d0ca46de1f0523342a8c04cdca5016b9ecf018ef3b2c87e312b6392fe21",
+      "roles": [
+        "gallows_weaver"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/creatures/textures/color_df9aa5ae9f50d0dafb81f342260f573c62d2208a47c944b1036d9cc6c9485751.png"
+      ],
+      "motion": [],
+      "rig": 20,
+      "triangles": 19999,
+      "materials": 1,
+      "bind_bones": [
+        "Body",
+        "Head",
+        "Jaw",
+        "Leg-1_0_0",
+        "Leg-1_0_1",
+        "Leg-1_1_0",
+        "Leg-1_1_1",
+        "Leg-1_2_0",
+        "Leg-1_2_1",
+        "Leg-1_3_0",
+        "Leg-1_3_1",
+        "Leg1_0_0",
+        "Leg1_0_1",
+        "Leg1_1_0",
+        "Leg1_1_1",
+        "Leg1_2_0",
+        "Leg1_2_1",
+        "Leg1_3_0",
+        "Leg1_3_1",
+        "Root"
+      ],
+      "clips": {
+        "Attack": [
+          1.04166662693024,
+          22,
+          0
+        ],
+        "AttackHeavy": [
+          1.41666662693024,
+          22,
+          0
+        ],
+        "Block": [
+          1.0,
+          22,
+          0
+        ],
+        "Death": [
+          1.70833337306976,
+          22,
+          0
+        ],
+        "Feed": [
+          3.20833325386047,
+          22,
+          0
+        ],
+        "HitReact": [
+          0.583333313465118,
+          22,
+          0
+        ],
+        "Idle": [
+          4.0,
+          22,
+          0
+        ],
+        "Interact": [
+          2.0,
+          22,
+          0
+        ],
+        "Investigate": [
+          2.79166674613953,
+          22,
+          0
+        ],
+        "Recovery": [
+          0.791666686534882,
+          22,
+          0
+        ],
+        "Running": [
+          0.708333313465118,
+          22,
+          0
+        ],
+        "Sleep": [
+          4.58333349227905,
+          22,
+          0
+        ],
+        "Threaten": [
+          2.29166674613953,
+          22,
+          0
+        ],
+        "Walking": [
+          1.16666662693024,
+          22,
+          0
+        ],
+        "Windup": [
+          0.708333313465118,
+          22,
+          0
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "M14_RuntimeAssembly",
+          "material": "M14_RecoveryAtlas",
+          "triangles": 19999,
+          "vertices": 11392,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": false,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 19999,
+      "release_path": "actor_m14.pck"
+    },
+    "M15": {
+      "source": "art_source/art_recovery_v2/models/refinement_20261101/wildlife/M15/M15_refined_20261101.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/monsters/M15_Reed_Choir.png",
+      "export": "res://assets_external/design_pack_v1/creatures/M15_Reed_Choir.glb",
+      "prepared": "res://assets_external/characters_prepared/opening/8d80b59eddd1733dc24b9d1f.scn",
+      "original_sha256": "60939cf8e46dcd14b66f444c97325639cf40ce3a16471e975e48afbf8cee8d27",
+      "release_owner": "actor_m15",
+      "release_native_sha256": "9d31246812fd017b246475f940802bee22dbdf1d29a2647ed0c1c3bd26c1ef4a",
+      "roles": [
+        "reed_choir"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/creatures/textures/color_aca92162247d034eb28b7f3b1dad92c6b9fd99aaed36c6f9d63234dbb7c92b57.png"
+      ],
+      "motion": [],
+      "rig": 17,
+      "triangles": 52960,
+      "materials": 1,
+      "bind_bones": [
+        "AirSac0",
+        "AirSac1",
+        "AirSac2",
+        "Body",
+        "Fore-1_0",
+        "Fore-1_1",
+        "Fore1_0",
+        "Fore1_1",
+        "Head",
+        "Hind-1_0",
+        "Hind-1_1",
+        "Hind-1_2",
+        "Hind1_0",
+        "Hind1_1",
+        "Hind1_2",
+        "Jaw",
+        "Root"
+      ],
+      "clips": {
+        "Attack": [
+          1.04166662693024,
+          16,
+          0
+        ],
+        "AttackHeavy": [
+          1.41666662693024,
+          16,
+          0
+        ],
+        "Block": [
+          1.0,
+          16,
+          0
+        ],
+        "Death": [
+          1.70833337306976,
+          16,
+          0
+        ],
+        "Feed": [
+          3.20833325386047,
+          19,
+          0
+        ],
+        "HitReact": [
+          0.583333313465118,
+          16,
+          0
+        ],
+        "Idle": [
+          4.0,
+          19,
+          0
+        ],
+        "Interact": [
+          2.0,
+          16,
+          0
+        ],
+        "Investigate": [
+          2.79166674613953,
+          19,
+          0
+        ],
+        "Recovery": [
+          0.791666686534882,
+          16,
+          0
+        ],
+        "Running": [
+          0.708333313465118,
+          16,
+          0
+        ],
+        "Sleep": [
+          4.58333349227905,
+          19,
+          0
+        ],
+        "Threaten": [
+          2.29166674613953,
+          16,
+          0
+        ],
+        "Walking": [
+          1.16666662693024,
+          16,
+          0
+        ],
+        "Windup": [
+          0.708333313465118,
+          16,
+          0
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "M15_RuntimeAssembly",
+          "material": "M15_RecoveryAtlas",
+          "triangles": 52960,
+          "vertices": 32694,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": false,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 52960,
+      "release_path": "actor_m15.pck"
+    },
+    "M16": {
+      "source": "art_source/art_recovery_v2/models/refinement_20261101/wildlife/M16/v002/M16_refined_20261101.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/monsters/M16_Inkblind.png",
+      "export": "res://assets_external/design_pack_v1/creatures/M16_Inkblind.glb",
+      "prepared": "res://assets_external/characters_prepared/monsters/ff6b5532b47b5f567d0e0e40.scn",
+      "original_sha256": "31fe048d4c1b229285f11a1a83f656cf3b37396121fcd6119475387dbb3dbe2e",
+      "release_owner": "actor_m16",
+      "release_native_sha256": "82cfc9c7dd9560922a44508aa694f8c14f5c5f026930936d6c0d18b439684b6e",
+      "roles": [
+        "inkblind"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/creatures/textures/color_56bd9bb995a2311444d9b5b4ac764c142794971e12dd043a72aa5fde550fca6a.png"
+      ],
+      "motion": [],
+      "rig": 16,
+      "triangles": 6610,
+      "materials": 1,
+      "bind_bones": [
+        "Body",
+        "Head",
+        "Jaw",
+        "Leg-1_0_0",
+        "Leg-1_0_1",
+        "Leg-1_1_0",
+        "Leg-1_1_1",
+        "Leg-1_2_0",
+        "Leg-1_2_1",
+        "Leg1_0_0",
+        "Leg1_0_1",
+        "Leg1_1_0",
+        "Leg1_1_1",
+        "Leg1_2_0",
+        "Leg1_2_1",
+        "Root"
+      ],
+      "clips": {
+        "Attack": [
+          1.04166662693024,
+          18,
+          0
+        ],
+        "AttackHeavy": [
+          1.41666662693024,
+          18,
+          0
+        ],
+        "Block": [
+          1.0,
+          18,
+          0
+        ],
+        "Death": [
+          1.70833337306976,
+          18,
+          0
+        ],
+        "Feed": [
+          3.20833325386047,
+          22,
+          0
+        ],
+        "HitReact": [
+          0.583333313465118,
+          18,
+          0
+        ],
+        "Idle": [
+          4.0,
+          22,
+          0
+        ],
+        "Interact": [
+          2.0,
+          18,
+          0
+        ],
+        "Investigate": [
+          2.79166674613953,
+          22,
+          0
+        ],
+        "Recovery": [
+          0.791666686534882,
+          18,
+          0
+        ],
+        "Running": [
+          0.708333313465118,
+          18,
+          0
+        ],
+        "Sleep": [
+          4.58333349227905,
+          22,
+          0
+        ],
+        "Threaten": [
+          2.29166674613953,
+          18,
+          0
+        ],
+        "Walking": [
+          1.16666662693024,
+          18,
+          0
+        ],
+        "Windup": [
+          0.708333313465118,
+          18,
+          0
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "M16_RuntimeAssembly",
+          "material": "M16_RecoveryAtlas",
+          "triangles": 6610,
+          "vertices": 4376,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": false,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 6610,
+      "release_path": "actor_m16.pck"
+    },
+    "M17": {
+      "source": "art_source/art_recovery_v2/models/refinement_20261101/wildlife/M17/M17_refined_20261101.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/monsters/M17_Cairn_Mother.png",
+      "export": "res://assets_external/design_pack_v1/creatures/M17_Cairn_Mother.glb",
+      "prepared": "res://assets_external/characters_prepared/monsters/278595ed8d6f43fe46e39d74.scn",
+      "original_sha256": "4dd92579c5e8fdcf51cc939b2f7152235bf465dcffc025a6e3713784e9b3ced6",
+      "release_owner": "actor_m17",
+      "release_native_sha256": "1df67c6769c0b63d59ede49e27fc9bb47182f2b9bbcc3a542a7d5ff34ffb7773",
+      "roles": [
+        "cairn_mother"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/creatures/textures/color_59cb6dc98a4f5446fdd5944e442090f432c2917d8d03d97083e9673150aca400.png"
+      ],
+      "motion": [],
+      "rig": 8,
+      "triangles": 33999,
+      "materials": 1,
+      "bind_bones": [
+        "Body",
+        "EyeStalk-1",
+        "EyeStalk1",
+        "Feeler-1",
+        "Feeler1",
+        "Head",
+        "Jaw",
+        "Root"
+      ],
+      "clips": {
+        "Attack": [
+          1.04166662693024,
+          10,
+          0
+        ],
+        "AttackHeavy": [
+          1.41666662693024,
+          10,
+          0
+        ],
+        "Block": [
+          1.0,
+          10,
+          0
+        ],
+        "Death": [
+          1.70833337306976,
+          10,
+          0
+        ],
+        "Feed": [
+          3.20833325386047,
+          10,
+          0
+        ],
+        "HitReact": [
+          0.583333313465118,
+          10,
+          0
+        ],
+        "Idle": [
+          4.0,
+          10,
+          0
+        ],
+        "Interact": [
+          2.0,
+          10,
+          0
+        ],
+        "Investigate": [
+          2.79166674613953,
+          10,
+          0
+        ],
+        "Recovery": [
+          0.791666686534882,
+          10,
+          0
+        ],
+        "Running": [
+          0.708333313465118,
+          10,
+          0
+        ],
+        "Sleep": [
+          4.58333349227905,
+          10,
+          0
+        ],
+        "Threaten": [
+          2.29166674613953,
+          10,
+          0
+        ],
+        "Walking": [
+          1.16666662693024,
+          10,
+          0
+        ],
+        "Windup": [
+          0.708333313465118,
+          10,
+          0
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "M17_RuntimeAssembly",
+          "material": "M17_RecoveryAtlas",
+          "triangles": 33999,
+          "vertices": 18355,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": false,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 33999,
+      "release_path": "actor_m17.pck"
+    },
+    "M18": {
+      "source": "art_source/art_recovery_v2/models/refinement_20261101/wildlife/M18/v003/M18_contact_repaired_v003.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/monsters/M18_Shroud_Swimmer.png",
+      "export": "res://assets_external/design_pack_v1/creatures/M18_Shroud_Swimmer.glb",
+      "prepared": "res://assets_external/characters_prepared/monsters/3de8e7a438d51d6a9ffa7e04.scn",
+      "original_sha256": "8b6614e0c31ffee222ac5d01cadcde44ab28b0c8705a0d0fb93e52c1d0ae75a9",
+      "release_owner": "actor_m18",
+      "release_native_sha256": "ffd202a5e1f9039be3c285eb886fe244ce48e1ea9480e90e3d00da2fc4f5c2d2",
+      "roles": [
+        "shroud_swimmer"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/creatures/textures/color_b4ad89c56651074b04044916e09e266f06cc8a10bc74288a1ed1508d578c0ef3.png"
+      ],
+      "motion": [],
+      "rig": 13,
+      "triangles": 20000,
+      "materials": 1,
+      "bind_bones": [
+        "Body",
+        "Fin-1_0",
+        "Fin-1_1",
+        "Fin-1_2",
+        "Fin1_0",
+        "Fin1_1",
+        "Fin1_2",
+        "Head",
+        "Jaw",
+        "Root",
+        "UnbarbedTail_0",
+        "UnbarbedTail_1",
+        "UnbarbedTail_2"
+      ],
+      "clips": {
+        "Attack": [
+          1.04166662693024,
+          15,
+          0
+        ],
+        "AttackHeavy": [
+          1.41666662693024,
+          15,
+          0
+        ],
+        "Block": [
+          1.0,
+          15,
+          0
+        ],
+        "Death": [
+          1.70833337306976,
+          15,
+          0
+        ],
+        "Feed": [
+          3.20833325386047,
+          15,
+          0
+        ],
+        "HitReact": [
+          0.583333313465118,
+          15,
+          0
+        ],
+        "Idle": [
+          4.0,
+          15,
+          0
+        ],
+        "Interact": [
+          2.0,
+          15,
+          0
+        ],
+        "Investigate": [
+          2.79166674613953,
+          15,
+          0
+        ],
+        "Recovery": [
+          0.791666686534882,
+          15,
+          0
+        ],
+        "Running": [
+          0.708333313465118,
+          15,
+          0
+        ],
+        "Sleep": [
+          4.58333349227905,
+          15,
+          0
+        ],
+        "Threaten": [
+          2.29166674613953,
+          15,
+          0
+        ],
+        "Walking": [
+          1.16666662693024,
+          15,
+          0
+        ],
+        "Windup": [
+          0.708333313465118,
+          15,
+          0
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "M18_RuntimeAssembly",
+          "material": "M18_RecoveryAtlas",
+          "triangles": 20000,
+          "vertices": 12282,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": false,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 20000,
+      "release_path": "actor_m18.pck"
+    },
+    "M19": {
+      "source": "art_source/art_recovery_v2/models/refinement_20261101/bipeds/M19_refined_timing_skin_v004.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/monsters/M19_Wychwood_Raider.png",
+      "export": "res://assets_external/design_pack_v1/creatures/M19_Wychwood_Raider.glb",
+      "prepared": "res://assets_external/characters_prepared/monsters/6402484f7fbcf29644f7b96f.scn",
+      "original_sha256": "07f02712c50cd2f5c97b8ff5e1fe167e353cd5aca04ab38b7801db7166bce3a7",
+      "release_owner": "actor_m19",
+      "release_native_sha256": "411983fe9b9fc98c57749952333ec2e287fcfbdd21711d57494937836b2f1867",
+      "roles": [
+        "wychwood_raider",
+        "wychwood_raider_creature"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/creatures/textures/color_fad09498bf72210f7b097bb2f61a612a24e2ceb9d776cfd062e2824886c72d30.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_025b22d919c650d02f73fa93624f1c153cf70b860de34fb5bd99be315344d466.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_6114520f7607da9469c72c28ed9b4c2b92041e5e999f1552e03448b17e18ebe6.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_962e202cc9cf1f7a689113c59f2d704d0dbfc96143283e5037e55c6a70a01b81.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_2e4b4f21c69c9104ba7905f7c2eb724671069c30af3e17e164c0ef919d133a5e.png"
+      ],
+      "motion": [],
+      "rig": 65,
+      "triangles": 14800,
+      "materials": 5,
+      "bind_bones": [
+        "Head",
+        "ball_l",
+        "ball_leaf_l",
+        "ball_leaf_r",
+        "ball_r",
+        "calf_l",
+        "calf_r",
+        "clavicle_l",
+        "clavicle_r",
+        "foot_l",
+        "foot_r",
+        "hand_l",
+        "hand_r",
+        "index_01_l",
+        "index_01_r",
+        "index_02_l",
+        "index_02_r",
+        "index_03_l",
+        "index_03_r",
+        "index_04_leaf_l",
+        "index_04_leaf_r",
+        "lowerarm_l",
+        "lowerarm_r",
+        "middle_01_l",
+        "middle_01_r",
+        "middle_02_l",
+        "middle_02_r",
+        "middle_03_l",
+        "middle_03_r",
+        "middle_04_leaf_l",
+        "middle_04_leaf_r",
+        "neck_01",
+        "pelvis",
+        "pinky_01_l",
+        "pinky_01_r",
+        "pinky_02_l",
+        "pinky_02_r",
+        "pinky_03_l",
+        "pinky_03_r",
+        "pinky_04_leaf_l",
+        "pinky_04_leaf_r",
+        "ring_01_l",
+        "ring_01_r",
+        "ring_02_l",
+        "ring_02_r",
+        "ring_03_l",
+        "ring_03_r",
+        "ring_04_leaf_l",
+        "ring_04_leaf_r",
+        "root",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "thigh_l",
+        "thigh_r",
+        "thumb_01_l",
+        "thumb_01_r",
+        "thumb_02_l",
+        "thumb_02_r",
+        "thumb_03_l",
+        "thumb_03_r",
+        "thumb_04_leaf_l",
+        "thumb_04_leaf_r",
+        "upperarm_l",
+        "upperarm_r"
+      ],
+      "clips": {
+        "Attack": [
+          0.458333343267441,
+          56,
+          0
+        ],
+        "AttackHeavy": [
+          0.708333313465118,
+          56,
+          0
+        ],
+        "Block": [
+          1.625,
+          56,
+          0
+        ],
+        "Death": [
+          1.58333337306976,
+          56,
+          0
+        ],
+        "Feed": [
+          2.08333325386047,
+          56,
+          0
+        ],
+        "HitReact": [
+          0.875,
+          56,
+          0
+        ],
+        "Idle": [
+          1.375,
+          56,
+          0
+        ],
+        "Interact": [
+          1.70833337306976,
+          56,
+          0
+        ],
+        "Investigate": [
+          2.08333325386047,
+          56,
+          0
+        ],
+        "Recovery": [
+          0.375,
+          56,
+          0
+        ],
+        "Running": [
+          0.833333313465118,
+          56,
+          0
+        ],
+        "Sleep": [
+          0.375,
+          56,
+          0
+        ],
+        "Threaten": [
+          1.70833337306976,
+          56,
+          0
+        ],
+        "Walking": [
+          1.29166662693024,
+          56,
+          0
+        ],
+        "Windup": [
+          0.375,
+          56,
+          0
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "M19_Connected_Anatomy_SkinnedAssembly",
+          "material": "M19_OliveGreyHide",
+          "triangles": 13510,
+          "vertices": 7911,
+          "atlas": [
+            256,
+            256
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "M19_Connected_Anatomy_SkinnedAssembly",
+          "material": "M19_PaleEyes",
+          "triangles": 808,
+          "vertices": 521,
+          "atlas": [
+            256,
+            256
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "M19_Connected_Anatomy_SkinnedAssembly",
+          "material": "M19_CaughtTokenCord",
+          "triangles": 250,
+          "vertices": 147,
+          "atlas": [
+            256,
+            256
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "M19_Connected_Anatomy_SkinnedAssembly",
+          "material": "M19_Recessed_mouth",
+          "triangles": 168,
+          "vertices": 336,
+          "atlas": [
+            16,
+            16
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "M19_Connected_Anatomy_SkinnedAssembly",
+          "material": "M19_Uneven_worn_teeth",
+          "triangles": 64,
+          "vertices": 120,
+          "atlas": [
+            16,
+            16
+          ],
+          "normal": true,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 14800,
+      "release_path": "actor_m19.pck"
+    },
+    "M20": {
+      "source": "art_source/art_recovery_v2/models/refinement_20261101/bipeds/M20_refined_timing_skin_v004.blend",
+      "reference": "art_source/design_pack_v1/AshenOath_Asset_Pack/images/monsters/M20_Wychwood_Brute.png",
+      "export": "res://assets_external/design_pack_v1/creatures/M20_Wychwood_Brute.glb",
+      "prepared": "res://assets_external/characters_prepared/monsters/b8537bed2c4cdb9484d845d2.scn",
+      "original_sha256": "52ecfdc624c12ad7154931f45a51f711fe22cc8d196c4eb63fb4c49bf84b2957",
+      "release_owner": "actor_m20",
+      "release_native_sha256": "98d42f2e07f1211a19a93dfaeec5ce939446e5710b2940f481ef1d3474ea8ee2",
+      "roles": [
+        "ghoul_brute_real",
+        "orc_skull_real",
+        "wychwood_brute",
+        "wychwood_brute_creature"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/creatures/textures/color_c948a3aba1dec9769d2265cb980c8c57bf90ddd44ea3addb7671a536e949ace1.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_025b22d919c650d02f73fa93624f1c153cf70b860de34fb5bd99be315344d466.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_380ac3f990018a1017a62cae7036ff344033101f149e196480c140e2265cca57.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_962e202cc9cf1f7a689113c59f2d704d0dbfc96143283e5037e55c6a70a01b81.png",
+        "res://assets_external/design_pack_v1/creatures/textures/color_2e4b4f21c69c9104ba7905f7c2eb724671069c30af3e17e164c0ef919d133a5e.png"
+      ],
+      "motion": [],
+      "rig": 65,
+      "triangles": 14666,
+      "materials": 5,
+      "bind_bones": [
+        "Head",
+        "ball_l",
+        "ball_leaf_l",
+        "ball_leaf_r",
+        "ball_r",
+        "calf_l",
+        "calf_r",
+        "clavicle_l",
+        "clavicle_r",
+        "foot_l",
+        "foot_r",
+        "hand_l",
+        "hand_r",
+        "index_01_l",
+        "index_01_r",
+        "index_02_l",
+        "index_02_r",
+        "index_03_l",
+        "index_03_r",
+        "index_04_leaf_l",
+        "index_04_leaf_r",
+        "lowerarm_l",
+        "lowerarm_r",
+        "middle_01_l",
+        "middle_01_r",
+        "middle_02_l",
+        "middle_02_r",
+        "middle_03_l",
+        "middle_03_r",
+        "middle_04_leaf_l",
+        "middle_04_leaf_r",
+        "neck_01",
+        "pelvis",
+        "pinky_01_l",
+        "pinky_01_r",
+        "pinky_02_l",
+        "pinky_02_r",
+        "pinky_03_l",
+        "pinky_03_r",
+        "pinky_04_leaf_l",
+        "pinky_04_leaf_r",
+        "ring_01_l",
+        "ring_01_r",
+        "ring_02_l",
+        "ring_02_r",
+        "ring_03_l",
+        "ring_03_r",
+        "ring_04_leaf_l",
+        "ring_04_leaf_r",
+        "root",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "thigh_l",
+        "thigh_r",
+        "thumb_01_l",
+        "thumb_01_r",
+        "thumb_02_l",
+        "thumb_02_r",
+        "thumb_03_l",
+        "thumb_03_r",
+        "thumb_04_leaf_l",
+        "thumb_04_leaf_r",
+        "upperarm_l",
+        "upperarm_r"
+      ],
+      "clips": {
+        "Attack": [
+          0.833333313465118,
+          56,
+          0
+        ],
+        "AttackHeavy": [
+          0.958333313465118,
+          56,
+          0
+        ],
+        "Block": [
+          1.625,
+          56,
+          0
+        ],
+        "Death": [
+          1.58333337306976,
+          56,
+          0
+        ],
+        "Feed": [
+          2.08333325386047,
+          56,
+          0
+        ],
+        "HitReact": [
+          0.875,
+          56,
+          0
+        ],
+        "Idle": [
+          2.08333325386047,
+          56,
+          0
+        ],
+        "Interact": [
+          1.70833337306976,
+          56,
+          0
+        ],
+        "Investigate": [
+          2.08333325386047,
+          56,
+          0
+        ],
+        "Recovery": [
+          0.375,
+          56,
+          0
+        ],
+        "Running": [
+          1.45833337306976,
+          56,
+          0
+        ],
+        "Sleep": [
+          0.375,
+          56,
+          0
+        ],
+        "Threaten": [
+          1.70833337306976,
+          56,
+          0
+        ],
+        "Walking": [
+          2.25,
+          56,
+          0
+        ],
+        "Windup": [
+          0.375,
+          56,
+          0
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "M20_Connected_Anatomy_SkinnedAssembly",
+          "material": "M20_CharcoalOliveHide",
+          "triangles": 13510,
+          "vertices": 7911,
+          "atlas": [
+            256,
+            256
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "M20_Connected_Anatomy_SkinnedAssembly",
+          "material": "M20_PaleEyes",
+          "triangles": 808,
+          "vertices": 521,
+          "atlas": [
+            256,
+            256
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "M20_Connected_Anatomy_SkinnedAssembly",
+          "material": "M20_WornTusk",
+          "triangles": 116,
+          "vertices": 66,
+          "atlas": [
+            256,
+            256
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "M20_Connected_Anatomy_SkinnedAssembly",
+          "material": "M20_Recessed_mouth",
+          "triangles": 168,
+          "vertices": 336,
+          "atlas": [
+            16,
+            16
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "M20_Connected_Anatomy_SkinnedAssembly",
+          "material": "M20_Uneven_worn_teeth",
+          "triangles": 64,
+          "vertices": 120,
+          "atlas": [
+            16,
+            16
+          ],
+          "normal": true,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 14666,
+      "release_path": "actor_m20.pck"
+    },
+    "P01": {
+      "source": "art_source/art_recovery_v2/models/lower_face_repair_20261111/P01/P01_face_repaired.blend",
+      "reference": null,
+      "export": "res://assets_external/design_pack_v1/humans/P01_Kael.glb",
+      "prepared": "res://assets_external/characters_prepared/opening/1fec61ee4b81b380819ea472.scn",
+      "original_sha256": "33048e0aa9bda38dc6d14e0f51e114d0419185c5cb499fa65794b09081852f53",
+      "release_owner": "actor_p01",
+      "release_native_sha256": "b2eaf349e0a228f1579d528ea2396478c2c9cfb25cc19ed2f02e218433935a61",
+      "roles": [
+        "kael",
+        "player",
+        "player_human",
+        "player_kael"
+      ],
+      "material_inputs": [
+        "res://assets_external/design_pack_v1/humans/textures/color_07cb901b5efde8f4678f19a1cda83c78ea6a8d8f91123868f4d1ddf49be26d3c.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_63281cc27142d466ca86a9e47c7864976a48950baa1da59da57ce58d14a37d00.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_7191aebc55d2667f70a8cf81b21b982a5c434831ea75db2659214a1c4a6c0b09.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_d6cd7ab3f11b954fb2730afff7b52423646c842db4871ebfb428557ef989080f.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_99650b8bd9e74d95046f5332e494eb33bd40749365c594526c1315a19592a9d5.png",
+        "res://assets_external/design_pack_v1/humans/textures/color_bbcadf602a087d580391a696930eb102859352a14ca6f068679507510c940ec5.png"
+      ],
+      "motion": [
+        "res://assets_external/characters_prepared/animations/life_P01.res"
+      ],
+      "rig": 76,
+      "triangles": 19711,
+      "materials": 6,
+      "bind_bones": [
+        "Face_Brow_L",
+        "Face_Brow_R",
+        "Face_Eye_L",
+        "Face_Eye_R",
+        "Face_Jaw",
+        "Face_LidLower_L",
+        "Face_LidLower_R",
+        "Face_LidUpper_L",
+        "Face_LidUpper_R",
+        "Face_Mouth_L",
+        "Face_Mouth_R",
+        "Head",
+        "ball_l",
+        "ball_leaf_l",
+        "ball_leaf_r",
+        "ball_r",
+        "calf_l",
+        "calf_r",
+        "clavicle_l",
+        "clavicle_r",
+        "foot_l",
+        "foot_r",
+        "hand_l",
+        "hand_r",
+        "index_01_l",
+        "index_01_r",
+        "index_02_l",
+        "index_02_r",
+        "index_03_l",
+        "index_03_r",
+        "index_04_leaf_l",
+        "index_04_leaf_r",
+        "lowerarm_l",
+        "lowerarm_r",
+        "middle_01_l",
+        "middle_01_r",
+        "middle_02_l",
+        "middle_02_r",
+        "middle_03_l",
+        "middle_03_r",
+        "middle_04_leaf_l",
+        "middle_04_leaf_r",
+        "neck_01",
+        "pelvis",
+        "pinky_01_l",
+        "pinky_01_r",
+        "pinky_02_l",
+        "pinky_02_r",
+        "pinky_03_l",
+        "pinky_03_r",
+        "pinky_04_leaf_l",
+        "pinky_04_leaf_r",
+        "ring_01_l",
+        "ring_01_r",
+        "ring_02_l",
+        "ring_02_r",
+        "ring_03_l",
+        "ring_03_r",
+        "ring_04_leaf_l",
+        "ring_04_leaf_r",
+        "root",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "thigh_l",
+        "thigh_r",
+        "thumb_01_l",
+        "thumb_01_r",
+        "thumb_02_l",
+        "thumb_02_r",
+        "thumb_03_l",
+        "thumb_03_r",
+        "thumb_04_leaf_l",
+        "thumb_04_leaf_r",
+        "upperarm_l",
+        "upperarm_r"
+      ],
+      "clips": {
+        "Death01": [
+          2.40000009536743,
+          46,
+          0
+        ],
+        "Directional_RunLeft": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_RunRight": [
+          1.0,
+          20,
+          1
+        ],
+        "Directional_WalkBack": [
+          1.04166662693024,
+          20,
+          1
+        ],
+        "Hit_Chest": [
+          0.333333343267441,
+          46,
+          0
+        ],
+        "Hit_Head": [
+          0.433333337306976,
+          46,
+          0
+        ],
+        "Idle": [
+          2.5,
+          46,
+          1
+        ],
+        "Idle_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Idle_Torch": [
+          1.26666665077209,
+          46,
+          1
+        ],
+        "Interact": [
+          2.0,
+          46,
+          0
+        ],
+        "Jump_Start": [
+          1.33333337306976,
+          46,
+          0
+        ],
+        "Life_Idle_A": [
+          6.0,
+          52,
+          1
+        ],
+        "Life_Idle_B": [
+          8.0,
+          52,
+          1
+        ],
+        "Roll": [
+          1.46666669845581,
+          46,
+          0
+        ],
+        "Sitting_Idle": [
+          1.66666662693024,
+          46,
+          1
+        ],
+        "Sitting_Talking": [
+          2.93333339691162,
+          46,
+          1
+        ],
+        "Spell_Simple_Idle": [
+          2.09999990463257,
+          46,
+          1
+        ],
+        "Sprint": [
+          0.666666686534882,
+          46,
+          1
+        ],
+        "Sword_Attack": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Attack_RM": [
+          1.53333330154419,
+          46,
+          0
+        ],
+        "Sword_Idle": [
+          1.66666662693024,
+          46,
+          0
+        ],
+        "Walk": [
+          1.33333337306976,
+          46,
+          1
+        ]
+      },
+      "surfaces": [
+        {
+          "node": "P01_MotionFittedAssembly",
+          "material": "Kael_P01_PrivateAnatomyAtlas",
+          "triangles": 3530,
+          "vertices": 2064,
+          "atlas": [
+            1024,
+            512
+          ],
+          "normal": false,
+          "vertex_color": true
+        },
+        {
+          "node": "P01_MotionFittedAssembly",
+          "material": "Kael_P01_AuthoredClothesAtlas",
+          "triangles": 2646,
+          "vertices": 1535,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "P01_MotionFittedAssembly",
+          "material": "Kael_MI_Ranger",
+          "triangles": 7174,
+          "vertices": 5467,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "P01_MotionFittedAssembly",
+          "material": "Kael_MI_Regular_Male",
+          "triangles": 1880,
+          "vertices": 1206,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "P01_MotionFittedAssembly",
+          "material": "Kael_MI_Peasant",
+          "triangles": 2588,
+          "vertices": 1878,
+          "atlas": [
+            1024,
+            1024
+          ],
+          "normal": true,
+          "vertex_color": true
+        },
+        {
+          "node": "P01_MotionFittedAssembly",
+          "material": "P01_TailoredPalette_PBR",
+          "triangles": 1893,
+          "vertices": 1136,
+          "atlas": [
+            112,
+            16
+          ],
+          "normal": false,
+          "vertex_color": true
+        }
+      ],
+      "body_triangles": 19711,
+      "release_path": "actor_p01.pck"
+    }
+  }
+}
