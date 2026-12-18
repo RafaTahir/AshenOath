@@ -80,6 +80,10 @@ func run() -> void:
 	game.day_night.set_time(765.)
 	await frames(22)
 	await shot("arrival")
+	if "steps" in options:
+		await movement_study()
+		await finish()
+		return
 	var zone:Node=game.zone_root
 	if "terrain" in options:
 		trace_paving(zone)
@@ -145,6 +149,42 @@ func run() -> void:
 	await stage(Vector3(0,.23,7.8))
 	await shot("dusk")
 	await finish()
+
+func movement_study() -> void:
+	var player = game.player
+	var driver = player.animation_driver
+	var router = player.input_source
+	var rig:Skeleton3D = driver.get_skeleton()
+	var base_pos:Vector3 = player.global_position
+	note(["Control",player.can_control,router.is_gameplay_context(),driver.animation_graph.strides,driver.animation_graph.profile.scale,driver.animation_graph.profile.clips.keys()])
+	driver.locomotion_step.connect(func(side:StringName):note(["plant",driver.current_state,side,snappedf(driver.animation_graph.gait_phase,0.001),player.locomotion_velocity]))
+	player.blade_contact_requested.connect(func(data:Dictionary):note(["blade",data.attack_id,data.heavy,data.contact_phase,data.base,data.tip,data.base.distance_to(data.tip)]))
+	game.camera_rig.distance = 4.32
+	router.activate_touch()
+	for entry in [
+		["soft",Vector2(0,-0.29),39,""],["jog",Vector2.UP * 0.76,34,""],["sprint",Vector2.UP,34,"run"],
+		["pivot",Vector2.DOWN,6,""],["return",Vector2.DOWN,28,""],["planted",Vector2.ZERO,16,""],
+		["lateral",Vector2.LEFT * 0.48,25,"block"],["reverse",Vector2.DOWN * 0.65,29,"block"],["rest",Vector2.ZERO,20,""],
+		["hop",Vector2.UP,14,"jump"],["landing",Vector2.ZERO,52,""],["evade",Vector2.RIGHT * 0.58,6,"dodge"],["footing",Vector2.ZERO,20,""],
+		["sword",Vector2.ZERO,35,"weapon_sword"],["light",Vector2.ZERO,7,"light_attack"],["recover",Vector2.ZERO,36,""],
+		["heavy",Vector2.ZERO,13,"heavy_attack"],["sheathe",Vector2.ZERO,44,""],
+		["bow",Vector2.ZERO,42,"weapon_bow"],["aim",Vector2.RIGHT * 0.5,29,"aim_bow"],["relax",Vector2.ZERO,20,""]]:
+		var start:Vector3 = player.global_position
+		var start_pose:Vector3 = (rig.global_transform * rig.get_bone_global_pose(rig.find_bone("foot_l"))).origin - start
+		var peak_landing := 0.0
+		var key:String = entry[3]
+		if key!="":router.set_virtual_action(key,true)
+		for beat in entry[2]:
+			router.set_virtual_axes(entry[1],Vector2.ZERO)
+			await physics_frame
+			peak_landing = maxf(peak_landing,player.landing_compression)
+			if beat==2 and key not in ["", "run","block","aim_bow"]:router.set_virtual_action(key,false)
+		var end_pose:Vector3 = (rig.global_transform * rig.get_bone_global_pose(rig.find_bone("foot_l"))).origin - player.global_position
+		note([entry[0],start.distance_to(player.global_position),player.locomotion_velocity,player.rotation_degrees.y,driver.current_state,driver.animation_graph.active_state,driver.animation_graph.gait_rate,start_pose.distance_to(end_pose),peak_landing,player.weapon_mode])
+		await shot(entry[0])
+		if key!="":router.set_virtual_action(key,false)
+	router.clear_virtual_input()
+	note(["motion complete",base_pos])
 
 func finish() -> void:
 	note("Done")

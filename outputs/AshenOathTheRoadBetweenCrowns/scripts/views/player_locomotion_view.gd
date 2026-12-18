@@ -2,6 +2,10 @@ extends RefCounted
 ## player locomotion view: scene-only responsibilities.
 
 var _actor: CharacterBody3D
+var _impact_speed := 0.0
+var pivot := 0.0
+var braking := 0.0
+var aim_relative := false
 
 func _init(actor: CharacterBody3D) -> void:
 	_actor = actor
@@ -47,10 +51,13 @@ func capture_input_edges() -> void:
 
 func _handle_movement(delta: float) -> void:
 	var input_vec: Vector2 = _actor._movement_input()
-	var move_dir: Variant = _actor._movement_direction(input_vec)
+	var move_dir: Vector3 = _actor._movement_direction(input_vec)
+	var focus := _aim_forward()
+	aim_relative = focus.length_squared() > 0.5
+	var entering_speed := Vector2(_actor.velocity.x, _actor.velocity.z).length()
+	var start_yaw := _actor.rotation.y
 	if _actor.dodge_time > 0.0:
 		_actor.dodge_time -= delta
-		var dodge_ratio: float = clampf(_actor.dodge_time / 0.30, 0.0, 1.0)
 		var dodge_velocity: float = _actor.combat_model.dodge_velocity(_actor.dodge_time, _actor.dodge_speed)
 		_actor.velocity.x = _actor.dodge_dir.x * dodge_velocity
 		_actor.velocity.z = _actor.dodge_dir.z * dodge_velocity
@@ -59,67 +66,64 @@ func _handle_movement(delta: float) -> void:
 		var wants_run: bool = _actor._action_pressed("run") and input_vec.length() > 0.1
 		var is_running: bool = wants_run and _actor.stamina_component.spend(10.0 * _actor._entitlement_value("saga_sprint_multiplier", 1.0) * delta)
 		var action_locked: bool = _actor.beam_cast_state != "" or _actor.attack_anim_time > 0.0
-		var body_forward: Variant = -_actor.global_basis.z.normalized()
-		if action_locked:
-			# A committed blade/cast keeps its direction; do not play a reverse
-			# stride or change the attack endpoint to satisfy conflicting movement.
-			move_dir = body_forward * maxf(0.0, body_forward.dot(move_dir))
-		var planar_velocity: Variant = Vector3(_actor.velocity.x, 0.0, _actor.velocity.z)
-		var braking_turn: bool = not action_locked and move_dir.length_squared() > 0.01 and planar_velocity.length_squared() > 0.0225 and planar_velocity.normalized().dot(move_dir) < -0.35
-		if not braking_turn and move_dir.length_squared() > 0.01 and not action_locked:
-			var target_yaw: Variant = atan2(-move_dir.x, -move_dir.z)
-			_actor._set_movement_facing(lerp_angle(_actor.rotation.y, target_yaw, 1.0 - exp(-_actor.turn_speed * delta)))
-		elif (_actor.bow_aiming or _actor._uses_first_person_camera()) and _actor.camera_controller != null and not action_locked:
-			var aim_forward: Vector3 = _actor.camera_controller.get_flat_forward()
-			if aim_forward.length_squared() > 0.5:
-				var aim_yaw: float = atan2(-aim_forward.x, -aim_forward.z)
-				_actor.rotation.y = lerp_angle(_actor.rotation.y, aim_yaw, 1.0 - exp(-_actor.turn_speed * delta))
+		if not action_locked:
+			var facing := focus if aim_relative else move_dir
+			_actor.rotation.y = _actor.combat_model.steer_heading(_actor.rotation.y, facing, delta, _actor.turn_speed)
 		_actor.velocity = _actor.combat_model.horizontal_velocity(_actor.velocity, move_dir, -_actor.global_basis.z.normalized(), delta, is_running, _actor.bow_aiming, action_locked, _actor.is_on_floor(), {
 			"walk_speed": _actor.walk_speed, "run_speed": _actor.run_speed, "acceleration": _actor.acceleration,
-			"run_acceleration": _actor.run_acceleration, "deceleration": _actor.deceleration, "casting": _actor.beam_cast_state != ""})
+			"run_acceleration": _actor.run_acceleration, "deceleration": _actor.deceleration, "casting": _actor.beam_cast_state != ""}, aim_relative)
+		if action_locked:
+			var forward: Vector3 = -_actor.global_basis.z.normalized()
+			move_dir = forward * maxf(0.0, forward.dot(move_dir))
 		if _actor._action_just_pressed("jump"):
 			_actor.try_jump()
 		if _actor._action_just_pressed("dodge") and not _actor.beam_charging:
 			if _actor.stamina_component.spend(_actor.get_dodge_stamina_cost()):
 				_actor._cancel_bow()
 				_actor._cancel_equipment_action()
-				_actor.dodge_dir = move_dir if move_dir.length() > 0.1 else -_actor.global_transform.basis.z
+				_actor.dodge_dir = move_dir.normalized() if move_dir.length() > 0.1 else -_actor.global_transform.basis.z
 				_actor.dodge_time = 0.30
 			else:
 				_actor.stamina_exhausted.emit("dodge")
+	var exit_speed := Vector2(_actor.velocity.x, _actor.velocity.z).length()
+	var pivot_speed := angle_difference(start_yaw, _actor.rotation.y) / maxf(delta, 0.001)
+	pivot = lerpf(pivot, clampf(pivot_speed / 11.0, -1.0, 1.0), 1.0 - exp(-22.0 * delta))
+	braking = lerpf(braking, clampf((entering_speed - exit_speed) / maxf(22.0 * delta, 0.001), 0.0, 1.0), 1.0 - exp(-18.0 * delta))
 	_actor._try_step_up(move_dir)
 	_actor._apply_gravity(delta)
+	_impact_speed = maxf(0.0, -_actor.velocity.y)
 	_actor.MotionStep.slide(_actor, delta)
 	_actor._capture_locomotion_motion(delta)
 	_actor._update_ground_adaptation(delta)
 	_actor._animate_visuals(delta)
 
+func _aim_forward() -> Vector3:
+	var camera: Node = _actor.camera_controller
+	if not is_instance_valid(camera):
+		return Vector3.ZERO
+	if _actor.bow_aiming or _actor._uses_first_person_camera():
+		return camera.get_flat_forward()
+	var target: Node3D = camera.get_locked_combat_target()
+	if is_instance_valid(target):
+		var offset := target.global_position - _actor.global_position
+		offset.y = 0.0
+		if offset.length_squared() > 0.01:
+			return offset.normalized()
+	return camera.get_flat_forward() if _actor.is_blocking() else Vector3.ZERO
+
 func _movement_direction(input_vec: Vector2) -> Vector3:
 	if input_vec.length_squared() < 0.0001:
 		_actor._movement_frame_active = false
 		return Vector3.ZERO
-	if _actor.camera_controller == null:
-		return Vector3(input_vec.x, 0.0, input_vec.y).normalized()
-	if not _actor.bow_aiming and not _actor._uses_first_person_camera() and not _actor._movement_frame_active:
-		return (_actor.camera_controller.get_flat_right() * input_vec.x - _actor.camera_controller.get_flat_forward() * input_vec.y).normalized()
-	var manual_yaw: float = _actor.camera_controller.get_manual_look_yaw()
-	if not _actor._movement_frame_active or _actor._movement_frame_camera != _actor.camera_controller:
-		_actor._movement_reference_yaw = float(_actor.camera_controller.yaw)
-		_actor._movement_manual_yaw = manual_yaw
-		_actor._movement_frame_camera = _actor.camera_controller
-		_actor._movement_frame_active = true
-		if _actor.beam_cast_state == "" and _actor.attack_anim_time <= 0.0:
-			_actor.rotation.y = _actor._movement_reference_yaw
-	else:
-		# Only deliberate look input changes the held-input reference. Camera
-		# follow rotations must never feed back and repeatedly reverse it.
-		var manual_delta: Variant = manual_yaw - _actor._movement_manual_yaw
-		_actor._movement_reference_yaw = wrapf(_actor._movement_reference_yaw + manual_delta, -PI, PI)
-		if (_actor.bow_aiming or _actor._uses_first_person_camera()) and _actor.beam_cast_state == "" and _actor.attack_anim_time <= 0.0:
-			_actor.rotation.y = wrapf(_actor.rotation.y + manual_delta, -PI, PI)
-		_actor._movement_manual_yaw = manual_yaw
-	var frame: Variant = Basis(Vector3.UP, _actor._movement_reference_yaw)
-	return (frame.x * input_vec.x + frame.z * input_vec.y).normalized()
+	var stick := input_vec.limit_length()
+	var camera: Node = _actor.camera_controller
+	if not is_instance_valid(camera):
+		return Vector3(stick.x, 0.0, stick.y)
+	# Camera-relative translation keeps analogue magnitude. Only the facing
+	# owner changes between exploration, lock-on and the shoulder view.
+	var right: Vector3 = camera.get_flat_right()
+	var forward: Vector3 = camera.get_flat_forward()
+	return (right * stick.x - forward * stick.y).limit_length()
 
 func _set_movement_facing(heading: float) -> void:
 	_actor.rotation.y = wrapf(heading, -PI, PI)
@@ -143,38 +147,29 @@ func _update_locomotion_state() -> void:
 	if horizontal_speed < 0.15:
 		_actor.movement_state = "idle"
 		return
+	if aim_relative:
+		var local: Vector3 = _actor.global_basis.orthonormalized().inverse() * _actor.locomotion_velocity
+		if absf(local.x) > absf(local.z) * 1.15:
+			_actor.movement_state = "strafe"
+			return
+		if local.z > horizontal_speed * 0.3:
+			_actor.movement_state = "backward"
+			return
 	if horizontal_speed > _actor.walk_speed * 1.04:
 		_actor.movement_state = "run"
 	else:
 		_actor.movement_state = "walk"
 
 func _face_attack_direction() -> void:
-	var input_vec: Variant = _actor._movement_input()
-	if _actor._uses_first_person_camera() and input_vec.length_squared() < 0.0001:
-		var view_forward: Vector3 = _actor.camera_controller.get_flat_forward()
-		_actor.rotation.y = atan2(-view_forward.x, -view_forward.z)
-		return
-	var move_dir: Variant = _actor._movement_direction(input_vec)
-	if move_dir.length_squared() <= 0.01:
-		if _actor.camera_controller != null and (_actor.camera_controller != null):
-			var assisted: Vector3 = _actor.camera_controller.assist_attack_direction(_actor.global_position, -_actor.global_basis.z, 4.0)
-			if assisted.length_squared() > 0.01:
-				_actor.rotation.y = atan2(-assisted.x, -assisted.z)
-		# A locked attack has a live combat target even when Kael is standing
-		# still. Face that target at the attack edge so the hand-driven blade
-		# sweep and the visible lock-on direction agree.
-		if _actor.camera_controller != null and (_actor.camera_controller != null):
-			var locked_target: Node3D = _actor.camera_controller.get_locked_combat_target()
-			if locked_target != null and is_instance_valid(locked_target):
-				var target_offset: Variant = locked_target.global_position - _actor.global_position
-				target_offset.y = 0.0
-				if target_offset.length_squared() > 0.01:
-					_actor.rotation.y = atan2(-target_offset.x, -target_offset.z)
-		return
-	# Combat input is evaluated before movement in the physics tick. Apply the
-	# same target yaw immediately at the attack edge so the blade starts from
-	# the direction the player is visibly moving toward.
-	_actor._set_movement_facing(atan2(-move_dir.x, -move_dir.z))
+	var direction := _aim_forward()
+	if direction.is_zero_approx():
+		direction = _actor._movement_direction(_actor._movement_input())
+		if direction.length_squared() <= 0.01 and is_instance_valid(_actor.camera_controller):
+			direction = _actor.camera_controller.assist_attack_direction(_actor.global_position, -_actor.global_basis.z, 4.0)
+	# Latch the heading at commitment. Side steps cannot redirect the blade
+	# during the authored contact window.
+	if direction.length_squared() > 0.01:
+		_actor.rotation.y = atan2(-direction.x, -direction.z)
 
 func try_jump() -> bool:
 	if not _actor.can_control or not _actor.is_on_floor() or _actor.beam_charging or _actor.attack_anim_time > 0.0 or _actor.dodge_time > 0.0:
@@ -189,7 +184,7 @@ func try_jump() -> bool:
 func _try_step_up(move_dir: Vector3) -> void:
 	if _actor.step_up_cooldown > 0.0 or move_dir.length() < 0.1 or not _actor.is_on_floor() or not _actor.is_on_wall():
 		return
-	var probe = _actor.global_position + move_dir * 0.46
+	var probe = _actor.global_position + move_dir.normalized() * 0.46
 	var query = PhysicsRayQueryParameters3D.create(probe + Vector3.UP * 0.42, probe - Vector3.UP * 0.08, 1)
 	query.exclude = [_actor.get_rid()]
 	query.collide_with_areas = false
@@ -205,7 +200,12 @@ func _update_ground_adaptation(delta: float) -> void:
 	var on_floor = _actor.is_on_floor()
 	_actor.ground_adaptation_accumulator += delta
 	if on_floor and not _actor.was_on_floor:
-		_actor.landing_compression = clamp(abs(_actor.velocity.y) / 9.0, 0.45, 1.0)
+		_actor.landing_compression = smoothstep(1.3, 9.0, _impact_speed)
+	_impact_speed = 0.0
+	if not _actor.can_control:
+		pivot = 0.0
+		braking = 0.0
+		aim_relative = false
 	_actor.jump_pose_weight = move_toward(_actor.jump_pose_weight, 0.0 if on_floor else 1.0, delta * (6.0 if on_floor else 3.0))
 	_actor.landing_compression = move_toward(_actor.landing_compression, 0.0, delta * 5.5)
 	var normal = _actor.get_floor_normal() if on_floor else Vector3.UP

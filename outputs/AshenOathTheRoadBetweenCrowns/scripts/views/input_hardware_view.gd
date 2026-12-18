@@ -159,6 +159,10 @@ func _hardware_action_held(action: StringName) -> bool:
 func _action_strength(action: StringName) -> float:
 	if not InputMap.has_action(action) or _router._awaiting_release.has(str(action)) or _router._suppressed_frame == Engine.get_physics_frames():
 		return 0.0
+	# _shape_stick applies the calibrated radial deadzone after combining
+	# axes. InputMap's per-axis deadzone would clip slow diagonals twice.
+	if _router.active_device == _router.DEVICE_GAMEPAD:
+		return Input.get_action_raw_strength(action)
 	return Input.get_action_strength(action)
 
 func _raw_action_pressed(action: StringName) -> bool:

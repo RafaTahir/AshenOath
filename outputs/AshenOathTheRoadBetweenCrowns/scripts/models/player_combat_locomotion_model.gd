@@ -44,8 +44,19 @@ var regen_cooldown: float = 0.0
 var difficulty: Dictionary = {"incoming_damage_multiplier": 1.0, "parry_window": 0.30, "dodge_cost_modifier": 0.0, "attack_buffer": 0.18}
 var configuration: Dictionary = {}
 
+## A reversal starts turning on the first tick. Linear travel brakes under
+## the pivot independently so the actor doesn't skate backwards during yaw.
+static func steer_heading(yaw: float, facing: Vector3, delta: float, response: float = 11.0) -> float:
+	if facing.length_squared() <= 0.0001:
+		return yaw
+	var goal := atan2(-facing.x, -facing.z)
+	var angle := angle_difference(yaw, goal)
+	var weight := smoothstep(0.15, 1.9, absf(angle))
+	return wrapf(yaw + angle * (1.0 - exp(-response * (1.1 + weight * 0.65) * delta)), -PI, PI)
+
 static func horizontal_velocity(current: Vector3, direction: Vector3, forward: Vector3,
-		delta: float, running: bool, aiming: bool, locked: bool, on_floor: bool, config: Dictionary) -> Vector3:
+		delta: float, running: bool, aiming: bool, locked: bool, on_floor: bool, config: Dictionary, strafe: bool = false) -> Vector3:
+	direction = direction.limit_length()
 	var speed: float = float(config.get("run_speed", 5.3) if running else config.get("walk_speed", 3.4))
 	if aiming:
 		speed *= 0.42
@@ -54,16 +65,21 @@ static func horizontal_velocity(current: Vector3, direction: Vector3, forward: V
 	if locked:
 		direction = forward * maxf(0.0, forward.dot(direction))
 	var planar: Vector3 = Vector3(current.x, 0.0, current.z)
-	var reversing: bool = not locked and direction.length_squared() > 0.01 and planar.length_squared() > 0.0225 and planar.normalized().dot(direction) < -0.35
-	if not locked and on_floor:
-		speed *= smoothstep(0.0, 0.90, maxf(0.0, forward.dot(direction)))
+	var reversing: bool = not locked and direction.length_squared() > 0.01 and planar.length_squared() > 0.0225 and planar.normalized().dot(direction.normalized()) < -0.35
+	if not locked and on_floor and not (strafe or aiming):
+		speed *= smoothstep(-0.10, 0.80, forward.dot(direction.normalized()))
 	var target: Vector3 = direction * speed
 	var response: float = float(config.get("run_acceleration", 13.0) if running else config.get("acceleration", 17.0))
 	if reversing or direction.length_squared() <= 0.01:
 		response = float(config.get("deceleration", 21.0))
 		if reversing:
+			response = maxf(response, float(config.get("run_speed", 5.3)) / 0.115)
 			target = Vector3.ZERO
-	return Vector3(move_toward(current.x, target.x, response * delta), current.y, move_toward(current.z, target.z, response * delta))
+	var next := planar.move_toward(target, response * delta)
+	return Vector3(next.x, current.y, next.z)
+
+static func strike_window(heavy: bool) -> Vector2:
+	return Vector2(0.30, 0.64) if heavy else Vector2(0.18, 0.42)
 
 static func dodge_velocity(remaining: float, speed: float = 8.0) -> float:
 	return speed * (0.62 + 0.38 * sin(clampf(remaining / 0.30, 0.0, 1.0) * PI))
@@ -133,16 +149,20 @@ func step(frame: Frame, delta: float, events: Events) -> void:
 		velocity.x = dodge_direction.x * dodge_velocity(dodge_time)
 		velocity.z = dodge_direction.z * dodge_velocity(dodge_time)
 	else:
-		if direction.length_squared() > 0.01 and attack_time == 0.0 and beam_state == "":
-			heading = lerp_angle(heading, atan2(-direction.x, -direction.z), 1.0 - exp(-11.0 * delta))
+		var strafe := (frame.buttons & BLOCK) != 0
+		if attack_time == 0.0 and beam_state == "":
+			if strafe:
+				heading = wrapf(heading + frame.aim_yaw_delta, -PI, PI)
+			else:
+				heading = steer_heading(heading, direction, delta)
 		velocity = horizontal_velocity(velocity, direction, -Basis(Vector3.UP, heading).z, delta,
-			running, false, attack_time > 0.0 or beam_state != "", grounded, configuration)
+			running, false, attack_time > 0.0 or beam_state != "", grounded, configuration, strafe)
 		if pressed & JUMP != 0 and grounded and attack_time <= 0.0 and beam_state == "":
 			velocity.y = 8.2
 			grounded = false
 		if pressed & DODGE != 0 and beam_state == "" and spend(maxf(1.0, 28.0 + float(difficulty.get("dodge_cost_modifier", 0.0)) - float(configuration.get("dodge_cost_reduction", 0.0))), events, "dodge"):
 			dodge_time = 0.30
-			dodge_direction = direction if direction.length_squared() > 0.01 else -Basis(Vector3.UP, heading).z
+			dodge_direction = direction.normalized() if direction.length_squared() > 0.01 else -Basis(Vector3.UP, heading).z
 	if not grounded:
 		velocity.y -= 24.0 * delta
 	position += velocity * delta
@@ -155,7 +175,7 @@ func step(frame: Frame, delta: float, events: Events) -> void:
 	_step_melee(pressed, events)
 	if attack_time > 0.0 and not attack_contact:
 		var duration: float = 0.52 if attack_heavy else 0.34
-		if 1.0 - attack_time / duration >= (0.30 if attack_heavy else 0.18):
+		if 1.0 - attack_time / duration >= strike_window(attack_heavy).x:
 			attack_contact = true
 			events.emit_event(tick, "blade_contact", {"attack_id": attack_sequence, "heavy": attack_heavy, "damage": 34.0 if attack_heavy else 22.0})
 	if grounded and velocity.length() > 0.18:

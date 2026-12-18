@@ -1492,10 +1492,6 @@ func _emit_locomotion_step_events() -> void:
 		last_locomotion_phase = phase
 		locomotion_phase_distance = 0.0
 		return
-	# The normalized walk/run graph shares one cycle clock; blending never seeks.
-	locomotion_phase_distance += maxf(phase - last_locomotion_phase, 0.0)
-	while locomotion_phase_distance >= 0.5:
-		locomotion_phase_distance -= 0.5
-		locomotion_step.emit(StringName("left") if locomotion_step_index % 2 == 0 else StringName("right"))
-		locomotion_step_index += 1
+	# Contact windows come from the same clock as the two-leg solver.
+	locomotion_step_index += animation_graph.profile.emit_crossings(self, last_locomotion_phase, phase)
 	last_locomotion_phase = phase

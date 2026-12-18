@@ -1,6 +1,7 @@
 extends SceneTree
 
-## Asset compilation only. No game world, animation playback, camera or QA run.
+## Offline assembly and pose sampling only. No game world or camera.
+const MeasureStride = preload("res://tools/measure_prepared_stride.gd")
 const Helper = preload("res://scripts/asset_spawn_helper.gd")
 const NodeManifest = preload("res://scripts/character_node_manifest.gd")
 const MaterialBindings = preload("res://scripts/character_material_bindings.gd")
@@ -28,6 +29,7 @@ func _initialize() -> void:
 func _refresh_library_ownership() -> void:
 	var path := "res://data/prepared_actors.json"
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var measured := {}
 	for key: String in catalog:
 		var entry: Dictionary = catalog[key]
 		for binding: Dictionary in entry.get("material_bindings", []):
@@ -77,6 +79,13 @@ func _refresh_library_ownership() -> void:
 		source_scenes.sort()
 		entry.source_scene_dependencies = source_scenes
 		entry.compiled_sha256 = FileAccess.get_sha256(str(entry.path))
+		if not measured.has(entry.path):
+			measured[entry.path] = MeasureStride.measure(root, entry)
+		if measured[entry.path].is_empty():
+			_failed("No prepared gaits for " + str(entry.path))
+			quit(1)
+			return
+		entry.stride_profile = measured[entry.path]
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
 		push_error("Cannot record prepared actor animation ownership.")

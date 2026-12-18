@@ -305,7 +305,9 @@ func _update_view(delta: float) -> void:
 	var close_weight := 1.0 - smoothstep(0.0, CLOSE_VIEW_DISTANCE, distance)
 	var target_distance = maxf(MIN_ZOOM_DISTANCE, distance - 0.75 * (1.0 - close_weight)) if combat_focus != null else distance
 	var target_height = 2.25 if combat_focus != null else height
-	var shoulder = -0.55 if combat_focus != null else -0.82
+	# Keep Kael on one side of the reticle as the shoulder bow comes up.
+	# A narrow landscape viewport needs a little less lateral displacement.
+	var shoulder := (0.43 if combat_focus != null else 0.63) * minf(1.0, get_viewport().get_visible_rect().size.x / 860.0)
 	var look_ahead = 2.35 if combat_focus != null else 3.45
 	var target_fov = 65.0 if combat_focus != null else 63.0
 	var subject_height := _combat_subject_height(combat_focus)
@@ -323,7 +325,7 @@ func _update_view(delta: float) -> void:
 			target_distance = minf(target_distance, 6.4)
 		elif combat_focus != null:
 			target_distance = minf(target_distance, 5.4)
-			shoulder = -0.48
+			shoulder = 0.48
 	if sprinting:
 		target_fov = max(target_fov, 66.5)
 	var eye_height := float(target.get_camera_eye_height()) if target.has_method("get_camera_eye_height") else 1.62
@@ -351,7 +353,7 @@ func _update_view(delta: float) -> void:
 	# pitch to its lower view limit. Keep the follow camera above Kael's grounded
 	# root so the renderer cannot place it beneath a bridge/terrain support plane.
 	desired.y = maxf(desired.y, followed_position.y + 0.55)
-	var natural_look = target_pos + Basis(Vector3.UP, yaw) * Vector3(0.55, -0.08, -look_ahead)
+	var natural_look = target_pos + Basis(Vector3.UP, yaw) * Vector3(0.31, -0.08, -look_ahead)
 	var focus = _environment_focus(combat_focus)
 	if focus.weight > 0.0 and not _manual_orbit and close_weight <= 0.0 and _bow_camera_weight <= 0.0:
 		natural_look = natural_look.lerp(focus.point, focus.weight)
@@ -370,7 +372,11 @@ func _update_view(delta: float) -> void:
 	# world positions through an orbit delta must not own the published view.
 	_smoothed_anchor = target_pos
 	global_position = target_pos
-	_smoothed_position = _smoothed_position.lerp(desired, _smooth_weight(delta, POSITION_STIFFNESS))
+	# A wall retracts the camera on this frame via the swept sphere below.
+	# Release out of a compressed boom more slowly, without lagging free aim.
+	var recovering := _smoothed_position.distance_to(target_pos) + 0.40 < desired.distance_to(target_pos)
+	var follow_rate := 7.5 if recovering and not _manual_orbit and _bow_camera_weight < 0.05 else POSITION_STIFFNESS
+	_smoothed_position = _smoothed_position.lerp(desired, _smooth_weight(delta, follow_rate))
 	_smoothed_look = _smoothed_look.lerp(natural_look, _smooth_weight(delta, LOOK_STIFFNESS))
 	if is_first_person():
 		# Follow the capsule, not the lagged orbit or animated head bone.

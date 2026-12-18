@@ -31,8 +31,9 @@ func _update_blade_contact() -> void:
 	var progress: float = clampf(1.0 - _actor.attack_anim_time / duration, 0.0, 1.0)
 	if progress <= _actor.previous_contact_progress:
 		return
-	var strike_start: Variant = 0.30 if _actor.pending_attack_heavy else 0.18
-	var strike_end: Variant = 0.64 if _actor.pending_attack_heavy else 0.42
+	var window: Vector2 = _actor.combat_model.strike_window(_actor.pending_attack_heavy)
+	var strike_start := window.x
+	var strike_end := window.y
 	if progress >= strike_start and _actor.previous_contact_progress < strike_end:
 		# Clip the measured frame sweep to the damaging part of the animation.
 		var span: Variant = progress - _actor.previous_contact_progress
@@ -79,7 +80,10 @@ func is_blade_ready() -> bool:
 
 func get_blade_world_segment() -> Dictionary:
 	if _actor.blade_base_marker != null and _actor.blade_tip_marker != null and is_instance_valid(_actor.blade_base_marker) and is_instance_valid(_actor.blade_tip_marker):
-		return {"base": _actor.blade_base_marker.global_position, "tip": _actor.blade_tip_marker.global_position}
+		# Contact is resolved during physics, before BoneAttachment publishes.
+		# Use the same current hand frame that produced the rendered grip.
+		return {"base": _actor._equipment_anchor_world(_actor.blade_base_marker).origin,
+			"tip": _actor._equipment_anchor_world(_actor.blade_tip_marker).origin}
 	var forward: Variant = -_actor.global_transform.basis.z.normalized()
 	var base: Variant = _actor.global_position + Vector3(0, 1.05, 0) + forward * 0.35
 	return {"base": base, "tip": base + forward * 1.25}

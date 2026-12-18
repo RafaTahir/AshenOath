@@ -302,6 +302,7 @@ func _spawn_from_entry(entry: Dictionary, role_name: String, fallback_category: 
 			spawned.name = role_name
 			spawned.set_meta("character_region", _zone_scope)
 			_apply_runtime_policy_metadata(spawned, role_name, runtime_policy, path)
+			if prepared.has("stride_profile"): spawned.set_meta("stride_profile", prepared.stride_profile)
 			_prepare_spawned_asset(spawned,path,role_name,fallback_category)
 			if spawned.get_meta("character_material_bindings_valid", true) == false:
 				var material_errors := str(spawned.get_meta("character_material_errors", []))

@@ -36,17 +36,23 @@ func _animate_visuals(delta: float) -> void:
 	var running: bool = _actor.movement_state in ["run", "run_back"]
 	var rigged_motion: bool = _actor.animation_driver != null and _actor.animation_driver.is_valid()
 	if rigged_motion:
-		if (_actor.animation_driver != null):
-			_actor.animation_driver.set_locomotion_motion(_actor.locomotion_velocity, _actor.is_on_floor(), _actor.run_speed, _actor.movement_state == "run")
-		else:
-			_actor.animation_driver.set_locomotion(horizontal_speed / maxf(_actor.run_speed, 0.1), _actor.locomotion_velocity.normalized(), _actor.is_on_floor())
+		_actor.animation_driver.forward_only_locomotion = not _actor.player_locomotion_view.aim_relative
+		var live: String = _actor.animation_driver.current_state
+		# Guard arms are maintained by the equipment solver. A parry must
+		# not hold the entire lower body in a multi-second Sword_Idle.
+		if live == "parry" and (moving or _actor.parry_window <= 0.0 and _actor.animation_driver.action_elapsed >= 0.12):
+			_actor.animation_driver.stop_action("idle", 0.06)
+		elif live == "jump" and _actor.is_on_floor() and _actor.velocity.y <= 0.0:
+			_actor.animation_driver.stop_action("idle", 0.08)
+		elif live == "dodge" and _actor.dodge_time <= 0.0:
+			_actor.animation_driver.stop_action("idle", 0.08)
+		if _actor.movement_state == "dodge" and _actor.animation_driver.current_state != "dodge":
+			_actor.animation_driver.trigger_action("dodge", 1.0, 0.06, false, maxf(_actor.dodge_time, 0.08))
+		_actor.animation_driver.set_locomotion_motion(_actor.locomotion_velocity, _actor.is_on_floor(), _actor.run_speed, running)
 		if moving and _actor.equipment_loadout.is_transitioning() and _actor.animation_driver.current_state in ["draw", "sheath"]:
 			_actor.animation_driver.stop_action("walk", 0.08)
-		if (_actor.animation_driver != null):
-			_actor.animation_driver.set_relaxed_idle(_actor._relaxed_idle_eligible())
+		_actor.animation_driver.set_relaxed_idle(_actor._relaxed_idle_eligible())
 		_actor.animation_driver.advance_external(delta)
-		if _actor.movement_state == "dodge" and _actor.animation_driver.current_state != "dodge":
-			_actor.animation_driver.trigger_action("dodge")
 	if moving:
 		# The fallback body's small weight shift advances with distance too;
 		# imported rigs own their own continuous foot-contact phase.
@@ -71,7 +77,10 @@ func _animate_visuals(delta: float) -> void:
 	var additive_gait_weight: float = 0.16 if rigged_motion else 1.0
 	var bob: float = (0.030 * sin(_actor.move_phase) * _actor.grounded_weight if moving else 0.009 * sin(_actor.move_phase)) * additive_gait_weight
 	var idle_breath: float = sin(_actor.move_phase * 0.72) * (1.0 - _actor.grounded_weight) * additive_gait_weight
-	var pelvis_offset: float = (_actor.left_foot_ground_offset + _actor.right_foot_ground_offset) * 0.22
+	var pivot: float = _actor.player_locomotion_view.pivot if _actor.is_on_floor() and _actor.attack_anim_time <= 0.0 else 0.0
+	var stop: float = _actor.player_locomotion_view.braking if _actor.is_on_floor() else 0.0
+	var pelvis_offset: float = minf(_actor.left_foot_ground_offset, _actor.right_foot_ground_offset) * 0.52
+	pelvis_offset -= 0.031 * stop + 0.022 * absf(pivot)
 	_actor.visual_root.position.y = bob + pelvis_offset - 0.018 * _actor.grounded_weight * additive_gait_weight - 0.030 * hurt_weight - 0.10 * _actor.landing_compression
 	var body_basis: Basis = _actor.global_basis.orthonormalized()
 	var local_velocity: Vector3 = body_basis.inverse() * _actor.locomotion_velocity
@@ -82,26 +91,27 @@ func _animate_visuals(delta: float) -> void:
 	var signed_forward_weight: float = clampf(-local_velocity.z / maxf(horizontal_speed, 0.15), -1.0, 1.0)
 	var forward_lean: float = (-3.5 if running else -2.3) * _actor.grounded_weight * signed_forward_weight * additive_gait_weight if moving else 0.9 * idle_breath
 	forward_lean += slope_pitch * (0.26 if rigged_motion else 0.45) + 8.0 * _actor.jump_pose_weight - 11.0 * _actor.landing_compression
-	forward_lean += -7.0 * dodge_weight + 5.0 * hurt_weight - 3.5 * _actor.block_pose_weight
+	forward_lean += 3.2 * stop * signed_forward_weight - 7.0 * dodge_weight + 5.0 * hurt_weight - 3.5 * _actor.block_pose_weight
 	var local_dodge: Vector3 = body_basis.inverse() * _actor.dodge_dir
-	var root_z: float = lateral_lean + slope_roll * (0.22 if rigged_motion else 0.35) + 0.65 * sin(_actor.move_phase) * _actor.grounded_weight * additive_gait_weight + 9.0 * dodge_weight * signf(local_dodge.x) - 3.0 * _actor.block_pose_weight
+	var root_z: float = 3.0 * pivot + lateral_lean + slope_roll * (0.22 if rigged_motion else 0.35) + 0.65 * sin(_actor.move_phase) * _actor.grounded_weight * additive_gait_weight + 9.0 * dodge_weight * signf(local_dodge.x) - 3.0 * _actor.block_pose_weight
 	_actor.visual_root.rotation_degrees.z = lerpf(_actor.visual_root.rotation_degrees.z, root_z, 1.0 - exp(-9.0 * delta))
 	_actor.visual_root.rotation_degrees.x = lerpf(_actor.visual_root.rotation_degrees.x, forward_lean, 1.0 - exp(-9.0 * delta))
 	if _actor.attack_anim_time > 0.0:
 		var duration = 0.52 if _actor.attack_anim_heavy else 0.34
 		var t = 1.0 - _actor.attack_anim_time / duration
-		var windup = clamp(t / (0.38 if _actor.attack_anim_heavy else 0.24), 0.0, 1.0)
-		var strike = clamp((t - (0.30 if _actor.attack_anim_heavy else 0.18)) / (0.34 if _actor.attack_anim_heavy else 0.24), 0.0, 1.0)
-		var recovery = clamp((t - (0.64 if _actor.attack_anim_heavy else 0.52)) / (0.36 if _actor.attack_anim_heavy else 0.34), 0.0, 1.0)
+		var window: Vector2 = _actor.combat_model.strike_window(_actor.attack_anim_heavy)
+		var windup := smoothstep(0.0, window.x, t)
+		var strike := clampf(inverse_lerp(window.x, window.y, t), 0.0, 1.0)
+		var recovery := smoothstep(window.y, 1.0, t)
 		var strike_arc = sin(strike * PI)
 		combat_swing_weight = strike_arc
 		combat_windup_weight = windup
 		var windup_angle = 34.0 if _actor.attack_anim_heavy else 18.0
 		var swing = -188.0 * strike_arc if _actor.attack_anim_heavy else -124.0 * strike_arc
-		var root_y = lerp(windup_angle, -18.0 if _actor.attack_anim_heavy else -10.0, strike)
+		var root_y := lerpf(windup_angle * windup, -18.0 if _actor.attack_anim_heavy else -10.0, smoothstep(0.0, 1.0, strike))
 		root_y = lerp(root_y, 0.0, recovery)
 		_actor.visual_root.rotation_degrees.y = root_y
-		_actor.visual_root.rotation_degrees.x = lerp(_actor.visual_root.rotation_degrees.x, forward_lean - (15.0 if _actor.attack_anim_heavy else 5.5) * strike_arc + (8.0 if _actor.attack_anim_heavy else 3.0) * windup, 12.0 * delta)
+		_actor.visual_root.rotation_degrees.x = lerp(_actor.visual_root.rotation_degrees.x, forward_lean - (15.0 if _actor.attack_anim_heavy else 5.5) * strike_arc + (8.0 if _actor.attack_anim_heavy else 3.0) * windup * (1.0 - strike), 1.0 - exp(-12.0 * delta))
 		if _actor.weapon_root != null:
 			var weapon_pose = Vector3(38.0 - strike_arc * (68.0 if _actor.attack_anim_heavy else 48.0), swing, 20.0 + windup * (68.0 if _actor.attack_anim_heavy else 42.0) + strike_arc * (110.0 if _actor.attack_anim_heavy else 82.0))
 			_actor.weapon_root.rotation_degrees = weapon_pose

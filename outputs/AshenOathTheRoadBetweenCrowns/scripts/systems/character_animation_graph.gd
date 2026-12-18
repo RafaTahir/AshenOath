@@ -12,6 +12,7 @@ var owner: Node
 var nodes: Dictionary = {}
 var transitions: Dictionary = {}
 var strides: Dictionary = {}
+var profile := preload("res://scripts/systems/gait_profile.gd").new()
 var requested := "locomotion"
 var active_state := ""
 var walk_speed := 1.45
@@ -34,8 +35,13 @@ func configure(host: Node, player: AnimationPlayer, clips: Dictionary, direction
 		return false
 	walk_distance *= height_scale
 	run_distance *= height_scale
-	walk_speed = walk_distance
-	run_speed = run_distance
+	profile.bind(owner.character_root, owner.get("skeleton") as Skeleton3D)
+	var slow := str(clips.get("walk", clips.idle))
+	var fast := str(clips.get("run", slow))
+	walk_speed = clampf(profile.speed(slow, walk_distance), 0.65 * proportion, 1.8 * proportion)
+	# Preserve the game speed range, even when the source sprint is much
+	# faster than Kael. This puts a blended jog between walk and full run.
+	run_speed = clampf(profile.speed(fast, run_distance), maxf(walk_speed + 0.6, 2.2 * proportion), 5.3 * proportion)
 	machine = AnimationNodeStateMachine.new()
 	for gait: String in GAITS:
 		var walk := str(clips.get("walk", clips.idle))
@@ -43,7 +49,7 @@ func configure(host: Node, player: AnimationPlayer, clips: Dictionary, direction
 		var backward := false
 		if gait == "locomotion_back":
 			walk = str(clips.get("walk_back", walk))
-			run = str(clips.get("run_back", walk))
+			run = str(clips.get("run_back", walk)) if bool(directions.get("run_back", false)) else walk
 			backward = not bool(directions.get("walk_back", false))
 		elif gait in ["locomotion_left", "locomotion_right"]:
 			var key := "strafe_left" if gait == "locomotion_left" else "strafe_right"
@@ -56,7 +62,8 @@ func configure(host: Node, player: AnimationPlayer, clips: Dictionary, direction
 		space.sync = true
 		space.add_blend_point(_clip(str(clips.idle), true), 0.0)
 		space.add_blend_point(_clip(walk, true, true, backward), walk_speed)
-		var reverse_run := gait == "locomotion_back" and not bool(directions.get("run_back", false))
+		var reverse_run := gait == "locomotion_back" and run == walk and backward
+		profile.register(gait, walk, run, backward, reverse_run)
 		space.add_blend_point(_clip(run, true, true, reverse_run), run_speed)
 		strides[gait] = Vector2(_distance(walk, walk_distance), _distance(run, walk_distance if run == walk else run_distance))
 		_add(gait, space)
@@ -82,7 +89,8 @@ func _distance(clip: String, fallback: float) -> float:
 	var running := clip.to_lower().contains("run") or clip.to_lower().contains("sprint")
 	var key := "run_cycle_distance_m" if running else "walk_cycle_distance_m"
 	var authored := float(source.get_animation(clip).get_meta("cycle_distance_m", fallback / proportion))
-	return maxf(float(owner.character_root.get_meta(key, authored)) * proportion, 0.2)
+	var reference := float(owner.character_root.get_meta(key, authored)) * proportion
+	return maxf(profile.distance(clip, reference), 0.2)
 
 func _add(state: String, pose: AnimationRootNode) -> void:
 	var branch := AnimationNodeBlendTree.new()
@@ -97,7 +105,7 @@ func _clip(name: String, looped: bool, normalized_cycle: bool = false, backwards
 	var node := AnimationNodeAnimation.new()
 	node.animation = StringName(name)
 	node.use_custom_timeline = true
-	node.timeline_length = 1.0 if normalized_cycle else maxf(source.get_animation(name).length, 0.01)
+	node.timeline_length = profile.cycles(name) if normalized_cycle else maxf(source.get_animation(name).length, 0.01)
 	node.stretch_time_scale = normalized_cycle
 	node.loop_mode = Animation.LOOP_LINEAR if looped else Animation.LOOP_NONE
 	node.play_mode = AnimationNodeAnimation.PLAY_MODE_BACKWARD if backwards else AnimationNodeAnimation.PLAY_MODE_FORWARD
@@ -168,6 +176,7 @@ func transition(logical: String, blend: float, restart: bool = false) -> void:
 		playback.travel(next)
 	if next in GAITS and current not in GAITS:
 		gait_phase = 0.0
+		profile.reset_contacts()
 	active_state = next
 
 func set_gait(ground_speed: float) -> void:
@@ -175,12 +184,14 @@ func set_gait(ground_speed: float) -> void:
 	var weight := clampf((speed - walk_speed) / maxf(run_speed - walk_speed, 0.01), 0.0, 1.0)
 	if tree == null:
 		return
+	profile.blend(active_state, weight)
 	for state: String in GAITS:
 		var distance: Vector2 = strides[state]
-		# Normalized clips have one-second cycles: authored cycle distance is
-		# their reference metres/second, not an accumulated playback multiplier.
-		var reference_speed := lerpf(distance.x, distance.y, weight)
-		var rate := clampf(speed / maxf(reference_speed, 0.1), 0.6, 1.6) if speed > 0.045 else 1.0
+		# Below the walk point, idle blending already shortens each stride.
+		# Cancelling this reduction avoids applying slow-stick travel twice.
+		var stride := lerpf(distance.x, distance.y, weight)
+		var reference_speed := stride * minf(1.0, speed / walk_speed)
+		var rate := clampf(speed / maxf(reference_speed, 0.001), 0.6, 1.6) if speed > 0.045 else 1.0
 		gait_rates[state] = rate
 		if state == active_state:
 			gait_rate = rate
