@@ -64,6 +64,12 @@ void fragment() {
 	cloth_or_tree(leaf)
 	return leaf
 
+static func copse(mesh:ArrayMesh,tone:Color) -> void:
+	var leaf:=dress("NormalTree",StandardMaterial3D.new()) as ShaderMaterial
+	leaf.set_shader_parameter("spring",tone.lightened(.085))
+	leaf.set_shader_parameter("shade",tone.darkened(.41))
+	for i in mesh.get_surface_count():mesh.surface_set_material(i,leaf)
+
 static func valley(ground: MeshInstance3D, mesh: ArrayMesh) -> void:
 	# This is part of the same wooded valley visible behind the roofs. Its
 	# original UVs already wrap, independently of the village road's UVs.

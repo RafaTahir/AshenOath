@@ -442,7 +442,7 @@ func _build(root: Node3D) -> void:
 		"old_mill":
 			_point(root, "mill_sluice", "Open the mill's escape channel", Vector3(-1.8, 0, -0.4), "SLUICE / WORKERS' EXIT", Color(0.30, 0.51, 0.55))
 			_point(root, "mill_workers", "Call the trapped mill workers to the channel", Vector3(-4.4, 0, -2.1), "WORKERS WAITING", Color(0.68, 0.58, 0.35))
-			_point(root, "mill_record_chest", "Move the wage records above the waterline", Vector3(-2.8, 0, -4.0), "WAGES AND HOUSEHOLD SHARES", Color(0.71, 0.65, 0.46))
+			_point(root, "mill_record_chest", "Move the wage records above the waterline", Vector3(-2.8, 0.48, -4.0), "WAGES AND HOUSEHOLD SHARES", Color(0.71, 0.65, 0.46))
 			_point(root, "mill_ground_perch", "Drop the rotten perch with its hauling rope", Vector3(8.0, 0, -1.4), "PERCH HAULING ROPE", Color(0.54, 0.37, 0.23))
 			_build_workers(root)
 		"deep_wood":
@@ -1226,7 +1226,7 @@ func _point(root: Node3D, id: String, prompt: String, pos: Vector3, title: Strin
 		# Activity stations must be usable from dry ground, even when an older
 		# authored coordinate predates the widened river and safety rails.
 		safe_position.z = river + (-2.9 if pos.z < river else 2.9)
-	area.position = host.river_safe_position(safe_position, 0.8)
+	area.position = safe_position if id == "mill_record_chest" else host.river_safe_position(safe_position, 0.8)
 	area.build_collision(1.1)
 	root.add_child(area)
 	area.add_to_group("story_activity")

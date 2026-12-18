@@ -16,7 +16,9 @@ func _initialize() -> void:
 	ledger=FileAccess.open(base+"logs/"+label+"-district.txt",FileAccess.WRITE)
 	for file in DirAccess.get_files_at(base+"native"):
 		if file.ends_with(".pck") and file!="index.pck":
-			if not ProjectSettings.load_resource_pack(base+"native/"+file,false): push_error(file)
+			if "without-joinery" in options and file=="masonry.pck":continue
+			var directory:="gate/" if "without-joinery" in options and file=="opening.pck" else "native/"
+			if not ProjectSettings.load_resource_pack(base+directory+file,false): push_error(file)
 	if (label=="original" or "prior" in options) and FileAccess.file_exists(base+"missing.pck"):
 		if not ProjectSettings.load_resource_pack(base+"missing.pck",true): push_error("No restored textures")
 	if "prior" in options:
@@ -46,12 +48,22 @@ func shot(name:String) -> void:
 	note([name,image.get_size(),game.player.global_position,camera.global_position,camera.global_rotation_degrees])
 
 func stage(pos:Vector3,yaw:float=0.,pitch:float=-.16) -> void:
+	if "tour" in options:
+		# The tour takes the stationary player through active combat sites.
+		# Each angle starts with the original full health, in this viewer only.
+		var vitality:Node=game.player.health_component
+		if not vitality.dead and vitality.health<vitality.max_health:
+			note(["between angles",vitality.health])
+			vitality.heal(vitality.max_health)
 	game.player.global_position=pos
 	game.player.velocity=Vector3.ZERO
 	game.player.reset_physics_interpolation()
 	game.camera_rig.yaw=yaw
 	game.camera_rig.pitch=pitch
 	await frames(24)
+	if paused and "tour" in options:
+		note(["Interrupted",game.current_zone_id,game.player.health_component.save_state(),game.hud.visible,game.get("game_state"),game.get("current_dialogue"),game.hud.get("current_screen")])
+		push_error("Stage is paused. Inspect the active story or combat before further photography.")
 
 func run() -> void:
 	root.size=Vector2i(960,540)

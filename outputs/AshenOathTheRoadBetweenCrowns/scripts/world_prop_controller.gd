@@ -188,6 +188,7 @@ func _sync_story_states(animate_change: bool = false) -> void:
 				and bool(story_state.get_flag("mill_ventilation_open", false)) and bool(story_state.get_flag("ashwing_defeated", false))
 			node.set_meta("world_prop_spin_speed", float(node.get_meta("world_prop_nominal_spin_speed", 0.45)) if flowing else 0.0)
 			entry.state = "running" if flowing else "stopped"
+			preload("res://scripts/views/mill_race.gd").flow(node,flowing)
 		if key != "" and story_state != null and story_state.has_method("get_flag"):
 			var saved: Variant = story_state.get_flag(key, null)
 			if saved != null and str(saved) != "":
@@ -254,6 +255,8 @@ func _update_entry(entry: Dictionary, _delta: float) -> void:
 		if not axis.is_finite() or axis.length_squared() < 0.0001 or not is_finite(speed): return
 		entry.spin_angle = fposmod(float(entry.spin_angle) + maxf(_delta, 0.0) * speed, TAU)
 		node.basis = (entry.base_basis as Basis) * Basis(axis.normalized(), float(entry.spin_angle))
+		if kind=="mill_wheel" and speed!=0.:
+			preload("res://scripts/views/mill_race.gd").turn(node,float(entry.spin_angle))
 	elif kind == "foliage":
 		var exposure := clampf(float(node.get_meta("world_prop_wind_exposure", 1.0)), 0.0, 1.0)
 		node.rotation = base_rotation + Vector3(sin(_elapsed * 0.63 + phase) * 0.007, 0.0, wave * 0.012) * exposure

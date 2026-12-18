@@ -106,13 +106,10 @@ func _make_fog_sheet(pos: Vector3, scale_value: Vector3, color: Color) -> void:
 	var fog = MeshInstance3D.new()
 	fog.mesh = PlaneMesh.new()
 	fog.position = pos
-	fog.scale = scale_value
+	fog.scale = Vector3(scale_value.x,1.,scale_value.z * .73)
 	fog.rotation_degrees.x = 90
-	var material = StandardMaterial3D.new()
-	material.albedo_color = color
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	fog.material_override = material
+	fog.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	fog.material_override = preload("res://scripts/views/hedgerow.gd").pool(color)
 	_scope.zone_root.add_child(fog)
 func _make_bridge_corridor_collision(bridge_width: float, river_z: float, bridge_length: float, approach_length: float, zone_depth: float) -> void:
 	var body: Variant = StaticBody3D.new()

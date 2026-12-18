@@ -16,17 +16,46 @@ static func place(parent:Node3D, library:Node, quality:String, id:String, where:
 	frame.mesh=mesh
 	for i in mesh.get_surface_count():
 		var kind:=mesh.surface_get_name(i)
-		var base:Color=tint.get(kind,Color.WHITE)
-		var key:="framing/"+quality+"/"+kind+"/"+base.to_html()
-		if not library.material_cache.has(key):
-			library.material_cache[key]=_finish(library,quality,kind,base)
-		frame.set_surface_override_material(i,library.material_cache[key])
+		frame.set_surface_override_material(i,_material(library,quality,kind,tint))
 	frame.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if distance>0.0:
 		frame.visibility_range_end=distance
 		frame.visibility_range_end_margin=2.5
 	parent.add_child(frame)
 	return frame
+
+static func batch(parent: Node3D, library: Node, quality: String, id: String, transforms: Array[Transform3D], tint: Dictionary = {}, limit: float = 0.0) -> void:
+	if transforms.is_empty():return
+	var source:=load(DIR+id+".res") as ArrayMesh
+	if source==null:
+		push_error("Missing prepared stand "+id)
+		return
+	# Keep the cached source immutable. The activated and prepared worlds can
+	# have different seasons or quality settings during a transition.
+	var mesh:=source.duplicate(false) as ArrayMesh
+	for i in mesh.get_surface_count():
+		mesh.surface_set_material(i,_material(library,quality,mesh.surface_get_name(i),tint))
+	var stand:=MultiMesh.new()
+	stand.transform_format=MultiMesh.TRANSFORM_3D
+	stand.mesh=mesh
+	stand.instance_count=transforms.size()
+	for i in transforms.size():stand.set_instance_transform(i,transforms[i])
+	var node:=MultiMeshInstance3D.new()
+	node.name=id.to_pascal_case()
+	node.multimesh=stand
+	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.visibility_range_end=limit
+	parent.add_child(node)
+
+static func _material(library: Node, quality: String, kind: String, tint: Dictionary) -> Material:
+	var base:Color=tint.get(kind,Color.WHITE)
+	var key:="framing/"+quality+"/"+kind+"/"+base.to_html()
+	if not library.material_cache.has(key):
+		if kind=="spray":
+			library.material_cache[key]=preload("res://scripts/views/hedgerow.gd").leaves(base)
+		else:
+			library.material_cache[key]=_finish(library,quality,kind,base)
+	return library.material_cache[key]
 
 static func _finish(library:Node, quality:String, kind:String, tint:Color) -> StandardMaterial3D:
 	var surface:StandardMaterial3D
@@ -57,6 +86,7 @@ static func _finish(library:Node, quality:String, kind:String, tint:Color) -> St
 				surface.emission_energy_multiplier=.5
 	else:
 		surface=library.get_material(kind,quality,tint,0.,false).duplicate(false)
+		surface.metallic_specular=.14 if kind in ["timber","plaster","forest_ground"] else .29
 	surface.resource_name="Weathered "+kind
 	surface.vertex_color_use_as_albedo=true
 	surface.vertex_color_is_srgb=true

@@ -15,9 +15,7 @@ static func build(context: ZoneBuildContext) -> void:
 	stone.position = ORIGIN
 	stone.collision_layer = 1
 	stone.collision_mask = 0
-	stone.set_meta("walkable_support", true)
-	stone.set_meta("footstep_surface", "stone")
-	stone.set_meta("impact_surface", "stone")
+	classify(context,stone,"stone")
 	context.add_node(stone)
 
 	var surface := SurfaceTool.new()
@@ -59,8 +57,8 @@ static func build(context: ZoneBuildContext) -> void:
 	var worn_face := Marker3D.new()
 	worn_face.name = "LifeAttention_PaleStone"
 	worn_face.position.y = 0.104
-	worn_face.set_meta("attention_anchor", "mooring_stone")
-	worn_face.set_meta("geometry_verified", true)
+	context.construction_host().write_construction_tag(worn_face,"attention_anchor","mooring_stone")
+	context.construction_host().write_construction_tag(worn_face,"geometry_verified",true)
 	visual.add_child(worn_face)
 
 static func _heel_mark(surface: SurfaceTool, center: Vector2, angle: float, amount: float) -> void:
@@ -92,3 +90,10 @@ static func _quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: V
 static func _vertex(surface: SurfaceTool, point: Vector3, color: Color) -> void:
 	surface.set_color(color)
 	surface.add_vertex(point)
+
+## The mill threshold and pale mooring stone both support grounded actors.
+static func classify(context: ZoneBuildContext, body: StaticBody3D, surface: String) -> void:
+	var host:=context.construction_host()
+	host.write_construction_tag(body,"walkable_support",true)
+	host.write_construction_tag(body,"footstep_surface",surface)
+	host.write_construction_tag(body,"impact_surface",surface)

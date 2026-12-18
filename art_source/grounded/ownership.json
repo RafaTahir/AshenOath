@@ -137,6 +137,12 @@
     "bytes": 26760,
     "sha256": "078b93e185d4d0ffe641138c80032f75ead3322621e1149bfb7b763506f36929"
   },
+  "assets/grounded/bullrush.res": {
+    "group": "road",
+    "pack": "campaign",
+    "bytes": 8687,
+    "sha256": "dd3ab826c61a4298643eeaaac628aa887c66722a6188cb8344dae851f2d56e3c"
+  },
   "assets/grounded/buttercups.res": {
     "group": "village",
     "pack": "opening",
@@ -215,17 +221,65 @@
     "bytes": 34218,
     "sha256": "d3557e0b484f3573d3b9db836b058f44056d6066ec98175dbbfbb37deeafe466"
   },
+  "assets/grounded/causeway_fixes.res": {
+    "group": "road",
+    "pack": "campaign",
+    "bytes": 63777,
+    "sha256": "042c25da77a6af7f83d0449f0ffcad2187ad16ba9cc5660ae913134a71afe72f"
+  },
+  "assets/grounded/chapel_intrados.res": {
+    "group": "valley",
+    "pack": "opening",
+    "bytes": 11934,
+    "sha256": "f02565ee71d4c7de9136045e1bd8e7b1e106740f8593773183176bcc5a0aae2b"
+  },
+  "assets/grounded/cocksfoot.res": {
+    "group": "valley",
+    "pack": "opening",
+    "bytes": 7695,
+    "sha256": "6bb624f4d763e913e9b5a7b8d533f6dd2fdbdd00ebb013794811ee668049b7e9"
+  },
+  "assets/grounded/crofter_ruin.res": {
+    "group": "workshop",
+    "pack": "campaign",
+    "bytes": 21237,
+    "sha256": "2d4a3af9af5e1d6079256428025a4874463013742d9484e66db123b4353a52f4"
+  },
+  "assets/grounded/earth_thorn.res": {
+    "group": "valley",
+    "pack": "opening",
+    "bytes": 6244,
+    "sha256": "a253bfcf9d44aa1ab344e5ae72324930ce7b3affe9848ef00c0137cc3d2b95c7"
+  },
+  "assets/grounded/embers.res": {
+    "group": "mill",
+    "pack": "campaign",
+    "bytes": 45260,
+    "sha256": "72a9061a5ce3d4618b0984c0acdf6fa3c0f6bd5f800be3ac82fcd76af5d47f49"
+  },
   "assets/grounded/forge_joinery.res": {
     "group": "village",
     "pack": "opening",
     "bytes": 57691,
     "sha256": "bd1ee836bc47232d11b70a116413c669a487306f4a47e2421c01ff7d245a8c2d"
   },
+  "assets/grounded/granary.res": {
+    "group": "mill",
+    "pack": "campaign",
+    "bytes": 22571,
+    "sha256": "8c466e26b8e01dc5a71187e775a79236312ee7f7c9b0ba609260eb158816b3bc"
+  },
   "assets/grounded/greyfen_frame.res": {
     "group": "village",
     "pack": "opening",
     "bytes": 88382,
     "sha256": "42f49a902f8812acc5ce5f3486c5f4b08e24ab95c58a471890e9aa3fcbe6560b"
+  },
+  "assets/grounded/hazel_wreath.res": {
+    "group": "witchwood",
+    "pack": "adjacent",
+    "bytes": 14128,
+    "sha256": "99c3a026e38c248be284da49984901713bc16b114e322cd1f620408410f54a6b"
   },
   "assets/grounded/keeper_arch.res": {
     "group": "village",
@@ -353,17 +407,83 @@
     "sha256": "267eacc62fdf80c62f3c3459b083d21abe57d6c863c32651ef46ca8c0afa11a3",
     "bytes": 170738
   },
+  "assets/grounded/march_hills.res": {
+    "group": "valley",
+    "pack": "opening",
+    "bytes": 85156,
+    "sha256": "52c828a3a5813661c43b3043abae7e87f2565c38ac413cb69711eaf8dc0f7d97"
+  },
+  "assets/grounded/marchers_lodge.res": {
+    "group": "road",
+    "pack": "campaign",
+    "bytes": 36803,
+    "sha256": "a3decc288259ed8212f3b146f92ec859632c90a7c3061c762f7ce931a3f2bace"
+  },
+  "assets/grounded/mill_bay.res": {
+    "group": "workshop",
+    "pack": "campaign",
+    "bytes": 53021,
+    "sha256": "5ef19d25495dc32ecc10e7558074f24a9ee3272d7065840c627ac6db790aa233"
+  },
+  "assets/grounded/mill_pinions.res": {
+    "group": "workshop",
+    "pack": "campaign",
+    "bytes": 15983,
+    "sha256": "cfe363afda05e414f1e9aee888376df9b6dbbb66003fe5c122501390375ebc3b"
+  },
   "assets/grounded/p01_torso.res": {
     "actor": "P01",
     "pack": "actor_p01",
     "sha256": "6fd90278b3ffc48d7812dd87095850e24e91381e8ca770c485f45b1183e5f097",
     "bytes": 120116
   },
+  "assets/grounded/ravine_ash.res": {
+    "group": "valley",
+    "pack": "opening",
+    "bytes": 17280,
+    "sha256": "b8dca2bf149e6bdfe8eed93dc066957cf483301bb67653b4fafd9553da87743c"
+  },
+  "assets/grounded/root_circle.res": {
+    "group": "workshop",
+    "pack": "campaign",
+    "bytes": 23353,
+    "sha256": "008a0c26ab67bbbde298c15b0360ae1168fe8071aa62809cf54de0a90aa9d4db"
+  },
+  "assets/grounded/roots_and_fern.res": {
+    "group": "valley",
+    "pack": "opening",
+    "bytes": 10948,
+    "sha256": "076feda9b39d531d88d27a7d1a959242acd0b59c354f399cd22b1b97a1f94ae3"
+  },
+  "assets/grounded/sawyer.res": {
+    "group": "trades",
+    "pack": "opening",
+    "bytes": 23866,
+    "sha256": "cd3a6a1d3a3a14195c53b0daaa0c25da0151cf4d69b922b198eb1224eaf76d6e"
+  },
+  "assets/grounded/silt_margin.res": {
+    "group": "road",
+    "pack": "campaign",
+    "bytes": 41953,
+    "sha256": "1d0a7fe744ce2883df3d8cc35ec5d147cce0ac1a4cb237e3191f681810c78fb6"
+  },
   "assets/grounded/village_verge.res": {
     "group": "village",
     "pack": "opening",
     "bytes": 49800,
     "sha256": "3986072bda4ac1147355ccd1adc9bef32e25cf5bffe935b607a95cb54660379b"
+  },
+  "assets/grounded/windfall_stock.res": {
+    "group": "workshop",
+    "pack": "campaign",
+    "bytes": 48395,
+    "sha256": "9977794fc71ac60fe628ab0f679ecb842f515cba90bcde09c5256d4ece16d054"
+  },
+  "assets/grounded/witch_hazel.res": {
+    "group": "witchwood",
+    "pack": "adjacent",
+    "bytes": 30746,
+    "sha256": "dc6211926fbd48562ed3b0c5c8f04475418fbb086b471e641cf43eae8c2b925e"
   },
   "assets/grounded/workroom.res": {
     "group": "village",

@@ -23,7 +23,7 @@ func run(tree: SceneTree) -> void:
 		if part in ORDER: chapters.append(part)
 	if chapters.is_empty(): chapters = ORDER
 	for zone: String in chapters:
-		if not await _enter(zone):
+		if viewer.paused or not await _enter(zone):
 			failures.append(zone)
 			break
 		var cast := {}
@@ -38,11 +38,35 @@ func run(tree: SceneTree) -> void:
 			if node is StaticBody3D or node is Area3D or (node is MeshInstance3D and node.mesh != null and node.get_aabb().get_longest_axis_size() > 2.):
 				marks[name] = _where(node.global_position)
 		outcome[zone] = {"start":_where(game.player.global_position), "actors":cast, "static":count, "marks":marks}
+		if "trace" in viewer.options:
+			var record:=FileAccess.open(OS.get_environment("AO_STUDIO")+"/out/trace-"+zone+".json",FileAccess.WRITE)
+			if record:
+				record.store_string(JSON.stringify(_inventory(game.zone_root), "  "))
+				record.close()
+		if zone=="greyfen" and "shrine" in viewer.options:
+			var arch:=game.zone_root.find_child("GreyfenShrineStoneArch",true,false) as MeshInstance3D
+			if arch==null or arch.material_override==null:
+				push_error("Missing Greyfen shrine")
+			else:
+				var save_dir:=OS.get_environment("AO_STUDIO")+"/patch/assets/grounded/"
+				var copy:=arch.mesh.duplicate(false) as ArrayMesh
+				var pose:Transform3D=game.zone_root.global_transform.affine_inverse()*arch.global_transform
+				for i in copy.get_surface_count():
+					copy.surface_set_material(i,null)
+					assert(copy.surface_get_arrays(i)==arch.mesh.surface_get_arrays(i))
+				var result:=ResourceSaver.save(copy,save_dir+"chapel_intrados.res",ResourceSaver.FLAG_COMPRESS)
+				viewer.note(["SHRINE",result,pose,copy.get_aabb(),arch.material_override.resource_name])
 		viewer.note([zone, count, cast.size(), game.player.global_position])
 		game.day_night.set_time(765.)
 		await viewer.frames(10)
 		await viewer.shot(zone+"_day")
 		await _thresholds(zone)
+		if "sites" in viewer.options:
+			var detail:=load(get_script().resource_path.get_base_dir()+"/places.gd") as Script
+			await detail.new().photograph(viewer,zone)
+		if viewer.paused:
+			failures.append(zone+" interrupted")
+			break
 		var room: bool = not atlas.is_exterior(zone)
 		if not "onlyroads" in viewer.options:
 			if "plan" in viewer.options:
@@ -149,3 +173,30 @@ func _regional(zone:String, room:bool) -> void:
 	game.day_night.set_time(1105.)
 	await viewer.frames(23)
 	await viewer.shot(zone+("_lamp" if room else "_dusk"))
+
+func _inventory(root: Node3D) -> Dictionary:
+	var table:={}
+	for node in root.find_children("*","GeometryInstance3D",true,false):
+		if not node.is_visible_in_tree():continue
+		var mesh:Mesh
+		if node is MeshInstance3D:mesh=node.mesh
+		elif node is MultiMeshInstance3D and node.multimesh:mesh=node.multimesh.mesh
+		if mesh==null:continue
+		var ref:String=mesh.resource_path.get_file()
+		if ref!="":table[ref]=1+table.get(ref,0)
+		for k in mesh.get_surface_count():
+			var m:Material=node.material_override
+			if m==null:m=node.get_active_material(k) if node is MeshInstance3D else mesh.surface_get_material(k)
+			var images:=[]
+			if m is BaseMaterial3D:
+				images=[m.albedo_texture,m.normal_texture,m.roughness_texture,m.ao_texture,m.metallic_texture,m.orm_texture if m is ORMMaterial3D else null]
+			elif m is ShaderMaterial and m.shader:
+				for value in m.shader.get_shader_uniform_list():
+					var x:Variant=m.get_shader_parameter(value.name)
+					if x is Texture2D:images.append(x)
+			for tex in images:
+				if tex!=null and tex.resource_path!="":
+					var key:String=tex.resource_path.get_file()
+					if not table.has(key):table[key]=[]
+					if table[key] is Array and table[key].size()<3:table[key].append(str(node.get_path()))
+	return table

@@ -62,7 +62,7 @@ def selected_files(value):
 
 
 # Greyfen uses the authored houses and cemetery. Only later road and castle
-# builders request the modular masonry, while the shrine arch still uses wood trim.
+# builders request the modular masonry, while the shrine uses a stone-only copy of the arch.
 MASONRY_PRESET = "Runtime Pack Masonry"
 MASONRY_MODULES = {
     "assets_external/environment/village/" + name + ".obj"
@@ -71,15 +71,15 @@ MASONRY_MODULES = {
 MASONRY_ZONES = ("vargan_approach", "vargan_court")
 
 
-def ensure_masonry_preset(config, sections):
-    if MASONRY_PRESET in sections:
+def ensure_material_preset(config, sections, name):
+    if name in sections:
         return
     section = "preset." + str(max(int(s.split(".")[1]) for s in sections.values()) + 1)
     campaign = sections["Runtime Pack Campaign"]
     config[section] = dict(config[campaign])
-    config[section].update({"name": json.dumps(MASONRY_PRESET), "export_files": "PackedStringArray()", "include_filter": '""'})
+    config[section].update({"name": json.dumps(name), "export_files": "PackedStringArray()", "include_filter": '""'})
     config[section + ".options"] = dict(config[campaign + ".options"])
-    sections[MASONRY_PRESET] = section
+    sections[name] = section
 
 
 def partition_road_masonry(config, sections, manifest, environment):
@@ -269,7 +269,9 @@ def compile_layout(defer_environment=False, require_prepared_forest=False):
     config.read(presets_path, encoding="utf-8-sig")
     sections = {json.loads(config[s]["name"]): s for s in config.sections()
                 if "name" in config[s]}
-    ensure_masonry_preset(config, sections)
+    import grounded_layout
+    ensure_material_preset(config, sections, MASONRY_PRESET)
+    ensure_material_preset(config, sections, grounded_layout.PRESET)
     leisure = "Runtime Pack Leisure"
     if leisure not in sections:
         index = max(int(s.split(".")[1]) for s in config.sections() if "." in s) + 1
@@ -826,6 +828,7 @@ def compile_layout(defer_environment=False, require_prepared_forest=False):
     partition_road_masonry(config, sections, manifest, environment)
     partition_opening_dialogue(PROJECT, config, sections, manifest)
     partition_novel_pack(PROJECT, config, sections, manifest)
+    grounded_layout.partition(PROJECT, config, sections, manifest, environment)
     # Set traversal in the partitioners must not reorder the published manifest.
     owners = manifest["actor_resource_owners"]
     retained = [path for path in published_actor_paths if path in owners]

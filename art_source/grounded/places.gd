@@ -1,0 +1,72 @@
+extends RefCounted
+
+## Individual views use the live follow camera and its obstruction solver.
+## Only runs from the isolated art viewer. Never writes a production save.
+const SITES := {
+	"wychwood":[["bank",1.,5.4,-.13],["wood",7.,-5.,1.09],["clues",-.68,10.8,.32]],
+	"deep_wood":[["altar",.0,-5.7,.08],["riders",-5,4,-.73]],
+	"old_mill":[["mill",-6.,.37,.185],["hopper",-6.,-5.8,1.53],["chest",-4.4,-4.2,-1.54],["incline",-6.2,-1.,-.05],["race",-13.,-2.3,-1.3],["worker",-5.2,-1.04,.17],["arena",5.,-5.,2.1]],
+	"burned_farmstead":[["yard",-6.,-8.6,-2.96],["orchard",-3.15,5.,1.92],["return",5.,-.84,-2.4]],
+	"marsh_crossing":[["walk",-.22,5.,.02],["rushes",-3.7,-2.2,1.21]],
+	"bandit_road":[["board",.54,5.4,.18],["west",9.21,5.9,-1.55]],
+	"vargan_approach":[["gate",0.,2.,0.],["towers",-10.,8.,-.31]],
+	"vargan_court":[["court",.0,7.,.05],["court_walk",.0,-1.,.75]],
+	"record_hall":[["stack",.0,1.2,.87],["desk",-5.,4.,-.59]],
+	"undercroft":[["crypt",0.,3.1,.14],["vault",-2.0,-8.,-1.13]],
+	"hart_glade":[["glade",1.,4.,0.],["water",-5.,-8.,-2.79]],
+	"ruins":[["troth",-7.,5.,-1.26],["arches",0.,7.,.17]],
+	"lantern_reach":[["landing",2.,4.,-.82],["tables",-6.,8.,.58]],
+	"hearthward":[["hall",1.,9.,.18],["far",-5.,0.,-1.5]]
+}
+
+func photograph(viewer:SceneTree,zone:String) -> void:
+	for site:Array in SITES.get(zone,[]):
+		await viewer.stage(Vector3(site[1],.69,site[2]),site[3],-.176)
+		await viewer.shot(zone+"_"+str(site[0]))
+	if zone=="old_mill":
+		await _mill(viewer)
+	if zone=="burned_farmstead":
+		var marks:={}
+		for spot in [Vector3(-6.,0,-5.8),Vector3(-8.,0,-5.),Vector3(7.,0,2.),Vector3(-7.2,0,7.8)]:
+			marks[str(spot)]=_surface(viewer,spot)
+		viewer.note(["FARM",marks])
+
+func _surface(viewer:SceneTree,position:Vector3) -> Variant:
+	var player:CharacterBody3D=viewer.game.player
+	var physics:=player.get_world_3d().direct_space_state
+	var query:=PhysicsRayQueryParameters3D.create(position+Vector3.UP*1.74,position-Vector3.UP*.44,player.collision_mask,[player.get_rid()])
+	var hit:=physics.intersect_ray(query)
+	if hit.is_empty():return "gap"
+	var collider:=hit.collider as CollisionObject3D
+	var info:=str(collider.name)
+	var owner:=collider.shape_find_owner(int(hit.shape))
+	if owner>=0:info+="/"+str(collider.shape_owner_get_owner(owner).name)
+	return [snappedf(hit.position.y,.001),info]
+
+func _mill(viewer:SceneTree) -> void:
+	var marks:={}
+	for spot in [Vector3(-5.2,0,-3.4),Vector3(-5.2,0,-6.4),Vector3(-6.2,0,-.71),Vector3(-6.2,0,-1.65),Vector3(-6.2,0,-2.59),Vector3(-6.2,0,-2.63),Vector3(-4.4,0,-2.1),Vector3(-2.8,0,-4.),Vector3(-3.2,0,1.6),Vector3(-10.07,0,-3.45)]:
+		marks[str(spot)]=_surface(viewer,spot)
+	viewer.note(["FLOOR",marks])
+	var pivot:=viewer.game.zone_root.find_child("AshMillWaterwheel",true,false) as MeshInstance3D
+	var race:=viewer.game.zone_root.find_child("MillRace",true,false) as MeshInstance3D
+	if pivot==null or race==null:push_error("Missing gearing or race");return
+	var shaft:=pivot.get_node_or_null("MillPinions") as Node3D
+	if shaft==null:push_error("No axle");return
+	await viewer.stage(Vector3(-12.7,.22,-2.3),-1.34,-.13)
+	var state:Node=viewer.game.story_state
+	var before:Basis=pivot.basis
+	viewer.note(["STATE",state.get_flag("mill_operation",""),pivot.rotation,shaft.transform])
+	for key in ["mill_ventilation_open","ashwing_defeated"]:
+		state.set_flag(key,true)
+	for rule in ["supervised","closed","restitution"]:
+		state.set_flag("mill_operation",rule)
+		await viewer.frames(4)
+		before=pivot.basis
+		await viewer.frames(18)
+		var moved:=not before.is_equal_approx(pivot.basis)
+		var wet:float=(race.material_override as ShaderMaterial).get_shader_parameter("sluice")
+		viewer.note(["RACE",rule,moved,wet,shaft.global_position.distance_to(pivot.global_position)])
+		if moved!=(rule!="closed") or (wet>0.9)!=moved or not shaft.transform.is_equal_approx(Transform3D.IDENTITY):
+			push_error("Mill gearing state "+rule)
+		if rule!="restitution":await viewer.shot("old_mill_"+rule)

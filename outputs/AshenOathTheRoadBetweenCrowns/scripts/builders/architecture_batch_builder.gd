@@ -4,6 +4,7 @@ const Scope = preload("res://scripts/core/zone_instance_scope.gd")
 const TERRAIN_PATCHES_PER_UNIT := 8
 var _host: Api
 var _scope: Scope
+const Valley = preload("res://scripts/builders/watershed.gd")
 const TreeBatches = preload("res://scripts/builders/tree_batch_builder.gd")
 var tree_batches: TreeBatches
 func _init(host: Api, scope: Scope) -> void:
@@ -136,6 +137,7 @@ func flush_environment_batch_step(phase: int) -> void:
 		5: _host._publish_environment_5()
 		6: _host._publish_environment_6()
 	if phase == 6:
+		Valley.understory(_host.context,_host.world_materials)
 		_scope.environment_batches_flushed = true
 func flush_environment_next_unit() -> bool:
 	if _scope.environment_batches_flushed:
@@ -161,6 +163,7 @@ func flush_environment_next_unit() -> bool:
 		for key in _scope.prop_batch_data: _scope.stream_environment_units.append(_host._publish_environment_4.bind(str(key)))
 		if not _scope.tree_batch_data.is_empty():
 			_scope.stream_environment_units.append_array(tree_batches.publication_units())
+		_scope.stream_environment_units.append(Valley.understory.bind(_host.context,_host.world_materials))
 		for index: int in _host.zone_actor_spawner.pending_ecology_indices():
 			_scope.stream_environment_units.append(_host._build_design_pack_ecology.bind(index))
 		if not _scope.deadfall_batch_data.is_empty():

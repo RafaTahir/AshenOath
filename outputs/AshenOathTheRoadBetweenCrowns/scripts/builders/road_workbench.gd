@@ -37,17 +37,17 @@ func place(context: ZoneBuildContext) -> void:
 	# Walk-in bay. The walls own their collision separately from the table so
 	# the back of the shed can never count as a clear line to its contents.
 	if region in ["wychwood","old_mill"]:
-		var timber := Color("554033")
+		context.dress_structure(self,"sawyer")
 		for side in [-1,1]:
 			var edge := position+Vector3(1.44*side,0,0)
 			for depth in [-0.76,1.52]:
-				context.make_prop_box("SawPost",edge+Vector3(0,1.39,depth),Vector3(0.15,2.78,0.15),timber)
-			for y in [0.38,0.86]:
-				context.make_prop_box("SawRail",edge+Vector3(0,y,0.38),Vector3(0.12,0.15,2.28),WOOD)
-			context.make_collision_box("SawRailInfill",edge+Vector3(0,0.44,0.38),Vector3(0.1,0.88,2.26))
-		context.make_prop_box("ShiftBack",position+Vector3(0,1.16,-0.76),Vector3(2.85,2.32,0.13),timber)
-		context.make_prop_box("ShiftLintel",position+Vector3(0,2.65,1.52),Vector3(3.15,0.20,0.17),WOOD)
-		context.make_prop_box("RainBoards",position+Vector3(0,2.81,0.38),Vector3(3.34,0.14,2.86),Color("50493e"))
+				context.make_collision_box("SawPost",edge+Vector3(0,1.39,depth),Vector3(.17,2.78,.19))
+			context.make_collision_box("SawRailInfill",edge+Vector3(0,.44,.38),Vector3(.132,.88,2.26))
+		context.make_collision_box("ShiftBack",position+Vector3(0,1.16,-.76),Vector3(2.85,2.32,.13))
+		# The old thin visual plank was below the prop collision threshold.
+		# Keep the external orbit out of the boards and the work bay accessible.
+		context.make_collision_box("RainBoards",position+Vector3(0,2.811,.38),Vector3(3.41,.399,2.91))
+		context.make_collision_box("ShiftLintel",position+Vector3(0,2.648,1.52),Vector3(3.15,.205,.17))
 	# The number of objects follows the number of operations.
 	match region:
 		"wychwood":

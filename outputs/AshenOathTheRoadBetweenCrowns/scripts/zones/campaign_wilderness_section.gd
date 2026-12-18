@@ -1,6 +1,6 @@
 extends RefCounted
 
-const AshMill = preload("res://assets_external/environment/village/AshMill_Authored.res")
+const MillFrame = preload("res://scripts/builders/ash_mill_frame.gd")
 const ASHWING_ARENA_ROCKS := [Vector3(1.8, 0, -10.0), Vector3(8.2, 0, -10.0), Vector3(10.4, 0, -6.8), Vector3(8.2, 0, -3.0)]
 const WildsPresentation = preload("res://scripts/zones/campaign_wilds_presentation.gd")
 const Records = preload("res://scripts/campaign_record_presentation.gd")
@@ -80,7 +80,11 @@ func _build_route_dressing(context: ZoneBuildContext) -> bool:
 	# wall or stealing the reserved gate and combat corridors.
 	for x in [-10.5, 10.5]:
 		for z in [-9.0, -1.5, 6.0]:
-			context.make_loose_role("forest_tree_variant", Vector3(x, 0, z + sin(x + z) * 0.25), Vector3(1.12, 1.05, 1.12), (x + z) * 3.0)
+			# Leave room for the full sweep of the turning wheel and its tailrace.
+			var trunk:=Vector3(x, 0, z + sin(x + z) * 0.25)
+			if context.zone_id=="old_mill" and x<0 and z==-1.5:
+				trunk=Vector3(-14.2,0,-9.24)
+			context.make_loose_role("forest_tree_variant", trunk, Vector3(1.12, 1.05, 1.12), (x + z) * 3.0)
 	return true
 
 func _make_route_surface(context: ZoneBuildContext, road_color: Color) -> void:
@@ -104,6 +108,7 @@ func _build_deep_wood(context: ZoneBuildContext) -> bool:
 			context.make_tree(Vector3(x, 0, z + sin(x + z) * 0.7))
 	for rock in [Vector3(-6.6, 0, -10.0), Vector3(6.8, 0, -7.2), Vector3(-7.4, 0, 2.2), Vector3(7.3, 0, 9.0)]:
 		context.make_loose_role("forest_rock", rock, Vector3.ONE * 0.75, sin(rock.z) * 18.0)
+	context.dress_structure(marker,"root_circle")
 	_make_memory_altar(context, Vector3(0, 0, -9.6), Color(0.28, 0.54, 0.46))
 	for pos in [Vector3(-7,0,6), Vector3(7,0,1), Vector3(-7,0,-5), Vector3(7,0,-10)]:
 		context.make_deadfall(pos)
@@ -116,8 +121,6 @@ func _build_deep_wood(context: ZoneBuildContext) -> bool:
 	# Low oathwood fragments frame the body while leaving a generous combat lane.
 	for pos in [Vector3(-4.7,0,-12.8), Vector3(4.9,0,-12.6), Vector3(-5.2,0,-8.5), Vector3(5.3,0,-8.2)]:
 		context.make_loose_role("forest_rock", pos, Vector3.ONE * 0.56, pos.x * 11.0)
-	for x in [-3.6, -1.8, 1.8, 3.6]:
-		context.make_visual_box("RootboundOathScar", Vector3(x, 0.045, -10.5), Vector3(0.09, 0.018, 3.4), Color(0.20, 0.46, 0.23))
 	context.make_light("Deep Wood Memory Glow", Vector3(0, 4.5, -8.5), Color(0.34, 0.56, 0.48), 2.0)
 	return true
 
@@ -149,9 +152,9 @@ func _build_old_mill(context: ZoneBuildContext) -> bool:
 	marker.set_meta("ashwing_arena_center", Vector3(5.0, 0.0, -6.5))
 	context.add_node(marker)
 	_make_mill_path(context, "AshMillYard", Vector3(-5.2, 0.048, -5.5), 8.0, 3.0)
-	_make_mill_shell(context)
-	_make_entry_ramp(context, Vector3(-5.2, 0, -1.65), 0.48, 2.6)
-	_make_authored_mill_dressing(context)
+	MillFrame.build(context)
+	_make_entry_ramp(context, Vector3(-6.2, 0, -1.65), 0.48, 2.6)
+	MillFrame.furnish(context)
 	context.make_light("AshMillFacadeFill", Vector3(-5.2, 3.4, -2.4), Color(0.58, 0.43, 0.30), 2.2)
 	context.append_prepared_detail("AshMillWindowWarmth_4e218b9fd6")
 	context.make_loose_role("barrel", Vector3(-0.4, 0, -4.2), Vector3.ONE * 0.72, 0.0)
@@ -164,8 +167,7 @@ func _build_mill_yard(context: ZoneBuildContext) -> bool:
 	# ember seams frame the arena without adding collision or hiding the drake.
 	for position in ASHWING_ARENA_ROCKS:
 		context.make_loose_role("forest_rock", position, Vector3.ONE * 0.52, position.x * 9.0)
-	for offset in [-2.6, -1.3, 0.0, 1.3, 2.6]:
-		context.make_visual_box("AshwingEmberSeam", Vector3(5.0 + offset, 0.04, -6.5), Vector3(0.055, 0.018, 5.6), Color(0.48, 0.14, 0.045))
+	context.dress_structure(context.zone_root,"embers")
 	context.make_light("AshwingArenaEmber", Vector3(5.0, 3.8, -6.5), Color(0.74, 0.28, 0.10), 2.4)
 	# Keep route dressing outside the diagonal north-exit approach. The former
 	# rubble at (5.2, -5.0) overlapped a player capsule even though the exit
@@ -220,6 +222,9 @@ func _build_farmstead(context: ZoneBuildContext) -> bool:
 		context.make_fence(Vector3(x, 0.35, 10.5), false)
 	context.make_fog_sheet(Vector3(0, 0.7, -2), Vector3(22, 1, 9), Color(0.24, 0.12, 0.07, 0.14))
 	_make_burned_yard(context, Vector3(0, 0, 6.5))
+	context.dress_structure(marker,"windfall_stock",Vector3.ZERO,{"spray":Color("69845e")})
+	for stock in [Vector3(-6.03,1.,5.98),Vector3(-9.65,1.,7.98),Vector3(-10.72,1.,4.41)]:
+		context.make_collision_box("OrchardStock",stock,Vector3(.38,2.,.32))
 	for x in [-10.2, -7.8, 6.2, 9.8]:
 		context.make_visual_box("FarmsteadCharredPost", Vector3(x, 1.05, 9.9), Vector3(0.22, 2.1, 0.22), Color(0.06, 0.034, 0.020))
 	context.make_light("FarmsteadEmberGlow", Vector3(0, 0.55, 6.0), Color(0.82, 0.20, 0.06), 0.55)
@@ -228,6 +233,9 @@ func _build_farmstead(context: ZoneBuildContext) -> bool:
 
 func _build_marsh(context: ZoneBuildContext) -> bool:
 	preload("res://scripts/builders/marsh_footing.gd").build(context)
+	context.dress_structure(context.zone_root,"silt_margin")
+	context.dress_structure(context.zone_root,"causeway_fixes")
+	preload("res://scripts/builders/watershed.gd").reedbeds(context)
 	var marker := Node3D.new()
 	marker.name = "AuthoredMarshCrossing"
 	marker.set_meta("boardwalk_width", 3.2)
@@ -254,38 +262,6 @@ func _make_memory_altar(context: ZoneBuildContext, pos: Vector3, glow: Color) ->
 	context.make_prop_box("MemoryAltarStone", pos + Vector3(0, 0.78, 0), Vector3(0.44, 1.22, 0.30), Color(0.25, 0.31, 0.28))
 	context.make_visual_box("MemoryAltarRune", pos + Vector3(0, 0.82, -0.17), Vector3(0.07, 0.46, 0.025), glow.lightened(0.42))
 	context.make_light("MemoryAltarLight", pos + Vector3(0, 1.65, 0), glow, 1.3)
-
-func _make_mill_shell(context: ZoneBuildContext) -> void:
-	context.make_reserved_collision_box("AshMillFoundation", Vector3(-5.2, 0.24, -5.4), Vector3(8.8, 0.48, 5.6))
-	context.make_collision_box("AshMillBackWall", Vector3(-5.2, 1.45, -7.85), Vector3(8.1, 2.45, 0.42))
-	context.make_collision_box("AshMillLeftWall", Vector3(-9.15, 1.45, -5.25), Vector3(0.42, 2.45, 5.2))
-	context.make_collision_box("AshMillRightWall", Vector3(-1.25, 1.45, -5.25), Vector3(0.42, 2.45, 5.2))
-	context.make_collision_box("AshMillDoor", Vector3(-5.2, 0.85, -7.64), Vector3(1.20, 1.70, 0.12))
-	context.make_light("AshMillForgeGlow", Vector3(-5.2, 1.5, -7.15), Color(0.72, 0.22, 0.08), 1.1)
-
-func _make_authored_mill_dressing(context: ZoneBuildContext) -> void:
-	# The baked shell fits the unchanged three collision walls. Its front and
-	# burned eastern roof stay open for clue access and Ashwing combat framing.
-	var mill := MeshInstance3D.new()
-	mill.name = "AshMillAuthoredShell"
-	mill.mesh = AshMill
-	mill.position = Vector3(-5.2, 0, -5.25)
-	var stone := context.make_world_material("medieval_brick").duplicate() as StandardMaterial3D
-	stone.vertex_color_use_as_albedo = true
-	mill.set_surface_override_material(0, stone)
-	mill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	context.add_node(mill)
-	var wheel_source := load("res://assets_external/environment_prepared/living_world/ash_mill_wheel.scn") as PackedScene
-	if wheel_source == null:
-		push_error("Required supported Ash Mill wheel is unavailable")
-	else:
-		var wheel := wheel_source.instantiate() as Node3D
-		wheel.name = "AshMillSupportedWheel"
-		wheel.position = mill.position
-		context.add_node(wheel)
-	for pos in [Vector3(-8.65, 0.0, -3.35), Vector3(-1.65, 0.0, -3.55)]:
-		context.make_loose_role("barrel", pos, Vector3.ONE * 0.62, 0.0)
-	context.make_loose_role("crate", Vector3(-7.75, 0.0, -3.35), Vector3.ONE * 0.48, 8.0)
 
 func _make_mill_path(context: ZoneBuildContext, id: String, origin: Vector3, width: float, length: float) -> void:
 	var path := MeshInstance3D.new()
@@ -317,6 +293,8 @@ func _make_burned_home(context: ZoneBuildContext, origin: Vector3, suffix: Strin
 	context.make_collision_box("%sHomeOuterWall" % suffix, origin + Vector3(-2.72 if suffix == "West" else 2.72, 1.25, 0), Vector3(0.38, 2.1, 4.0))
 	context.make_collision_box("%sHomeDoor" % suffix, origin + Vector3(0, 0.80, -1.98), Vector3(0.88, 1.42, 0.12))
 	WildsPresentation.burned_home(context, origin, suffix)
+	var frame:=context.dress_structure(context.zone_root,"crofter_ruin",origin)
+	if frame!=null and suffix=="East":frame.scale.x=-1.
 
 func _make_burned_yard(context: ZoneBuildContext, origin: Vector3) -> void:
 	# Ash patches are part of the baked landscape, not floating black panels.

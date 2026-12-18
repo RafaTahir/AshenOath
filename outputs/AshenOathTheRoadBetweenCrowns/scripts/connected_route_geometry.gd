@@ -207,28 +207,21 @@ static func _add_box_batch(parent: Node3D, name: String, pieces: Array[Transform
 	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(visual)
 
-static func _make_waypost(parent: Node3D, edge: Dictionary, position: Vector3, timber: Material, context: ZoneBuildContext) -> void:
+static func _make_waypost(parent: Node3D, edge: Dictionary, position: Vector3, timber: Material, _context: ZoneBuildContext) -> void:
 	var sign := Node3D.new()
 	sign.name = "RouteWaypost"
-	sign.position = position
+	sign.position = position - Vector3.BACK * 1.2
 	parent.add_child(sign)
 	var pieces: Array[Transform3D] = [
 		_landmark_part(Vector3(0,0.9,0),Vector3(0.15,1.8,0.15)),
-		_landmark_part(Vector3(0,1.65,0),Vector3(2.05,0.42,0.11))]
+		_landmark_part(Vector3(0,1.64,0),Vector3(1.96,0.43,0.14)),
+		_landmark_part(Vector3(0,1.88,0),Vector3(2.06,.066,.19)),
+		_landmark_part(Vector3(-.21,1.26,0),Vector3(.55,.092,.087),-.65),
+		_landmark_part(Vector3(.21,1.26,0),Vector3(.55,.092,.087),.65)]
 	_add_box_batch(sign,"SignTimber",pieces,timber)
-	var text := TextMesh.new()
-	text.text = str(edge.target).replace("_"," ").capitalize()
-	text.font_size = 42
-	text.pixel_size = 0.003
-	text.depth = 0.004
-	var label := MeshInstance3D.new()
-	label.name = "Destination"
-	label.mesh = text
-	label.position = Vector3(0,1.65,-0.061)
-	label.rotation.y = PI
-	label.material_override = context.make_material(Color(0.82,0.77,0.60))
-	label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	sign.add_child(label)
+	var board:=preload("res://scripts/views/waymark_board.gd")
+	var label:=board.letters(sign)
+	board.paint(label,str(edge.target).replace("_"," ").capitalize(),false)
 
 static func _make_landmark(parent: Node3D, edge: Dictionary, half: float, timber: Material, stone: Material) -> void:
 	var definition := Sectors.road_landmark(str(edge.source), str(edge.target))

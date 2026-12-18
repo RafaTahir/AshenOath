@@ -1,5 +1,6 @@
 extends Node3D
 
+const Waymark = preload("res://scripts/views/waymark_board.gd")
 const Routes = preload("res://scripts/story_route_catalog.gd")
 const Sectors = preload("res://scripts/world_sector_manifest.gd")
 var host: Node
@@ -98,7 +99,7 @@ func _available(gate: Node3D) -> bool:
 func _collect_gates() -> void:
 	geometry_dirty = false
 	for entry: Dictionary in gate_cache:
-		if is_instance_valid(entry.sign): entry.sign.queue_free()
+		if is_instance_valid(entry.sign) and entry.sign.get_parent()==self: entry.sign.queue_free()
 	gate_cache.clear()
 	for candidate: Node in get_parent().find_children("*", "Area3D", true, false):
 		if not candidate.has_method("get_context_prompt") or str(candidate.get("interaction_type")) != "zone": continue
@@ -131,8 +132,7 @@ func _refresh_route() -> void:
 	for entry: Dictionary in gate_cache:
 		var label := entry.sign.get_node("Destination") as Label3D
 		var chosen: bool = entry.gate == chosen_gate
-		label.modulate = Color(0.94, 0.77, 0.43) if chosen else Color(0.77, 0.72, 0.60)
-		label.text = Routes.zone_name(str(entry.gate.get("zone_target"))).to_upper() + ("\nON YOUR ROAD" if chosen else "")
+		Waymark.paint(label,Routes.zone_name(str(entry.gate.get("zone_target"))),chosen)
 
 func _steps_to(source: String, destination: String) -> int:
 	if source == destination: return 0
@@ -151,32 +151,19 @@ func _steps_to(source: String, destination: String) -> int:
 	return -1
 
 func _make_sign(gate: Node3D) -> Node3D:
+	var target:=str(gate.get("zone_target"))
+	var board:=get_parent().get_node_or_null("ConnectedRoads/RoadTo_"+target+"/RouteWaypost") as Node3D
+	if board!=null:return board
 	var sign := Node3D.new()
-	sign.name = "Waymark_" + str(gate.get("zone_target"))
+	sign.name = "Waymark_" + target
 	add_child(sign)
 	var door := bool(gate.get_meta("interior_door", false))
 	var offset := Vector3(1.55, 0, 0) if not door else Vector3(1.15, 0, 0)
 	sign.global_position = host.validate_walkable_position(gate.global_position + offset)
-	var timber := StandardMaterial3D.new()
-	timber.albedo_color = Color(0.22, 0.15, 0.09)
-	timber.roughness = 1.0
-	for shape: Array in [[Vector3(0.10,1.65,0.10), Vector3(0,0.825,0)], [Vector3(1.25,0.36,0.10), Vector3(0,1.52,0)]]:
-		var mesh := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = shape[0]
-		mesh.mesh = box
-		mesh.position = shape[1]
-		mesh.material_override = timber
-		mesh.visibility_range_end = 24.0
-		sign.add_child(mesh)
-	var label := Label3D.new()
-	label.name = "Destination"
-	label.position = Vector3(0,1.88,0)
-	label.font_size = 36
-	label.pixel_size = 0.006
-	label.outline_size = 5
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.no_depth_test = false
-	label.visibility_range_end = 13.0
-	sign.add_child(label)
+	var sector:=Sectors.connection_between(zone_id,target)
+	if not sector.is_empty():
+		var normal:=Sectors.direction(str(sector.id))
+		sign.rotation.y=atan2(normal.x,normal.z)
+	else:sign.rotation.y=PI
+	Waymark.loose(sign)
 	return sign

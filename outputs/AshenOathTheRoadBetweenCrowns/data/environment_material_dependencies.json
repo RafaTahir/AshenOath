@@ -129,24 +129,24 @@
     },
     "res://assets_external/environment/village/T_WoodTrim_BaseColor.png": {
       "consumers": [
-        "masonry",
-        "opening"
+        "joinery",
+        "masonry"
       ],
-      "owner": "opening"
+      "owner": "joinery"
     },
     "res://assets_external/environment/village/T_WoodTrim_Normal.png": {
       "consumers": [
-        "masonry",
-        "opening"
+        "joinery",
+        "masonry"
       ],
-      "owner": "opening"
+      "owner": "joinery"
     },
     "res://assets_external/environment/village/T_WoodTrim_Roughness.png": {
       "consumers": [
-        "masonry",
-        "opening"
+        "joinery",
+        "masonry"
       ],
-      "owner": "opening"
+      "owner": "joinery"
     },
     "res://assets_external/textures/runtime/cobblestone_albedo.jpg": {
       "consumers": [

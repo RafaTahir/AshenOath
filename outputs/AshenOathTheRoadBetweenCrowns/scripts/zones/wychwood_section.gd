@@ -78,44 +78,40 @@ func _make_east_layby(context: ZoneBuildContext) -> void:
 	context.add_node(road)
 
 func _make_root_arch(parent: Node3D, context: ZoneBuildContext) -> void:
-	var root_material := context.make_world_material("timber", Color(0.64, 0.56, 0.44))
 	var tree_mesh := context.forest_tree_mesh("res://assets_external/environment/forest/TwistedTree_2.obj")
 	if tree_mesh == null:
 		push_error("Required Wychwood threshold tree is missing")
 		return
 	var bounds := tree_mesh.get_aabb()
 	var bottom_center := bounds.position + Vector3(bounds.size.x * 0.5, 0, bounds.size.z * 0.5)
-	var arch_z := 10.15
 	for side in [-1.0, 1.0]:
+		var arch_z:=9.42 if side<0. else 9.95
 		var post := MeshInstance3D.new()
 		post.name = "WychwoodRootArchPost"
 		post.mesh = tree_mesh
 		var scale_value := Vector3(1.75, 3.65, 1.55) / bounds.size.max(Vector3.ONE * 0.01)
 		var basis := Basis.from_euler(Vector3(0, side * 0.72, side * 0.08)).scaled(scale_value)
-		post.transform = Transform3D(basis, Vector3(side * 3.75, 0.035, arch_z) - basis * bottom_center)
+		post.transform = Transform3D(basis, Vector3(side * 3.94, 0.0, arch_z) - basis * bottom_center)
 		post.visibility_range_begin = 2.8
 		post.visibility_range_begin_margin = 0.5
 		parent.add_child(post)
-	for side in [-1.0, 1.0]:
-		_add_root_branch(parent, root_material, "WychwoodRootArchLintel", Vector3(side * 3.25, 2.03, arch_z), Vector3(side * 1.78, 3.02, arch_z - 0.12), 0.15, 0.11)
-		_add_root_branch(parent, root_material, "WychwoodRootArchCrown", Vector3(side * 1.78, 3.02, arch_z - 0.12), Vector3(0, 3.32, arch_z - 0.07), 0.11, 0.075)
-		_add_root_branch(parent, root_material, "WychwoodRootArchTwig", Vector3(side * 2.25, 2.70, arch_z - 0.07), Vector3(side * 2.78, 3.27, arch_z - 0.40), 0.055, 0.025)
-
-func _add_root_branch(parent: Node3D, material: Material, branch_name: String, start: Vector3, end: Vector3, base_radius: float, tip_radius: float) -> void:
-	var branch := MeshInstance3D.new()
-	branch.name = branch_name
-	var mesh := CylinderMesh.new()
-	mesh.bottom_radius = base_radius
-	mesh.top_radius = tip_radius
-	mesh.height = start.distance_to(end)
-	mesh.radial_segments = 7
-	branch.mesh = mesh
-	branch.position = (start + end) * 0.5
-	branch.basis = Basis(Quaternion(Vector3.UP, (end - start).normalized()))
-	branch.material_override = material
-	branch.visibility_range_begin = 2.8
-	branch.visibility_range_begin_margin = 0.5
-	parent.add_child(branch)
+		context.make_collision_box("Rootstock",Vector3(side*3.94,.96,arch_z),Vector3(.63,1.92,.58))
+	var bough:=context.dress_structure(parent,"witch_hazel",Vector3.ZERO,{"timber":Color("abaeb1")})
+	if bough!=null:
+		bough.name="WychwoodRootArchLintel"
+		var bark:=bough.get_surface_override_material(0).duplicate(false) as StandardMaterial3D
+		bark.metallic_specular=.105
+		bark.roughness=.97
+		bark.uv1_scale=Vector3(.48,.29,1.)
+		bough.set_surface_override_material(0,null)
+		bough.material_override=bark
+		bough.visibility_range_begin=2.8
+		bough.visibility_range_begin_margin=.5
+	var spray:=context.dress_structure(parent,"hazel_wreath",Vector3.ZERO,{"spray":Color("b6c5ab"),"reed":Color("78886d")})
+	if spray!=null:
+		spray.name="WychwoodRootArchCrown"
+		spray.visibility_range_begin=2.8
+		spray.visibility_range_begin_margin=.5
 
 func _make_canopy_layer(parent: Node3D, context: ZoneBuildContext, node_name: String, height: float, count: int, color: Color) -> void:
 	var source := load("res://assets_external/environment/forest/Bush_Common.obj") as ArrayMesh
@@ -123,10 +119,7 @@ func _make_canopy_layer(parent: Node3D, context: ZoneBuildContext, node_name: St
 		push_error("Wychwood canopy foliage resource is missing")
 		return
 	var mesh := source.duplicate() as ArrayMesh
-	var foliage := context.make_material(color)
-	foliage.roughness = 0.95
-	for surface_index in range(mesh.get_surface_count()):
-		mesh.surface_set_material(surface_index, foliage)
+	preload("res://scripts/views/forest_finishes.gd").copse(mesh,color)
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = mesh
@@ -148,10 +141,7 @@ func _make_understory_layer(parent: Node3D, context: ZoneBuildContext) -> void:
 		push_error("Wychwood understory foliage resource is missing")
 		return
 	var mesh := source.duplicate() as ArrayMesh
-	var foliage := context.make_material(Color(0.16, 0.25, 0.12))
-	foliage.roughness = 0.98
-	for surface_index in range(mesh.get_surface_count()):
-		mesh.surface_set_material(surface_index, foliage)
+	preload("res://scripts/views/forest_finishes.gd").copse(mesh,Color(.16,.25,.12))
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = mesh

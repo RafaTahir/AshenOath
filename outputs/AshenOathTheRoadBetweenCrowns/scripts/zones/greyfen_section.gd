@@ -384,12 +384,15 @@ func _build_authored_greyfen_details(context: ZoneBuildContext, segment: int = -
 
 	# A fitted stone arch frames the altar without walling off Anwen's approach.
 	if segment in [-1, 1]:
-		var shrine_arch: Node3D = context.make_fitted_environment_role("castle_arch", Vector3(6.0, 0.0, -7.75), Vector3(1.80, 1.48, 0.21), 0.0, false)
-		if shrine_arch != null:
-			shrine_arch.name = "GreyfenShrineStoneArch"
-			preload("res://scripts/camera_controller.gd").install_visual_clearance(shrine_arch)
-			if shrine_arch is MeshInstance3D:
-				(shrine_arch as MeshInstance3D).material_override = context.make_world_material("medieval_brick", Color(0.46, 0.48, 0.42))
+		# Same Wall_Arch vertices and fitted scale, without loading the castle's
+		# three timber textures through a material this stone arch never draws.
+		var shrine_arch:=MeshInstance3D.new()
+		shrine_arch.name="GreyfenShrineStoneArch"
+		shrine_arch.mesh=load("res://assets/grounded/chapel_intrados.res")
+		shrine_arch.material_override=context.make_world_material("medieval_brick",Color(.46,.48,.42))
+		shrine_arch.transform=Transform3D(Basis.from_scale(context.construction_host()._environment_role_scale("castle_arch",Vector3(1.80,1.48,.21))),Vector3(6.,0.,-7.75))
+		context.add_node(shrine_arch)
+		preload("res://scripts/camera_controller.gd").install_visual_clearance(shrine_arch)
 		_mark_detail(layer, "GreyfenShrineArchDetail")
 	# The planted back edge frames the oathstone without narrowing the approach
 	# from Anwen or adding a collider beside the Castle road.

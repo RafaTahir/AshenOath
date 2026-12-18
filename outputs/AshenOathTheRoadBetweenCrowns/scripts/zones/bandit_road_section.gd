@@ -1,7 +1,6 @@
 extends RefCounted
 
 const WildsPresentation = preload("res://scripts/zones/campaign_wilds_presentation.gd")
-const LandscapePresentation = preload("res://scripts/world_landscape_presentation.gd")
 const BanditFrontier = preload("res://scripts/bandit_frontier.gd")
 const StoryActorPresence = preload("res://scripts/story_actor_presence.gd")
 
@@ -23,7 +22,6 @@ func _build_ground(context: ZoneBuildContext) -> bool:
 	context.make_play_area_bounds(44.0, 38.0, ground.darkened(0.38))
 	WildsPresentation.landscape(context)
 	BanditFrontier.build(context)
-
 	var marker := Node3D.new()
 	marker.name = "CampaignSection_bandit_road"
 	context.add_node(marker)
@@ -84,4 +82,5 @@ func _make_checkpoint(context: ZoneBuildContext) -> void:
 	context.make_collision_box("CommandTent", Vector3(12.0, 1.35, -8.0), Vector3(6.0, 2.7, 4.8))
 	context.make_collision_box("CampTable", Vector3(9.5, 0.55, -2.3), Vector3(2.6, 1.1, 1.4))
 	WildsPresentation.checkpoint(context)
+	context.dress_structure(context.zone_root,"marchers_lodge")
 	preload("res://scripts/views/novel/senns_washing_bowl.gd").place(context.zone_root)

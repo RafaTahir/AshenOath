@@ -203,6 +203,7 @@ func make_split_ground(width: float, depth: float, river_z: float, river_span: f
 func make_play_area_bounds(width: float, depth: float, color: Color) -> void:
 	construction_host()._make_play_area_bounds(width, depth, color)
 	bounds_count += 1
+	preload("res://scripts/builders/watershed.gd").land(self, _host.world_materials, Vector2(width,depth))
 
 func register_authored_gameplay_core() -> bool:
 	var candidates: Array[Node] = [zone_root]
@@ -216,6 +217,8 @@ func register_authored_gameplay_core() -> bool:
 			return false
 		ground_count += authored_ground
 		bounds_count += authored_bounds
+		if not zone_root.has_node("ValleyBeyond"):
+			preload("res://scripts/builders/watershed.gd").land(self,_host.world_materials,WorldSectorManifest.bounds(zone_id)*2.)
 		record_operation("authored_gameplay_core:%s" % str(candidate.name))
 		return true
 	return false
