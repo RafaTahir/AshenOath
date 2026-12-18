@@ -406,7 +406,9 @@ static func _make_greyfen_road_surface(size: Vector3, origin: Vector3) -> ArrayM
 			var b := a + 1
 			var c := a + lateral.size()
 			var d := c + 1
-			indices.append_array(PackedInt32Array([a, b, c, b, d, c]))
+			# The transverse road swaps X and Z. Reverse its winding too so
+			# the top still faces the sun and does not need a back-face draw.
+			indices.append_array(PackedInt32Array([a,b,c,b,d,c] if along_z else [a,c,b,b,c,d]))
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices

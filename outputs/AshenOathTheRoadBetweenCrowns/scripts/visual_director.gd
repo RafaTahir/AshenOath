@@ -1,5 +1,6 @@
 extends Node
 
+const Firelight = preload("res://scripts/views/firelight.gd")
 const CELESTIAL_DEPTH_SCALE := 4.0
 
 const SkyBackdrop = preload("res://scripts/sky_backdrop.gd")
@@ -37,6 +38,7 @@ var current_zone_root: Node3D
 var current_time_minutes := 990.0
 var current_phase := "dusk"
 var current_quality_preset := "balanced"
+var _shadow_detail := 0
 var reduced_motion := false
 var opening_boot_budget_active := false
 
@@ -123,6 +125,11 @@ func _hide_celestial_geometry() -> void:
 
 func apply_settings(settings: Dictionary) -> void:
 	current_quality_preset = str(settings.get("quality_preset", "balanced"))
+	_shadow_detail = clampi(int(settings.get("shadow_quality", 1 if current_quality_preset=="quality" else 0)),0,2)
+	if sun != null:
+		sun.directional_shadow_max_distance=32. if _shadow_detail==2 else 26.
+		sun.shadow_blur=1.32 if _shadow_detail==2 else 1.62
+		sun.shadow_opacity=.71 if _shadow_detail==2 else .67
 	reduced_motion = bool(settings.get("reduced_motion", false))
 	preload("res://scripts/views/forest_finishes.gd").motion(reduced_motion)
 	if current_environment != null:
@@ -153,9 +160,9 @@ func set_time(minutes: float, phase: String, _day_count: int = 0) -> void:
 	var night: float = weights.night
 	var twilight: float = weights.twilight
 	var sunlit:bool=bool(profile.outdoor) and daylight+twilight>.10
-	# One near shadow map on Quality. Balanced and phone fallbacks use the
-	# contact terms baked into the carpentry and the shared soft foot stamp.
-	sun.shadow_enabled=sunlit and not opening_boot_budget_active and _quality_preset()=="quality"
+	# Shadow level is independently selectable. The default phone and
+	# Balanced paths use the baked ground field and dynamic sole contact.
+	sun.shadow_enabled=sunlit and not opening_boot_budget_active and _shadow_detail>0
 	if not bool(profile.outdoor):
 		moon.light_energy = 0.0
 		sun.rotation_degrees = Vector3(-55.0, -28.0, 0.0)
@@ -387,7 +394,11 @@ func _update_zone_night_state(night_amount: float) -> void:
 		material.albedo_color = Color(0.12, 0.16, 0.18).lerp(night_color, night_amount)
 		material.emission_energy_multiplier = 0.7 * night_amount
 	for light in cached.lights:
-		if is_instance_valid(light): light.visible = night_amount > 0.18
+		if not is_instance_valid(light):continue
+		if light is Firelight:
+			light.warmth(night_amount)
+		else:
+			light.visible = night_amount > 0.18
 	for mesh in cached.meshes:
 		if is_instance_valid(mesh): mesh.visible = night_amount > 0.10
 
@@ -400,7 +411,7 @@ func _collect_night_node(node: Node, cached: Dictionary) -> void:
 		if not cached.meshes.has(node):
 			cached.meshes.append(node)
 	elif node is OmniLight3D:
-		if lower.contains("lantern") or lower.contains("shrine") or lower.contains("warm") or lower.contains("window"):
+		if node is Firelight or lower.contains("lantern") or lower.contains("shrine") or lower.contains("warm") or lower.contains("window"):
 			if not cached.lights.has(node):
 				cached.lights.append(node)
 	elif node is MeshInstance3D:
@@ -433,23 +444,23 @@ func _lighting_profile(zone_id: String) -> Dictionary:
 		"interior_fog_color": Color(0.018, 0.015, 0.014),
 		"interior_fog_day": 0.004,
 		"interior_fog_night": 0.007,
-		"ambient_day": Color(0.53, 0.54, 0.55),
+		"ambient_day": Color(0.49, 0.51, 0.55),
 		"ambient_night": Color(0.22, 0.29, 0.43),
-		"ambient_day_energy": 0.98,
+		"ambient_day_energy": 0.928,
 		"ambient_night_energy": 0.88,
 		"fog_day_color": Color("828d96"),
 		"fog_night_color": Color(0.12, 0.19, 0.31),
-		"fog_day": 0.010,
+		"fog_day": 0.012,
 		"fog_night": 0.027,
 		"fog_sky_affect": 0.22,
-		"day_brightness": 1.03,
+		"day_brightness": 1.015,
 		"night_brightness": 1.16,
-		"contrast": 1.22,
-		"saturation": 0.94,
-		"day_sun": Color(1.0, 0.931, 0.822),
+		"contrast": 1.13,
+		"saturation": 0.91,
+		"day_sun": Color(1.0, 0.928, 0.838),
 		"dawn_sun": Color(1.0, 0.54, 0.30),
 		"dusk_sun": Color(1.0, 0.42, 0.20),
-		"sun_energy": 1.02,
+		"sun_energy": 0.875,
 		"twilight_energy": 0.30,
 		"moon_color": Color(0.48, 0.62, 0.88),
 		"moon_energy": 0.82,
@@ -469,15 +480,16 @@ func _lighting_profile(zone_id: String) -> Dictionary:
 			"id": "hart" if zone_id == "hart_glade" else "forest",
 			"day_sky": Color(0.10, 0.23, 0.25), "dawn_sky": Color(0.19, 0.25, 0.22),
 			"dusk_sky": Color(0.10, 0.16, 0.15), "night_sky": Color(0.010, 0.038, 0.060),
-			"ambient_day": Color(0.34, 0.43, 0.40), "ambient_night": Color(0.22, 0.35, 0.42),
-			"fog_day_color": Color(0.16, 0.29, 0.27), "fog_night_color": Color(0.08, 0.19, 0.24),
-			"fog_day": 0.035, "fog_night": 0.058, "day_brightness": 1.12,
+			"ambient_day": Color(0.405, 0.44, 0.475), "ambient_night": Color(0.22, 0.35, 0.42),
+			"fog_day_color": Color(0.265, 0.342, 0.365), "fog_night_color": Color(0.08, 0.19, 0.24),
+			"fog_day": 0.028, "fog_night": 0.049, "day_brightness": 1.06,
 			"night_brightness": 1.23, "ambient_day_energy": 1.02, "ambient_night_energy": 0.96,
-			"sun_energy": 0.84, "moon_energy": 0.96,
+			"sun_energy": 0.792, "moon_energy": 0.96,
 			"saturation": 0.89,
 		}, true)
 		if zone_id == "hart_glade":
-			profile.merge({"fog_day": 0.022, "fog_night": 0.034, "moon_energy": 1.02}, true)
+			profile.merge({"fog_day": 0.022, "fog_night": 0.034, "moon_energy": 1.02,
+				"fog_day_color":Color("6b807a"), "ambient_day":Color("666e71"), "saturation":.855}, true)
 		elif zone_id == "wychwood":
 			profile.merge({
 				"ambient_night": Color(0.27, 0.30, 0.34),
@@ -491,11 +503,11 @@ func _lighting_profile(zone_id: String) -> Dictionary:
 		profile.merge({
 			"id": "castle", "day_sky": Color(0.25, 0.29, 0.35),
 			"dawn_sky": Color(0.38, 0.29, 0.25), "dusk_sky": Color(0.30, 0.20, 0.17),
-			"night_sky": Color(0.020, 0.032, 0.060), "ambient_day": Color(0.42, 0.40, 0.38),
+			"night_sky": Color(0.020, 0.032, 0.060), "ambient_day": Color(0.401, 0.405, 0.425),
 			"interior_background": Color(0.018, 0.016, 0.014),
 			"ambient_night": Color(0.24, 0.28, 0.38), "fog_day": 0.020,
 			"fog_night": 0.038, "sun_energy": 0.86, "moon_energy": 0.86,
-			"contrast": 1.32, "saturation": 0.88,
+			"contrast": 1.165, "saturation": 0.857, "fog_day_color":Color("75808a"),
 		}, true)
 	elif zone_id in INTERIOR_ZONES:
 		profile.merge({
@@ -513,7 +525,7 @@ func _lighting_profile(zone_id: String) -> Dictionary:
 				"interior_fog_color": Color(0.040, 0.031, 0.024),
 				"ambient_night": Color(0.30, 0.28, 0.27),
 				"ambient_day_energy": 1.32, "ambient_night_energy": 1.30,
-				"day_brightness": 1.38, "night_brightness": 1.38,
+				"day_brightness": 1.26, "night_brightness": 1.30,
 				"contrast": 1.16, "saturation": 0.90, "interior_directional": 0.46,
 			}, true)
 		elif zone_id == "undercroft":
@@ -522,8 +534,8 @@ func _lighting_profile(zone_id: String) -> Dictionary:
 				"interior_fog_color": Color(0.055, 0.044, 0.036),
 				"ambient_day": Color(0.34, 0.30, 0.28), "ambient_night": Color(0.28, 0.30, 0.36),
 				"ambient_day_energy": 1.42, "ambient_night_energy": 1.34,
-				"day_brightness": 1.42, "night_brightness": 1.38,
-				"contrast": 1.22, "saturation": 0.88, "interior_directional": 0.42,
+				"day_brightness": 1.29, "night_brightness": 1.32,
+				"contrast": 1.135, "saturation": 0.86, "interior_directional": 0.40,
 			}, true)
 	return profile
 

@@ -455,7 +455,7 @@ func _make_hart_moss_ground(context: ZoneBuildContext, node_name: String, pos: V
 	node.name = node_name
 	node.mesh = WorldMaterialLibrary.make_tiled_ground_patch(size, pos)
 	node.position = pos
-	node.material_override = context.make_world_material("forest_ground", tint)
+	node.material_override = preload("res://scripts/views/sheltered_ground.gd").bind(context.zone_id,context.make_world_material("forest_ground", tint))
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	context.add_node(node)
 
@@ -470,7 +470,7 @@ func _make_hart_landscape(context: ZoneBuildContext) -> void:
 	ground.vertex_color_use_as_albedo = true
 	var stone := context.make_world_material("medieval_brick").duplicate() as StandardMaterial3D
 	stone.vertex_color_use_as_albedo = true
-	landscape.set_surface_override_material(0, ground)
+	landscape.set_surface_override_material(0, preload("res://scripts/views/sheltered_ground.gd").bind(context.zone_id,ground))
 	landscape.set_surface_override_material(1, stone)
 	context.add_node(landscape)
 
@@ -479,6 +479,7 @@ func _make_undercroft_stone_box(context: ZoneBuildContext, node_name: String, po
 	node.name = node_name
 	node.mesh = WorldMaterialLibrary.make_tiled_box(size, pos)
 	node.position = pos
-	node.material_override = context.make_world_material(surface, tint)
+	var material:=context.make_world_material(surface, tint)
+	node.material_override = preload("res://scripts/views/sheltered_ground.gd").bind(context.zone_id,material) if node_name=="UndercroftStoneFloor" else material
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	context.add_node(node)

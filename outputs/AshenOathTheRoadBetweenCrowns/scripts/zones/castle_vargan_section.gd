@@ -41,7 +41,7 @@ func _make_castle_route_surface(context: ZoneBuildContext, zone_id: String) -> v
 	road.name = "VarganStoneRoad"
 	road.mesh = WorldMaterialLibrary.make_tiled_box(Vector3(width, 0.012, 32), Vector3(0, 0.054, 0))
 	road.position.y = 0.054
-	road.material_override = context.make_world_material("cobblestone", Color(0.62, 0.67, 0.67))
+	road.material_override = preload("res://scripts/views/sheltered_ground.gd").bind(zone_id,context.make_world_material("cobblestone", Color(0.62, 0.67, 0.67)))
 	road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	context.add_node(road)
 
@@ -348,7 +348,7 @@ func _make_record_hall_dressing(context: ZoneBuildContext) -> void:
 	for z in [-11.8, -6.0, 0.0, 6.0, 11.8]:
 		context.make_visual_box("RecordHallFloorInset", Vector3(0, 0.041, z), Vector3(5.8, 0.008, 0.10), Color(0.22, 0.25, 0.27))
 	for x in [-8.8, 8.8]:
-		context.make_visual_box("RecordHallLanternGlow", Vector3(x, 3.6, 9.6), Vector3(0.28, 0.52, 0.18), Color(0.70, 0.40, 0.16))
+		context.dress_structure(context.zone_root,"archive_lamp",Vector3(x,3.6,9.6))
 	context.append_prepared_detail("RecordHallLedgerRunner_3bb4d77406")
 	for z in [-5.5, 1.0, 7.5]:
 		context.make_prop_box("RecordHallReadingDesk", Vector3(0.0, 0.65, z), Vector3(3.4, 1.3, 0.86), Color(0.22, 0.13, 0.065))
@@ -380,7 +380,7 @@ func _make_record_hall_vault(context: ZoneBuildContext) -> void:
 	floor_node.mesh = preload("res://scripts/prepared_zone_geometry.gd").mesh("record_floor")
 	var floor_material := context.make_world_material("medieval_brick", Color(0.54, 0.54, 0.51)).duplicate() as StandardMaterial3D
 	floor_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	floor_node.material_override = floor_material
+	floor_node.material_override = preload("res://scripts/views/sheltered_ground.gd").bind(context.zone_id,floor_material)
 	floor_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	context.add_node(floor_node)
 

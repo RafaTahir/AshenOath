@@ -25,6 +25,12 @@ func _ring(pos:Vector3, size:Vector3, paint:Color, angle:float, angular:int, cut
 func sheen(pos:Vector3,size:Vector3) -> void:
 	_ring(pos,size,Color(.20,.19,.17,.28),pos.z*.76,16,0.)
 
+func stain(pos:Vector3,paint:Color) -> void:
+	for i in 3:
+		var angle:=2.399*i+pos.x
+		var p:=pos+Vector3(.34*cos(angle),.0006*i,.165*sin(angle))
+		_ring(p,Vector3(.72-.128*i,.0,.33),paint,angle,13,0.)
+
 func scatter(pos:Vector3,size:Vector3) -> void:
 	for i in 4:
 		var a:=pos.z*4.1+i*2.42

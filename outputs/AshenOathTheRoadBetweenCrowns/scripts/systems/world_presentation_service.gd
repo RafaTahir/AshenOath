@@ -806,8 +806,8 @@ func _visual_role_for_legacy_character(role_name: String) -> String:
 	}
 	return str(roles.get(role_name, ""))
 
-func _make_light(name: String, pos: Vector3, color: Color, energy: float) -> void:
-	_zone_construction()._make_light(name, pos, color, energy)
+func _make_light(name: String, pos: Vector3, color: Color, energy: float, emitter: Node3D = null) -> void:
+	_zone_construction()._make_light(name, pos, color, energy, emitter)
 
 func _performance_mode() -> bool:
 	return settings != null and bool(settings.settings.get("potato_mode", true))

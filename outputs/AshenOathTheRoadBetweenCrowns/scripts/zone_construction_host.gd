@@ -1,5 +1,6 @@
 extends "res://scripts/core/zone_construction_api.gd"
 ## Explicit, root-bound construction facade; campaign services retain their existing owners.
+const Firelight = preload("res://scripts/views/firelight.gd")
 const Scope = preload("res://scripts/core/zone_instance_scope.gd")
 const Rules = preload("res://scripts/models/zone_construction_rules.gd")
 var _epoch: int = 0
@@ -291,7 +292,7 @@ func _add_crow_part(parent: Node3D, name: String, mesh: Mesh, local_pos: Vector3
 	part.visibility_range_end = 32.0
 	parent.add_child(part)
 	return part
-func _make_light(name: String, pos: Vector3, color: Color, energy: float) -> void:
+func _make_light(name: String, pos: Vector3, color: Color, energy: float, emitter: Node3D = null) -> void:
 	if not context.scope.is_current(_epoch): return
 	if _compatibility_budget_mode() and not _keep_performance_light(name):
 		return
@@ -299,14 +300,20 @@ func _make_light(name: String, pos: Vector3, color: Color, energy: float) -> voi
 	var balanced_light_cap: Variant = 4 if current_zone_id == "record_hall" else 2
 	if quality == "balanced" and runtime_light_count >= balanced_light_cap:
 		return
-	var light = OmniLight3D.new()
+	var light:OmniLight3D = Firelight.new() if emitter!=null else OmniLight3D.new()
 	light.name = name
 	light.position = pos
 	light.light_color = color
-	light.light_energy = energy * (1.38 if name == "BanditWarmLantern" else 1.0)
-	light.omni_range = 11.0 if name == "BanditWarmLantern" else (14.0 if quality == "quality" or current_zone_id == "record_hall" or name in ["UndercroftNavigationFill", "UndercroftHalvernFill"] else 8.0)
 	light.shadow_enabled = false
-	zone_root.add_child(light)
+	if emitter!=null:
+		(light as Firelight).fit(current_zone_id,energy)
+		emitter.add_child(light)
+	else:
+		var hearth:=name=="ForgeLight"
+		light.light_energy = energy*(.51 if hearth else .73 if name.ends_with("_ShopGlow") else 1.)
+		light.omni_range = 4.35 if hearth or name.ends_with("_ShopGlow") else (14.0 if quality == "quality" or current_zone_id == "record_hall" or name in ["UndercroftNavigationFill","UndercroftHalvernFill"] else 8.0)
+		light.light_specular = .26 if hearth else .62
+		zone_root.add_child(light,true)
 	runtime_light_count += 1
 func _make_pillar(pos: Vector3) -> void:
 	if not context.scope.is_current(_epoch): return

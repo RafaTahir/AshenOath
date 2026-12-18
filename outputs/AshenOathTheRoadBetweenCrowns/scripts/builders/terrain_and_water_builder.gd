@@ -21,6 +21,8 @@ func _make_ground(pos: Vector3, size: Vector3, color: Color, collision_enabled: 
 	mesh.mesh = preload("res://scripts/core/wychwood_ground_geometry.gd").ground_mesh(size, pos) if _scope.zone_id == "wychwood" else _host.world_materials.make_tiled_box(size, pos)
 	mesh.position = Vector3.ZERO if collision_enabled else pos
 	mesh.material_override = _host._terrain_material("CampaignGround", color)
+	if _scope.zone_id not in ["greyfen","wychwood"]:
+		mesh.material_override = preload("res://scripts/views/sheltered_ground.gd").bind(_scope.zone_id,mesh.material_override)
 	_host.write_construction_tag(mesh, "split_ground_size", size)
 	_host.write_construction_tag(mesh, "split_ground_origin", pos)
 	parent.add_child(mesh)
@@ -62,7 +64,7 @@ func _make_road(pos: Vector3, size: Vector3, color: Color) -> void:
 	var geometry_owner: Variant = "greyfen" if _scope.zone_id in ["greyfen", "cemetery"] else "wychwood" if _scope.zone_id in ["wychwood", "ruins"] else "campaign"
 	mesh.mesh = preload("res://scripts/prepared_zone_geometry.gd").mesh("%s_road_%s" % [geometry_owner, preload("res://scripts/prepared_zone_geometry.gd").geometry_key(size, pos)])
 	mesh.position = pos
-	mesh.material_override = _host._road_material(_scope.zone_id == "greyfen", color)
+	mesh.material_override = preload("res://scripts/views/sheltered_ground.gd").bind(_scope.zone_id,_host._road_material(_scope.zone_id == "greyfen", color))
 	_scope.zone_root.add_child(mesh)
 func _make_terrain_patch(name: String, pos: Vector3, size: Vector3, color: Color) -> void:
 	var river_z: Variant = _host._river_center()
@@ -239,7 +241,7 @@ func _finish_greyfen_ground_surfaces() -> void:
 	var ground_material: Variant = _host.world_materials.get_material("forest_ground", str(_host.settings.settings.get("quality_preset", "balanced")), Color.WHITE, 0.0, false).duplicate() as StandardMaterial3D
 	ground_material.resource_name = "GreyfenGroundBlended"
 	ground_material.vertex_color_use_as_albedo = true
-	ground_visual.material_override = ground_material
+	ground_visual.material_override = preload("res://scripts/views/sheltered_ground.gd").bind(_scope.zone_id,ground_material)
 	ground_visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_scope.zone_root.add_child(ground_visual)
 	for surface in source_surfaces:
@@ -254,7 +256,7 @@ func _finish_greyfen_paved_roads() -> void:
 		road.scale = Vector3.ONE
 		var road_material: Variant = _host._road_material(true, Color(0.16, 0.13, 0.09)).duplicate() as StandardMaterial3D
 		road_material.vertex_color_use_as_albedo = true
-		road.material_override = road_material
+		road.material_override = preload("res://scripts/views/sheltered_ground.gd").bind(_scope.zone_id,road_material)
 func _make_road_ruts() -> void:
 	return
 func _make_greyfen_terrain_layers() -> void:

@@ -7,19 +7,17 @@ func _init(host: Api, scope: Scope) -> void:
 	_host = host
 	_scope = scope
 func _make_torch(pos: Vector3) -> void:
-	_host._make_prop_box("TorchPost", pos + Vector3(0, 0.85, 0), Vector3(0.13, 1.7, 0.13), Color(0.10, 0.06, 0.035))
-	var flame = MeshInstance3D.new()
-	var flame_mesh: Variant = SphereMesh.new()
-	flame_mesh.radial_segments = 5
-	flame_mesh.rings = 3
-	flame.mesh = flame_mesh
-	flame.scale = Vector3(0.10, 0.18, 0.10)
-	flame.position = pos + Vector3(0, 1.75, 0)
-	flame.material_override = _host._emissive_mat(Color(1.0, 0.45, 0.14), 1.4)
+	# One placement for the stand, flame and optional light. The prop tag
+	# still belongs to the moving part alone, preserving the saved state.
+	_host._make_prop_box("TorchPost", pos + Vector3(0,.85,0), Vector3(.13,1.7,.13), Color("322719"),false)
+	_host.context.dress_structure(_scope.zone_root,"rush_holder",pos,{},46.)
+	var flame:=preload("res://scripts/views/resin_flame.gd").basket(_host.world_materials)
+	flame.name="TorchFlame"
+	flame.position=pos+Vector3.UP*1.65
 	_host.write_construction_tag(flame, "world_prop_kind", "flame")
 	_host.write_construction_tag(flame, "world_prop_id", "torch_flame")
 	_scope.zone_root.add_child(flame)
-	_host._make_light("BanditWarmLantern" if _scope.zone_id == "bandit_road" else "TorchLight", pos + Vector3(0, 1.8, 0), Color(1.0, 0.45, 0.16), 1.45)
+	_host._make_light("BanditWarmLantern" if _scope.zone_id=="bandit_road" else "TorchLight",Vector3.UP*.14,Color(1.,.555,.245),1.49,flame)
 func _make_village_dressing() -> void:
 	for item in [
 		["barrel", Vector3(-4.0, 0, 3.4), 0.56, -8.0],
@@ -60,30 +58,7 @@ func _make_greyfen_first_impression_dressing(stage: String = "") -> void:
 			return
 	_host.write_construction_tag(marker, "first_impression_complete", true)
 func _make_quality_greyfen_overhaul() -> void:
-	if str(_host.settings.settings.get("quality_preset", "balanced")) != "quality":
-		return
-	var marker = Node3D.new()
-	marker.name = "QualityGreyfenVisualOverhaul"
-	_scope.zone_root.add_child(marker)
-	var rain:=preload("res://scripts/builders/road_deposition.gd").new()
-	var leaves:=preload("res://scripts/builders/road_deposition.gd").new()
-	for z in [-13.0, -10.5, -8.0, -5.5, -3.0, -0.5, 2.0, 4.5, 7.0, 9.5, 12.0]:
-		var wet:=Vector3(_host._scene_randf_range(-.45,.45),.043,z)
-		var dimensions:=Vector3(_host._scene_randf_range(.55,1.35),.012,_host._scene_randf_range(.42,1.15))
-		rain.sheen(_host.river_safe_position(wet,dimensions.z*.5+.18),dimensions)
-		var shed:=Vector3(_host._scene_randf_range(-1.9,1.9),.047,z+_host._scene_randf_range(-.75,.75))
-		dimensions=Vector3(_host._scene_randf_range(.18,.55),.012,_host._scene_randf_range(.08,.20))
-		leaves.scatter(_host.river_safe_position(shed,dimensions.z*.5+.18),dimensions)
-	rain.finish(marker,"QualityWetRoadSheen",.33)
-	leaves.finish(marker,"QualityRoadLeafLitter",.86)
-	for pos in [Vector3(-5.8,0,2.5), Vector3(-7.0,0,-3.2), Vector3(7.2,0,-0.2), Vector3(9.8,0,1.8), Vector3(-10.0,0,8.8), Vector3(11.2,0,-7.4)]:
-		_host._make_quality_survival_cluster(pos)
-	for pos in [Vector3(4.0,0,-6.0), Vector3(5.2,0,-4.5), Vector3(7.5,0,-7.2), Vector3(6.8,0,-5.8)]:
-		_host._make_fake_light_pool("QualityShrineCandlePool", pos + Vector3(0, 0.038, 0), Vector3(1.05, 0.016, 0.64), Color(0.34, 0.19, 0.07))
-	for pos in [Vector3(-3.2,0,-12.5), Vector3(3.4,0,-11.6), Vector3(-3.6,0,-9.2), Vector3(3.2,0,-7.8), Vector3(-3.1,0,-4.8), Vector3(3.5,0,-2.0)]:
-		_host._make_visual_box("QualityRoadEdgeWeeds", pos + Vector3(0, 0.15, 0), Vector3(0.12, _host._scene_randf_range(0.26, 0.46), 0.08), Color(0.060, 0.120, 0.055))
-	_host._make_light("QualityShrineWarmth", Vector3(5.5, 2.7, -5.9), Color(1.0, 0.50, 0.20), 1.2)
-	_host._make_light("QualityVillageColdEdge", Vector3(-10.0, 3.8, -8.0), Color(0.22, 0.32, 0.46), 1.1)
+	preload("res://scripts/builders/wayside_dressing.gd").new(_host,_scope).greyfen()
 func _make_spawn_composition() -> void:
 	var marker = Node3D.new()
 	marker.name = "GreyfenSpawnComposition"
@@ -185,29 +160,7 @@ func _make_wychwood_road_of_crows_story_beats() -> void:
 	_host._make_broken_charm("RoadCrowsClearingSnappedCharm", Vector3(1.35, 0.13, -6.9), 24.0)
 	_host._make_black_feather_scatter("RoadCrowsClearingFeathers", Vector3(1.55, 0.10, -7.25), 5, 0.72)
 func _make_quality_wychwood_overhaul() -> void:
-	if str(_host.settings.settings.get("quality_preset", "balanced")) != "quality":
-		return
-	var marker = Node3D.new()
-	marker.name = "QualityWychwoodVisualOverhaul"
-	_scope.zone_root.add_child(marker)
-	for z in [12.0, 9.5, 7.0, 4.5, 2.0, -0.5, -3.0, -5.5, -8.0]:
-		_host._make_visual_box("QualityWychwoodWetMud", Vector3(_host._scene_randf_range(-0.55, 0.55), 0.060, z), Vector3(_host._scene_randf_range(0.70, 1.55), 0.012, _host._scene_randf_range(0.42, 1.05)), Color(0.018, 0.027, 0.024))
-		_host._make_visual_box("QualityWychwoodRootCrossing", Vector3(_host._scene_randf_range(-2.3, 2.3), 0.145, z + _host._scene_randf_range(-0.6, 0.6)), Vector3(_host._scene_randf_range(0.95, 1.8), 0.11, 0.13), Color(0.070, 0.038, 0.022))
-	for z in [10.5, 7.5, 4.5, 1.5, -1.5, -4.5, -7.5]:
-		_host._make_deadfall(Vector3(-5.8 + _host._scene_randf_range(-0.4, 0.2), 0, z))
-		_host._make_deadfall(Vector3(5.8 + _host._scene_randf_range(-0.2, 0.4), 0, z + _host._scene_randf_range(-0.3, 0.3)))
-		_host._make_tree(Vector3(-10.4, 0, z + _host._scene_randf_range(-0.5, 0.5)))
-		_host._make_tree(Vector3(10.4, 0, z + _host._scene_randf_range(-0.5, 0.5)))
-	for pos in [Vector3(-2.2,0,6.7), Vector3(2.6,0,4.6), Vector3(-2.8,0,1.2), Vector3(2.9,0,-1.8)]:
-		_host._make_visual_box("QualityClueGroundDarkening", pos + Vector3(0, 0.065, 0), Vector3(1.15, 0.014, 0.56), Color(0.027, 0.022, 0.018))
-	for pos in [Vector3(-4.8,0,-5.8), Vector3(4.6,0,-6.4), Vector3(-2.6,0,-8.8), Vector3(2.8,0,-8.3), Vector3(0.0,0,-6.2)]:
-		_host._make_visual_box("QualityClearingBloodMud", pos + Vector3(0, 0.070, 0), Vector3(1.15, 0.014, 0.46), Color(0.070, 0.018, 0.012))
-	for pos in [Vector3(-7.0,0,-10.4), Vector3(7.2,0,-10.0), Vector3(-6.8,0,-4.8), Vector3(6.7,0,-4.2)]:
-		_host._make_fog_sheet(pos + Vector3(0, 0.85, 0), Vector3(4.4, 0.72, 1.45), Color(0.10, 0.18, 0.16, 0.18))
-	for pos in [Vector3(-8.2,0,13.0), Vector3(8.0,0,12.8), Vector3(-6.5,0,8.8)]:
-		_host._make_visual_box("QualityBrokenForestSign", pos + Vector3(0, 0.85, 0), Vector3(0.95, 0.12, 0.40), Color(0.11, 0.065, 0.034))
-	_host._make_light("QualityForestBlueRim", Vector3(0, 3.6, -6.5), Color(0.22, 0.42, 0.58), 1.4)
-	_host._make_light("QualityGateLastWarmth", Vector3(0, 2.6, 11.6), Color(1.0, 0.42, 0.14), 1.0)
+	preload("res://scripts/builders/wayside_dressing.gd").new(_host,_scope).wychwood()
 func _make_gravestone(pos: Vector3) -> void:
 	_host._make_prop_box("Gravestone", pos + Vector3(0, 0.45, 0), Vector3(0.45, 0.9, 0.18), Color(0.31, 0.31, 0.30))
 	_host._make_prop_box("GraveBase", pos + Vector3(0, 0.09, 0.34), Vector3(0.75, 0.16, 1.0), Color(0.11, 0.10, 0.09))
@@ -286,31 +239,32 @@ func _make_village_story_clusters() -> void:
 	for pos in [Vector3(-12.7, 0, -5.8), Vector3(-11.8, 0, -4.3), Vector3(13.2, 0, -5.4), Vector3(14.2, 0, -4.0)]:
 		_host._make_fake_fog_bank(pos)
 func _make_quality_survival_cluster(pos: Vector3) -> void:
-	_host._make_visual_box("QualityMudSack", pos + Vector3(0.0, 0.16, 0.0), Vector3(0.58, 0.32, 0.36), Color(0.17, 0.115, 0.065))
-	_host._make_visual_box("QualityBrokenBoard", pos + Vector3(0.62, 0.13, -0.14), Vector3(0.88, 0.08, 0.18), Color(0.13, 0.075, 0.038))
-	_host._make_visual_box("QualityBucket", pos + Vector3(-0.52, 0.24, 0.18), Vector3(0.32, 0.48, 0.32), Color(0.10, 0.085, 0.065))
-	_host._make_visual_box("QualityClothScrap", pos + Vector3(0.1, 0.045, 0.5), Vector3(0.82, 0.018, 0.32), Color(0.23, 0.055, 0.044))
+	var dry:Vector3=pos
+	if _host._is_river_excluded(dry,.84):
+		dry.z=_host._river_center()+(-3.28 if pos.z<_host._river_center() else 3.28)
+	_host.context.dress_structure(_scope.zone_root,"wash_day",dry,{},31.)
 func _make_lantern_post(pos: Vector3, shrine_style: bool, casts_light: bool) -> void:
-	_host._make_prop_box("LanternPost", pos + Vector3(0, 0.75, 0), Vector3(0.12, 1.5, 0.12), Color(0.12, 0.070, 0.038))
-	_host._make_visual_box("LanternArm", pos + Vector3(0.28, 1.38, 0), Vector3(0.56, 0.08, 0.08), Color(0.12, 0.070, 0.038))
-	_host._make_visual_box("LanternCage", pos + Vector3(0.56, 1.18, 0), Vector3(0.22, 0.34, 0.22), Color(0.055, 0.040, 0.030))
+	_host._make_prop_box("LanternPost",pos+Vector3(0,.75,0),Vector3(.12,1.5,.12),Color("392d1c"),false)
+	_host.context.dress_structure(_scope.zone_root,"keeper_lantern",pos,{},44.)
 	var glow_color = Color(1.0, 0.50, 0.16) if not shrine_style else Color(0.74, 0.88, 0.58)
 	var glow = MeshInstance3D.new()
 	glow.name = "LanternGlow"
 	_host.write_construction_tag(glow, "visual_name", "LanternGlow")
-	var glow_mesh: Variant = SphereMesh.new()
-	glow_mesh.radial_segments = 5
-	glow_mesh.rings = 3
-	glow.mesh = glow_mesh
-	glow.scale = Vector3(0.16, 0.22, 0.16)
+	var glow_mesh:=CylinderMesh.new()
+	glow_mesh.radial_segments=6
+	glow_mesh.rings=1
+	glow_mesh.top_radius=.096
+	glow_mesh.bottom_radius=.096
+	glow_mesh.height=.29
+	glow.mesh=glow_mesh
 	glow.position = pos + Vector3(0.56, 1.17, 0)
-	glow.material_override = _host._emissive_mat(glow_color, 1.25)
+	glow.material_override = _host._emissive_mat(glow_color, .92)
 	_host.write_construction_tag(glow, "world_prop_kind", "lantern")
 	_host.write_construction_tag(glow, "world_prop_moving_part", true)
 	_host.write_construction_tag(glow, "world_prop_id", "lantern_glow")
 	_scope.zone_root.add_child(glow)
 	if casts_light:
-		_host._make_light("SpawnWarmRead" if not shrine_style else "Shrine Beacon", pos + Vector3(0.45, 1.45, 0), glow_color, 0.9)
+		_host._make_light("SpawnWarmRead" if not shrine_style else "Shrine Beacon", Vector3.UP*.12, glow_color, .93, glow)
 func _make_firewood_stack(pos: Vector3, yaw: float) -> void:
 	var root = Node3D.new()
 	root.name = "FirewoodStack"

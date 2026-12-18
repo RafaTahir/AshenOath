@@ -210,7 +210,7 @@ func _publish_terrain_group(surface: SurfaceTool, key: String, material: Materia
 	var terrain_batch := MeshInstance3D.new()
 	terrain_batch.name = "TerrainPatchBatch_%s" % key
 	terrain_batch.mesh = surface.commit()
-	terrain_batch.material_override = material
+	terrain_batch.material_override = preload("res://scripts/views/sheltered_ground.gd").bind(_scope.zone_id,material)
 	_scope.zone_root.add_child(terrain_batch)
 func _publish_environment_1() -> void:
 	var visual_groups: Dictionary = {}

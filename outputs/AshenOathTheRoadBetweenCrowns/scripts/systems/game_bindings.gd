@@ -668,7 +668,7 @@ func _role_for_interactable(id: String) -> String: return _systems["world"]._rol
 func _make_role_visual(role_name: String, category: String, scale_value: Vector3) -> Node3D: return _systems["world"]._make_role_visual(role_name, category, scale_value)
 func _environment_role_scale(role_name: String, target_size: Vector3) -> Vector3: return _systems["world"]._environment_role_scale(role_name, target_size)
 func _visual_role_for_legacy_character(role_name: String) -> String: return _systems["world"]._visual_role_for_legacy_character(role_name)
-func _make_light(name: String, pos: Vector3, color: Color, energy: float) -> void: _systems["world"]._make_light(name, pos, color, energy)
+func _make_light(name: String, pos: Vector3, color: Color, energy: float, emitter: Node3D = null) -> void: _systems["world"]._make_light(name, pos, color, energy, emitter)
 func _performance_mode() -> bool: return _systems["world"]._performance_mode()
 func _compatibility_budget_mode() -> bool: return _systems["world"]._compatibility_budget_mode()
 func _keep_performance_light(name: String) -> bool: return _systems["world"]._keep_performance_light(name)

@@ -56,6 +56,7 @@ static func build(context: ZoneBuildContext) -> void:
 	var ground := MeshInstance3D.new()
 	ground.name = "HartAdjoiningWoodlandGround"
 	ground.mesh = mesh
+	ground.material_override = preload("res://scripts/views/sheltered_ground.gd").bind(context.zone_id,mesh.surface_get_material(0))
 	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	layer.add_child(ground)
 	layer.add_child(ferns.instantiate())

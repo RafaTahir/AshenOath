@@ -125,6 +125,18 @@
     "sha256": "9064ed1fb75bdca730b70cb745c5e20d3b9a66f13b13338e7dc59c2bc906c0db",
     "bytes": 26160
   },
+  "assets/grounded/alder_toe.res": {
+    "group": "byways",
+    "pack": "adjacent",
+    "bytes": 8528,
+    "sha256": "6a29f3c80ecac6751fb0230ba614d9eb6872385d6e5b5ba12d8c392bb62a752d"
+  },
+  "assets/grounded/archive_lamp.res": {
+    "group": "byways",
+    "pack": "campaign",
+    "bytes": 3505,
+    "sha256": "e5bd59b826e4455ca452dbf3cb76304b91f81eabb3b3d2b751571d44aca9ee45"
+  },
   "assets/grounded/archives.res": {
     "group": "vargan",
     "pack": "campaign",
@@ -328,6 +340,12 @@
     "pack": "opening",
     "bytes": 27269,
     "sha256": "decdc95e3d36333a25d212d053b67d52df714c415ad8fd2bfe5469d11050bb16"
+  },
+  "assets/grounded/keeper_lantern.res": {
+    "group": "byways",
+    "pack": "opening",
+    "bytes": 5424,
+    "sha256": "97775f6d5bf464354d22d23ef974a8774078e261caf991e02680d4d9b7eb8f77"
   },
   "assets/grounded/lamp_rib.res": {
     "group": "vargan",
@@ -533,6 +551,18 @@
     "bytes": 10948,
     "sha256": "076feda9b39d531d88d27a7d1a959242acd0b59c354f399cd22b1b97a1f94ae3"
   },
+  "assets/grounded/rush_flame.res": {
+    "group": "lamp",
+    "pack": "opening",
+    "bytes": 3349,
+    "sha256": "88cddabe089822e38e368f154326cd3cf5cabfb70b096fa849b65759a28426e6"
+  },
+  "assets/grounded/rush_holder.res": {
+    "group": "lamp",
+    "pack": "opening",
+    "bytes": 12947,
+    "sha256": "c1301e2ed024e1661bd596420f195bf65fc07586b799a8ad2420a753142d8577"
+  },
   "assets/grounded/sally_port.res": {
     "group": "vargan",
     "pack": "masonry",
@@ -545,11 +575,107 @@
     "bytes": 23866,
     "sha256": "cd3a6a1d3a3a14195c53b0daaa0c25da0151cf4d69b922b198eb1224eaf76d6e"
   },
+  "assets/grounded/shade_bandit_road.res": {
+    "group": "shelter",
+    "pack": "campaign",
+    "bytes": 46544,
+    "sha256": "3360ac80aa3242df45b5d90eda85a0e6f55441c44e8e37e2f92932830041cb44"
+  },
+  "assets/grounded/shade_burned_farmstead.res": {
+    "group": "shelter",
+    "pack": "campaign",
+    "bytes": 49386,
+    "sha256": "c8ec7fd7f20578a7a2ef77873759b083582e52d59f20c87b0c95457783d4e638"
+  },
+  "assets/grounded/shade_deep_wood.res": {
+    "group": "shelter",
+    "pack": "campaign",
+    "bytes": 55743,
+    "sha256": "9e7c1161082074dbd5ed68af8b65d40e31397bfb28532e0ad4f4870a2ec9713e"
+  },
+  "assets/grounded/shade_greyfen.res": {
+    "group": "shelter",
+    "pack": "opening",
+    "bytes": 57630,
+    "sha256": "52888d231a12c4f5c9af3eb2caadbe947e70dad68aad150cb30b0872c94d6a70"
+  },
+  "assets/grounded/shade_hart_glade.res": {
+    "group": "shelter",
+    "pack": "campaign",
+    "bytes": 52361,
+    "sha256": "893f711d30cbe3ba4b72546b97db933e9684a1c00d769e61e24db34f8ab5854f"
+  },
+  "assets/grounded/shade_hearthward.res": {
+    "group": "shelter",
+    "pack": "community",
+    "bytes": 52970,
+    "sha256": "303342fcea975b4db485aecd930f16e7f6d91d17eceab729af1f016b1655643d"
+  },
+  "assets/grounded/shade_lantern_reach.res": {
+    "group": "shelter",
+    "pack": "community",
+    "bytes": 47930,
+    "sha256": "07fa0efe20126966c69e4e728902d99d3e8880a969bd819dee93899a5c54c330"
+  },
+  "assets/grounded/shade_marsh_crossing.res": {
+    "group": "shelter",
+    "pack": "campaign",
+    "bytes": 48353,
+    "sha256": "63431e85ce997fcc23e07cd7c2489ba7693a5438f83afa60010c51474d5507d8"
+  },
+  "assets/grounded/shade_old_mill.res": {
+    "group": "shelter",
+    "pack": "campaign",
+    "bytes": 51895,
+    "sha256": "305ada7be6d6c446c0028b993c5767115b5749e23632a0739456aa73ae5bf06c"
+  },
+  "assets/grounded/shade_record_hall.res": {
+    "group": "shelter",
+    "pack": "campaign",
+    "bytes": 36105,
+    "sha256": "1672f53ff308e7373103f4361ffbda249d284950451d705237b8b4de781f3d62"
+  },
+  "assets/grounded/shade_ruins.res": {
+    "group": "shelter",
+    "pack": "adjacent",
+    "bytes": 48397,
+    "sha256": "16eb4b81ee0cd6c34ce28f8a773ffd3b8a31fe98930395c35323d23076bd6e75"
+  },
+  "assets/grounded/shade_undercroft.res": {
+    "group": "shelter",
+    "pack": "campaign",
+    "bytes": 31437,
+    "sha256": "b90a966d35dc27f264df0fabe5b969db3086fb426e22a58c49f158dcd4aef428"
+  },
+  "assets/grounded/shade_vargan_approach.res": {
+    "group": "shelter",
+    "pack": "campaign",
+    "bytes": 42583,
+    "sha256": "1d0dbc11ba8c4efe1b30dca4c719f80e0f316648d7081519cca912452c5a1821"
+  },
+  "assets/grounded/shade_vargan_court.res": {
+    "group": "shelter",
+    "pack": "campaign",
+    "bytes": 54154,
+    "sha256": "910e4bda18641f38fb3653ddeb0905a408bc1f5becbdc0df0d4b5531cffe024e"
+  },
+  "assets/grounded/shade_wychwood.res": {
+    "group": "shelter",
+    "pack": "adjacent",
+    "bytes": 59079,
+    "sha256": "95e55f8949d5ba798b3363bb6691f06380907aa2a6ba1b9b436bc843f51a315b"
+  },
   "assets/grounded/silt_margin.res": {
     "group": "road",
     "pack": "campaign",
     "bytes": 41953,
     "sha256": "1d0a7fe744ce2883df3d8cc35ec5d147cce0ac1a4cb237e3191f681810c78fb6"
+  },
+  "assets/grounded/split_wayboard.res": {
+    "group": "byways",
+    "pack": "adjacent",
+    "bytes": 7455,
+    "sha256": "9cb380ddd35ebb9034331bf8db01a1cf08a4af0223543d5d3fcaf12541bfd298"
   },
   "assets/grounded/tomb_rib.res": {
     "group": "vargan",
@@ -569,6 +695,12 @@
     "bytes": 49800,
     "sha256": "3986072bda4ac1147355ccd1adc9bef32e25cf5bffe935b607a95cb54660379b"
   },
+  "assets/grounded/wash_day.res": {
+    "group": "byways",
+    "pack": "opening",
+    "bytes": 30493,
+    "sha256": "5adfc73732cbd8a1ef0ce633e4548f0aadefc034ff54f98ed11b7a19849d8eb8"
+  },
   "assets/grounded/watch_crown.res": {
     "group": "vargan",
     "pack": "masonry",
@@ -580,6 +712,12 @@
     "pack": "masonry",
     "bytes": 14771,
     "sha256": "8c4d4d57a56f904b3ff5645ad4b851511341153605923321718c3e8ff5680138"
+  },
+  "assets/grounded/wild_sorrel.res": {
+    "group": "byways",
+    "pack": "opening",
+    "bytes": 3642,
+    "sha256": "c063d718474187a5ed86eff65c62bdd068e51f5a84239187b8be86165e3a27ba"
   },
   "assets/grounded/windfall_stock.res": {
     "group": "workshop",
@@ -970,6 +1108,18 @@
     "pack": "campaign",
     "bytes": 14487,
     "sha256": "5f1455989d6c315a7582e6d201fc17fa6c6573de5532d5269c52d8c9f0d5dc5a"
+  },
+  "assets_external/environment/prepared/greyfen_PavedRoadCastle.res": {
+    "group": "road",
+    "pack": "opening",
+    "bytes": 1269,
+    "sha256": "a53da30e7f2e74d06cbebf4a13a7a1dd118d8587ec1be6bc5247a1de9a29d535"
+  },
+  "assets_external/environment/prepared/greyfen_PavedRoadVillage.res": {
+    "group": "road",
+    "pack": "opening",
+    "bytes": 1869,
+    "sha256": "ae05e492dee8899571a6b1dabd618e11a18ed96f4d8568ef91cb95e9c6591b33"
   },
   "assets_external/environment/prepared/mill_ridge.res": {
     "group": "cuttings",

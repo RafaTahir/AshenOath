@@ -285,8 +285,6 @@ func _apply_runtime_settings(current_settings: Dictionary) -> void:
 		camera_rig.shake_decay = 1000.0 if float(current_settings.get("camera_shake", 1.0)) <= 0.0 else 6.0 / maxf(float(current_settings.get("camera_shake", 1.0)), 0.5)
 	if visual_director != null and visual_director.sun != null and SettingsDelta.changed(_applied_setting_groups, "visuals", visual_director.sun, current_settings, ["quality_preset", "reduced_motion", "shadow_quality"]):
 		visual_director.apply_settings(current_settings)
-		visual_director.sun.shadow_enabled = int(current_settings.get("shadow_quality", 1)) > 0
-		visual_director.sun.directional_shadow_max_distance = 42.0
 
 func _queue_story_guidance_refresh() -> void:
 	compass_dirty = true

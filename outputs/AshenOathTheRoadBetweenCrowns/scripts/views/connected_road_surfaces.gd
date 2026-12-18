@@ -28,6 +28,6 @@ static func materials(context: ZoneBuildContext, stone: bool) -> Dictionary:
 	var timber := context.make_world_material("timber", Color(0.52, 0.45, 0.32))
 	var masonry := context.make_world_material("medieval_brick", Color(0.60, 0.61, 0.55)).duplicate() as BaseMaterial3D
 	masonry.cull_mode = BaseMaterial3D.CULL_DISABLED
-	materials = {"quality": quality, "ground": ground, "banks": banks, "timber": timber, "masonry": masonry}
+	materials = {"quality": quality, "ground": preload("res://scripts/views/sheltered_ground.gd").bind(context.zone_id,ground), "banks": banks, "timber": timber, "masonry": masonry}
 	context.scope.road_materials = materials
 	return materials

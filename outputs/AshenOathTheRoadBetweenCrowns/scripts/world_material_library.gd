@@ -262,6 +262,13 @@ func get_material(surface_id: String, quality: String = "balanced", tint: Color 
 	material.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 	material.albedo_color = tint
 	material.roughness = lerp(float(profile.roughness), 0.40, normalized_wetness)
+	# The packed roughness map multiplies the base. Keep a strong dielectric
+	# response on water and metal, softer broad highlights on porous surfaces.
+	if stem!="" and kind!="water":
+		var dry_spec:=.17 if normalized in ["roof_tiles","cobblestone","plaster"] else .103
+		material.metallic_specular = lerpf(dry_spec,.34,normalized_wetness)
+		if orm != null:
+			material.roughness=minf(1.,material.roughness+.095)
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC if normalized_quality != "potato" else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var use_triplanar := triplanar and normalized_quality == "quality"
 	material.uv1_triplanar = use_triplanar and kind != "procedural" and kind != "emissive"

@@ -21,7 +21,7 @@ static func integrate(root: Node3D) -> bool:
 		var material := source_material.duplicate() as StandardMaterial3D
 		material.resource_name = "WychwoodIntegratedTerrain"
 		material.vertex_color_use_as_albedo = true
-		visual.material_override = material
+		visual.material_override = preload("res://scripts/views/sheltered_ground.gd").bind("wychwood",material)
 		visual.name = "WychwoodIntegratedGround_%d" % index
 		visual.set_meta("wychwood_integrated_ground", true)
 	return true
