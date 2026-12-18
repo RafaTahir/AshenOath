@@ -69,6 +69,6 @@ static func build(context: ZoneBuildContext) -> void:
 	var ground := MeshInstance3D.new()
 	ground.name = "VillageAdjoiningLandscape"
 	ground.mesh = mesh
-	preload("res://scripts/views/forest_finishes.gd").valley(ground, mesh)
+	preload("res://scripts/views/forest_finishes.gd").valley(ground,mesh,context)
 	layer.add_child(ground)
 	context.add_node(layer)

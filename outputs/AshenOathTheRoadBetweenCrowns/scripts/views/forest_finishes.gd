@@ -64,23 +64,79 @@ void fragment() {
 	cloth_or_tree(leaf)
 	return leaf
 
+## Only decorative roles pass through this stage. Story herbs and
+## survey markers retain their own silhouettes and colour cues.
+static func environment(node:Node3D, role:String, cache:Dictionary) -> Node3D:
+	if node==null or role not in ["forest_bush","forest_rock"]:
+		return node
+	var pieces:=node.find_children("*","MeshInstance3D",true,false)
+	if node is MeshInstance3D: pieces.append(node)
+	for child in pieces:
+		var item:=child as MeshInstance3D
+		if item.mesh==null:continue
+		for i in item.mesh.get_surface_count():
+			var imported:=item.get_active_material(i) as StandardMaterial3D
+			if imported==null or imported.albedo_texture==null:continue
+			if not item.mesh is ArrayMesh:continue
+			var label:=(item.mesh as ArrayMesh).surface_get_name(i)
+			if label not in ["Leaves_TwistedTree","Rocks"]:continue
+			var key:="forest_floor/"+label
+			if not cache.has(key):
+				if label=="Leaves_TwistedTree":
+					var leaf:=dress("Shrub",imported) as ShaderMaterial
+					leaf.set_shader_parameter("spring",Color("738044"))
+					leaf.set_shader_parameter("shade",Color("343e1f"))
+					leaf.set_shader_parameter("twig",imported.albedo_texture)
+					cache[key]=leaf
+				else:
+					var boulder:=ShaderMaterial.new()
+					boulder.shader=Shader.new()
+					boulder.shader.code=STONE
+					boulder.set_shader_parameter("grain",imported.albedo_texture)
+					cache[key]=boulder
+			item.set_surface_override_material(i,cache[key])
+	return node
+
+const STONE:="""
+shader_type spatial;
+uniform sampler2D grain : source_color, repeat_enable, filter_linear_mipmap;
+varying vec3 ridge;
+varying float crown;
+void vertex() {
+	ridge=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+	crown=clamp((MODEL_NORMAL_MATRIX*NORMAL).y,0.,1.);
+}
+void fragment(){
+	vec3 granite=texture(grain,UV).rgb;
+	float strata=texture(grain,ridge.xz*.44+ridge.y*.65).g;
+	float moss=smoothstep(.42,.94,crown+strata*.76-.35);
+	float foot=mix(.65,1.,smoothstep(-.10,.49,ridge.y));
+	vec3 tint=mix(vec3(.74,.68,.61),vec3(.48,.52,.37),moss*.59);
+	ALBEDO=granite*tint*foot*(.85+strata*.36);
+	ROUGHNESS=.93;
+	SPECULAR=.13;
+}
+"""
+
 static func copse(mesh:ArrayMesh,tone:Color) -> void:
 	var leaf:=dress("NormalTree",StandardMaterial3D.new()) as ShaderMaterial
 	leaf.set_shader_parameter("spring",tone.lightened(.085))
 	leaf.set_shader_parameter("shade",tone.darkened(.41))
 	for i in mesh.get_surface_count():mesh.surface_set_material(i,leaf)
 
-static func valley(ground: MeshInstance3D, mesh: ArrayMesh) -> void:
-	# This is part of the same wooded valley visible behind the roofs. Its
-	# original UVs already wrap, independently of the village road's UVs.
-	for index in 2:
-		var layer_mat:=mesh.surface_get_material(index).duplicate(false) as StandardMaterial3D
-		layer_mat.albedo_color=Color("626f4b") if index==0 else Color("84725e")
-		layer_mat.metallic=0.0
-		layer_mat.metallic_specular=.12
-		layer_mat.roughness=.96
-		ground.set_surface_override_material(index,layer_mat)
-	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+static func valley(ground:MeshInstance3D,mesh:ArrayMesh,context:ZoneBuildContext) -> void:
+	var slope:=mesh.surface_get_material(0).duplicate(false) as StandardMaterial3D
+	slope.albedo_color=Color("626f4b")
+	slope.metallic=0.
+	slope.metallic_specular=.12
+	slope.roughness=.96
+	ground.set_surface_override_material(0,slope)
+	# The original four road quads follow the terrain to the distant hills.
+	# Preserve their mud grain, varying the wheel wear across their width.
+	var track:=context.make_world_material("wet_mud",Color("967d60")).duplicate() as StandardMaterial3D
+	var baked:=preload("res://scripts/views/sheltered_ground.gd").bind("greyfen",track,true)
+	ground.set_surface_override_material(1,baked)
+	ground.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 static func has_authored_color(mesh: Mesh, surface_index: int, material: Material) -> bool:
 	if not material is StandardMaterial3D or not (material as StandardMaterial3D).vertex_color_use_as_albedo:

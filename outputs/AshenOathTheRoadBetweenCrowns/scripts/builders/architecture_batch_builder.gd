@@ -77,6 +77,9 @@ func _make_village_house_dressed(pos: Vector3, yaw: float, node_name: String) ->
 		"timber":authored_tints.timber.lightened(.39),
 	}
 	preload("res://scripts/builders/weathered_frame.gd").place(root,_host.world_materials,house_quality,"greyfen_frame",Vector3.ZERO,finish)
+	# Two occupied hearths. The other flues are cold.
+	if house_variant in [1,2]:
+		preload("res://scripts/views/hearth_draft.gd").flue(root,Vector3(1.33 if house_variant==1 else -1.37,3.65,.605))
 	_host.write_construction_tag(root, "roof_treatment", "authored_mesh")
 	return
 func _make_house_collision(parent: Node3D) -> void:

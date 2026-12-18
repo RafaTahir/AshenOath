@@ -319,6 +319,7 @@ func _make_courtyard_dressing(context: ZoneBuildContext) -> void:
 	context.make_reserved_collision_box("ForgeBayWall", Vector3(13.0, 1.45, -1.5), Vector3(5.8, 2.9, 0.40))
 	context.make_collision_box("ForgeWorktable", Vector3(13.0, 0.415, -1.0), Vector3(2.7, 0.83, 0.72))
 	_make_architecture(context, "CourtyardAuthoredForge", VarganForge, Vector3(13, 0, -3))
+	preload("res://scripts/views/hearth_draft.gd").flue(context.zone_root,Vector3(15.1,4.93,-2.5),true)
 	for side in [-1.0, 1.0]:
 		context.make_collision_box("ForgePost", Vector3(13 + side * 2.8, 1.5, -4.7), Vector3(0.18, 3.0, 0.18))
 		context.make_collision_box("ForgeSideWall", Vector3(13 + side * 2.8, 1.45, -2.1), Vector3(0.24, 2.9, 1.6))

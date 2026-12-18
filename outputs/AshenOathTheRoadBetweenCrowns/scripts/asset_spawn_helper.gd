@@ -640,7 +640,7 @@ func spawn_prop(role_name: String) -> Node3D:
 	return spawn_for_role(role_name, "props")
 
 func spawn_environment(role_name: String) -> Node3D:
-	return spawn_for_role(role_name, "environment")
+	return preload("res://scripts/views/forest_finishes.gd").environment(spawn_for_role(role_name,"environment"),role_name,material_cache)
 
 func _ensure_database() -> void:
 	if database == null:

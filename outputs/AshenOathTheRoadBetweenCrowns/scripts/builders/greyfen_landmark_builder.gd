@@ -73,6 +73,7 @@ static func make_blacksmith(host: Api, root: Node3D, pos: Vector3) -> void:
 		var material: StandardMaterial3D = host._mat(forge_tints[surface_name]) if surface_name == "glazing" else host.world_materials.get_material(material_role, forge_quality, forge_tints[surface_name], 0.0, false)
 		workshop.set_surface_override_material(surface_index, material)
 	preload("res://scripts/builders/weathered_frame.gd").place(shop,host.world_materials,forge_quality,"forge_joinery")
+	preload("res://scripts/views/hearth_draft.gd").flue(shop,Vector3(1.165,3.82,1.745),true)
 	host._make_collision_box("BlacksmithRearWall", pos + Vector3(0, 1.27, 2.33), Vector3(3.4, 1.94, 0.20))
 	for side in [-1.0, 1.0]:
 		host._make_collision_box("BlacksmithSideWall", pos + Vector3(side * 1.69, 1.27, 1.2), Vector3(0.20, 1.94, 2.4))

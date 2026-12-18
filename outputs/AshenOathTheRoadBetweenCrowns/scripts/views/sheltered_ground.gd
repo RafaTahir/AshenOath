@@ -10,7 +10,7 @@ const SECTORS := [
 ]
 static var programs:Dictionary={}
 
-static func bind(zone:String,source:Material) -> Material:
+static func bind(zone:String,source:Material,track:bool=false) -> Material:
 	var old:=source as StandardMaterial3D
 	if old==null or old.albedo_texture==null or zone not in SECTORS:
 		return source
@@ -19,12 +19,13 @@ static func bind(zone:String,source:Material) -> Material:
 		push_error("Missing ground lighting for "+zone)
 		return source
 	var detail:=old.normal_enabled and old.normal_texture!=null and old.roughness_texture!=null
-	if not programs.has(detail):
+	var key:=int(detail)+2*int(track)
+	if not programs.has(key):
 		var shader:=Shader.new()
-		shader.code=("#define WITH_GRAIN\n" if detail else "")+CODE
-		programs[detail]=shader
+		shader.code=("#define WITH_GRAIN\n" if detail else "")+("#define TRACK\n" if track else "")+CODE
+		programs[key]=shader
 	var finish:=ShaderMaterial.new()
-	finish.shader=programs[detail]
+	finish.shader=programs[key]
 	finish.resource_name=old.resource_name if old.resource_name!="" else "ShelteredGround"
 	finish.set_shader_parameter("cover",eaves)
 	finish.set_shader_parameter("earth",old.albedo_texture)
@@ -32,7 +33,7 @@ static func bind(zone:String,source:Material) -> Material:
 	finish.set_shader_parameter("metres",old.uv1_scale.x)
 	finish.set_shader_parameter("damp",clampf((.85-old.roughness)*2.45,.0,1.))
 	finish.set_shader_parameter("tint_mesh",old.vertex_color_use_as_albedo)
-	finish.set_shader_parameter("project",old.uv1_world_triplanar)
+	finish.set_shader_parameter("project",track or old.uv1_world_triplanar)
 	finish.set_shader_parameter("embers",old.emission*old.emission_energy_multiplier if old.emission_enabled else Color.BLACK)
 	if detail:
 		finish.set_shader_parameter("relief",old.normal_texture)
@@ -72,6 +73,19 @@ void fragment() {
 	under*=1.-smoothstep(.26,1.98,abs(site.y));
 	vec3 mottling=mix(vec3(.855,.88,.86),vec3(1.09,1.057,1.045),smoothstep(.16,.68,second));
 	vec3 residue=surface*mottling*patina;
+#ifdef TRACK
+	// Lateral distance from the four knots baked in GreyfenFrontier.
+	float z=-site.z;
+	float centre=-2.5*clamp((z-23.)/8.,0.,1.)-2.5*clamp((z-31.)/9.,0.,1.)+3.*clamp((z-40.)/11.,0.,1.);
+	float stripe=abs(site.x-centre+.037*sin(z*1.55));
+	float churn=texture(earth,site.xz*.81+vec2(.67,1.24)).g;
+	float eddy=.043*sin(z*3.37)+.07*cos(site.x*5.93+z*2.36)+.26*(churn-.48);
+	float scar=smoothstep(.058,.241,abs(stripe-.79)+eddy*.51);
+	float edge=smoothstep(.67,1.52,stripe+eddy);
+	if(stripe+eddy>1.23 || z+eddy<17.14){discard;}
+	residue*=mix(vec3(.59,.54,.46),vec3(.89,.94,.79),scar)*(.58+churn*.83);
+	residue=mix(residue,vec3(.161,.156,.09),edge*.79);
+#endif
 	ALBEDO=residue*(vec3(1.)-under*vec3(.625,.574,.501));
 	EMISSION=embers*(1.-under);
 	float cavity=1.;

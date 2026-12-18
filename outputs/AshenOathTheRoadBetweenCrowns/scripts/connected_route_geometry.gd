@@ -239,6 +239,9 @@ static func _make_landmark(parent: Node3D, edge: Dictionary, half: float, timber
 	var x := half + 2.1
 	var pieces: Array[Transform3D] = []
 	var kind := str(definition.kind)
+	# Align the paired bell frames with the outside shoulders. At the older
+	# spacing the near frame filled the opening when seen from the village.
+	if kind=="bell_frame": x+=4.62
 	if kind in ["aqueduct", "ruined_arch"]:
 		for side in [-1.0, 1.0]:
 			pieces.append(_landmark_part(Vector3(side*x,h*0.36,-1.6),Vector3(1.14,h*0.72,1.6)))
