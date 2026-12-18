@@ -3,7 +3,7 @@ extends RefCounted
 ## Individual views use the live follow camera and its obstruction solver.
 ## Only runs from the isolated art viewer. Never writes a production save.
 const SITES := {
-	"greyfen":[["stock",-2.,2.,.87],["south",-.6,10.,1.45],["road",.0,-10.,0.]],
+	"greyfen":[["stock",-2.,2.,.87],["south",-.6,10.,1.45],["road",.0,-10.,0.],["board",2.0,14.95,-.43],["kitchen",-2.,10.06,.41]],
 	"wychwood":[["bank",1.,5.4,-.13],["wood",7.,-5.,1.09],["clues",-.68,10.8,.32]],
 	"deep_wood":[["altar",.0,-5.7,.08],["riders",-5,4,-.73]],
 	"old_mill":[["mill",-6.,.37,.185],["hopper",-6.,-5.8,1.53],["chest",-4.4,-4.2,-1.54],["incline",-6.2,-1.,-.05],["race",-13.,-2.3,-1.3],["worker",-5.2,-1.04,.17],["arena",5.,-5.,2.1]],

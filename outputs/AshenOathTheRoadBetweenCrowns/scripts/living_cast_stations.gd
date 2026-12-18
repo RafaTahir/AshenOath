@@ -71,20 +71,18 @@ static func _add_regional_work(host, identity: String, raw: Array, suffix: Strin
 	if safe.distance_squared_to(stand) > 0.04: return null
 	var recipe: Dictionary = STAGE_TWO[identity]
 	var source := load(str(recipe.source)) as PackedScene
-	var mesh := _retained_timber_structure()
-	if source == null or mesh == null:
+	if source == null:
 		push_error("Living cast station is missing its authored task prop: " + identity)
 		return null
 	var root := Node3D.new()
 	root.name = name
 	root.position = safe
 	host.zone_root.add_child(root)
-	var table := MeshInstance3D.new()
-	table.name = "SupportedWorkTable"
-	table.mesh = mesh
-	table.scale = Vector3(1.10/2.2,1.0/0.93,0.80/1.5)
-	table.position.z = -0.76
-	root.add_child(table)
+	var table:=preload("res://scripts/builders/weathered_frame.gd").fixture(host,root,"bench_legs",Vector3(0,0,-.76),36.)
+	if table==null:
+		root.queue_free()
+		return null
+	table.name="SupportedWorkTable"
 	preload("res://scripts/camera_controller.gd").install_visual_clearance(table)
 	_add_box_solid(root, "TableSolid", Vector3(1.10,1.0,0.80), Vector3(0,0.5,-0.76))
 	var prop := source.instantiate() as Node3D

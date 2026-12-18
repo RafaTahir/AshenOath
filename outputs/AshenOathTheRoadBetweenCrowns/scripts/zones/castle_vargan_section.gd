@@ -378,7 +378,7 @@ func _make_record_hall_vault(context: ZoneBuildContext) -> void:
 	var floor_node := MeshInstance3D.new()
 	floor_node.name = "RecordHallStoneFloor"
 	floor_node.mesh = preload("res://scripts/prepared_zone_geometry.gd").mesh("record_floor")
-	var floor_material := context.make_world_material("medieval_brick", Color(0.54, 0.54, 0.51)).duplicate() as StandardMaterial3D
+	var floor_material := context.make_world_material("medieval_brick", Color(.724,.738,.75)).duplicate() as StandardMaterial3D
 	floor_material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	floor_node.material_override = preload("res://scripts/views/sheltered_ground.gd").bind(context.zone_id,floor_material)
 	floor_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

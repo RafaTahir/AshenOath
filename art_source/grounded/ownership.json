@@ -161,6 +161,12 @@
     "bytes": 26760,
     "sha256": "078b93e185d4d0ffe641138c80032f75ead3322621e1149bfb7b763506f36929"
   },
+  "assets/grounded/bench_legs.res": {
+    "group": "furnishings",
+    "pack": "opening",
+    "bytes": 14713,
+    "sha256": "7294d534dd1bab28f54b8d455bf56de4337e8b56bb21c751b202fbf3f010bc2f"
+  },
   "assets/grounded/bullrush.res": {
     "group": "road",
     "pack": "campaign",
@@ -281,6 +287,18 @@
     "bytes": 59556,
     "sha256": "63eeea603e31c1835c5932b2b2149c6a1b56a8403e82cbb02e972eaf770474a9"
   },
+  "assets/grounded/clerk_frame.res": {
+    "group": "furnishings",
+    "pack": "opening",
+    "bytes": 9679,
+    "sha256": "e3e4e113423d007d1fb34c5cbe0ad376978411aba20e55e66146c7f562d8eb9a"
+  },
+  "assets/grounded/clerk_table.res": {
+    "group": "furnishings",
+    "pack": "opening",
+    "bytes": 14690,
+    "sha256": "e0e567d088e7e24392f2091c483fcd8993364afe1978712aabb2cca1665f98ad"
+  },
   "assets/grounded/cocksfoot.res": {
     "group": "valley",
     "pack": "opening",
@@ -322,6 +340,12 @@
     "pack": "opening",
     "bytes": 88382,
     "sha256": "42f49a902f8812acc5ce5f3486c5f4b08e24ab95c58a471890e9aa3fcbe6560b"
+  },
+  "assets/grounded/hawker.res": {
+    "group": "furnishings",
+    "pack": "opening",
+    "bytes": 13475,
+    "sha256": "62b2eef2bcdaaebe360a23d8e41a94d24401d96413b63fd8f7d7ffcaec701c4d"
   },
   "assets/grounded/hazel_wreath.res": {
     "group": "witchwood",
@@ -515,6 +539,12 @@
     "sha256": "6fd90278b3ffc48d7812dd87095850e24e91381e8ca770c485f45b1183e5f097",
     "bytes": 120116
   },
+  "assets/grounded/porridge.res": {
+    "group": "furnishings",
+    "pack": "opening",
+    "bytes": 13265,
+    "sha256": "db2acd63c48f00d219b1857d3ce2cfc06ec3c0bedc6df82628a2debb4a1ac375"
+  },
   "assets/grounded/portcullis.res": {
     "group": "vargan",
     "pack": "masonry",
@@ -682,6 +712,18 @@
     "pack": "campaign",
     "bytes": 22275,
     "sha256": "9d4f5ca400c15594ccc6e75a3a06a91fd5f27e424f29894e74b7d7f5c5575de8"
+  },
+  "assets/grounded/town_copies.res": {
+    "group": "furnishings",
+    "pack": "opening",
+    "bytes": 38812,
+    "sha256": "74466fd057337843c9a60a7e970882facc35535417e4bea90dd8c84915314476"
+  },
+  "assets/grounded/trinkets.res": {
+    "group": "furnishings",
+    "pack": "opening",
+    "bytes": 13462,
+    "sha256": "5954780af60594c8e96cae95e9230d9bdf9517924772f66553c4ad479d689d3d"
   },
   "assets/grounded/verge_stone.res": {
     "group": "cuttings",

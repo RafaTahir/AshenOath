@@ -5,6 +5,11 @@ extends RefCounted
 const DIR := "res://assets/grounded/"
 const NEUTRAL := { "metal":true, "patina":true, "contact":true, "reed":true, "ember":true, "candle":true, "linen":true }
 
+## Activity and story projections outlive their construction facade.
+## Select finishes through their current owner after a reload as well.
+static func fixture(owner:Node,parent:Node3D,id:String,point:Vector3=Vector3.ZERO,limit:float=29.) -> MeshInstance3D:
+	return place(parent,owner.world_materials,str(owner.settings.settings.get("quality_preset","balanced")),id,point,{},limit)
+
 static func place(parent:Node3D, library:Node, quality:String, id:String, where: Vector3 = Vector3.ZERO, tint: Dictionary = {}, distance: float = 0.0) -> MeshInstance3D:
 	var mesh:=load(DIR+id+".res") as ArrayMesh
 	if mesh==null:

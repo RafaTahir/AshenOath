@@ -63,8 +63,7 @@ func configure(owner_service) -> void:
 	if zone=="greyfen":
 		for definition in [["tor_forge",Vector3(9.3,0,-2.6)],["mira_apothecary",Vector3(-7,0,-3.3)],["nessa_kitchen",Vector3(-1,0,8.3)]]:
 			var area:Node3D=service.point_action("stock:"+str(definition[0]),"Browse "+str(host.vendor_service.get_vendor(definition[0]).name),definition[1])
-			service.box(area,Vector3(0.9,0.06,0.42),Vector3(0,0.74,0),Color("76593a"),true)
-			for x in [-0.35,0.35]:service.box(area,Vector3(0.06,0.7,0.06),Vector3(x,0.35,0.08))
+			service.counter(area,"hawker",Vector3(.9,.06,.42),.74)
 			stock.append({"area":area,"vendor":str(definition[0]),"objects":[]})
 		host.vendor_service.changed.connect(refresh_stock)
 		host.quests.quest_completed.connect(_shop_chapter_completed)
@@ -88,8 +87,9 @@ func _build_work_objects() -> void:
 			binding.name="WorkBinding"
 			binding.rotation.y=0.0 if bool(host.story_state.get_flag("everyday_work:"+id.trim_prefix("work:"),false)) else 0.35
 		elif id=="kitchen":
-			vessel(area,Vector3(0,0.25,0),Color(0.19,0.2,0.18),0.24)
-			for index in 3:service.box(area,Vector3(0.1,0.1,0.55),Vector3(-0.13+index*0.13,0.08,0),Color(0.22,0.2,0.17))
+			preload("res://scripts/builders/weathered_frame.gd").fixture(host,area,"porridge")
+			var pot:=vessel(area,Vector3(0,.31,0),Color("4a3d34"),.24)
+			pot.material_override=preload("res://scripts/prop_craft_geometry.gd").material(Color("554840"),"iron")
 		elif id=="fish":
 			service.box(area,Vector3(0.08,0.8,0.08),Vector3(0,0.4,0),Color(0.35,0.29,0.18))
 			vessel(area,Vector3(0.3,0.15,0),Color(0.4,0.33,0.2),0.18)

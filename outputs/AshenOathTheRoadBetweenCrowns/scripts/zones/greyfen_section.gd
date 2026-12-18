@@ -443,8 +443,12 @@ func _build_castle_road(context: ZoneBuildContext) -> void:
 	for z in [-2.25, 2.25]:
 		context.make_prop_box("CastleRoadWaystone", Vector3(17.9, 0.72, z), Vector3(0.62, 1.44, 0.62), Color(0.22, 0.22, 0.205))
 		context.make_visual_box("VarganWaymark", Vector3(17.55, 0.88, z), Vector3(0.035, 0.34, 0.22), Color(0.42, 0.32, 0.16))
-	context.append_prepared_detail("CastleRoadRuts_f52ff1a61a")
-	context.append_prepared_detail("CastleRoadRuts_a0bdff01c9")
+	var tracks:=preload("res://scripts/builders/road_deposition.gd").new()
+	for key:String in ["CastleRoadRuts_f52ff1a61a","CastleRoadRuts_a0bdff01c9"]:
+		var entry:=preload("res://scripts/prepared_static_batches.gd").entry(key)
+		if not entry.is_empty():
+			tracks.wheel_lane(Transform3D(entry.transform.basis.orthonormalized(),entry.position),entry.size)
+	if not tracks.vertices.is_empty():tracks.finish(context.zone_root,"CastleRoadRuts",.81)
 
 func _build_boot_gameplay_content(context: ZoneBuildContext) -> void:
 	_build_boot_anwen(context)

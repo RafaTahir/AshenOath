@@ -523,10 +523,10 @@ func _lighting_profile(zone_id: String) -> Dictionary:
 			profile.merge({
 				"interior_background": Color(0.034, 0.027, 0.022),
 				"interior_fog_color": Color(0.040, 0.031, 0.024),
-				"ambient_night": Color(0.30, 0.28, 0.27),
-				"ambient_day_energy": 1.32, "ambient_night_energy": 1.30,
+				"ambient_night": Color(.375,.336,.313),
+				"ambient_day":Color("645443"), "ambient_day_energy": 1.37, "ambient_night_energy": 1.39,
 				"day_brightness": 1.26, "night_brightness": 1.30,
-				"contrast": 1.16, "saturation": 0.90, "interior_directional": 0.46,
+				"contrast": 1.08, "saturation": .885, "interior_directional": .47,
 			}, true)
 		elif zone_id == "undercroft":
 			profile.merge({

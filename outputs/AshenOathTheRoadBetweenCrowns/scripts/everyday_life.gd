@@ -63,8 +63,7 @@ func configure() -> void:
 		point_action("fish","Borrow the bank rod",FISHING[str(host.current_zone_id)].bank)
 	if str(host.current_zone_id) == "greyfen":
 		keepsake_shelf = point_action("keepsakes","Arrange keepsakes",Vector3(-2.2,0,11.8))
-		box(keepsake_shelf,Vector3(1.65,0.1,0.48),Vector3(0,0.76,0),Color(0.28,0.20,0.13),true)
-		for x in [-0.7,0.7]: box(keepsake_shelf,Vector3(0.09,0.72,0.09),Vector3(x,0.36,0.1))
+		counter(keepsake_shelf,"trinkets",Vector3(1.65,.10,.48),.76)
 		for index: int in Shelf.ORDER:
 			var slot := point_action("keepsake_slot:" + str(index), "Arrange keepsakes · " + Shelf.position_name(index), keepsake_shelf.position + Shelf.offset(index, 0.78))
 			slot.set_meta("slot",index)
@@ -331,23 +330,27 @@ func _favour_offer(actor: Node3D, favour: Dictionary) -> Dictionary:
 	return {"type": "everyday_action", "operation": "favour", "actor": actor.get_instance_id(), "favour": favour.id,
 		"label": favour.request, "decision_model": model, "available": count > 0, "unavailable_reason": reason}
 
+func counter(parent:Node3D,art:String,size:Vector3,height:float) -> void:
+	preload("res://scripts/builders/weathered_frame.gd").fixture(host,parent,art)
+	_table_solid(parent,size,Vector3.UP*height)
+
+func _table_solid(parent:Node3D,size:Vector3,point:Vector3) -> void:
+	var body:=StaticBody3D.new()
+	body.collision_layer=1
+	body.set_meta("walkable_support",false)
+	parent.add_child(body)
+	body.position=point
+	var collision:=CollisionShape3D.new()
+	collision.shape=preload("res://scripts/immutable_collision_shapes.gd").box(size)
+	body.add_child(collision)
+
 func box(parent: Node3D, size: Vector3, point: Vector3, color: Color = Color(0.28,0.20,0.13), solid: bool = false) -> MeshInstance3D:
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = preload("res://scripts/prop_craft_geometry.gd").box(size)
 	mesh.material_override = preload("res://scripts/prop_craft_geometry.gd").material(color)
 	mesh.position=point
 	parent.add_child(mesh)
-	if solid:
-		var body := StaticBody3D.new()
-		body.collision_layer=1
-		body.set_meta("walkable_support",false)
-		parent.add_child(body)
-		body.position=point
-		var collision := CollisionShape3D.new()
-		var shape := BoxShape3D.new()
-		shape.size=size
-		collision.shape=shape
-		body.add_child(collision)
+	if solid:_table_solid(parent,size,point)
 	return mesh
 
 func activate(area: Node3D) -> void:

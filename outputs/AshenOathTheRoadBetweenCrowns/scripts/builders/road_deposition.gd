@@ -38,6 +38,30 @@ func scatter(pos:Vector3,size:Vector3) -> void:
 		var edge:=Vector3(.034+.015*cos(a),0.,.107+.04*sin(a))
 		_ring(t,edge,Color(.40+.13*sin(a),.22+.10*cos(a),.083,.91),a,7,.72)
 
+func wheel_lane(frame:Transform3D,size:Vector3) -> void:
+	# Follow the measured cart gauge. The two wheels share the axle drift.
+	var along_x:=size.x>size.z
+	var length:=maxf(size.x,size.z)
+	var width:=minf(size.x,size.z)
+	var path_start:=vertices.size()
+	for i in 25:
+		var t:=float(i)/24.
+		var drift:=.081*sin(6.*t+.6)+.046*sin(14.*t)
+		var variation:=.72+.14*cos(27.*t)+.13*sin(t*44.+frame.origin.z)
+		for edge:float in [-.69,-.34,.34,.69]:
+			var distance:=length*(t-.5)
+			var track:=drift+width*edge*variation
+			var offset:=Vector3(distance,0.,track) if along_x else Vector3(track,0.,distance)
+			var p:=frame*offset
+			p.y=.049
+			vertices.append(p)
+			var fade:=smoothstep(0.,.095,minf(t,1.-t))
+			colours.append(Color(.212,.157,.097,(.674*variation*fade) if absf(edge)<.47 else .0))
+		if i==0:continue
+		for j in 3:
+			var n:=path_start+(i-1)*4+j
+			triangles.append_array(PackedInt32Array([n,n+1,n+4,n+4,n+1,n+5]))
+
 func tracks(size:Vector3,paint:Color) -> void:
 	for i in 3:
 		var zone:=Vector3((i-1)*size.x*.31,.002*i,(i-1)*size.z*.083)

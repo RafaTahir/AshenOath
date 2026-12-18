@@ -254,15 +254,15 @@ static func _label(parent: Node3D, id: String, text: String, pos: Vector3, color
 	parent.add_child(node)
 
 static func _notice(game, parent: Node3D, pos: Vector3, title: String, color := PAPER) -> void:
-	_box(game, parent, "NoticeSupport", pos + Vector3(0, 0.6, 0), Vector3(0.10, 1.2, 0.12), TIMBER)
-	_box(game, parent, "NoticeBacking", pos + Vector3(0, 1.20, 0), Vector3(1.45, 0.85, 0.09), TIMBER)
-	_box(game, parent, "WrittenNotice", pos + Vector3(0, 1.2, 0.052), Vector3(1.30, 0.72, 0.012), color)
+	preload("res://scripts/builders/weathered_frame.gd").fixture(game,parent,"clerk_frame",pos)
+	_box(game, parent, "WrittenNotice", pos+Vector3(0,1.2,.052),Vector3(1.278,.686,.012),color.darkened(.48))
 	_label(parent, "NoticeHeading", title, pos + Vector3(0, 1.22, 0.065), color)
 
 static func _table(game, parent: Node3D, pos: Vector3, width := 1.7) -> void:
-	_box(game, parent, "WorkTable", pos + Vector3(0, 0.76, 0), Vector3(width, 0.12, 0.78), TIMBER)
-	for x in [-width * 0.40, width * 0.40]:
-		_box(game, parent, "WorkTableLeg", pos + Vector3(x, 0.35, 0), Vector3(0.12, 0.7, 0.60), TIMBER)
+	var table:=preload("res://scripts/builders/weathered_frame.gd").fixture(game,parent,"clerk_table",pos)
+	if table!=null:
+		table.name="WorkTable"
+		table.scale.x=width/1.7
 
 static func _greyfen(game, parent: Node3D) -> void:
 	var helped := bool(_flag(game, "cart_helped", false))
