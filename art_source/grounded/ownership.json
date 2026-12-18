@@ -254,7 +254,7 @@
   "assets/grounded/m04_torso.res": {
     "actor": "M04",
     "pack": "actor_m04",
-    "sha256": "55a9144888e08a8483c9eb8bcdcca8397683cd3e0ef9b9b5c39495eaeac58b40",
+    "sha256": "1b258ecdd62272a1d03aa2d205256788b77b0f1b7eaeaa03a5c264e1e1dd0c2e",
     "bytes": 225347
   },
   "assets/grounded/m05_torso.res": {
@@ -281,17 +281,65 @@
     "sha256": "fb1cde963776cb6750730d47d4c57ec6ccef5f5b623bbf703a1e90bc234fbf17",
     "bytes": 243478
   },
+  "assets/grounded/m09_torso.res": {
+    "actor": "M09",
+    "pack": "actor_m09",
+    "sha256": "ac972f2ef6d4ca273180fc9d4fc2a934b0de585fef1be2798bc5f5fa3ce0f5cd",
+    "bytes": 236388
+  },
+  "assets/grounded/m10_torso.res": {
+    "actor": "M10",
+    "pack": "actor_m10",
+    "sha256": "58fdeb92305ff3b229926b3c44b33ca2debd973d1758a591942b91c2b986027d",
+    "bytes": 232136
+  },
   "assets/grounded/m11_torso.res": {
     "actor": "M11",
     "pack": "actor_m11",
     "sha256": "30a52891e04309872f84978418737aad4d00407b788a467ad2344ba22dc0aab2",
     "bytes": 378545
   },
+  "assets/grounded/m12_torso.res": {
+    "actor": "M12",
+    "pack": "actor_m12",
+    "sha256": "e8da63357035cb4427fb17a460f60b0840c650b230636740e5c7bf1f27e25894",
+    "bytes": 255798
+  },
   "assets/grounded/m13_torso.res": {
     "actor": "M13",
     "pack": "actor_m13",
-    "sha256": "0ad442b3aed72767314fc0961b6fe65606214ea1ce4d34841c4463e872270fee",
-    "bytes": 215992
+    "sha256": "b65e3684b4a221e2ba0eeba25f3ab787ef07b948488aeeca979525959e1bd880",
+    "bytes": 218031
+  },
+  "assets/grounded/m14_torso.res": {
+    "actor": "M14",
+    "pack": "actor_m14",
+    "sha256": "7988c79c42c82eaa29ffb42b316a41346489cc282e82045e4632422858e2ab14",
+    "bytes": 141605
+  },
+  "assets/grounded/m15_torso.res": {
+    "actor": "M15",
+    "pack": "actor_m15",
+    "sha256": "e6db70c98522c571bdafed315595a1c7d5e8664c1b0253315c7af38e20f0804b",
+    "bytes": 244581
+  },
+  "assets/grounded/m16_torso.res": {
+    "actor": "M16",
+    "pack": "actor_m16",
+    "sha256": "163f637130445ca7c1abcd223c4557f967742178b462d2d482b0dd7dba38abba",
+    "bytes": 134567
+  },
+  "assets/grounded/m17_torso.res": {
+    "actor": "M17",
+    "pack": "actor_m17",
+    "sha256": "dff861d29d4008fa17bad81dd4abb00218476674966265a45478736e22bf2a4e",
+    "bytes": 566545
+  },
+  "assets/grounded/m18_torso.res": {
+    "actor": "M18",
+    "pack": "actor_m18",
+    "sha256": "d2be433c9fed1e5bd4b33b31112566bf166e4a93a39b185b6a67fb94a12e448f",
+    "bytes": 133302
   },
   "assets/grounded/m19_torso.res": {
     "actor": "M19",
@@ -467,6 +515,30 @@
     "sha256": "023f1533e3189e10a10ccc079a31153ccfd35e6d0fd75cf5a6ccd25818b925c5",
     "bytes": 973168
   },
+  "assets_external/characters_prepared/monsters/278595ed8d6f43fe46e39d74.scn": {
+    "actor": "M17",
+    "pack": "actor_m17",
+    "sha256": "ff17545b610a82b280515450124cfed89136932f6411dffc4f1aef3250ebf49d",
+    "bytes": 805493
+  },
+  "assets_external/characters_prepared/monsters/2933affd98209470461dfb24.scn": {
+    "actor": "M14",
+    "pack": "actor_m14",
+    "sha256": "f2e5555faed5fa23ff8b3c5fe1838ef6be06d82327031828137c856b353e0709",
+    "bytes": 466503
+  },
+  "assets_external/characters_prepared/monsters/3de8e7a438d51d6a9ffa7e04.scn": {
+    "actor": "M18",
+    "pack": "actor_m18",
+    "sha256": "2a5f4504928aa29f71be578ba7ffb0958ba8cf93d294fa1fd12948a7144d3089",
+    "bytes": 529921
+  },
+  "assets_external/characters_prepared/monsters/519e2aed32e63781ce1a2d2f.scn": {
+    "actor": "M12",
+    "pack": "actor_m12",
+    "sha256": "82d34b816d449270b76ab81bafb11009f99a68a001ce3aef6ed1d1892c7951da",
+    "bytes": 355828
+  },
   "assets_external/characters_prepared/monsters/54231b1314fe455ab60b9d77.scn": {
     "actor": "M05",
     "pack": "actor_m05",
@@ -503,6 +575,12 @@
     "sha256": "d6fc870492717cf71f8c63ca69dc56bf3ac447343acbf41a399235e547575cd8",
     "bytes": 1965624
   },
+  "assets_external/characters_prepared/monsters/a7339a4811b4f65ff472dfe5.scn": {
+    "actor": "M09",
+    "pack": "actor_m09",
+    "sha256": "285d7836dbed2976e428cbae2ca1a35b460de6f89d13905782cc6c95196d6d2d",
+    "bytes": 412639
+  },
   "assets_external/characters_prepared/monsters/b7ba76fa9ecf7af2932916c3.scn": {
     "actor": "M03",
     "pack": "actor_m03",
@@ -514,6 +592,18 @@
     "pack": "actor_m20",
     "sha256": "d344f90e7ec067442801c94ca729617dca85402c79f28424b7cf9ef266407567",
     "bytes": 623878
+  },
+  "assets_external/characters_prepared/monsters/dba592f95e6445d8f28a5632.scn": {
+    "actor": "M10",
+    "pack": "actor_m10",
+    "sha256": "087e1e7d7fcf822410d729f32a97ff502828aea1ab43f3726a2058d3c87656bc",
+    "bytes": 325977
+  },
+  "assets_external/characters_prepared/monsters/ff6b5532b47b5f567d0e0e40.scn": {
+    "actor": "M16",
+    "pack": "actor_m16",
+    "sha256": "eb6c5faf98fd10f1f7ff9649ffbeff06ac94926d9d820211372d09cecdadeadb",
+    "bytes": 469872
   },
   "assets_external/characters_prepared/opening/0f2201717a6743db9c87e5eb.scn": {
     "actor": "C02",
@@ -544,6 +634,12 @@
     "pack": "actor_c06",
     "sha256": "0917a95885141cc2b884451f5b575f9b5af754189fee5edaa20550c37bf9c7a7",
     "bytes": 982474
+  },
+  "assets_external/characters_prepared/opening/8d80b59eddd1733dc24b9d1f.scn": {
+    "actor": "M15",
+    "pack": "actor_m15",
+    "sha256": "1f54c4ae068c6040e5e28d719467a38da28c9ebae61da01b29296f74af9ccd43",
+    "bytes": 3175312
   },
   "assets_external/characters_prepared/opening/anwen_keeper_groom.res": {
     "actor": "C01",

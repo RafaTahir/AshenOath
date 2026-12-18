@@ -83,3 +83,9 @@ Burial linen and shield are fitted to the Gravebound Knight. The Bell-Eater's be
 Before, fitted and Blender sheets for 12 creatures are in review. The isolated graphical viewer exited early once during M05 and reported ObjectDB and allocator cleanup errors. The M05, M07 and M13 rerun finished normally, as did the later fitted sheets. Some extended snouts, tails and large weapons are cropped by portrait or oblique reference cameras. The Hart's coat, plate edges, hair, long claws and faces are still stylized and lower detail than the paintings. Walking snapshots are not action or encounter signoff.
 
 25 of 33 bodies now have editable sources, native fittings, ownership and isolated visual evidence. Eight creatures remain. No user acceptance or deployment.
+
+## 05B \u00b7 Marsh life, shells and gliders
+
+Eight remaining bodies and two costume corrections are fitted and exported. The full roster includes the Stalker, the twentieth species missing from the family list. Retained the articulated paddles, fins, tentacles and throat chambers and fitted new surface pieces to their existing weights. Reversed the inward-facing Inkblind valves, reshaped the foot of the Cairn Mother to meet her shell, and joined the line beneath the Reed Choir's sacs after inspecting the walking pose. Changed camera centering to keep large tails visible. Retained the Knight's original shield and Hearthscale's wing roots.
+
+The review directory pairs original and fitted four-angle Godot sheets with posed views and Blender studies. These are isolated inspections. Cairn Mother in particular still needs distance control for her ridged shell. Unusual mouths and eyes use the existing joints and lack the independent expression range of a human face. Level performance, motion checks and user approval are still open.

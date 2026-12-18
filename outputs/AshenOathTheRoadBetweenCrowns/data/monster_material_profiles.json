@@ -358,13 +358,13 @@
       "materials": {
         "M09_RecoveryAtlas": {
           "method": "atlas_regions",
-          "neutral_color": "#53776d",
-          "warm_color": "#a77a58",
-          "cool_color": "#496d87",
-          "strength": 0.86,
-          "chroma_preservation": 0.7,
+          "neutral_color": "#635342",
+          "warm_color": "#986a45",
+          "cool_color": "#524935",
+          "strength": 0.91,
+          "chroma_preservation": 0.38,
           "highlight_preservation": 0.92,
-          "value_gain": 1.1
+          "value_gain": 0.96
         }
       }
     },
@@ -381,13 +381,13 @@
       "materials": {
         "M10_RecoveryAtlas": {
           "method": "atlas_regions",
-          "neutral_color": "#56879a",
-          "warm_color": "#a6804f",
-          "cool_color": "#426989",
-          "strength": 0.89,
-          "chroma_preservation": 0.72,
+          "neutral_color": "#56544b",
+          "warm_color": "#866846",
+          "cool_color": "#364143",
+          "strength": 0.91,
+          "chroma_preservation": 0.38,
           "highlight_preservation": 0.94,
-          "value_gain": 1.1
+          "value_gain": 0.97
         }
       }
     },
@@ -437,13 +437,13 @@
       "materials": {
         "M12_RecoveryAtlas": {
           "method": "atlas_regions",
-          "neutral_color": "#74516c",
-          "warm_color": "#986268",
-          "cool_color": "#536c87",
-          "strength": 0.88,
-          "chroma_preservation": 0.72,
+          "neutral_color": "#593b37",
+          "warm_color": "#814941",
+          "cool_color": "#463532",
+          "strength": 0.91,
+          "chroma_preservation": 0.38,
           "highlight_preservation": 0.94,
-          "value_gain": 1.1
+          "value_gain": 0.86
         }
       }
     },
@@ -484,13 +484,13 @@
       "materials": {
         "M14_RecoveryAtlas": {
           "method": "atlas_regions",
-          "neutral_color": "#796044",
-          "warm_color": "#ad744c",
-          "cool_color": "#536d77",
-          "strength": 0.84,
-          "chroma_preservation": 0.74,
+          "neutral_color": "#5e4532",
+          "warm_color": "#89644c",
+          "cool_color": "#443e34",
+          "strength": 0.91,
+          "chroma_preservation": 0.31,
           "highlight_preservation": 0.96,
-          "value_gain": 1.1
+          "value_gain": 0.97
         }
       }
     },
@@ -508,13 +508,13 @@
       "materials": {
         "M15_RecoveryAtlas": {
           "method": "atlas_regions",
-          "neutral_color": "#7d914c",
-          "warm_color": "#b38a4b",
-          "cool_color": "#568271",
-          "strength": 0.85,
-          "chroma_preservation": 0.82,
+          "neutral_color": "#74633b",
+          "warm_color": "#b08951",
+          "cool_color": "#584e34",
+          "strength": 0.91,
+          "chroma_preservation": 0.31,
           "highlight_preservation": 0.97,
-          "value_gain": 1.06
+          "value_gain": 0.96
         }
       }
     },
@@ -531,13 +531,13 @@
       "materials": {
         "M16_RecoveryAtlas": {
           "method": "atlas_regions",
-          "neutral_color": "#536d86",
-          "warm_color": "#a28b60",
-          "cool_color": "#405c7a",
-          "strength": 0.85,
-          "chroma_preservation": 0.74,
+          "neutral_color": "#49382f",
+          "warm_color": "#715542",
+          "cool_color": "#393735",
+          "strength": 0.91,
+          "chroma_preservation": 0.31,
           "highlight_preservation": 0.98,
-          "value_gain": 1.09
+          "value_gain": 0.97
         }
       }
     },
@@ -554,13 +554,13 @@
       "materials": {
         "M17_RecoveryAtlas": {
           "method": "atlas_regions",
-          "neutral_color": "#819774",
-          "warm_color": "#ac9472",
-          "cool_color": "#637c89",
-          "strength": 0.8,
-          "chroma_preservation": 0.74,
+          "neutral_color": "#6e5740",
+          "warm_color": "#94734e",
+          "cool_color": "#4c473d",
+          "strength": 0.91,
+          "chroma_preservation": 0.31,
           "highlight_preservation": 0.97,
-          "value_gain": 1.06
+          "value_gain": 0.94
         }
       }
     },
@@ -578,13 +578,13 @@
       "materials": {
         "M18_RecoveryAtlas": {
           "method": "atlas_regions",
-          "neutral_color": "#568b83",
-          "warm_color": "#ad8c65",
-          "cool_color": "#547f9c",
-          "strength": 0.85,
-          "chroma_preservation": 0.76,
+          "neutral_color": "#7e684b",
+          "warm_color": "#a58456",
+          "cool_color": "#635840",
+          "strength": 0.91,
+          "chroma_preservation": 0.38,
           "highlight_preservation": 0.97,
-          "value_gain": 1.07
+          "value_gain": 0.94
         }
       }
     },

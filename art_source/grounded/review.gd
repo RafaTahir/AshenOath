@@ -112,6 +112,12 @@ func shoot(id:String, role:String, entry:Dictionary) -> void:
 			if pose.size()>7:
 				focus=Vector3(pose[4],pose[5],pose[6])
 				span=pose[7]
+	# Several creature rigs offset their root to centre a long tail.
+	# Orbit around the actor pivot and keep that translation in world space.
+	var pivot:=actor.position
+	var offset:=Basis(Vector3.UP,-actor.rotation.y)*pivot
+	center-=offset
+	focus-=offset
 	var img=Image.create(viewport.size.x*4,viewport.size.y*2,false,Image.FORMAT_RGB8)
 	var rot=[0,0.66,1.49,PI,0,0.87,0.21,2.6]
 	var actors:=actor.find_children("*","AnimationPlayer",true,false)
@@ -132,10 +138,15 @@ func shoot(id:String, role:String, entry:Dictionary) -> void:
 		actor.rotation.y=rot[i]
 		var basis:=Basis(Vector3.UP,float(rot[i]))
 		eye.size=frame
-		eye.position=basis*center+Vector3(0,0,6.0+2*frame)
+		eye.position=pivot+basis*center+Vector3(0,0,6.0+2*frame)
 		if not human and (i==4 or i==5):
 			eye.size=span
-			eye.position=basis*focus+Vector3(0,0,6.0+2*frame)
+			eye.position=pivot+basis*focus+Vector3(0,0,6.0+2*frame)
+		eye.rotation.x=0.
+		if id=="M18" and i in [1,6]:
+			eye.rotation.x=-.93
+			eye.position=pivot+basis*center+eye.basis.z*(6.0+2*frame)
+			eye.size=frame*.86
 		if human:
 			eye.size=0.452 if i<4 else 2.14
 			eye.position=Vector3(0,ext.end.y-0.195 if i<4 else 0.88,4)

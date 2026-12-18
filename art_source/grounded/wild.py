@@ -785,7 +785,7 @@ def grave(f):
                 cols.append(iron.vertex((s*x0,y0+(11 if k>2 else -16)*j/4,z0+slip),
                     tint("5d5c5d",.72+.12*(k==0)+.15*sin(j*7+k*5)),helm))
             panel.append(cols)
-        iron.rows(panel,False,s<0)
+        iron.rows(panel,False,s>0)
         ridge(iron,[(s*2,1740,139),(s*43,1747,129),(s*86,1759,93),(s*106,1763,47),(s*101,1754,-33)],
               [16,14,12,16,5],"1d1916",helm,.76,.18,6)
         ridge(iron,[(s*4,1754,133),(s*44,1765,125),(s*88,1778,89),(s*108,1778,34),(s*99,1770,-35)],
@@ -1267,6 +1267,7 @@ def coalback(f):
     for j in (-1,1):
         ridge(m.skin,[(u*291,588+j*14-36*u*u,863-173*u*u) for u in np.linspace(-1,1,17)],
               [9]+[20]*15+[9],"8f5536" if j>0 else "a57144","Head" if j>0 else "Jaw",.68,.23,7)
+    throat_line=Foreground(p)
     rock=f.add("Basalt scales","bark")
     def shingle(center,span,long,v,bone,tilt=.36):
         x0,y0,z0=center
@@ -1301,9 +1302,12 @@ def coalback(f):
         ridge(m.skin,pair([(128,712,771),(258,762,721),(336,736,611),(394,732,439),(380,659,332)]),
             [7,23,32,56,7],"935a34",bone,.66,.25,7)
         for j in range(4):
-            ridge(m.skin,pair([(0,471-j*51,799-43*j),(161,512-49*j,799-34*j),
-                    (274,569-37*j,715-46*j),(341,618-59*j,556-38*j),(388,631-48*j,341-49*j)]),
-                  [29,38,31,47,7],tint("a86a3d",1.-.093*j),"near",.66,.21,7)
+            fold=[]
+            for t in np.linspace(.0,1.,11):
+                u=s*t*(295-15*j)
+                h0=484-39*j+t*t*67
+                fold.append((u,h0,throat_line(u,h0,405)-12))
+            ridge(m.skin,fold,[23]+[28]*8+[22,2],tint("9b6235",1.-.081*j),"near",.72,.21,7,1)
         for k in range(3):
             for j in range(5):
                 h0=881-k*81-j*61
@@ -1438,5 +1442,627 @@ def glass(f):
     ridge(m.teeth,path,11,"5e4029","Jaw",.82,.16,7,1)
     f.frame=((0,.793,.01),1.49)
 
+def mud_rings(m,p,spans,shade,seed,lip):
+    """Find each flank on the actual warped skin. The alternating loose and
+    taut creases bend with the segments, rather than a new chain of bones."""
+    v=p.v*1000
+    for i,z0 in enumerate(spans):
+        section=v[np.abs(v[:,2]-z0)<max(36,lip*3.3)]
+        if len(section)<8:
+            continue
+        x,y,z=section.T
+        cx=(x.min()+x.max())*.5
+        cy=(y.min()+y.max())*.5
+        rx=(x.max()-x.min())*.5
+        ry=(y.max()-y.min())*.5
+        arc=[]
+        for t in np.linspace(-2.24,2.24,20):
+            b=1.+.02*sin(4*t+.82*i)
+            arc.append((cx+rx*b*sin(t),cy+ry*b*cos(t),z0+lip*sin(t*3+i*.73)))
+        k=.98+sin(i*2.43+seed)*.17
+        ridge(m.skin,arc,[1.4]+[lip*k]*18+[1.4],tint(shade,k),"near",.8,.23,6,1)
+        for j in range(3):
+            t=1.7*sin(i*7.436+j*1.313)
+            r=lip*(.23+.66*sin(i*.561+2.13*j)**2)
+            m.skin.oval((cx+rx*sin(t),cy+ry*cos(t),z0+lip*1.47),
+                   (r,r*.81,r*.83),tint(shade,.87+.17*sin(t*8)),"near",6,3)
+
+def silt(f):
+    m=stock(f)
+    p=m.body
+    x,y,z=p.orig.T*1e3
+    head=ramp((z-873)/281)
+    low=1-ramp((y-60)/165.)
+    trunk=hill(z,130,1120.)
+    scar=np.sin(.006*z+.022*x)*np.cos(.011*y+.017*z)
+    p.v[:,0]+=.001*(x*(-.26*head+.41*trunk)+63*hill(z,-1263,366))
+    p.v[:,1]+=.001*(head*(y*.55-38)*ramp(y/111)+36*trunk*ramp(y/122)+(1-low)*scar*5.)
+    # The original paddle-like lower lip steps forward of the mouth.
+    p.v[:,2]+=.001*(head*(23*hill(x,0,157)-124*(x/478)**2)+14*trunk*scar)
+    gums=p.influence("Jaw")*ramp((abs(x)-123)/184)
+    p.v[:,0]*=1-.117*gums
+    p.v[:,2]-=.116*gums*ramp((z-1343)/179)
+    p.v[:,1]+=.018*gums
+    tone(p,.91+pores(x,y,z)+.05*scar-.12*trunk,(1.,.887,.807))
+    mud_rings(m,p,np.linspace(-1414,912,23),"695b48",3,11.4)
+    m.skin.oval([0,324,1526],[213,105,108],"6d543c","Head",20,9)
+    m.skin.oval([0,186,1548],[236,83,93],"755437","Jaw",20,9)
+    for s in (-1,1):
+        def side(pts):return [(s*x,y,z) for x,y,z in pts]
+        # Keep the original nostril pores and the small eyes under a bony brow.
+        for k in range(3):
+            ridge(m.skin,side([(56,391+23*k,1574-39*k),(192,425+15*k,1397-43*k),
+                    (238,433+21*k,1317-34*k),(301,412+8*k,1192-23*k),(313,352,1034-46*k)]),
+                  [3,24,27,23,3],tint("6d563f",1.-.087*k),"Head",.72,.24,7)
+        ridge(m.skin,side([(23,326,1617),(77,344,1591),(196,360,1451),(257,379,1320),(288,370,1224)]),
+                [11,23,22,21,6],"785839","Head",.87,.17,7)
+        ridge(m.skin,side([(0,247,1665),(86,249,1625),(177,260,1552),(288,271,1427),
+                (338,252,1295),(326,218,1207)]),
+                [26,31,31,36,32,6],"896943","Head",.71,.21,8)
+        for j in range(3):
+            ridge(m.skin,side([(1,144+j*32,1621+13*j),(89,157+j*33,1615),
+                    (214,170+j*26,1530-11*j),(315,177+j*27,1411-14*j),(337,209+j*17,1281)]),
+                [22,24,24,27,11],tint("a47b53",.83+.084*j),"Jaw",.69,.19,8)
+        ridge(m.skin,side([(13,429,1557),(24,383,1623),(15,317,1649),(12,252,1669)]),
+              [4,22,19,11],"5e4935","Head",.72,.23,8)
+        for j in range(10):
+            t=j/10.
+            x0=22+284*t
+            z0=1624-237*t**1.69
+            h=214.+35*t
+            ridge(m.teeth,side([(x0,h+41,z0-17),(x0,h+19,z0+4),(x0-6,h-14+6*sin(j*4),z0-4)]),
+                 [11,9,1],"b09a6d","Head",.83,.11,5)
+        for j in range(23):
+            x0=47+j*11
+            z0=1576-j*13+46*cos(j*1.33)
+            h=414+21*sin(j*.89)
+            r=7+6*cos(j*2.74)
+            m.skin.oval((s*x0,h,z0),(r,r*.78,r*.88),tint("6e5636",.9+.21*cos(j*6.61)),"Head",6,4)
+    f.frame=((0,.268,.862),1.63)
+
+def knell(f):
+    m=stock(f)
+    p=m.body
+    x,y,z=p.orig.T*1e3
+    collar=ramp((z-579)/105)
+    tail=ramp((-z-658)/193)
+    roll=hill(z,-201,475)
+    wrinkles=np.sin(z*.134+.021*y)*np.sin(.051*x+.016*z)
+    p.v[:,0]+=.001*(x*(-.18*collar+.128*roll+.47*tail)+2.1*wrinkles)
+    p.v[:,1]+=.001*((y-223)*(.13*collar+.085*roll-.44*tail)-94*tail+wrinkles*3.7+18*ramp((108-y)/76))
+    # Recess the original inner pad. The visible aperture stays open
+    # under Jaw and its working teeth are attached to the native head.
+    p.v[:,2]-=.001*(69*collar*hill(x,0,98)*hill(y,232,81))
+    tone(p,.81+pores(x,y,z)+.035*wrinkles,(.92,.851,.83))
+    mud_rings(m,p,np.linspace(-709,586,17),"65443d",12,10.)
+    for j in [0,1]:
+        arc=[]
+        for t in np.linspace(0,tau,43):
+            arc.append(((203-48*j)*sin(t),220+(165-43*j)*cos(t),746+6*cos(t*9)+16*j))
+        ridge(m.skin,arc,34-j*9,"7e5141" if j==0 else "77433b","Head",.93,.21,9,1)
+    m.skin.oval((0,224,691),(162,127,53),"261211","Head",24,8)
+    for j,n in enumerate([26,21,16]):
+        for k in range(n):
+            a=tau*(k+.431*j)/n
+            x0=sin(a)*(153-36*j)
+            y0=cos(a)*(118-27*j)
+            h=741+8*cos(19*a)
+            ridge(m.teeth,[(x0,224+y0,h+3),(x0*.891,224+y0*.89,h+26),
+                    (x0*.71,224+y0*.71,h+29),(x0*.57,224+y0*.57,h+12)],
+                  [12-j,11-j,7-j,1],tint("c9aa81",.81-.11*j+.14*cos(k*7)),
+                  "Head",.71,.16,5,1)
+    for j in range(49):
+        a=j*tau/49.
+        ridge(m.skin,[(sin(a)*217,222+181*cos(a),739),(sin(a)*201,222+163*cos(a),777),
+            (sin(a)*182,222+138*cos(a),785),(sin(a)*151,222+115*cos(a),764)],
+            [4,11,9,4],tint("855447",.85+.18*cos(j*2.55)),"Head",.72,.17,5)
+    for j in range(3):
+        r=191-12*j
+        ridge(m.skin,[(r*sin(a)-34,62+j*21+5*cos(3*a),-836+r*.73*cos(a)) for a in np.linspace(0,tau,22)],
+              24-j*3,tint("79534a",.76+j*.09),"Segment5",.79,.23,6,1)
+    f.frame=((0,.257,.36),1.132)
+
+def ferryman(f):
+    """A millstone of a crab. Slate-blue plates with mussel shells at the
+    rims, unmistakable shovel feet and a proper pair of opposing chelae."""
+    m=stock(f)
+    p=m.body
+    x,y,z=p.orig.T*1000
+    shell=hill(z,-216,776)*ramp((y-329)/324)*ramp((809-abs(x))/244)
+    fringe=hill(y,499,181)*ramp((727-abs(x))/138.)
+    claws=ramp((z-682)/222)*ramp((637-y)/181.)
+    p.v[:,0]+=.001*x*(.131*shell+.05*fringe-.062*claws)
+    p.v[:,1]+=.001*(63*shell+28*fringe+(y-247)*.34*claws)
+    p.v[:,2]+=.001*(53*shell-21*claws)
+    for j in ((1,0),(1,1),(1,2),(-1,0),(-1,1),(-1,2)):
+        t=p.influence("Leg"+str(j[0])+"_"+str(j[1])+"_1")
+        pad=t*ramp((154-y)/84)
+        p.v[:,0]-=.001*(x-j[0]*1001)*.38*pad
+        p.v[:,1]+=.001*pad*(97-y*.43)
+        p.v[:,2]+=.001*t*ramp((y-290)/118)*14
+    for ids in islands(p):
+        vs=p.orig[ids]*1000
+        if vs[:,1].min()>554 and vs[:,1].max()<668 and vs[:,2].min()>623 and vs[:,2].max()<684:
+            p.v[ids,2]+=.049
+            p.v[ids,1]-=.028
+    tone(p,.8+pores(x,y,z)-.17*fringe+.1*shell,(.97,.92,.89))
+    carapace=f.add("Mussel shell, carapace and paddles","horn")
+    m.skin.oval([0,572,560],[339,137,132],"4f3d2a","Head",22,9)
+    m.skin.oval([0,493,523],[302,116,148],"50402d","Head",20,7)
+    for k in range(6):
+        arc=[]
+        for t in np.linspace(-1,1,19):
+            z0=601-237*k-217*t*t
+            arc.append(((612+101*sin(k*.88))*t,672-155*t*t+221*sin(k*.81),z0))
+        ridge(carapace,arc,[9]+[43]*17+[9],tint("524938",.91+.097*cos(k*5)),"Body",.68,.23,6,1)
+    for s in (-1,1):
+        def pair(pts):return [(s*x,y,z) for x,y,z in pts]
+        for j in range(5):
+            z0=569-j*210
+            h0=(676,844,932,873,679)[j]
+            ridge(carapace,pair([(4,h0-51,z0),(197,h0-7,z0-32),(399,h0-51,z0-51),
+                    (592,h0-157,z0-147),(684,h0-215,z0-249)]),
+                 [81,138,141,121,5],tint("60594c",1.-.05*j),"Body",.48,.28,8)
+        for j in range(8):
+            t=j/7.
+            feather(carapace,pair([(488,583,496-171*j),(609,668,429-157*j),
+                    (677,571,342-163*j),(727,446,239-145*j)]),
+                    122-12*t,tint("645843",.89+.19*cos(j*4)),"Body",.61,(0,0,1))
+        m.skin.oval([s*231,607,635],[98,72,77],"4f4439","Head",14,7)
+        ridge(m.skin,pair([(0,648,664),(80,672,687),(175,688,685),
+                (281,679,669),(355,604,622)]),[31,41,42,32,16],"67503a","Head",.76)
+        ridge(m.skin,pair([(0,541,699),(111,532,693),(215,519,690),
+                (291,538,674),(374,512,611)]),[34,44,46,32,12],"6b5133","Head",.82)
+        for j in range(3):
+            ridge(m.teeth,pair([(63+j*72,492,668),(74+j*57,423,722),(53+j*61,347,698),(22+j*51,286,645)]),
+                   [19,44,34,5],tint("705640",1.-.071*j),"Head",.86,.23,6)
+        for j in range(11):
+            t=j/10.
+            r=13+19*cos(j*2.62)**2
+            pt=(s*(259+336*t),638-64*t,612-90*t)
+            m.skin.oval(pt,(r,r*.91,r*1.16),tint("9e8866",1+.15*sin(j*4)),"Body",7,5)
+        claw="ClawArm"+str(s)+"_1"
+        ridge(carapace,pair([(506,283,934),(531,332,1100),(508,297,1231),
+                    (463,187,1341),(350,119,1438),(239,105,1461)]),
+               [111,129,104,65,31,2],"584b37",claw,.84,.28,8)
+        ridge(carapace,pair([(453,201,982),(387,216,1064),(334,197,1215),(315,155,1335),(282,153,1408)]),
+               [93,116,94,51,3],"826b46",claw,.86,.23,7)
+        for j in range(3):
+            z0=1078-112*j
+            ridge(carapace,pair([(409,349,z0),(501,415,z0+12),(572,383,z0+37),(631,302,z0+83)]),
+                  [17,51,52,4],tint("766346",1.-.11*j),claw,.77,.2,6)
+        for j,(knee,end) in enumerate([(729,1059),(274,432),(-176,-313)]):
+            foot="Leg"+str(s)+"_"+str(j)+"_1"
+            ridge(carapace,pair([(584,527,knee),(754,455,.69*knee+.31*end),(887,262,.22*knee+.78*end),
+                   (988,107,end)]),[83,112,72,38],tint("685c49",.9+.063*j),foot,.73,.24,9)
+            for k in range(-2,3):
+                ridge(carapace,pair([(915,241,end-24),(974,149,end+34*k),(1047,66,end+58*k),
+                   (1141-19*k*k,-13,end+73*k)]),[36,48,39,10],tint("756344",.88+.09*cos(k*2)),
+                    foot,.6,.21,7)
+            for k in range(4):
+                u=k*31
+                ridge(m.skin,pair([(614+u,577-u*.43,knee+19),(648+u,521-u*.53,knee+72),
+                     (683+u,449-u*.69,knee+112),(715+u,316-67*sin(j*2.13+k),knee+85)]),
+                    [7,18,17,2],tint("64592a",.87+.12*sin(j*4+k)),foot,.65,.28,6)
+    f.frame=((0,.52,.14),2.85)
+
+def shroud(f):
+    """A sand-coloured ray in its own surf. The soft leading edge turns
+    into a paper-thin trailing edge. Keep the swimmer's unbarbed tail."""
+    m=stock(f)
+    p=m.body
+    x,y,z=p.orig.T*1000
+    a=abs(x)
+    fin=ramp((a-203)/632)
+    core=hill(z,-14,741)*ramp((568-a)/274.)
+    edge=ramp((a-742)/619.)
+    tail=ramp((-z-910)/708)
+    # Swept manta planform on the same articulated fins. Small variations
+    # along the leading edge, no animated displacement against the fin bones.
+    p.v[:,0]+=.001*(x*(.064*fin+.28*core)+137*np.sin((z+1298)*.0031)*tail)
+    p.v[:,1]+=.001*(85*fin+107*edge+41*edge*np.sin(.015*z)+
+                    22*tail*np.cos(.009*z)-.29*core*(y-158))
+    p.v[:,2]+=.001*(z*.56*fin-162*edge)
+    speckle=(np.sin(x*.089+z*.184)+np.sin(.13*x-.042*z)+np.sin(.041*x+.037*z))
+    tone(p,.79-.17*core-.21*ramp((speckle-.63)/1.03)+pores(x,y,z)*.57,(1.,.82,.77))
+    # Sample the ventral and dorsal surfaces in plan. The spots are small
+    # flush discs shared by one skinned material, not separate draw calls.
+    surface=Foreground(SimpleNamespace(v=p.v[:,[0,2,1]],tri=p.tri))
+    back=p.v[:,[0,2,1]].copy();back[:,2]*=-1
+    under=Foreground(SimpleNamespace(v=back,tri=p.tri))
+    for s in (-1,1):
+        def pair(pts):return [(s*x,y,z) for x,y,z in pts]
+        for j in range(84):
+            x0=s*(135+1197*((j*.75487766)%1))
+            z0=-784+1556*((j*.5698402)%1)
+            h=surface(x0,z0,0.)
+            if h<34:continue
+            r=(9+22*sin(j*27.56)**4)*(1.-.22*abs(x0)/1381)
+            m.skin.oval((x0,h-2,z0),(r,6.2,r*.88),tint("554535",.87+.27*cos(j*3.71)),"near",6,3)
+        for k in range(5):
+            arc=[]
+            for j in range(7):
+                xp=s*(106+j*32)
+                zp=516-78*k-13*j
+                low=-under(xp,zp,-92)
+                arc.append((xp,low-4,zp))
+            ridge(m.skin,arc,[4,12,14,13,12,9,4],"5a422e","near",.66,.13,6,1)
+        for k in range(4):
+            xp=166+19*k
+            arc=[]
+            for j in range(8):
+                x0=s*(xp+76*j+7*k)
+                z0=674-45*j-48*k
+                h=surface(x0,z0,0.)
+                if h>0:arc.append((x0,h-3,z0))
+            if len(arc)>2:ridge(m.skin,arc,8,"746244","near",.81,.23,5,1)
+        # Bony orbit and raised spiracle. No extra eyes painted onto the fin.
+        x0=s*268
+        cy=surface(x0,539,329)
+        m.skin.oval((x0,cy-7,539),(81,43,67),"705436","near",13,7)
+        m.eye.oval((x0,cy+11,554),(52,39,50),"38240f","near",13,7)
+        m.eye.oval((x0,cy+35,569),(37,21,29),"a47231","near",11,7)
+        m.eye.oval((x0,cy+51,578),(27,8,14),"16100a","near",9,5)
+        m.eye.oval((x0-11,cy+57,579),(8,3,6),"ede0bd","near",6,4)
+        ridge(m.skin,pair([(121,124,756),(82,137,821),(19,151,854),(0,173,861)]),
+           [17,29,24,19],"ad8e67","Jaw",.67,.09,7)
+    f.frame=((0,.309,-.03),3.386)
+
+def weaver(f):
+    m=stock(f)
+    p=m.body
+    x,y,z=p.orig.T*1000
+    a=abs(x)
+    flank=hill(z,-575,558)*ramp((541-a)/114)
+    face=hill(z,469,313)*ramp((366-a)/99)
+    p.v[:,0]+=.001*x*(flank*.086+face*.057)
+    p.v[:,1]+=.001*(flank*(207+.17*(y-600))+face*28)
+    p.v[:,2]-=.001*flank*58
+    # All eight eyes were inside the head behind the former fang plate.
+    # Move each ocular island to the same raised carapace, keeping Head.
+    for ids in islands(p):
+        v=p.orig[ids]*1e3
+        if not (len(ids)>16 and v[:,1].min()>400 and v[:,2].min()>525 and v[:,2].max()<626):continue
+        c=v.mean(0)
+        top=c[1]>520
+        s=1 if c[0]>0 else -1
+        outer=abs(c[0])>102
+        mid=np.array([s*(130 if outer else 55), (568 if top else 465)+(17 if outer else 0), (556 if top else 592)])
+        point=[s*(136 if outer else 52), (608 if top else 528)+(13 if outer else 0), (643 if top else 701)-(38 if outer else 0)]
+        p.v[ids]=.001*((v-mid)*[.8,.88,1.24]+point)
+    tone(p,.74+pores(x,y,z)*1.46+.08*np.sin(.021*z+.017*y)-.13*face,(.94,.88,.85))
+    # Vary the spread from front to back. Every joint and bristle follows
+    # the actual rest transform of one of four separate leg pairs.
+    coat=f.add("Abdominal bands and velvet","hair")
+    for s in (-1,1):
+        def pair(seq):return [(s*x,y,z) for x,y,z in seq]
+        for j,(kz,tz) in enumerate(zip((730,276,-178,-632),(1011,430,-310,-1050))):
+            bone="Leg"+str(s)+"_"+str(j)
+            leg=np.maximum(p.influence(bone+"_0"),p.influence(bone+"_1"))
+            mask=ramp((a-247)/355)*(leg>.25)
+            kx=(534,683,822,657)[j]
+            tx=(991,1299,1366,1049)[j]
+            ky=(852,1094,1235,1071)[j]
+            u=ramp((a-585)/612)
+            p.v[:,0]+=.001*s*mask*((kx-600)*(1-u)+(tx-1200)*u)
+            p.v[:,1]+=.001*mask*((ky-1001)*(1-u)-67*u)
+            k=(kx,ky,kz)
+            t=(tx,33,tz)
+            bend=(.38*kx+.62*tx,.382*ky+24,.41*kz+.59*tz)
+            ridge(m.skin,pair([(213,473,334-178*j),(394,621+38*j,445-209*j),
+                   (kx-82,ky-92,kz-41),k]),[63,77,51,36],"4e3728",bone+"_0",.87,.25,7)
+            ridge(m.skin,pair([k,(kx*.78+tx*.22,ky*.792,kz*.79+tz*.21),bend,
+                     (tx*.963,139,tz*.95),t]),[54,49,46,22,5],"443124",bone+"_1",.79,.26,8)
+            m.skin.oval((s*kx,ky,kz),(71,59,73),"674a30",bone+"_1",9,6)
+            for i in range(11):
+                u=.077*i
+                cx=kx+u*(tx-kx)
+                cy=ky+u*(33-ky)
+                cz=kz+u*(tz-kz)
+                q=cos(j*2.026+i*4.19)
+                ridge(coat,pair([(cx-11,cy,cz),(cx+28,cy+8,cz+31*q),
+                       (cx+57,cy+35,cz+52*q),(cx+73+22*q,cy+57,cz+79*q)]),
+                    [7,11,5,1],tint("694731",.79+.26*q),bone+"_1",.69,.36,4,1)
+        # Bristled chelicerae over the animated jaw. Two dark polished fangs.
+        ridge(m.fur,pair([(96,456,583),(127,413,683),(145,358,721),(141,257,729),(102,202,752)]),
+             [49,86,97,67,8],"4f3320","Jaw",.82,.28,9)
+        ridge(m.teeth,pair([(141,338,706),(133,266,782),(91,198,813),(61,179,766)]),
+             [45,42,24,1],"241916","Jaw",.72,.15,7)
+        for j in range(6):
+            u=72+j*25
+            ridge(coat,pair([(u,436,659),(u+15,396,735),(u+11,317,786),(u+9,258+61*sin(j*3.5),766)]),
+              [16,26,18,1],tint("533426",.88+.17*cos(j*3.87)),"Jaw",.65,.31,5)
+        ridge(m.skin,pair([(0,661,487),(109,678,495),(205,617,516),(241,552,547),(276,456,506)]),
+                [34,48,41,36,13],"664d34","Head",.7,.28)
+        # Spinnerets sit low, well away from the raised leg joints.
+        ridge(m.skin,pair([(79,618,-900),(86,623,-985),(91,602,-1106),(102,544,-1176)]),
+                 [84,68,46,19],"4e3628","Body",.84,.22,7)
+    dome=Foreground(SimpleNamespace(v=p.v[:,[0,2,1]],tri=p.tri))
+    for j in range(7):
+        width=434-14*j-6*j*j
+        pts=[]
+        for t in np.linspace(-1,1,17):
+            x0=t*width
+            z0=-113-119*j-121*abs(t)
+            h=dome(x0,z0,0)
+            if h>520:pts.append((x0,h-13,z0))
+        if len(pts)>=5:
+            ridge(coat,pts,[11]+[34]*(len(pts)-2)+[8],tint("aa8860" if j%2 else "452f21",
+                    .82+.1*sin(j*2.56)),"Body",.59,.27,6,1)
+    f.frame=((0,.751,.066),2.76)
+
+def ink(f):
+    """The archive scavenger wears its shell over the eyes. Feelers and
+    ink brushes do the work. Leave each foot and feeler rooted on its rig."""
+    m=stock(f)
+    plate=f.add("Brown-black elytra","horn")
+    p=m.body
+    x,y,z=p.orig.T*1000
+    a=abs(x)
+    wing=ramp((265-a)/74)*hill(z,-64,471)*ramp((y-78)/204)
+    limb=ramp((a-266)/141)
+    p.v[:,0]+=.001*(.24*x*wing-.12*x*limb)
+    p.v[:,1]+=.001*(.11*y*wing+13*ramp((64-y)/46))
+    p.v[:,2]+=.001*(26*wing-14*limb)
+    tone(p,.72+pores(x,y,z)-.16*wing,(1.,.87,.78))
+    for s in [1,-1]:
+        def pair(seq):return [(s*x,y,z) for x,y,z in seq]
+        # The broad forward flange roots into the crown behind the muzzle.
+        ridge(plate,pair([(0,329,286),(91,351,261),(166,332,214),(236,253,184)]),
+              [71,79,65,31],"483629","Head",.84,.17,8)
+        # Ribbed keel on two sweeping elytra. Quad strips bend down
+        # the sides so the old shell remains visible underneath.
+        for j in range(4):
+            z0=229-169*j
+            w=(219,292,277,241)[j]
+            h=(451,557,549,482)[j]
+            plate_rows=[]
+            for k in range(7):
+                row=[]
+                t=k/6
+                for i in range(12):
+                    u=i/11*pi*.54
+                    x0=s*(7+w*sin(u))*(.9+.12*sin(pi*t))
+                    h0=h+48*cos(u)-239*(1-cos(u))+58*sin(t*pi)-31*t+8*cos(5*u+t)
+                    z1=z0+99-241*t-76*sin(u)-39*(i/11)**2
+                    if j==0:
+                        h0-=109*(1.-t)
+                    h0-=19.+.17*(j==0)*(h0-320.)
+                    row.append(plate.vertex((x0,h0,z1),tint("695446",.74+.18*cos(i*1.36+k)+.25*(k in [0,6])),"Body"))
+                plate_rows.append(row)
+            plate.rows(plate_rows,False,s>0)
+            for skirt in (plate_rows[0],plate_rows[-1]):
+                lip=[plate.vertex(np.asarray(plate.v[i])*[.94,1.,1.]-[0,38,0],"463527","Body") for i in skirt]
+                plate.rows([skirt,lip],False,(s>0)==(skirt is plate_rows[0]))
+            ridge(m.skin,pair([(0,h+57,z0+84),(71,h+65,z0+29),(w*.68,h-8,z0-17),
+                      (w,h-172,z0-91),(w*.96,h-219,z0-146)]),
+                  [7,11,12,11,3],"856745","Body",.62,n=6)
+        ridge(plate,pair([(0,363,291),(71,383,293),(133,351,291),(183,305,266),(195,231,238)]),
+              [53,56,67,53,19],"524239","Head",.74,.19,7)
+        for j in range(7):
+            u=49+13*j
+            ridge(m.fur,pair([(u,181,292),(u+14,164,357),(u+8,117,414),(u+17,71+22*sin(j*5),434)]),
+              [13,25,19,2],tint("9e835d",.92+.19*cos(j*3.76)),"Jaw",.71,.31,6)
+        # Wrap the long extant sensilla in overlapping articulated rings.
+        shaft=p.v[(p.influence("Head")>.44)&(s*p.v[:,0]>.065)&(p.v[:,2]>.367)]*1e3
+        tip=[]
+        for z0 in range(387,769,32):
+            a0=shaft[abs(shaft[:,2]-z0)<29]
+            if len(a0):tip.append(a0.mean(0))
+        if len(tip)>2:
+            ridge(m.skin,tip,np.linspace(17,6,len(tip)),"473022","Head",.82,.17,7)
+            for i,pt in enumerate(tip[1:-1:2]):
+                r=18-i*2
+                m.skin.oval(pt,(r,r,9),"77513a","Head",7,4)
+        for j,(kz,tz) in enumerate(zip((402,151,-98),(632,235,-175))):
+            bone="Leg"+str(s)+"_"+str(j)
+            ridge(m.skin,pair([(128,238,189-119*j),(224,266,234-138*j),(293,291,kz)]),
+                 [41,49,44],"4b372c",bone+"_0",.81,.21,7)
+            ridge(plate,pair([(293,300,kz),(342,234,kz*.78+tz*.22),(412,144,kz*.32+tz*.68),
+                  (467,84,tz),(492,34,tz+5)]),[45,62,47,56,29],"5c4935",bone+"_1",.87,.2,7)
+            for k in range(-1,2):
+                ridge(m.teeth,pair([(458,77,tz+19*k),(486,46,tz+42*k),(512,23,tz+49*k),(553,12,tz+57*k)]),
+                    [19,21,16,2],"846444",bone+"_1",.82,n=6)
+    f.frame=((0,.327,.007),1.55)
+
+def choir(f):
+    m=stock(f)
+    p=m.body
+    x,y,z=p.orig.T*1000
+    pouch=ramp((y-560)/142)*ramp((-z+71)/98)*ramp((481-abs(x))/127)
+    dewlap=hill(y,316,218)*hill(z,377,254)
+    face=ramp((z-371)/199)*ramp((y-383)/108)*ramp((446-abs(x))/129)
+    crouch=hill(abs(x),560,178)*ramp((y-51)/114)
+    p.v[:,0]+=.001*x*(.07*dewlap-.081*pouch-.02*crouch-.093*face)
+    p.v[:,1]+=.001*(57*dewlap+116*pouch*hill(x,0,180)-38*crouch+39*face)
+    p.v[:,2]+=.001*(34*face+48*dewlap+12*crouch)
+    # The original sacs now pulse behind three fans of pale rays. Follow
+    # the posed lobe even when the routine interrupts an inflation.
+    tone(p,.89+pores(x,y,z)-.13*crouch-.06*pouch,(.94,.823,.761))
+    for j in range(3):
+        bone="AirSac"+str(j)
+        vs=p.v[p.influence(bone)>.4]*1e3
+        bas=710 if j==1 else 632
+        top=vs[:,1].max()
+        centre=np.median(vs[:,0])
+        for i in range(12):
+            a=i*tau/12
+            knots=[]
+            for u in (.0,.23,.54,.73,.864,.951):
+                h=bas+u*(top-bas)
+                sl=vs[abs(vs[:,1]-h)<42]
+                if len(sl):
+                    d=np.cos(a)*(sl[:,0]-centre)+np.sin(a)*(sl[:,2]+212)
+                    edge=sl[d>d.max()-17].mean(0)
+                    knots.append((edge[0],h,edge[2]))
+            if len(knots)==6:
+                ridge(m.skin,knots,[7,11,9,8,5,1],tint("aa8855",.84+.13*cos(2*i)),bone,.69,.23,5)
+    depth=Foreground(p)
+    for j in range(4):
+        pts=[]
+        for t in np.linspace(-1,1,29):
+            x0=t*354
+            y0=449-46*j-74*t*t
+            pts.append((x0,y0,depth(x0,y0,438)-17))
+        ridge(m.skin,pts,[3,8]+[23-j*2]*25+[8,3],tint("937345",.88+.095*j),"Head" if j==0 else "Jaw",.65,.27,7,1)
+    for s in (-1,1):
+        def pair(seq):return [(s*x,y,z) for x,y,z in seq]
+        head="Head"
+        ridge(m.skin,pair([(52,686,683),(163,712,646),(229,737,592),(315,746,512),
+               (372,719,469),(391,663,388)]),[11,56,69,47,53,18],"594922",head,.76,.23,8)
+        ridge(m.skin,pair([(208,641,647),(263,616,617),(329,622,580),(377,652,513),
+                (391,677,478)]),[8,32,34,33,12],"866236",head,.72,.26,8)
+        m.eye.oval((s*316,682,583),(48,43,24),"945827",head,12,7)
+        m.eye.oval((s*316,683,605),(41,9,9),"241609",head,11,6)
+        m.eye.oval((s*307,692,611),(8,8,4),"eed1a2",head,7,4)
+        # Upper lip and free throat are not one rigid piece.
+        ridge(m.skin,pair([(126,696,119),(202,741,11),(334,682,-24),(416,599,-194),
+                   (392,586,-363),(271,527,-498),(93,534,-592)]),[13,31,39,43,41,21,5],"5a4325","Body",.71,.24,6)
+        for j in range(85):
+            x0=82+309*((.61807*j)%1.)
+            h0=401+261*((.421337*j+.151*s)%1.)
+            if h0>583 and x0>210:continue
+            z0=depth(s*x0,h0,0.)
+            if z0<390:continue
+            r=6+10*sin(5.11*j)**2
+            m.skin.oval((s*x0,h0,z0-4),(r,.87*r,.64*r),tint("776134",.76+.23*cos(j*3.92)),head,6,4)
+        for j in range(4):
+            ridge(m.skin,pair([(428+j*25,319,337-j*36),(503+j*28,254,319-j*31),
+               (498+j*32,117,314-j*37),(490+j*33,71,338-j*41)]),[19,36,26,7],
+                 tint("6a5429",.84+.14*cos(j*3.66)),"Fore"+str(s)+"_1",.8,.24)
+        for hand in (True,False):
+            bone=("Fore"+str(s)+"_1") if hand else ("Hind"+str(s)+"_2")
+            foot=p.v[p.influence(bone)>.52]*1e3
+            pad=foot[foot[:,1]<67]
+            if not len(pad):continue
+            cx,_,cz=pad.mean(0)
+            z0=pad[:,2].max()
+            for k in range(-2,3):
+                tip=[cx+s*k*63,20,z0+56-24*abs(k)]
+                ridge(m.skin,[[cx,65,cz],[cx+s*k*44,46,z0-59],[cx+s*k*46,32,z0-21],tip],
+                      [25,22,17,13],"6f562c",bone,.76,.22,6)
+                m.skin.oval(tip,(27,15,34),"735729",bone,7,4)
+    f.frame=((0,.543,.093),1.91)
+
+def cairn(f):
+    m=stock(f)
+    p=m.body
+    x,y,z=p.orig.T*1000
+    summit=ramp((y-455)/714)*ramp((881-z)/525)
+    shell=ramp((y-284)/341)*ramp((966-z)/317)
+    sensor=ramp((y-623)/242)*ramp((z-937)/144)
+    crust=np.cos(z*.051+x*.012)*np.sin(y*.023+z*.007)
+    p.v[:,0]+=.001*(x*.063*shell+31*crust*shell)
+    p.v[:,1]+=.001*(summit*62+sensor*99+14*crust*shell)
+    p.v[:,2]+=.001*(43*shell+23*sensor)
+    tone(p,.84+.13*crust-.16*hill(z,1042,362)+pores(x,y,z),(.94,.871,.77))
+    # The old cream-coloured snout and nine pale detached toe pieces
+    # interrupt the gliding edge. Sink the snout into the new soft lip
+    # and bring each toe back into the underside of the mantle.
+    for ids in islands(p):
+        src=p.orig[ids]*1e3
+        if len(ids)==434 and src[:,2].min()>1300:
+            p.v[ids,2]-=.198
+            p.v[ids,1]-=.036
+        if src[:,1].max()<166 and src[:,2].min()>1212:
+            p.v[ids,2]-=.111
+            p.v[ids,1]+=.047
+    stone=f.add("Flakes of schist and calcified whorls","bark")
+    body="Body"
+    depth=Foreground(p)
+    for j in range(2):
+        pts=[]
+        for t in np.linspace(-1,1,17):
+            x0=215*t
+            h0=349+58*j-37*t*t
+            pts.append((x0,h0,depth(x0,h0,1234)+6))
+        ridge(m.skin,pts,[9]+[39]*15+[8],"493524" if j else "654d37","Jaw",.74,.23,7)
+    for s in (-1,1):
+        def pair(seq):return [(s*x,y,z) for x,y,z in seq]
+        # Broad mantle skirt has soft corrugations against the road. The
+        # skirt follows the asymmetric footprint of the native body.
+        for j in range(2):
+            edge=[]
+            for t in np.linspace(0,pi,33):
+                u=707+18*cos(19*t+.3*j)+22*sin(5*t)
+                q=sin(t)
+                edge.append((s*u*q+12*sin(9*t),83+48*j+12*cos(8*t+j),
+                    -104+(1603-24*j)*cos(t)+22*cos(15*t)))
+            ridge(m.skin,edge,54-j*6,tint("614b36",.97-j*.14),body,.69,.23,7,1)
+        # Fine striations along the lower foot and pebbled dorsal ridges.
+        for j in range(25):
+            t=pi*(j+.3)/25
+            xp=sin(t)*710
+            zp=cos(t)*1607-102
+            ridge(m.skin,pair([(xp*.92,177,zp*.94),(xp*.98,135,zp),(xp+18,82,zp+8*cos(t)),
+                 (xp+12,44,zp+23*cos(t))]),[7,21,19,4],tint("756044",.88+.16*cos(j*4.62)),body,.69,.26,6)
+        for j in range(68):
+            xp=11+317*((j*.64523)%1)
+            h=445+321*((j*.224718+.173*s)%1)
+            if xp>191 and h>599:continue
+            zp=depth(s*xp,h,0.)
+            if zp<942:continue
+            r=14+13*sin(.713*j)**2
+            m.skin.oval((s*xp,h,zp-7),(r,.91*r,.74*r),tint("4a3929",.93+.16*cos(j*2.67)),
+                    "Head",6,4)
+        # A logarithmic inner coil over the old high-vaulted shell.
+        for j in range(3):
+            pts=[]
+            radii=[]
+            for u in np.linspace(.23,2.31*tau,66):
+                r=36+45*u
+                a=u+.14
+                b0=-507+r*1.21*cos(a)
+                h0=1091+r*sin(a)
+                pts.append((s*(743-.00045*r*r+23*sin(7*a)+5*j),
+                    h0+(j-1)*48*sin(a),b0+(j-1)*58*cos(a)))
+                radii.append((26+u*5.42)*(1+.08*sin(u*5)))
+            ridge(stone,pts,radii,tint("826748",.76+.145*j),body,.86,.28,8,1)
+        for j,(z0,w,h,rise) in enumerate([(487,416,1263,287),(258,539,1476,432),
+                     (-65,599,1645,413),(-303,541,1776,431),(-572,490,1862,332),
+                     (-796,449,1844,253),(-1012,378,1609,241),(-1167,336,1406,289)]):
+            for k in range(7):
+                u=k/6
+                a=cos(j*6.13+3*k+.63*s)
+                y0=h-rise*u*u
+                x0=w*u
+                b0=z0+61*a
+                # Split stone faces with overlapping jagged edges. These are
+                # strata on one load bearing shell rather than floating cairns.
+                feather(stone,pair([(x0*.87,y0-139,b0-133),(x0,y0-38,b0-26),
+                     (x0+39,y0-85+46*a,b0+89),(x0+76,y0-148+54*a,b0+191+64*a)]),
+                     103+21*cos(2.11*k),tint("806d57",.88+.21*a),body,.51)
+        for j in range(16):
+            u=j/15
+            t=u*tau
+            x0=664-118*cos(t*3)
+            h=1067+633*cos(t)
+            b0=-412+818*sin(t)
+            feather(stone,pair([(432,h-54,b0-161),(x0-91,h,b0-43),(x0,h-53,b0+97),
+                  (x0+46,h-136,b0+233)]),148,tint("7a674d",.92+.19*sin(4.87*j)),
+                    body,.46,(0,1,0))
+        for j in range(39):
+            a0=j*2.347
+            x0=593+42*cos(7*a0)
+            h=1067+583*cos(a0)
+            b0=-464+683*sin(a0)
+            r=27+22*sin(j*5)**2
+            m.skin.oval((s*x0,h,b0),(r*1.35,r,r*1.28),tint("766c32",.79+.13*cos(a0*3)),body,6,4)
+        # Socket roots, cornea, tactile lower feelers and dark pebbled skin.
+        eyestalk="EyeStalk"+str(s)
+        ridge(m.skin,pair([(154,681,1087),(254,833,1217),(379,1006,1348),(459,1082,1386)]),
+                 [94,54,33,18],"594533",eyestalk,.87,.21,8)
+        m.eye.oval((s*459,1091,1385),(38,39,42),"34291e",eyestalk,11,6)
+        m.eye.oval((s*454,1099,1415),(28,29,17),"201912",eyestalk,10,5)
+        m.eye.oval((s*447,1112,1431),(9,8,6),"dfc9a5",eyestalk,6,4)
+        ridge(m.skin,pair([(21,373,1394),(114,393,1383),(211,437,1290),(326,469,1110)]),
+                [35,61,68,16],"62482f","Head",.71,.29,7)
+        for j in range(3):
+            ridge(m.skin,pair([(160,483+76*j,1211-71*j),(235,522+71*j,1211-62*j),
+                    (298,533+71*j,1170-61*j),(366,394+72*j,1045-76*j),
+                    (457,391+68*j,818-51*j)]),
+                   [6,36,46,38,6],tint("56422e",.89+.12*sin(j*5)),"near",.61,.24,7)
+    f.frame=((0,1.032,-.19),3.93)
+
 def design(f):
-    {"M01":ghoul,"M11":glass,"M13":coalback,"M07":drake,"M08":stag,"M06":split_oak,"M04":grave,"M05":burden,"M03":wretch,"M19":raider,"M20":brute,"M02":stalker}[f.actor.id](f)
+    {"M01":ghoul,"M15":choir,"M17":cairn,"M14":weaver,"M16":ink,"M10":ferryman,"M18":shroud,"M09":silt,"M12":knell,"M11":glass,"M13":coalback,"M07":drake,"M08":stag,"M06":split_oak,"M04":grave,"M05":burden,"M03":wretch,"M19":raider,"M20":brute,"M02":stalker}[f.actor.id](f)
