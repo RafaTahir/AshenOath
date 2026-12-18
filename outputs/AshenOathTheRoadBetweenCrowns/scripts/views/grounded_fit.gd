@@ -3,6 +3,9 @@ extends RefCounted
 ## No socket ticking, scene reload, mesh duplication or material edits.
 const BASE := "res://assets/grounded/"
 
+static func resource_for(source: String) -> String:
+	return BASE + source.get_file().left(3).to_lower() + "_torso.res"
+
 static func attach(root: Node3D, source: String) -> void:
 	if not source.begins_with("res://assets_external/design_pack_v1/"):
 		return
@@ -12,12 +15,14 @@ static func attach(root: Node3D, source: String) -> void:
 		preload("res://scripts/views/anwen_keeper_groom.gd").attach(root)
 		preload("res://scripts/views/anwen_shawl_mend.gd").attach(root)
 		return
-	var resource := BASE + key + "_torso.res"
+	var resource := resource_for(source)
 	if not ResourceLoader.exists(resource, "ArrayMesh"):
 		return
 	for item in root.find_children("*", "MeshInstance3D", true, false):
 		var body := item as MeshInstance3D
 		if body.mesh == null or body.skin == null:
+			continue
+		if key == "m08" and body.name != &"Stag":
 			continue
 		if body.has_node("GroundedFit"):
 			return

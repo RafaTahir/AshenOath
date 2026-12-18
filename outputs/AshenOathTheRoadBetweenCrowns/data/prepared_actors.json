@@ -90,7 +90,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "eebf52d063c2aa412f5cddea5e48807c9b29182973b7a5f23dca6cdefc8257e0",
+		"compiled_sha256": "023f1533e3189e10a10ccc079a31153ccfd35e6d0fd75cf5a6ccd25818b925c5",
 		"material_bindings": [
 			{
 				"mesh": "M07_Rig/Skeleton3D/M07_CompiledPrivateBody",
@@ -145,7 +145,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "eebf52d063c2aa412f5cddea5e48807c9b29182973b7a5f23dca6cdefc8257e0",
+		"compiled_sha256": "023f1533e3189e10a10ccc079a31153ccfd35e6d0fd75cf5a6ccd25818b925c5",
 		"material_bindings": [
 			{
 				"mesh": "M07_Rig/Skeleton3D/M07_CompiledPrivateBody",
@@ -200,7 +200,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "eebf52d063c2aa412f5cddea5e48807c9b29182973b7a5f23dca6cdefc8257e0",
+		"compiled_sha256": "023f1533e3189e10a10ccc079a31153ccfd35e6d0fd75cf5a6ccd25818b925c5",
 		"material_bindings": [
 			{
 				"mesh": "M07_Rig/Skeleton3D/M07_CompiledPrivateBody",
@@ -255,7 +255,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "892479a75270688892c37b64e2993e711cb906f223552cce91bd7251203bac89",
+		"compiled_sha256": "cffaf02507850fa5e1cabd5999c2f806fd0376287acadd5ab2b33bd76cb5ff21",
 		"material_bindings": [
 			{
 				"mesh": "M04_CandidateRoot/Armature/Skeleton3D/M04_FittedArmourAssembly",
@@ -320,7 +320,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "892479a75270688892c37b64e2993e711cb906f223552cce91bd7251203bac89",
+		"compiled_sha256": "cffaf02507850fa5e1cabd5999c2f806fd0376287acadd5ab2b33bd76cb5ff21",
 		"material_bindings": [
 			{
 				"mesh": "M04_CandidateRoot/Armature/Skeleton3D/M04_FittedArmourAssembly",
@@ -385,7 +385,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "892479a75270688892c37b64e2993e711cb906f223552cce91bd7251203bac89",
+		"compiled_sha256": "cffaf02507850fa5e1cabd5999c2f806fd0376287acadd5ab2b33bd76cb5ff21",
 		"material_bindings": [
 			{
 				"mesh": "M04_CandidateRoot/Armature/Skeleton3D/M04_FittedArmourAssembly",
@@ -450,7 +450,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "b126ede5e0c12daddec3d9e284e18d303dd292d7e52e01d9dddd577a810856c5",
+		"compiled_sha256": "ef1919169f82c5d06f2f51fef7f0a0ea58ab2926a3048db616153142e85e3d55",
 		"material_bindings": [
 			{
 				"mesh": "M05_ReviewRoot/Armature/Skeleton3D/M05_Connected_Anatomy_SkinnedAssembly",
@@ -539,7 +539,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "b126ede5e0c12daddec3d9e284e18d303dd292d7e52e01d9dddd577a810856c5",
+		"compiled_sha256": "ef1919169f82c5d06f2f51fef7f0a0ea58ab2926a3048db616153142e85e3d55",
 		"material_bindings": [
 			{
 				"mesh": "M05_ReviewRoot/Armature/Skeleton3D/M05_Connected_Anatomy_SkinnedAssembly",
@@ -683,7 +683,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "3bf5b5a2a384b8817bcfc3bc7497fd89ea19c4557e266fcb64e5ae628c59675d",
+		"compiled_sha256": "4e09d46fbe52e125dbdeab26d3b08f1ff8bf46fcbd57cf57744273aac2ab5661",
 		"material_bindings": [
 			{
 				"mesh": "M03_ReviewRoot/Armature/Skeleton3D/M03_Connected_Anatomy_SkinnedAssembly",
@@ -780,7 +780,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "3bf5b5a2a384b8817bcfc3bc7497fd89ea19c4557e266fcb64e5ae628c59675d",
+		"compiled_sha256": "4e09d46fbe52e125dbdeab26d3b08f1ff8bf46fcbd57cf57744273aac2ab5661",
 		"material_bindings": [
 			{
 				"mesh": "M03_ReviewRoot/Armature/Skeleton3D/M03_Connected_Anatomy_SkinnedAssembly",
@@ -877,7 +877,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "b8d5ec5bfd401f5e6c747713c6b5f8fddb947bed38a33b82c92f5b54da3ba32c",
+		"compiled_sha256": "992dc154b3ce5fc5be0cd042c958650c7d4701a356e42cdb7894c5bf2ac457fd",
 		"material_bindings": [
 			{
 				"mesh": "M13_Rig/Skeleton3D/M13_CompiledPrivateBody",
@@ -932,7 +932,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "b8d5ec5bfd401f5e6c747713c6b5f8fddb947bed38a33b82c92f5b54da3ba32c",
+		"compiled_sha256": "992dc154b3ce5fc5be0cd042c958650c7d4701a356e42cdb7894c5bf2ac457fd",
 		"material_bindings": [
 			{
 				"mesh": "M13_Rig/Skeleton3D/M13_CompiledPrivateBody",
@@ -1852,7 +1852,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "52ecfdc624c12ad7154931f45a51f711fe22cc8d196c4eb63fb4c49bf84b2957",
+		"compiled_sha256": "d344f90e7ec067442801c94ca729617dca85402c79f28424b7cf9ef266407567",
 		"material_bindings": [
 			{
 				"mesh": "M20_ReviewRoot/Armature/Skeleton3D/M20_Connected_Anatomy_SkinnedAssembly",
@@ -1941,7 +1941,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "6d1bd2008cc4c0604fe5e10ee1eeb57c51e2a6c5ccb6681fed0a12a99df63b8f",
+		"compiled_sha256": "c27e41eec975488bc03ce635fe45698cbeabc6c13d12a808e359a4517c065016",
 		"material_bindings": [
 			{
 				"mesh": "M01_ReviewRoot/Armature/Skeleton3D/M01_Connected_Anatomy_SkinnedAssembly",
@@ -2022,7 +2022,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "ebf75f154a454f6e773759bd70070993c3ec30507aefd7ae9dfafe2c53128074",
+		"compiled_sha256": "f4735ecff5ee3493350ff0e5a0243e92b2a757a461a2e534570838811ecaa54a",
 		"material_bindings": [
 			{
 				"mesh": "M02_Stalker_CreatureRoot/Creep/Skeleton3D/Body_lod0",
@@ -2079,7 +2079,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "6d1bd2008cc4c0604fe5e10ee1eeb57c51e2a6c5ccb6681fed0a12a99df63b8f",
+		"compiled_sha256": "c27e41eec975488bc03ce635fe45698cbeabc6c13d12a808e359a4517c065016",
 		"material_bindings": [
 			{
 				"mesh": "M01_ReviewRoot/Armature/Skeleton3D/M01_Connected_Anatomy_SkinnedAssembly",
@@ -2160,7 +2160,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "6d1bd2008cc4c0604fe5e10ee1eeb57c51e2a6c5ccb6681fed0a12a99df63b8f",
+		"compiled_sha256": "c27e41eec975488bc03ce635fe45698cbeabc6c13d12a808e359a4517c065016",
 		"material_bindings": [
 			{
 				"mesh": "M01_ReviewRoot/Armature/Skeleton3D/M01_Connected_Anatomy_SkinnedAssembly",
@@ -2241,7 +2241,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "6d1bd2008cc4c0604fe5e10ee1eeb57c51e2a6c5ccb6681fed0a12a99df63b8f",
+		"compiled_sha256": "c27e41eec975488bc03ce635fe45698cbeabc6c13d12a808e359a4517c065016",
 		"material_bindings": [
 			{
 				"mesh": "M01_ReviewRoot/Armature/Skeleton3D/M01_Connected_Anatomy_SkinnedAssembly",
@@ -2322,7 +2322,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "28af48c401c429bbf86ec1978b15de37adaa232713d99b904a3fa6fa8c804267",
+		"compiled_sha256": "a86bd8f969b9c6d8aa94775de20703a239def56479cb01764cb3105cf8f085dc",
 		"material_bindings": [
 			{
 				"mesh": "M11_Rig/Skeleton3D/M11_RuntimeAssembly",
@@ -2382,7 +2382,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "892479a75270688892c37b64e2993e711cb906f223552cce91bd7251203bac89",
+		"compiled_sha256": "cffaf02507850fa5e1cabd5999c2f806fd0376287acadd5ab2b33bd76cb5ff21",
 		"material_bindings": [
 			{
 				"mesh": "M04_CandidateRoot/Armature/Skeleton3D/M04_FittedArmourAssembly",
@@ -2447,7 +2447,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "892479a75270688892c37b64e2993e711cb906f223552cce91bd7251203bac89",
+		"compiled_sha256": "cffaf02507850fa5e1cabd5999c2f806fd0376287acadd5ab2b33bd76cb5ff21",
 		"material_bindings": [
 			{
 				"mesh": "M04_CandidateRoot/Armature/Skeleton3D/M04_FittedArmourAssembly",
@@ -2564,7 +2564,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "892479a75270688892c37b64e2993e711cb906f223552cce91bd7251203bac89",
+		"compiled_sha256": "cffaf02507850fa5e1cabd5999c2f806fd0376287acadd5ab2b33bd76cb5ff21",
 		"material_bindings": [
 			{
 				"mesh": "M04_CandidateRoot/Armature/Skeleton3D/M04_FittedArmourAssembly",
@@ -2629,7 +2629,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "892479a75270688892c37b64e2993e711cb906f223552cce91bd7251203bac89",
+		"compiled_sha256": "cffaf02507850fa5e1cabd5999c2f806fd0376287acadd5ab2b33bd76cb5ff21",
 		"material_bindings": [
 			{
 				"mesh": "M04_CandidateRoot/Armature/Skeleton3D/M04_FittedArmourAssembly",
@@ -2694,7 +2694,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "b8d5ec5bfd401f5e6c747713c6b5f8fddb947bed38a33b82c92f5b54da3ba32c",
+		"compiled_sha256": "992dc154b3ce5fc5be0cd042c958650c7d4701a356e42cdb7894c5bf2ac457fd",
 		"material_bindings": [
 			{
 				"mesh": "M13_Rig/Skeleton3D/M13_CompiledPrivateBody",
@@ -3859,7 +3859,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "52ecfdc624c12ad7154931f45a51f711fe22cc8d196c4eb63fb4c49bf84b2957",
+		"compiled_sha256": "d344f90e7ec067442801c94ca729617dca85402c79f28424b7cf9ef266407567",
 		"material_bindings": [
 			{
 				"mesh": "M20_ReviewRoot/Armature/Skeleton3D/M20_Connected_Anatomy_SkinnedAssembly",
@@ -4374,7 +4374,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "892479a75270688892c37b64e2993e711cb906f223552cce91bd7251203bac89",
+		"compiled_sha256": "cffaf02507850fa5e1cabd5999c2f806fd0376287acadd5ab2b33bd76cb5ff21",
 		"material_bindings": [
 			{
 				"mesh": "M04_CandidateRoot/Armature/Skeleton3D/M04_FittedArmourAssembly",
@@ -4727,7 +4727,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "db9050380818081314f60981956b93d2491b9a3da749ded0ec3705719fd4dacf",
+		"compiled_sha256": "d6fc870492717cf71f8c63ca69dc56bf3ac447343acbf41a399235e547575cd8",
 		"material_bindings": [
 			{
 				"mesh": "M06_ReviewRoot/M06_Rig/Skeleton3D/M06_Connected_Anatomy_SkinnedAssembly",
@@ -4792,7 +4792,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "db9050380818081314f60981956b93d2491b9a3da749ded0ec3705719fd4dacf",
+		"compiled_sha256": "d6fc870492717cf71f8c63ca69dc56bf3ac447343acbf41a399235e547575cd8",
 		"material_bindings": [
 			{
 				"mesh": "M06_ReviewRoot/M06_Rig/Skeleton3D/M06_Connected_Anatomy_SkinnedAssembly",
@@ -6871,7 +6871,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "9f1b0f262f286b06e82a92a75b027934732efe39970c74a0fb29f9bc0024f962",
+		"compiled_sha256": "a1434c02255f11f19d1332a8a35def5bc6ada7ba1b9a507204dd14b15df41c3b",
 		"material_bindings": [
 			{
 				"mesh": "M08_AuthoringRoot/AnimalArmature/Skeleton3D/Stag",
@@ -6931,7 +6931,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "9f1b0f262f286b06e82a92a75b027934732efe39970c74a0fb29f9bc0024f962",
+		"compiled_sha256": "a1434c02255f11f19d1332a8a35def5bc6ada7ba1b9a507204dd14b15df41c3b",
 		"material_bindings": [
 			{
 				"mesh": "M08_AuthoringRoot/AnimalArmature/Skeleton3D/Stag",
@@ -6991,7 +6991,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "9f1b0f262f286b06e82a92a75b027934732efe39970c74a0fb29f9bc0024f962",
+		"compiled_sha256": "a1434c02255f11f19d1332a8a35def5bc6ada7ba1b9a507204dd14b15df41c3b",
 		"material_bindings": [
 			{
 				"mesh": "M08_AuthoringRoot/AnimalArmature/Skeleton3D/Stag",
@@ -7263,7 +7263,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "52ecfdc624c12ad7154931f45a51f711fe22cc8d196c4eb63fb4c49bf84b2957",
+		"compiled_sha256": "d344f90e7ec067442801c94ca729617dca85402c79f28424b7cf9ef266407567",
 		"material_bindings": [
 			{
 				"mesh": "M20_ReviewRoot/Armature/Skeleton3D/M20_Connected_Anatomy_SkinnedAssembly",
@@ -7352,7 +7352,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "52ecfdc624c12ad7154931f45a51f711fe22cc8d196c4eb63fb4c49bf84b2957",
+		"compiled_sha256": "d344f90e7ec067442801c94ca729617dca85402c79f28424b7cf9ef266407567",
 		"material_bindings": [
 			{
 				"mesh": "M20_ReviewRoot/Armature/Skeleton3D/M20_Connected_Anatomy_SkinnedAssembly",
@@ -7441,7 +7441,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "07f02712c50cd2f5c97b8ff5e1fe167e353cd5aca04ab38b7801db7166bce3a7",
+		"compiled_sha256": "c6ce641ba3f943afc51af66d0ab580439c599818a016476b2f1cd8e8ea1b6c4a",
 		"material_bindings": [
 			{
 				"mesh": "M19_ReviewRoot/Armature/Skeleton3D/M19_Connected_Anatomy_SkinnedAssembly",
@@ -7530,7 +7530,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "07f02712c50cd2f5c97b8ff5e1fe167e353cd5aca04ab38b7801db7166bce3a7",
+		"compiled_sha256": "c6ce641ba3f943afc51af66d0ab580439c599818a016476b2f1cd8e8ea1b6c4a",
 		"material_bindings": [
 			{
 				"mesh": "M19_ReviewRoot/Armature/Skeleton3D/M19_Connected_Anatomy_SkinnedAssembly",
@@ -7619,7 +7619,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "ebf75f154a454f6e773759bd70070993c3ec30507aefd7ae9dfafe2c53128074",
+		"compiled_sha256": "f4735ecff5ee3493350ff0e5a0243e92b2a757a461a2e534570838811ecaa54a",
 		"material_bindings": [
 			{
 				"mesh": "M02_Stalker_CreatureRoot/Creep/Skeleton3D/Body_lod0",
@@ -7676,7 +7676,7 @@
 			"water_probe_evidence": [],
 			"water_probes": []
 		},
-		"compiled_sha256": "ebf75f154a454f6e773759bd70070993c3ec30507aefd7ae9dfafe2c53128074",
+		"compiled_sha256": "f4735ecff5ee3493350ff0e5a0243e92b2a757a461a2e534570838811ecaa54a",
 		"material_bindings": [
 			{
 				"mesh": "M02_Stalker_CreatureRoot/Creep/Skeleton3D/Body_lod0",

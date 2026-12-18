@@ -103,7 +103,13 @@ static func _variant(native: BaseMaterial3D, recipe: Dictionary, source: String)
 	material.set_shader_parameter("authored_atlas", atlas)
 	var final_albedo := not painted_path.is_empty() and not bool(recipe.get("retain_palette", false))
 	material.set_shader_parameter("hand_painted_albedo", final_albedo)
-	material.set_shader_parameter("authored_tint", native.albedo_color)
+	var surface_color:=native.albedo_color
+	if native.resource_name in ["M01_PeatSkin", "M19_OliveGreyHide", "M20_CharcoalOliveHide"]:
+		# Preserve the painted UV details, including woad, cuts and eye rims.
+		# Compress the highly saturated diffuse response only on these hides.
+		var cast:=Color(.94,.89,.83) if native.resource_name!="M19_OliveGreyHide" else Color(.88,.90,.93)
+		surface_color*=cast
+	material.set_shader_parameter("authored_tint", surface_color)
 	material.set_shader_parameter("vertex_color_enabled", native.vertex_color_use_as_albedo)
 	material.set_shader_parameter("authored_uv_scale", Vector2(native.uv1_scale.x, native.uv1_scale.y))
 	material.set_shader_parameter("authored_uv_offset", Vector2(native.uv1_offset.x, native.uv1_offset.y))
@@ -130,7 +136,10 @@ static func _variant(native: BaseMaterial3D, recipe: Dictionary, source: String)
 	material.set_shader_parameter("normal_enabled", native.normal_enabled and native.normal_texture != null)
 	material.set_shader_parameter("authored_normal", native.normal_texture)
 	material.set_shader_parameter("authored_normal_scale", native.normal_scale)
-	material.set_shader_parameter("authored_roughness", native.roughness)
+	var roughness := native.roughness
+	if native.resource_name == "M04_PittedIron":
+		roughness = maxf(.61, roughness)
+	material.set_shader_parameter("authored_roughness", roughness)
 	material.set_shader_parameter("authored_metallic", native.metallic)
 	material.set_shader_parameter("authored_specular", native.metallic_specular)
 	material.set_shader_parameter("authored_clearcoat", native.clearcoat if native.clearcoat_enabled else 0.0)

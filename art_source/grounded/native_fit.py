@@ -49,6 +49,21 @@ def change_frame(p,frames):
         np.add.at(n,ind.ravel()[p.tri.ravel()],np.repeat(unit(np.cross(c-a,b-a)),3,axis=0))
         return unit(n)[ind.ravel()]
     prev,now=field(p.orig),field(p.v)
+    if p.name=="Stag":
+        # The old deer uses one split normal per face corner even over the
+        # unbroken ribs. Weld only the *lighting field*. The UVs, skin indices,
+        # hoof edges, antler node and silhouette topology keep their seams.
+        group,ind=np.unique(np.round(p.orig,5),axis=0,return_inverse=True)
+        ind=ind.ravel()
+        a,b,c=p.v[p.tri].transpose(1,0,2)
+        n=np.zeros_like(group)
+        np.add.at(n,ind[p.tri.ravel()],np.repeat(unit(np.cross(c-a,b-a)),3,axis=0))
+        target=unit(n)[ind]
+        norm=unit(p.norm)
+        dot=(target*norm).sum(1)
+        sel=(p.orig[:,1]>.736)&(dot>.38)
+        prev[sel]=norm[sel]
+        now[sel]=unit(target[sel]*.93+.07*norm[sel])
     dot=(prev*now).sum(1)
     sel=(dot>.08)&(dot<.999997)
     normal=unit(p.norm[sel])

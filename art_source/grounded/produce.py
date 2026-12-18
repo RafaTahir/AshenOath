@@ -203,6 +203,9 @@ def make(code):
     for j,p in enumerate(b.parts):
         mat=shader(p.info.get("material",p.name),p.info.get('texture'),p.info.get('use_color',False),'base')
         mesh=sculpt(source,arm,f"{p.name} {p.idx}",p.v,p.tri[:,::-1],p.bind,p.bones,p.weights,p.uv,p.color,mat,p.orig,p.name)
+        if p.name=="Stag":
+            for tri in mesh.data.polygons:
+                tri.use_smooth=tri.center.z>.736
         if not np.array_equal(p.orig,p.v):
             patch['v%d'%j]=p.v
         if p.uv is not None and not np.array_equal(p.orig_uv,p.uv):

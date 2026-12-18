@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "palette_revision": "monster_vitality_20261118",
+  "palette_revision": "grounded_hide_20261217",
   "source_policy": "presentation_only; immutable raw GLB geometry, skin, animation and texture bytes",
   "color_space": "sRGB hex colors; shader pigment uniforms use source_color decoding",
   "scope_order": [
@@ -12,7 +12,7 @@
     "record_hall",
     "hart_glade"
   ],
-  "observation": "authored presentation candidate; no new runtime/render observation or user visual acceptance",
+  "observation": "Grounded palette, isolated production review. User acceptance pending.",
   "assets": {
     "M01": {
       "name": "Ghoulkin",
@@ -83,9 +83,9 @@
       "materials": {
         "Wychwood_Stalker_Main": {
           "method": "atlas_regions",
-          "neutral_color": "#517c65",
-          "warm_color": "#927153",
-          "cool_color": "#4b6d80",
+          "neutral_color": "#686450",
+          "warm_color": "#847252",
+          "cool_color": "#3e4141",
           "strength": 0.88,
           "chroma_preservation": 0.62,
           "highlight_preservation": 0.88,
@@ -106,9 +106,9 @@
       "materials": {
         "M03_WaterloggedOliveHide": {
           "method": "semantic",
-          "neutral_color": "#537b46",
-          "warm_color": "#82734a",
-          "cool_color": "#3b6962",
+          "neutral_color": "#826e4c",
+          "warm_color": "#98774a",
+          "cool_color": "#67624f",
           "strength": 0.88,
           "chroma_preservation": 0.6,
           "highlight_preservation": 0.85,
@@ -176,18 +176,18 @@
         "ruins",
         "record_hall"
       ],
-      "intent": "Cold blue iron and warmer rust stay distinct from dirty burial linen; armor keeps its authored metallic response.",
+      "intent": "Weathered grave iron, ochre oxide and fraying burial linen, with a black visor.",
       "method": "semantic",
       "materials": {
         "M04_PittedIron": {
           "method": "semantic",
-          "neutral_color": "#4d6b83",
-          "warm_color": "#986441",
-          "cool_color": "#3a617e",
-          "strength": 0.76,
+          "neutral_color": "#595957",
+          "warm_color": "#81543c",
+          "cool_color": "#434950",
+          "strength": 0.92,
           "chroma_preservation": 0.84,
           "highlight_preservation": 0.94,
-          "value_gain": 1.03
+          "value_gain": 0.92
         },
         "M04_FuneraryLinen": {
           "method": "semantic",
@@ -213,9 +213,9 @@
       "materials": {
         "M05_ClaySkin": {
           "method": "semantic",
-          "neutral_color": "#96725b",
-          "warm_color": "#ad6d53",
-          "cool_color": "#706b73",
+          "neutral_color": "#866d5d",
+          "warm_color": "#975d4a",
+          "cool_color": "#52423a",
           "strength": 0.86,
           "chroma_preservation": 0.62,
           "highlight_preservation": 0.88,
@@ -277,9 +277,9 @@
       "materials": {
         "M06_WeatheredBark": {
           "method": "semantic",
-          "neutral_color": "#627b42",
-          "warm_color": "#936540",
-          "cool_color": "#476b59",
+          "neutral_color": "#776144",
+          "warm_color": "#866444",
+          "cool_color": "#4c4d37",
           "strength": 0.79,
           "chroma_preservation": 0.72,
           "highlight_preservation": 0.91,

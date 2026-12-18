@@ -101,6 +101,11 @@ vec3 stalker_hide_detail(vec3 albedo, vec2 uv) {
 // UV landmarks sampled on the skinned Ghoulkin source in bind pose. The
 // left and right chest islands have different widths and slopes.
 vec3 ghoulkin_hide_detail(vec3 albedo, vec2 uv) {
+	// Keep the original mottling and cut, compress brass-coloured patches
+	// on the collarbones and the purple extremities into weathered peat.
+	float peat_light = dot(albedo, vec3(0.2126, 0.7152, 0.0722));
+	albedo = mix(albedo, peat_light * vec3(1.13, 0.98, 0.89), 0.52);
+	albedo *= 1.0 / (1.0 + peat_light * 0.56);
 	if (uv.y > 0.486 && uv.y < 0.641 && uv.x > 0.047 && uv.x < 0.225) {
 		bool left = uv.x > 0.135;
 		float across = left ? (uv.x - 0.15) / 0.068 : (0.117 - uv.x) / 0.066;
@@ -118,7 +123,7 @@ vec3 ghoulkin_hide_detail(vec3 albedo, vec2 uv) {
 		float clavicle = 1.0 - smoothstep(0.002, 0.007 + aa, abs(collar));
 		float hollow = 1.0 - smoothstep(0.001, 0.006 + aa, abs(collar + 0.008));
 		albedo *= 1.0 - 0.28 * taper * hollow;
-		albedo *= vec3(1.0) + taper * (0.40 * rib + 0.60 * clavicle) * vec3(0.95, 0.85, 0.56);
+		albedo *= vec3(1.0) + taper * (0.115 * rib + 0.105 * clavicle) * vec3(0.83, 0.81, 0.75);
 	} else if (uv.x > 0.211 && uv.x < 0.295 && uv.y > 0.206 && uv.y < 0.271) {
 		// The healed cut breaks at the cheekbone and tapers toward the jaw.
 		float along = clamp((uv.x - 0.2173) / 0.0728, 0.0, 1.0);

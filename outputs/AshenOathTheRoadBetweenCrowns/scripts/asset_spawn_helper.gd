@@ -1133,9 +1133,11 @@ func _prepare_spawned_asset(root: Node3D, path: String, role_name: String = "", 
 		if not CharacterMaterialBindings.capture(root, path):
 			push_error("Creature pigment bindings are incomplete: " + path)
 			return
-		if not building_prepared_assets:
+		# Creature fittings carry the transformed hide, claw, crest and mane
+		# detail on the skin itself. The legacy contour serves raw editor imports.
+		if not building_prepared_assets and (not prepared or not ResourceLoader.exists(preload("res://scripts/views/grounded_fit.gd").resource_for(path), "ArrayMesh")):
 			preload("res://scripts/views/creature_contours.gd").new().dress(root,path)
-	if character and prepared and not building_prepared_assets:
+	if (character or authored_creature) and prepared and not building_prepared_assets:
 		preload("res://scripts/views/grounded_fit.gd").attach(root, path)
 	if not prepared and CharacterAnimationFusion.is_shared_body(path):
 		# Retain both the imported source and immutable retargeted variants with
