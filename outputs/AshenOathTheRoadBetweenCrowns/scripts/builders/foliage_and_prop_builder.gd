@@ -173,8 +173,11 @@ func _make_prop_box(name: String, pos: Vector3, size: Vector3, color: Color, ren
 			_scope.zone_root.add_child(deck)
 func _make_visual_box(name: String, pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
 	var preserve_interior_position: bool = _scope.zone_id in ["record_hall", "undercroft"]
-	if not preserve_interior_position:
-		pos = _host.river_safe_position(pos, size.z * 0.5 + 0.18)
+	# An authored detail can overlap its parent. Actor recovery used to
+	# scatter marker posts and lantern arms along the arrival road instead.
+	if not preserve_interior_position and _host._is_river_excluded(pos, size.z*.5+.18):
+		var bank:Vector3=_host.river_safe_position(pos,size.z*.5+.18)
+		if absf(bank.x-pos.x)<.01 and absf(bank.z-pos.z)<3.6:pos.z=bank.z
 	var mesh_instance = MeshInstance3D.new()
 	mesh_instance.name = name
 	_host.write_construction_tag(mesh_instance, "visual_name", name)

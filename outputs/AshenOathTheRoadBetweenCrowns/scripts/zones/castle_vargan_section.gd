@@ -88,7 +88,7 @@ func _build_courtyard(context: ZoneBuildContext) -> bool:
 	_make_authored_courtyard_dressing(context)
 	_make_curtain_walls(context)
 	_make_gatehouse(context, Vector3(0, 0, 14))
-	for p in [Vector3(-9, 0, -10), Vector3(9, 0, -10), Vector3(-9, 0, 10), Vector3(9, 0, 10)]:
+	for p in [Vector3(-9, 0, -10), Vector3(9, 0, -10), Masonry.COURT_WEST, Vector3(9, 0, 10)]:
 		_make_tower(context, p, 6.0)
 	Masonry.towers(context)
 	return true
@@ -173,7 +173,7 @@ func _build_archive_records(context: ZoneBuildContext) -> bool:
 	elif ledger_state == "copied":
 		context.append_prepared_detail("LedgerCopiedSeal_5da808e33e")
 	_make_banner(context, Vector3(-4.8, 3.0, -13.3), Color(0.27, 0.045, 0.04))
-	_make_banner(context, Vector3(4.8, 3.0, -13.3), Color(0.27, 0.045, 0.04))
+	_make_banner(context, Vector3(3.85, 3.0, -13.3), Color(0.27, 0.045, 0.04))
 	# Reserve the small Compatibility light budget for the archive itself before
 	# adding torch decoration. The old order let four torch lights consume the
 	# budget, leaving the room ceiling and shelves effectively unlit.
@@ -286,7 +286,7 @@ func _make_visual_cylinder(context: ZoneBuildContext, node_name: String, pos: Ve
 
 func _make_curtain_walls(context: ZoneBuildContext) -> void:
 	_make_gatehouse(context, Vector3(0, 0, -16))
-	_make_distant_keep(context, Vector3(0, 0, -25))
+	_make_distant_keep(context, Masonry.COURT_KEEP)
 	for side in [-1.0, 1.0]:
 		_make_architecture(context, "VarganNorthCurtain", VarganCurtain, Vector3(side * 15.2, 0, -16))
 		context.make_collision_box("VarganNorthCurtain", Vector3(side * 15.2, 3, -16), Vector3(11.6, 6, 1.4))
@@ -439,12 +439,12 @@ func _make_record_witness_memorial(context: ZoneBuildContext) -> void:
 	var quad := QuadMesh.new()
 	quad.size = Vector2(12.4, 5.2)
 	slab.mesh = quad
-	slab.position = Vector3(0, 3.1, -17.82)
+	slab.position = Vector3(-3.28, 3.1, -17.82)
 	slab.material_override = material
 	slab.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	context.add_node(slab)
 	var stone := Color(0.25, 0.22, 0.18)
 	for side in [-1.0, 1.0]:
-		context.make_visual_box("WitnessMemorialJamb", Vector3(side * 6.38, 3.1, -17.62), Vector3(0.38, 5.65, 0.42), stone)
-	context.make_visual_box("WitnessMemorialLintel", Vector3(0, 5.86, -17.62), Vector3(13.1, 0.34, 0.42), stone)
-	context.make_visual_box("WitnessMemorialSill", Vector3(0, 0.35, -17.62), Vector3(13.1, 0.28, 0.42), stone)
+		context.make_visual_box("WitnessMemorialJamb", Vector3(slab.position.x + side * 6.38, 3.1, -17.62), Vector3(0.38, 5.65, 0.42), stone)
+	context.make_visual_box("WitnessMemorialLintel", Vector3(slab.position.x, 5.86, -17.62), Vector3(13.1, 0.34, 0.42), stone)
+	context.make_visual_box("WitnessMemorialSill", Vector3(slab.position.x, 0.35, -17.62), Vector3(13.1, 0.28, 0.42), stone)

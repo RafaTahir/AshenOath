@@ -42,7 +42,7 @@ func _initialize() -> void:
 			_continue_ground(ground, a, b, Vector3(b.x, b.y, side * 240.0), Vector3(a.x, a.y, side * 240.0), side > 0)
 	ground.generate_normals()
 	ground.index()
-	var mesh := ground.commit()
+	var mesh := preload("res://tools/cut_road_banks.gd").fit(ground.commit(), preload("res://tools/cut_road_banks.gd").WILDS)
 	var work := SurfaceTool.new()
 	work.begin(Mesh.PRIMITIVE_TRIANGLES)
 	# Grounded use lanes join the cart, guard posts and supply table to the

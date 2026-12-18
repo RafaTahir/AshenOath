@@ -5,6 +5,8 @@ extends RefCounted
 const Finish = preload("res://scripts/builders/weathered_frame.gd")
 const Wings = preload("res://assets_external/environment/village/Vargan_curtain_Authored.res")
 const SEAM := 8.6
+const COURT_WEST := Vector3(-15.6,0.,10.)
+const COURT_KEEP := Vector3(-2.,0.,-36.)
 const THROUGH := 2.11
 const COLOUR := Color("c7bfb5")
 
@@ -61,10 +63,10 @@ static func towers(context: ZoneBuildContext) -> void:
 			roofs.append(main)
 		else:
 			for z:float in [-10.,10.]:
-				var main:=Transform3D(Basis.IDENTITY,Vector3(9.*side,0,z))
+				var main:=Transform3D(Basis.IDENTITY,COURT_WEST if side<0. and z>0. else Vector3(9.*side,0,z))
 				caps.append(main)
 				if z<0.:roofs.append(main)
-		var keep:=Vector3(-13.,0,-29.) if outer else Vector3(0.,0,-25.)
+		var keep:=Vector3(-13.,0,-29.) if outer else COURT_KEEP
 		var point:=keep+Vector3.RIGHT*5.6*side
 		var flank:=Transform3D(Basis.from_scale(Vector3(.9,1.2,.9)),point)
 		caps.append(flank)

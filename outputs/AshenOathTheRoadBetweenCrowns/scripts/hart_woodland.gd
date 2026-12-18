@@ -32,12 +32,12 @@ static func tree_positions() -> Array[Vector3]:
 	var result: Array[Vector3] = []
 	# Interleaved stands frame the witness, not a uniformly spaced tree wall.
 	for point in [
-		Vector2(-9, -24), Vector2(11, -25), Vector2(-22, -25), Vector2(23, -27),
+		Vector2(-14.1, -25.9), Vector2(11, -25), Vector2(-22, -25), Vector2(23, -27),
 		Vector2(-4, -32), Vector2(5, -35), Vector2(-16, -36), Vector2(18, -39),
 		Vector2(-28, -34), Vector2(30, -36), Vector2(-11, -47), Vector2(14, -50),
 		Vector2(-32, -48), Vector2(34, -47), Vector2(-3, -57), Vector2(7, -61),
 		Vector2(-29, -14), Vector2(30, -10), Vector2(-37, -22), Vector2(39, -19),
-		Vector2(-28, 2), Vector2(29, 7), Vector2(-37, 9), Vector2(39, 12),
+		Vector2(-28, 2), Vector2(32.8, 2.4), Vector2(-37, 9), Vector2(39, 12),
 		Vector2(-27, 22), Vector2(28, 25), Vector2(-15, 31), Vector2(17, 34),
 		Vector2(-40, 29), Vector2(41, 32), Vector2(-9, 44), Vector2(11, 47),
 	]:

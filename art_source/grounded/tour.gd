@@ -26,6 +26,15 @@ func run(tree: SceneTree) -> void:
 		if viewer.paused or not await _enter(zone):
 			failures.append(zone)
 			break
+		if "heights" in viewer.options or "survey" in viewer.options:
+			var script:Script=load(get_script().resource_path.get_base_dir()+"/shelter_survey.gd")
+			if script==null or not script.can_instantiate():
+				push_error("Cannot survey "+zone)
+				break
+			script.new().write(game.zone_root,atlas,zone,viewer.base+"light/")
+			if "heights" in viewer.options:
+				outcome[zone]=true
+				continue
 		var cast := {}
 		var marks := {}
 		var count := 0
@@ -61,6 +70,12 @@ func run(tree: SceneTree) -> void:
 		await viewer.frames(10)
 		await viewer.shot(zone+"_day")
 		await _thresholds(zone)
+		if "shoulders" in viewer.options and zone in ["hart_glade","ruins","record_hall","vargan_court","lantern_reach","greyfen","wychwood","deep_wood"]:
+			for gate:Dictionary in atlas.connections(zone,game.story_state):
+				var n:Vector3=atlas.direction(gate.id)
+				var pins:PackedVector3Array=atlas.connector_points(gate)
+				await viewer.stage(pins[0]-n*4.52+Vector3.UP*.15,atan2(-n.x,-n.z),-.078)
+				await viewer.shot(zone+"_"+gate.target+"_approach")
 		if "sites" in viewer.options:
 			var detail:=load(get_script().resource_path.get_base_dir()+"/places.gd") as Script
 			await detail.new().photograph(viewer,zone)

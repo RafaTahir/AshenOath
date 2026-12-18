@@ -1,5 +1,12 @@
 extends RefCounted
 
+static func verge(context:ZoneBuildContext,path:Node3D,style:String) -> void:
+	var vegetation:Color={"sanctuary":Color("bfd688"),"forest_cutting":Color("abbc74"),
+		"haul_road":Color("cebb7a"),"watch_road":Color("e6c885"),
+		"causeway":Color("ada36e")}.get(style,Color("b8bd8d"))
+	context.dress_structure(path,"verge_stone",Vector3.ZERO,{"spray":vegetation,
+		"reed":vegetation,"medieval_brick":Color("b6b199")},39.)
+
 static func materials(context: ZoneBuildContext, stone: bool) -> Dictionary:
 	# Staged and immediate construction share the same zone-owned finishes.
 	var quality := context.quality_preset()

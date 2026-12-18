@@ -106,16 +106,14 @@ func _build_deep_wood(context: ZoneBuildContext) -> bool:
 	for x in [-17.0, -13.5, -10.0, 10.0, 13.5, 17.0]:
 		for z in [-13.0, -7.0, 0.0, 7.0, 13.0]:
 			context.make_tree(Vector3(x, 0, z + sin(x + z) * 0.7))
-	for rock in [Vector3(-6.6, 0, -10.0), Vector3(6.8, 0, -7.2), Vector3(-7.4, 0, 2.2), Vector3(7.3, 0, 9.0)]:
+	for rock in [Vector3(-6.6, 0, -10.0), Vector3(10.35, 0, -8.48), Vector3(-7.4, 0, 2.2), Vector3(7.3, 0, 9.0)]:
 		context.make_loose_role("forest_rock", rock, Vector3.ONE * 0.75, sin(rock.z) * 18.0)
 	context.dress_structure(marker,"root_circle")
 	_make_memory_altar(context, Vector3(0, 0, -9.6), Color(0.28, 0.54, 0.46))
-	for pos in [Vector3(-7,0,6), Vector3(7,0,1), Vector3(-7,0,-5), Vector3(7,0,-10)]:
+	for pos in [Vector3(-7,0,6), Vector3(7,0,1), Vector3(-7,0,-5), Vector3(3.1,0,-11.06)]:
 		context.make_deadfall(pos)
-	# Keep the east ritual marker outside the diagonal arrival-to-north-gate
-	# corridor. Its former position at (5.9, -8.4) was a real player-sized
-	# blocker even though the destination edge itself was clear.
-	for pos in [Vector3(-5.8,0,-7.5), Vector3(7.6,0,-8.4), Vector3(0,0,-10.5)]:
+	# The last stone stands by the rock rather than in the mill lane.
+	for pos in [Vector3(-5.8,0,-7.5), Vector3(9.81,0,-10.04), Vector3(0,0,-10.5)]:
 		context.make_ritual_stone(pos)
 	# Rootbound's memory clearing is an authored arena, not an empty road strip.
 	# Low oathwood fragments frame the body while leaving a generous combat lane.

@@ -9,7 +9,7 @@ const APPROACH_ROADS := [
 	[Vector3(-2, 0.02, -7), Vector3(27, 0.04, 2.8)],
 ]
 const ACTOR_POSITIONS := {
-	"lantern_reach":{"nessa":Vector3(-6,0,3.2),"elna":Vector3(-9,0,-2),"toma":Vector3(-3,0,-4.4),"tor":Vector3(1,0,-5.5),"rook":Vector3(5,0,6),"nera":Vector3(10,0,-6)},
+	"lantern_reach":{"nessa":Vector3(-6,0,3.2),"elna":Vector3(-9,0,-2),"toma":Vector3(-3,0,-4.4),"tor":Vector3(.1,0,-5.07),"rook":Vector3(5,0,6),"nera":Vector3(9,0,-6)},
 	"hearthward":{"anwen":Vector3(-8,0,1),"mira":Vector3(-7,0,-4),"vale":Vector3(7,0,-5),"merrow":Vector3(-2.5,0,5),"nessa":Vector3(-5.5,0,7.5),"nera":Vector3(8,0,7),"rook":Vector3(3,0,10),"tor":Vector3(-11,0,-1),"elna":Vector3(-10,0,5),"toma":Vector3(-2,0,-6),"edric":Vector3(3,0,-8),"senn":Vector3(9,0,2)}
 }
 
@@ -66,18 +66,19 @@ func _shelters(context: ZoneBuildContext) -> bool:
 	var shelter := Node3D.new()
 	shelter.name="LandingKitchenShelter" if context.zone_id=="lantern_reach" else "OpenRefuge"
 	context.add_node(shelter)
+	context.dress_structure(shelter,"relief_hall")
+	context.dress_structure(shelter,"record_porch" if context.zone_id=="hearthward" else "landing_sill")
 	var host = context.construction_host()
 	var centre := Vector3(-5,0,0)
 	for x in [-11.0,1.0]:
 		for z in [-5.5,5.5]:
 			Presentation._box(host,shelter,Vector3(x,1.8,z),Vector3(0.2,3.6,0.2),Presentation.WOOD)
-			context.make_collision_box("RefugePost",Vector3(x,1.8,z),Vector3(0.2,3.6,0.2))
+			context.make_collision_box("RefugePost",Vector3(x,1.8,z),Vector3(0.27,3.6,0.27))
 	for z in [-5.5,5.5]: Presentation._box(host,shelter,Vector3(-5,3.5,z),Vector3(12.3,0.22,0.24),Presentation.WOOD)
 	for x in [-11,-8,-5,-2,1]:
 		Presentation._box(host,shelter,Vector3(x,3.65,0),Vector3(0.16,0.18,11.4),Presentation.WOOD)
-	var roof := Presentation._box(host,shelter,centre+Vector3(0,3.8,0),Vector3(12.5,0.08,11.6),Presentation.LINEN.darkened(0.22))
-	roof.rotation_degrees.x=3
-	_overhead(context,"CommunityRainShelter",centre+Vector3(0,3.8,0),Vector3(12.5,0.08,11.6))
+	Presentation._box(host,shelter,centre+Vector3(0,3.8,0),Vector3(12.5,0.08,11.6),Presentation.LINEN.darkened(0.22))
+	_overhead(context,"CommunityRainShelter",centre+Vector3(0,3.8,0),Vector3(12.5,0.24,11.6))
 	if context.zone_id=="hearthward":
 		# Partial rear wall shelters beds without hiding arrivals or task targets.
 		for x in [-10,-8,-6,-4,-2,0]: Presentation._box(host,shelter,Vector3(x,1.35,-5.5),Vector3(1.95,2.7,0.12),Presentation.WOOD.darkened(0.13))
@@ -87,10 +88,10 @@ func _shelters(context: ZoneBuildContext) -> bool:
 		for x in [2.0,9.0]:
 			for z in [-7.0,1.0]:
 				Presentation._box(host,shelter,Vector3(x,1.6,z),Vector3(0.16,3.2,0.16),Presentation.WOOD)
-				context.make_collision_box("RecordPorchPost",Vector3(x,1.6,z),Vector3(0.16,3.2,0.16))
+				context.make_collision_box("RecordPorchPost",Vector3(x,1.6,z),Vector3(0.27,3.2,0.27))
 		Presentation._box(host,shelter,Vector3(5.5,3.25,-3),Vector3(7.4,0.10,8.4),Presentation.LINEN.darkened(0.25))
-		_overhead(context,"RecordPorchRainShelter",Vector3(5.5,3.25,-3),Vector3(7.4,0.10,8.4))
-	for position in [Vector3(-15,0,9),Vector3(16,0,10),Vector3(-17,0,-2),Vector3(17,0,-1)]: context.make_tree(position)
+		_overhead(context,"RecordPorchRainShelter",Vector3(5.5,3.25,-3),Vector3(7.4,0.24,8.4))
+	for position in [Vector3(-15,0,9),Vector3(16.7,0,5.96),Vector3(-17,0,-2),Vector3(17,0,-1)]: context.make_tree(position)
 	context.make_cart(Vector3(-13,0,8))
 	context.make_loose_role("barrel",Vector3(-10,0,8),Vector3.ONE*0.8,8)
 	context.make_loose_role("crate",Vector3(-12,0,-6),Vector3.ONE*0.7,0)

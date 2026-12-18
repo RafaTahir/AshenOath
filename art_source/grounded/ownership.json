@@ -245,6 +245,30 @@
     "bytes": 11934,
     "sha256": "f02565ee71d4c7de9136045e1bd8e7b1e106740f8593773183176bcc5a0aae2b"
   },
+  "assets/grounded/choir_crossing.res": {
+    "group": "hart",
+    "pack": "adjacent",
+    "bytes": 39129,
+    "sha256": "a89803097508d2b9a75cc11b578162cd6914fa3a30b725dca06a93a91283e5ca"
+  },
+  "assets/grounded/choir_pier.res": {
+    "group": "hart",
+    "pack": "adjacent",
+    "bytes": 13230,
+    "sha256": "758d5dc1c30c217e8279a48b8dfc8d88914f9da38a95b906709269bf0fc324fd"
+  },
+  "assets/grounded/choir_tesserae.res": {
+    "group": "hart",
+    "pack": "adjacent",
+    "bytes": 65601,
+    "sha256": "d447801951e45fd375ef0c77bc90217eff5e4fe556b8720361fef0dc0c16aad1"
+  },
+  "assets/grounded/choir_wall.res": {
+    "group": "hart",
+    "pack": "adjacent",
+    "bytes": 59556,
+    "sha256": "63eeea603e31c1835c5932b2b2149c6a1b56a8403e82cbb02e972eaf770474a9"
+  },
   "assets/grounded/cocksfoot.res": {
     "group": "valley",
     "pack": "opening",
@@ -310,6 +334,12 @@
     "pack": "campaign",
     "bytes": 25089,
     "sha256": "c76f375cb3ce90eacdb754f9fe62e02256fafe938593d8d69b9a73b4007e2171"
+  },
+  "assets/grounded/landing_sill.res": {
+    "group": "hospice",
+    "pack": "community",
+    "bytes": 21729,
+    "sha256": "7164182135df69cefca7ea45d1ede8bc8e6368acd34a08a17267a15951d40c44"
   },
   "assets/grounded/m01_torso.res": {
     "actor": "M01",
@@ -443,6 +473,12 @@
     "bytes": 36803,
     "sha256": "a3decc288259ed8212f3b146f92ec859632c90a7c3061c762f7ce931a3f2bace"
   },
+  "assets/grounded/memory_roots.res": {
+    "group": "hart",
+    "pack": "campaign",
+    "bytes": 71129,
+    "sha256": "74cf1f1f8f4e32256ab47bb4425e8369a191b462f525c1b52f05a914ed99d457"
+  },
   "assets/grounded/mill_bay.res": {
     "group": "workshop",
     "pack": "campaign",
@@ -472,6 +508,18 @@
     "pack": "opening",
     "bytes": 17280,
     "sha256": "b8dca2bf149e6bdfe8eed93dc066957cf483301bb67653b4fafd9553da87743c"
+  },
+  "assets/grounded/record_porch.res": {
+    "group": "hospice",
+    "pack": "community",
+    "bytes": 51670,
+    "sha256": "feccc66c481954e1302604170244f5bc7fe53f9ad9a26295539479c554ce2fe0"
+  },
+  "assets/grounded/relief_hall.res": {
+    "group": "hospice",
+    "pack": "community",
+    "bytes": 59923,
+    "sha256": "8a755938d34e2dc29caa97ad6d91ca257ba81f5999d5913a87e95ab4148f0070"
   },
   "assets/grounded/root_circle.res": {
     "group": "workshop",
@@ -509,6 +557,12 @@
     "bytes": 22275,
     "sha256": "9d4f5ca400c15594ccc6e75a3a06a91fd5f27e424f29894e74b7d7f5c5575de8"
   },
+  "assets/grounded/verge_stone.res": {
+    "group": "cuttings",
+    "pack": "opening",
+    "bytes": 55578,
+    "sha256": "04530cc7879a812b786bf1686213fcc9f06159ff886a515914129a2d5b439737"
+  },
   "assets/grounded/village_verge.res": {
     "group": "village",
     "pack": "opening",
@@ -538,6 +592,12 @@
     "pack": "adjacent",
     "bytes": 30746,
     "sha256": "dc6211926fbd48562ed3b0c5c8f04475418fbb086b471e641cf43eae8c2b925e"
+  },
+  "assets/grounded/witness_oak.res": {
+    "group": "hart",
+    "pack": "opening",
+    "bytes": 61525,
+    "sha256": "9ae022e52084eac1ba9a76a7f1f85c3df76e7447333bad64f1cd31a9814e6f6a"
   },
   "assets/grounded/workroom.res": {
     "group": "village",
@@ -862,6 +922,60 @@
     "pack": "actor_c04",
     "sha256": "dae3b1007f6da1033386800d7247e9edc3ed283f5d8387596b5692c5c3ca1e45",
     "bytes": 925811
+  },
+  "assets_external/environment/forest/BanditFrontier_Authored.res": {
+    "group": "cuttings",
+    "pack": "campaign",
+    "bytes": 37055,
+    "sha256": "8ffb97644ffc5fa1acd5c1e33216ac4ee19537168500544d5aef940f09f585bc"
+  },
+  "assets_external/environment/forest/Campaign_bandit_road_Landscape.res": {
+    "group": "cuttings",
+    "pack": "campaign",
+    "bytes": 15680,
+    "sha256": "c5a578d500c8e2150ddd068676716ced5d89eb96ff43792c7ce13b926876ae26"
+  },
+  "assets_external/environment/forest/Campaign_burned_farmstead_Landscape.res": {
+    "group": "cuttings",
+    "pack": "campaign",
+    "bytes": 7588,
+    "sha256": "9e042a051232b8355e8baa749dc56d5f5f95d16db389e6477a1135c4230b428c"
+  },
+  "assets_external/environment/forest/Campaign_deep_wood_Landscape.res": {
+    "group": "cuttings",
+    "pack": "campaign",
+    "bytes": 4769,
+    "sha256": "6f7dc9fdae12f16212514930453d187a9f182d579810f02a604800f207921922"
+  },
+  "assets_external/environment/forest/Campaign_marsh_crossing_Landscape.res": {
+    "group": "cuttings",
+    "pack": "campaign",
+    "bytes": 21839,
+    "sha256": "a95c8898962de82fc8f8109a3bf70b64bd870af2de81657b0978761206c7686d"
+  },
+  "assets_external/environment/forest/GreyfenFrontier_Authored.res": {
+    "group": "cuttings",
+    "pack": "opening",
+    "bytes": 50242,
+    "sha256": "0701d0edb6251bc3db151b46a7416af1a7198a413ad9dc894603b777045d2b59"
+  },
+  "assets_external/environment/forest/HartLandscape_Authored.res": {
+    "group": "cuttings",
+    "pack": "campaign",
+    "bytes": 5708,
+    "sha256": "7b03c5ae2b60a80b3c864938a6e04787676c23abf69571d8b666f194ed7b2495"
+  },
+  "assets_external/environment/forest/HartWoodland_Authored.res": {
+    "group": "cuttings",
+    "pack": "campaign",
+    "bytes": 14487,
+    "sha256": "5f1455989d6c315a7582e6d201fc17fa6c6573de5532d5269c52d8c9f0d5dc5a"
+  },
+  "assets_external/environment/prepared/mill_ridge.res": {
+    "group": "cuttings",
+    "pack": "campaign",
+    "bytes": 1364,
+    "sha256": "b07ffe6abc2fbe1e44ff9e24ff64ef6ee9d89e8619d85cc8d3a07848c38c8aac"
   },
   "assets_external/environment/prepared/record_walls.res": {
     "group": "vargan",

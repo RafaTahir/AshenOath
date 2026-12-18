@@ -37,6 +37,7 @@ func frames(n:int) -> void:
 	for i in n:await process_frame
 
 func shot(name:String) -> void:
+	if "heights" in options:return
 	await RenderingServer.frame_post_draw
 	var image:=root.get_texture().get_image()
 	if image==null or image.is_empty():

@@ -32,7 +32,7 @@ func _initialize() -> void:
 						ground.add_vertex(point)
 	ground.generate_normals()
 	ground.index()
-	var mesh := ground.commit()
+	var mesh := preload("res://tools/cut_road_banks.gd").fit(ground.commit(), ["hart_glade"])
 	var living_ferns := Node3D.new()
 	living_ferns.name = "HartLivingFerns"
 	var fern := load(FERN_PATH) as ArrayMesh

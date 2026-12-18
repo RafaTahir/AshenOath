@@ -1226,7 +1226,7 @@ func _point(root: Node3D, id: String, prompt: String, pos: Vector3, title: Strin
 		# Activity stations must be usable from dry ground, even when an older
 		# authored coordinate predates the widened river and safety rails.
 		safe_position.z = river + (-2.9 if pos.z < river else 2.9)
-	area.position = safe_position if id == "mill_record_chest" else host.river_safe_position(safe_position, 0.8)
+	area.position = safe_position if id == "mill_record_chest" else preload("res://scripts/builders/activity_sites.gd").anchor(zone,id,host.river_safe_position(safe_position,.8))
 	area.build_collision(1.1)
 	root.add_child(area)
 	area.add_to_group("story_activity")

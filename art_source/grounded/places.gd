@@ -3,6 +3,7 @@ extends RefCounted
 ## Individual views use the live follow camera and its obstruction solver.
 ## Only runs from the isolated art viewer. Never writes a production save.
 const SITES := {
+	"greyfen":[["stock",-2.,2.,.87],["south",-.6,10.,1.45],["road",.0,-10.,0.]],
 	"wychwood":[["bank",1.,5.4,-.13],["wood",7.,-5.,1.09],["clues",-.68,10.8,.32]],
 	"deep_wood":[["altar",.0,-5.7,.08],["riders",-5,4,-.73]],
 	"old_mill":[["mill",-6.,.37,.185],["hopper",-6.,-5.8,1.53],["chest",-4.4,-4.2,-1.54],["incline",-6.2,-1.,-.05],["race",-13.,-2.3,-1.3],["worker",-5.2,-1.04,.17],["arena",5.,-5.,2.1]],
@@ -13,13 +14,20 @@ const SITES := {
 	"vargan_court":[["court",.0,7.,.05],["stable",-6.,2.02,1.52],["well",3.5,.18,-1.82],["court_walk",.0,-1.,.75],["door",.124,-10.,.01]],
 	"record_hall":[["stack",1.93,1.2,.87],["through",6.,-12.6,0.],["writing",-2.51,7.83,.16],["desk",-5.,4.,-.59]],
 	"undercroft":[["crypt",0.,3.1,.14],["vault",-2.0,-8.,-1.13]],
-	"hart_glade":[["glade",1.,4.,0.],["water",-5.,-8.,-2.79]],
-	"ruins":[["troth",-7.,5.,-1.26],["arches",0.,7.,.17]],
-	"lantern_reach":[["landing",2.,4.,-.82],["tables",-6.,8.,.58]],
-	"hearthward":[["hall",1.,9.,.18],["far",-5.,0.,-1.5]]
+	"hart_glade":[["glade",1.,4.,0.],["oath",.03,-4.85,.015],["water",-5.,-8.,-2.79]],
+	"ruins":[["troth",-7.,5.,-1.26],["arches",0.,7.,.17],["crossing",.0,-2.,.00],["spire",8.,1.,.0]],
+	"lantern_reach":[["landing",2.,4.,-.82],["tables",-6.,8.,.58],["bank",2.75,-3.,-1.57]],
+	"hearthward":[["hall",1.,9.,.18],["far",-5.,0.,-1.5],["porch",4.,4.,-.14]]
 }
 
 func photograph(viewer:SceneTree,zone:String) -> void:
+	if zone in ["greyfen","wychwood"]:
+		for obj:Area3D in viewer.game.zone_root.find_children("*","Area3D",true,false):
+			if obj.has_meta("everyday_action"):
+				var spot:=obj.global_position
+				viewer.note(["ACTIVITY",zone,obj.get_meta("everyday_action"),spot])
+				if absf(spot.x)<.41 and absf(absf(spot.z)-12.5)<.23:
+					push_error("Road overlaps "+str(obj.name))
 	for site:Array in SITES.get(zone,[]):
 		await viewer.stage(Vector3(site[1],.69,site[2]),site[3],-.176)
 		await viewer.shot(zone+"_"+str(site[0]))
@@ -37,6 +45,13 @@ func photograph(viewer:SceneTree,zone:String) -> void:
 		_pass(viewer,Vector3(6.,.94,-11.34),Vector3(6.,.94,-18.14))
 		_pass(viewer,Vector3(-6.,.94,12.),Vector3(-6.,.94,18.12))
 		_pass(viewer,Vector3(-13.,1.,-14.),Vector3(-13.,1.,-18.4),true)
+	elif zone=="ruins":
+		_pass(viewer,Vector3(-20.,.98,5.),Vector3(-5.,.98,5.))
+		_pass(viewer,Vector3(0.,.98,10.),Vector3(0.,.98,-10.))
+		_pass(viewer,Vector3(2.9,.98,5.),Vector3(2.9,.98,10.),true)
+		_pass(viewer,Vector3(-5.,.98,-8.),Vector3(-5.,.98,-12.),true)
+	elif zone=="lantern_reach":
+		_pass(viewer,Vector3(2.55,1.04,-3.),Vector3(10.,1.04,-3.))
 	if zone=="old_mill":
 		await _mill(viewer)
 	if zone=="burned_farmstead":

@@ -1,0 +1,226 @@
+{
+  "bandit_road_marsh_crossing": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "bandit_road_vargan_approach": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "burned_farmstead_marsh_crossing": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "burned_farmstead_old_mill": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "deep_wood_greyfen": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "deep_wood_old_mill": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "deep_wood_wychwood": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "greyfen_deep_wood": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "greyfen_hart_glade": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "greyfen_vargan_approach": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "greyfen_wychwood": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "hart_glade_greyfen": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "hart_glade_ruins": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "hearthward_undercroft": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "lantern_reach_old_mill": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "marsh_crossing_bandit_road": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "marsh_crossing_burned_farmstead": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "old_mill_burned_farmstead": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "old_mill_deep_wood": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "old_mill_lantern_reach": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "record_hall_undercroft": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "record_hall_vargan_court": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "ruins_hart_glade": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "undercroft_hearthward": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "undercroft_record_hall": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "vargan_approach_bandit_road": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "vargan_approach_greyfen": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "vargan_approach_vargan_court": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "vargan_court_record_hall": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "vargan_court_vargan_approach": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "wychwood_deep_wood": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  },
+  "wychwood_greyfen": {
+    "gap": [],
+    "max": 0.0,
+    "min": 0.0,
+    "obstacles": {},
+    "supported": 40
+  }
+}

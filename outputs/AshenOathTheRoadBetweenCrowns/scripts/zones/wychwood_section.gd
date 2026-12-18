@@ -370,7 +370,7 @@ func _build_forest_frame(context: ZoneBuildContext) -> void:
 		[Vector3(-13.0,0,10.0), 0.74, -12.0], [Vector3(12.5,0,9.2), 0.66, 17.0],
 		[Vector3(-12.6,0,5.7), 0.64, 24.0], [Vector3(13.2,0,4.9), 0.76, -16.0],
 		[Vector3(-12.8,0,-4.0), 0.72, 9.0], [Vector3(12.4,0,-3.8), 0.68, -22.0],
-		[Vector3(-11.4,0,-11.0), 0.78, -6.0], [Vector3(11.8,0,-11.4), 0.74, 19.0],
+		[Vector3(-11.4,0,-11.0), 0.78, -6.0], [Vector3(14.78,0,-11.2), 0.74, 19.0],
 	]:
 		context.make_tree(tree[0])
 		var marker := Node3D.new()
@@ -424,7 +424,7 @@ func _build_distant_forest(context: ZoneBuildContext) -> void:
 			var height := 8.0 + float(index % 5) * 0.75 + float(ring) * 2.1
 			var scale_factor := height / maxf(bounds.size.y, 0.01)
 			var basis := Basis.from_euler(Vector3(0, float(index) * 1.73, 0)).scaled(Vector3.ONE * scale_factor)
-			multimesh.set_instance_transform(local_index, Transform3D(basis, position - basis * bottom_center))
+			multimesh.set_instance_transform(local_index, Transform3D(basis, WorldSectorManifest.clear_connector_position("wychwood",position,2.58) - basis * bottom_center))
 
 func _build_investigation_route(context: ZoneBuildContext) -> void:
 	var marker := Node3D.new()
@@ -434,7 +434,7 @@ func _build_investigation_route(context: ZoneBuildContext) -> void:
 	context.make_wychwood_route_dressing()
 	context.make_wychwood_corridor()
 	context.make_wychwood_story_beats()
-	for pos in [Vector3(-8,0,-3), Vector3(6.7,0,-9.2), Vector3(9.8,0,-12.0), Vector3(-5,0,9.8)]:
+	for pos in [Vector3(-8,0,-3), Vector3(6.7,0,-9.2), Vector3(5.24,0,-12.8), Vector3(-5,0,9.8)]:
 		context.make_deadfall(pos)
 	for bush in [Vector3(-6.6,0,8.0), Vector3(6.2,0,6.2), Vector3(-6.7,0,3.2), Vector3(6.8,0,-2.4)]:
 		_make_route_bush(context, bush)

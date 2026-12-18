@@ -404,6 +404,9 @@ func _save_surfaces(path: String, source: String) -> void:
 		material.vertex_color_use_as_albedo = true
 		material.roughness = 0.94
 		mesh.surface_set_material(surface, material)
+	if path.ends_with("_Landscape.res"):
+		var zone := path.get_file().trim_prefix("Campaign_").trim_suffix("_Landscape.res")
+		mesh = preload("res://tools/cut_road_banks.gd").fit(mesh,[zone])
 	mesh.set_meta("source", source)
 	mesh.set_meta("visual_only", true)
 	if path.ends_with("RoadCheckpoint_Authored.res"):

@@ -46,7 +46,7 @@ func _initialize() -> void:
 	ground.index()
 	stone.generate_normals()
 	stone.index()
-	var mesh := ground.commit()
+	var mesh := preload("res://tools/cut_road_banks.gd").fit(ground.commit(), ["hart_glade"])
 	stone.commit(mesh)
 	if not _save(mesh, "HartLandscape_Authored.res"):
 		quit(1)

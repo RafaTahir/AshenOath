@@ -65,7 +65,7 @@ func _compile() -> void:
 			_save("wychwood_berm_" + preload("res://scripts/prepared_zone_geometry.gd").geometry_key(size, pos), Factory.low_berm(pos, size))
 	_save("AshMillYard", Factory.mill_path(Vector3(-5.2, 0.048, -5.5), 8.0, 3.0))
 	_save("AshMillCartTrack", Factory.mill_path(Vector3(0, 0.039, 0), 3.35, 28.0))
-	_save("mill_ridge", Factory.mill_ridge())
+	_save("mill_ridge", preload("res://tools/cut_road_banks.gd").fit(Factory.mill_ridge(), ["old_mill"]))
 	_save("mill_ramp", Factory.ramp(0.48, 2.6))
 	_save("farm_ramp", Factory.ramp(0.40, 1.6))
 	var vault: Dictionary = Factory.record_vault()

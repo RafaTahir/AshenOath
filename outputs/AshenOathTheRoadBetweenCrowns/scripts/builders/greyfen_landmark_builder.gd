@@ -52,6 +52,9 @@ static func make_blacksmith(host: Api, root: Node3D, pos: Vector3) -> void:
 	workshop.name = "BlacksmithAuthoredForge"
 	workshop.mesh = forge_mesh
 	shop.add_child(workshop)
+	# Above the side walls the east-road orbit crosses the pitch of the
+	# roof. Fit the six original surfaces, leaving the shop entrance clear.
+	preload("res://scripts/camera_controller.gd").install_visual_clearance(workshop)
 	var forge_tints: Variant = {
 		"medieval_brick": Color(0.66, 0.62, 0.55),
 		"plaster": Color(0.77, 0.69, 0.57),

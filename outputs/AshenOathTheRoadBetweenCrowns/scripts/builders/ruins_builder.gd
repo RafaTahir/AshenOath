@@ -5,16 +5,14 @@ static func ground_and_lights(context: ZoneBuildContext) -> void:
 	context.make_play_area_bounds(48.0, 42.0, Color(0.075, 0.075, 0.075))
 	context.make_road(Vector3(-5, 0.018, 3), Vector3(24.0, 0.04, 4.0), Color(0.09, 0.08, 0.075))
 	context.make_light("Ruin Fire", Vector3(-4, 4, -5), Color(0.9, 0.42, 0.22), 4.0)
-	context.make_torch(Vector3(-6.5, 0, -4.5))
-	context.make_torch(Vector3(6.5, 0, -4.0))
+	context.make_torch(Vector3(-6.5, 0, -4.32))
+	context.make_torch(Vector3(6.5, 0, -3.36))
 
 static func walls(context: ZoneBuildContext) -> void:
-	for pos in [Vector3(-8,0,-5), Vector3(0,0,-8), Vector3(8,0,-4), Vector3(0,0,8)]:
-		context.make_prop_box("BrokenWall", pos + Vector3(0,1,0), Vector3(5,2,0.7), Color(0.24,0.24,0.23))
+	preload("res://scripts/builders/witness_choir.gd").choir(context)
 
 static func pillars_and_rubble(context: ZoneBuildContext) -> void:
-	for pos in [Vector3(-10,0,-10), Vector3(-5,0,-11), Vector3(5,0,-11), Vector3(10,0,-10), Vector3(-10,0,7), Vector3(10,0,7)]:
-		context.make_pillar(pos)
+	preload("res://scripts/builders/witness_choir.gd").columns(context)
 	for pos in [Vector3(-1,0,-6.5), Vector3(1,0,-6.2), Vector3(3,0,-6.8)]:
 		context.make_rubble(pos)
 

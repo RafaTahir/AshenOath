@@ -480,7 +480,7 @@ func _build_cemetery_backdrop(context: ZoneBuildContext, origin: Vector3) -> voi
 		var height := 6.0 + float(index % 4) * 0.8
 		var scale_factor := height / maxf(bounds.size.y, 0.01)
 		var basis := Basis(Vector3.UP, float(index) * 1.39).scaled(Vector3.ONE * scale_factor)
-		multimesh.set_instance_transform(index, Transform3D(basis, origin + positions[index] - basis * bottom_center))
+		multimesh.set_instance_transform(index, Transform3D(basis, WorldSectorManifest.clear_connector_position("greyfen", origin + positions[index], 2.68) - basis * bottom_center))
 	var backdrop := MultiMeshInstance3D.new()
 	backdrop.name = "CemeteryDistantTreeline"
 	backdrop.multimesh = multimesh

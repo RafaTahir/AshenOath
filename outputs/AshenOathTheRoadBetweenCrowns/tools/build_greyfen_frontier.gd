@@ -27,7 +27,7 @@ func _initialize() -> void:
 						ground.add_vertex(point)
 	ground.generate_normals()
 	ground.index()
-	var mesh := ground.commit()
+	var mesh := preload("res://tools/cut_road_banks.gd").fit(ground.commit(), ["greyfen"])
 	var track := SurfaceTool.new()
 	track.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var centers: Array[Vector2] = [Vector2(0, -17.0), Vector2(0, -23), Vector2(-2.5, -31), Vector2(-5.0, -40), Vector2(-2.0, -51)]

@@ -63,7 +63,7 @@ func configure(owner_service) -> void:
 	if zone=="greyfen":
 		for definition in [["tor_forge",Vector3(9.3,0,-2.6)],["mira_apothecary",Vector3(-7,0,-3.3)],["nessa_kitchen",Vector3(-1,0,8.3)]]:
 			var area:Node3D=service.point_action("stock:"+str(definition[0]),"Browse "+str(host.vendor_service.get_vendor(definition[0]).name),definition[1])
-			service.box(area,Vector3(0.9,0.06,0.42),Vector3(0,0.74,0))
+			service.box(area,Vector3(0.9,0.06,0.42),Vector3(0,0.74,0),Color("76593a"),true)
 			for x in [-0.35,0.35]:service.box(area,Vector3(0.06,0.7,0.06),Vector3(x,0.35,0.08))
 			stock.append({"area":area,"vendor":str(definition[0]),"objects":[]})
 		host.vendor_service.changed.connect(refresh_stock)

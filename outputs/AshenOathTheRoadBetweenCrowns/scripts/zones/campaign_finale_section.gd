@@ -160,7 +160,7 @@ func _build_hart_glade(context: ZoneBuildContext) -> bool:
 func _build_hart_surroundings(context: ZoneBuildContext) -> bool:
 	for position in [
 		Vector3(-16, 0, -13), Vector3(-14, 0, -5), Vector3(-15, 0, 10),
-		Vector3(16, 0, -13), Vector3(14, 0, -5), Vector3(15, 0, 10)
+		Vector3(16, 0, -13), Vector3(14, 0, -5), Vector3(16.6, 0, 13.8)
 	]:
 		context.make_tree(position)
 	for position in [Vector3(-7, 0, -7), Vector3(7, 0, -7), Vector3(-9, 0, -2), Vector3(9, 0, -2)]:
@@ -248,11 +248,7 @@ func _make_hart_grove(context: ZoneBuildContext) -> void:
 	context.add_node(plinth)
 	# Memory roots radiate from the witness plinth and remain purely visual, so
 	# the final combat and peaceful approach retain full capsule clearance.
-	for angle_index in range(12):
-		var root_angle := TAU * float(angle_index) / 12.0
-		var root_pos := Vector3(cos(root_angle) * 2.7, 0.025, -9 + sin(root_angle) * 2.7)
-		var root_trace := context.make_visual_box("HartMemoryRoot", root_pos, Vector3(0.10, 0.022, 2.6), Color(0.20, 0.48, 0.33)) as MeshInstance3D
-		root_trace.rotation_degrees.y = -rad_to_deg(root_angle)
+	context.dress_structure(context.zone_root,"memory_roots")
 	for side in [-1.0, 1.0]:
 		context.make_visual_box("HartWitnessRune", Vector3(side * 5.6, 1.45, -10.49), Vector3(0.08, 0.88, 0.025), Color(0.48, 0.83, 0.65))
 	var witness_stones := MeshInstance3D.new()
@@ -439,7 +435,7 @@ func _make_hart_glade_dressing(context: ZoneBuildContext) -> void:
 	context.append_prepared_detail("HartGladeWitnessThreshold_d20cf605b3")
 	for position in [Vector3(-10.5, 0, -9.0), Vector3(10.5, 0, -9.0), Vector3(-11.0, 0, 4.5), Vector3(11.0, 0, 5.5)]:
 		context.make_loose_role("forest_tree_variant", position, Vector3(1.12, 1.06, 1.12), position.x * 2.0)
-	for position in [Vector3(-6.2, 0, -10.8), Vector3(6.5, 0, -10.4), Vector3(-8.2, 0, -4.5), Vector3(8.0, 0, -3.8)]:
+	for position in [Vector3(-9.7, 0, -11.45), Vector3(6.5, 0, -10.4), Vector3(-8.2, 0, -4.5), Vector3(8.0, 0, -3.8)]:
 		context.make_loose_role("forest_rock", position, Vector3.ONE * 0.72, position.x * 7.0)
 	for position in [Vector3(-5.4, 0, -8.8), Vector3(5.0, 0, -9.2), Vector3(-7.0, 0, 1.8), Vector3(7.4, 0, 2.4)]:
 		context.make_loose_role("forest_bush", position, Vector3.ONE * 0.78, position.z * 9.0)
@@ -465,6 +461,7 @@ func _make_hart_moss_ground(context: ZoneBuildContext, node_name: String, pos: V
 
 func _make_hart_landscape(context: ZoneBuildContext) -> void:
 	HartWoodland.build(context)
+	preload("res://scripts/builders/witness_choir.gd").canopy(context,false)
 	var landscape := MeshInstance3D.new()
 	landscape.name = "HartAuthoredLandscape"
 	landscape.mesh = HartLandscape

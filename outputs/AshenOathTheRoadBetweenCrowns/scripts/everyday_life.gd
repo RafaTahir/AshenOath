@@ -290,7 +290,7 @@ func persist() -> void:
 func point_action(id: String, prompt: String, position: Vector3, stone: bool = false) -> Node3D:
 	var area = preload("res://scripts/interactable.gd").new()
 	area.setup("everyday:" + id, "story_activity", prompt)
-	area.position = host.river_safe_position(position, 0.6)
+	area.position = preload("res://scripts/builders/activity_sites.gd").anchor(str(host.current_zone_id),id,host.river_safe_position(position,.6))
 	area.build_collision(0.65)
 	host.zone_root.add_child(area)
 	area.set_meta("everyday_action", id)

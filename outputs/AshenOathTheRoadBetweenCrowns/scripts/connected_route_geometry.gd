@@ -74,8 +74,8 @@ static func install(context: ZoneBuildContext, only_edge: int = -1) -> void:
 			else:
 				_strip(path,"Bank",side,crest,banks,true,"bank")
 				_strip(path,"BackSlope",crest,outer,banks,false,"backslope")
-		# Cover only the bends, keeping the entrance and regional view open.
-		# This also makes the normal collision-safe camera respect the passage.
+		if not stone:preload("res://scripts/views/connected_road_surfaces.gd").verge(context,path,style)
+		# Only the bends need a covered passage and its camera clearance.
 		var roof_left := PackedVector3Array([left[1]+Vector3.UP*4.5,left[2]+Vector3.UP*4.5])
 		var roof_right := PackedVector3Array([right[1]+Vector3.UP*4.5,right[2]+Vector3.UP*4.5])
 		# The covered bend is a supported old road arch, not a floating soil lid.
