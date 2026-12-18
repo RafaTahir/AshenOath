@@ -498,8 +498,13 @@ static func record_vault() -> Dictionary:
 		var x1 := lerpf(-half_width, half_width, float(index + 1) / 16.0)
 		var y0 := 5.55 + 1.65 * (1.0 - pow(x0 / half_width, 2.0))
 		var y1 := 5.55 + 1.65 * (1.0 - pow(x1 / half_width, 2.0))
-		_add_record_hall_triangle(wall_surface, Vector3(x0, 0.0, north), Vector3(x1, 0.0, north), Vector3(x0, y0, north))
-		_add_record_hall_triangle(wall_surface, Vector3(x1, 0.0, north), Vector3(x1, y1, north), Vector3(x0, y0, north))
+		# The connected road exits at (6,-18), and the return to the court
+		# is centred on (-6,18). Keep headroom over the original entrances.
+		for end in [north,south]:
+			var aisle:=6. if end==north else -6.
+			var sill:=4.5 if x0>=aisle-2. and x1<=aisle+2. else 0.
+			_add_record_hall_triangle(wall_surface, Vector3(x0, sill, end), Vector3(x1, sill, end), Vector3(x0, y0, end))
+			_add_record_hall_triangle(wall_surface, Vector3(x1, sill, end), Vector3(x1, y1, end), Vector3(x0, y0, end))
 	var floor_surface := SurfaceTool.new()
 	floor_surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_add_record_hall_triangle(floor_surface, Vector3(-16.0, 0.014, -18.0), Vector3(-16.0, 0.014, 18.0), Vector3(16.0, 0.014, -18.0))

@@ -9,9 +9,9 @@ const SITES := {
 	"burned_farmstead":[["yard",-6.,-8.6,-2.96],["orchard",-3.15,5.,1.92],["return",5.,-.84,-2.4]],
 	"marsh_crossing":[["walk",-.22,5.,.02],["rushes",-3.7,-2.2,1.21]],
 	"bandit_road":[["board",.54,5.4,.18],["west",9.21,5.9,-1.55]],
-	"vargan_approach":[["gate",0.,2.,0.],["towers",-10.,8.,-.31]],
-	"vargan_court":[["court",.0,7.,.05],["court_walk",.0,-1.,.75]],
-	"record_hall":[["stack",.0,1.2,.87],["desk",-5.,4.,-.59]],
+	"vargan_approach":[["gate",0.,2.,0.],["approach",-16.,.02,-PI*.5],["banner",.23,-9.,.14],["sally",-14.,7.27,-PI*.5],["towers",-10.,8.,-.31]],
+	"vargan_court":[["court",.0,7.,.05],["stable",-6.,2.02,1.52],["well",3.5,.18,-1.82],["court_walk",.0,-1.,.75],["door",.124,-10.,.01]],
+	"record_hall":[["stack",1.93,1.2,.87],["through",6.,-12.6,0.],["writing",-2.51,7.83,.16],["desk",-5.,4.,-.59]],
 	"undercroft":[["crypt",0.,3.1,.14],["vault",-2.0,-8.,-1.13]],
 	"hart_glade":[["glade",1.,4.,0.],["water",-5.,-8.,-2.79]],
 	"ruins":[["troth",-7.,5.,-1.26],["arches",0.,7.,.17]],
@@ -23,6 +23,20 @@ func photograph(viewer:SceneTree,zone:String) -> void:
 	for site:Array in SITES.get(zone,[]):
 		await viewer.stage(Vector3(site[1],.69,site[2]),site[3],-.176)
 		await viewer.shot(zone+"_"+str(site[0]))
+	if zone=="vargan_approach":
+		for z:float in [0.,7.27]:
+			_pass(viewer,Vector3(-17.,1.14,z),Vector3(-1.,1.14,z))
+		_pass(viewer,Vector3(-17.,1.14,5.07),Vector3(-1.,1.14,5.07),true)
+	elif zone=="vargan_court":
+		var vestible:=viewer.game.zone_root.find_child("VarganRecordHallVestibule",true,false) as MeshInstance3D
+		if not is_instance_valid(vestible) or not vestible.has_node("OpenDoorHinge"):
+			push_error("Closed or missing vestibule")
+		_pass(viewer,Vector3(0.,1.03,-10.4),Vector3(0.,1.03,-17.35))
+		_pass(viewer,Vector3(-10.5,.93,13.38),Vector3(-10.5,.93,17.32))
+	elif zone=="record_hall":
+		_pass(viewer,Vector3(6.,.94,-11.34),Vector3(6.,.94,-18.14))
+		_pass(viewer,Vector3(-6.,.94,12.),Vector3(-6.,.94,18.12))
+		_pass(viewer,Vector3(-13.,1.,-14.),Vector3(-13.,1.,-18.4),true)
 	if zone=="old_mill":
 		await _mill(viewer)
 	if zone=="burned_farmstead":
@@ -70,3 +84,21 @@ func _mill(viewer:SceneTree) -> void:
 		if moved!=(rule!="closed") or (wet>0.9)!=moved or not shaft.transform.is_equal_approx(Transform3D.IDENTITY):
 			push_error("Mill gearing state "+rule)
 		if rule!="restitution":await viewer.shot("old_mill_"+rule)
+
+func _pass(viewer:SceneTree,start:Vector3,end:Vector3,expect_wall:bool=false) -> void:
+	var player:CharacterBody3D=viewer.game.player
+	var physics:=player.get_world_3d().direct_space_state
+	var query:=PhysicsShapeQueryParameters3D.new()
+	var capsule:=CapsuleShape3D.new()
+	capsule.height=1.74
+	capsule.radius=.324
+	query.shape=capsule
+	query.transform=Transform3D(Basis.IDENTITY,start)
+	query.motion=end-start
+	query.collision_mask=1
+	query.exclude=[player.get_rid()]
+	var extent:=physics.cast_motion(query)
+	var blocked:=extent.size()<2 or extent[0]<.999
+	viewer.note(["HALL",start,end,extent,expect_wall])
+	if blocked!=expect_wall:
+		push_error("Mismatch on passage from "+str(start)+" toward "+str(end))

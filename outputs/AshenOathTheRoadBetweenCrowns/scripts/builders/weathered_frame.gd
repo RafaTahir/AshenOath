@@ -3,7 +3,7 @@ extends RefCounted
 ## Shared offline details. The host owns all collision, threshold state and
 ## story visibility. Material variants retain the world's loaded texture RIDs.
 const DIR := "res://assets/grounded/"
-const NEUTRAL := { "metal":true, "patina":true, "contact":true, "reed":true, "ember":true, "linen":true }
+const NEUTRAL := { "metal":true, "patina":true, "contact":true, "reed":true, "ember":true, "candle":true, "linen":true }
 
 static func place(parent:Node3D, library:Node, quality:String, id:String, where: Vector3 = Vector3.ZERO, tint: Dictionary = {}, distance: float = 0.0) -> MeshInstance3D:
 	var mesh:=load(DIR+id+".res") as ArrayMesh
@@ -51,7 +51,9 @@ static func _material(library: Node, quality: String, kind: String, tint: Dictio
 	var base:Color=tint.get(kind,Color.WHITE)
 	var key:="framing/"+quality+"/"+kind+"/"+base.to_html()
 	if not library.material_cache.has(key):
-		if kind=="spray":
+		if kind=="standard":
+			library.material_cache[key]=preload("res://scripts/views/cloth_standard.gd").make(base)
+		elif kind=="spray":
 			library.material_cache[key]=preload("res://scripts/views/hedgerow.gd").leaves(base)
 		else:
 			library.material_cache[key]=_finish(library,quality,kind,base)
@@ -80,6 +82,10 @@ static func _finish(library:Node, quality:String, kind:String, tint:Color) -> St
 				surface.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
 				surface.render_priority=-2
 				surface.depth_draw_mode=BaseMaterial3D.DEPTH_DRAW_DISABLED
+			"candle":
+				surface.emission_enabled=true
+				surface.emission=Color("ffcb7a")
+				surface.emission_energy_multiplier=1.1
 			"ember":
 				surface.emission_enabled=true
 				surface.emission=Color("dd6936")

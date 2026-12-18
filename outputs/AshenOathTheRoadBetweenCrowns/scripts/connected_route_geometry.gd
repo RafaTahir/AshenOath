@@ -67,12 +67,13 @@ static func install(context: ZoneBuildContext, only_edge: int = -1) -> void:
 			var outer: PackedVector3Array = []
 			for i in range(side.size()):
 				var outward := (side[i]-points[i]).normalized()
-				# The arch has its own masonry piers. Soil shoulders must not rise
-				# into six-metre wedges simply to reach its roof.
-				crest.append(side[i]+outward*2.2+Vector3.UP*(4.5 if stone else soil_crest_height(i)))
-				outer.append(side[i]+outward*5.5)
-			_strip(path,"Bank",side,crest,banks,true,"bank" if not stone else "")
-			_strip(path,"BackSlope",crest,outer,banks,false,"backslope" if not stone else "")
+				crest.append(side[i]+outward*2.2+Vector3.UP*soil_crest_height(i))
+				outer.append(side[i]+outward*(.921 if stone else 5.5))
+			if stone:
+				_strip(path,"Bank",side,outer,banks,true,"walled")
+			else:
+				_strip(path,"Bank",side,crest,banks,true,"bank")
+				_strip(path,"BackSlope",crest,outer,banks,false,"backslope")
 		# Cover only the bends, keeping the entrance and regional view open.
 		# This also makes the normal collision-safe camera respect the passage.
 		var roof_left := PackedVector3Array([left[1]+Vector3.UP*4.5,left[2]+Vector3.UP*4.5])
@@ -358,7 +359,10 @@ static func _strip(parent: Node3D, name: String, left: PackedVector3Array, right
 	var reference: WeakRef = _meshes.get(key)
 	var mesh: ArrayMesh = reference.get_ref() if reference != null else null
 	if mesh == null:
-		mesh = _build_contoured_strip(left,right,profile) if profile != "" else _build_strip(left,right)
+		if profile=="walled":
+			mesh=preload("res://scripts/builders/passage_wall.gd").build(left,right)
+		else:
+			mesh = _build_contoured_strip(left,right,profile) if profile != "" else _build_strip(left,right)
 		_meshes[key] = weakref(mesh)
 	var visual := MeshInstance3D.new()
 	visual.name = name

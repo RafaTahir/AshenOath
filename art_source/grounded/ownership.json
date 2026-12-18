@@ -125,6 +125,18 @@
     "sha256": "9064ed1fb75bdca730b70cb745c5e20d3b9a66f13b13338e7dc59c2bc906c0db",
     "bytes": 26160
   },
+  "assets/grounded/archives.res": {
+    "group": "vargan",
+    "pack": "campaign",
+    "bytes": 95758,
+    "sha256": "08ea18285c63239034549708da1c6e4daf469bd6fb6dad6157f428ce7d524abe"
+  },
+  "assets/grounded/ash_standard.res": {
+    "group": "vargan",
+    "pack": "campaign",
+    "bytes": 51887,
+    "sha256": "36eebeee01b6ff7b18d0d938196df861ca76a3c2d8e8d904587027552a264f52"
+  },
   "assets/grounded/bank_carpentry.res": {
     "group": "village",
     "pack": "opening",
@@ -281,11 +293,23 @@
     "bytes": 14128,
     "sha256": "99c3a026e38c248be284da49984901713bc16b114e322cd1f620408410f54a6b"
   },
+  "assets/grounded/inner_yard.res": {
+    "group": "vargan",
+    "pack": "masonry",
+    "bytes": 54183,
+    "sha256": "cc4907dda520b3369abbaae4187de74f2443afef536f099d987c30cb1e60ac28"
+  },
   "assets/grounded/keeper_arch.res": {
     "group": "village",
     "pack": "opening",
     "bytes": 27269,
     "sha256": "decdc95e3d36333a25d212d053b67d52df714c415ad8fd2bfe5469d11050bb16"
+  },
+  "assets/grounded/lamp_rib.res": {
+    "group": "vargan",
+    "pack": "campaign",
+    "bytes": 25089,
+    "sha256": "c76f375cb3ce90eacdb754f9fe62e02256fafe938593d8d69b9a73b4007e2171"
   },
   "assets/grounded/m01_torso.res": {
     "actor": "M01",
@@ -437,6 +461,12 @@
     "sha256": "6fd90278b3ffc48d7812dd87095850e24e91381e8ca770c485f45b1183e5f097",
     "bytes": 120116
   },
+  "assets/grounded/portcullis.res": {
+    "group": "vargan",
+    "pack": "masonry",
+    "bytes": 92411,
+    "sha256": "9b22c1ea184d57b5f5ca3eac4c4ff8adb970cd7c098a5ede1f0b650bf6c7cc22"
+  },
   "assets/grounded/ravine_ash.res": {
     "group": "valley",
     "pack": "opening",
@@ -455,6 +485,12 @@
     "bytes": 10948,
     "sha256": "076feda9b39d531d88d27a7d1a959242acd0b59c354f399cd22b1b97a1f94ae3"
   },
+  "assets/grounded/sally_port.res": {
+    "group": "vargan",
+    "pack": "masonry",
+    "bytes": 18366,
+    "sha256": "772030f551c0b1e1fb2d55343863cf14eb68fd63e8b2f0b817bc0ad7ff5956a3"
+  },
   "assets/grounded/sawyer.res": {
     "group": "trades",
     "pack": "opening",
@@ -467,11 +503,29 @@
     "bytes": 41953,
     "sha256": "1d0a7fe744ce2883df3d8cc35ec5d147cce0ac1a4cb237e3191f681810c78fb6"
   },
+  "assets/grounded/tomb_rib.res": {
+    "group": "vargan",
+    "pack": "campaign",
+    "bytes": 22275,
+    "sha256": "9d4f5ca400c15594ccc6e75a3a06a91fd5f27e424f29894e74b7d7f5c5575de8"
+  },
   "assets/grounded/village_verge.res": {
     "group": "village",
     "pack": "opening",
     "bytes": 49800,
     "sha256": "3986072bda4ac1147355ccd1adc9bef32e25cf5bffe935b607a95cb54660379b"
+  },
+  "assets/grounded/watch_crown.res": {
+    "group": "vargan",
+    "pack": "masonry",
+    "bytes": 55019,
+    "sha256": "bfa8d2b62eb3b4fdf535af8b070cc14d020bb89d7ea71ad8a53d6d8d59caefc9"
+  },
+  "assets/grounded/watch_louvre.res": {
+    "group": "vargan",
+    "pack": "masonry",
+    "bytes": 14771,
+    "sha256": "8c4d4d57a56f904b3ff5645ad4b851511341153605923321718c3e8ff5680138"
   },
   "assets/grounded/windfall_stock.res": {
     "group": "workshop",
@@ -808,5 +862,17 @@
     "pack": "actor_c04",
     "sha256": "dae3b1007f6da1033386800d7247e9edc3ed283f5d8387596b5692c5c3ca1e45",
     "bytes": 925811
+  },
+  "assets_external/environment/prepared/record_walls.res": {
+    "group": "vargan",
+    "pack": "campaign",
+    "bytes": 1238,
+    "sha256": "bab7043fc3d0b55f0652568ba9907c474f3d96603985c45593e4f13f36cf9fa7"
+  },
+  "assets_external/environment/props/RecordArchive_Authored.res": {
+    "group": "vargan",
+    "pack": "campaign",
+    "bytes": 963432,
+    "sha256": "480ae497db562a151f121b46b9a1fe1478b22a9641ba539c2f70615af60a0d95"
   }
 }

@@ -74,9 +74,8 @@ func _build_undercroft_shell(context: ZoneBuildContext) -> bool:
 	for position in [Vector3(-10, 0.8, -7), Vector3(10, 0.8, -7), Vector3(-10, 0.8, 5), Vector3(10, 0.8, 5)]:
 		context.make_reserved_collision_box("StoneCoffin", position, Vector3(4.2, 1.6, 2.1))
 	_make_undercroft_vault(context)
-	# Reserve the two Balanced local-light slots for the witness route before
-	# adding torch decoration. The previous order let torch lights consume both
-	# slots, leaving the undercroft nearly black and the boss threshold unreadable.
+	preload("res://scripts/builders/vargan_masonry.gd").arcade(context,false)
+	# Reserve the two Balanced local-light slots for the witness route before torch decoration.
 	context.make_light("UndercroftWitnessLight", Vector3(0, 4.5, -7), Color(0.38, 0.45, 0.58), 3.6)
 	context.make_light("UndercroftNavigationFill", Vector3(0, 3.0, 4), Color(0.34, 0.38, 0.48), 2.8)
 	context.make_light("UndercroftHalvernFill", Vector3(0, 3.4, -6.5), Color(0.42, 0.46, 0.56), 3.0)
@@ -401,8 +400,7 @@ func _make_undercroft_vault(context: ZoneBuildContext) -> void:
 	material.vertex_color_use_as_albedo = true
 	vault.material_override = material
 	context.add_node(vault)
-	# Ceiling collision comes from the same intrados surface, never the doors or
-	# the tomb decoration. Existing tomb/wall ownership remains unchanged.
+	# Only the vault intrados collides here. Tombs keep their separate bodies.
 	var body := StaticBody3D.new()
 	body.name = "UndercroftVaultCollision"
 	body.set_meta("walkable_support", false)

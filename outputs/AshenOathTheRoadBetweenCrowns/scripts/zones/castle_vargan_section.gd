@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Masonry = preload("res://scripts/builders/vargan_masonry.gd")
 const CastlePatrol = preload("res://scripts/castle_patrol.gd")
 const WorldMaterialLibrary = preload("res://scripts/world_material_library.gd")
 const RecordArchive = preload("res://assets_external/environment/props/RecordArchive_Authored.res")
@@ -48,7 +49,7 @@ func _build_approach(context: ZoneBuildContext) -> bool:
 	_base(context, "Approach", Color(0.105, 0.105, 0.10), Vector2(46, 38))
 	context.make_road(Vector3(0, 0.02, 1), Vector3(5.2, 0.05, 34), Color(0.16, 0.15, 0.14))
 	_make_castle_route_surface(context, "vargan_approach")
-	_make_authored_approach_dressing(context)
+	Masonry.approach(context)
 	_make_approach_dressing(context)
 	return true
 
@@ -56,12 +57,13 @@ func _build_approach_fortifications(context: ZoneBuildContext) -> bool:
 	for z in [-12.0, -5.0, 3.0, 10.0]:
 		context.make_prop_box("RoadEdge", Vector3(-3.0, 0.12, z), Vector3(0.7, 0.24, 5.5), Color(0.09, 0.085, 0.08))
 		context.make_prop_box("RoadEdge", Vector3(3.0, 0.12, z), Vector3(0.7, 0.24, 5.5), Color(0.09, 0.085, 0.08))
-	for p in [Vector3(-8, 0, -12), Vector3(8, 0, -12), Vector3(-9, 0, 1), Vector3(9, 0, 2)]:
+	for p in [Vector3(-8, 0, -12), Vector3(8, 0, -12), Vector3(-9, 0, -2.66), Vector3(9, 0, -2.66)]:
 		context.make_pillar(p)
 	_make_gatehouse(context, Vector3(0, 0, -14))
 	_make_tower(context, Vector3(-8.5, 0, -13.5), 7.5)
 	_make_tower(context, Vector3(8.5, 0, -13.5), 7.5)
 	_make_distant_keep(context, Vector3(-13, 0, -29))
+	Masonry.towers(context)
 	context.make_loose_role("cart", Vector3(7, 0, 1), Vector3.ONE * 0.72, -18.0)
 	context.make_prepared_prop("BattlefieldRemnant_74e6628588")
 	_make_banner(context, Vector3(-5.5, 3.2, -13.0), Color(0.30, 0.055, 0.045))
@@ -88,17 +90,19 @@ func _build_courtyard(context: ZoneBuildContext) -> bool:
 	_make_gatehouse(context, Vector3(0, 0, 14))
 	for p in [Vector3(-9, 0, -10), Vector3(9, 0, -10), Vector3(-9, 0, 10), Vector3(9, 0, 10)]:
 		_make_tower(context, p, 6.0)
+	Masonry.towers(context)
 	return true
 
 func _build_courtyard_workplaces(context: ZoneBuildContext) -> bool:
 	# Stable, forge, cistern, training yard, and servants' stair define the class-divided court.
-	context.make_reserved_collision_box("BrokenStable", Vector3(-13, 1.5, 1), Vector3(7, 3, 10))
+	context.make_collision_box("BrokenStable", Vector3(-13, 1.5, 1), Vector3(7, 3, 10))
 	_make_architecture(context, "VarganAuthoredStable", VarganStable, Vector3(-13, 0, 1))
 	for z in [-2.5, 0.0, 2.5]:
 		context.make_prop_box("StableStall", Vector3(-10, 1, z), Vector3(0.25, 2, 2), Color(0.19, 0.13, 0.08))
-	context.make_reserved_collision_box("Cistern", Vector3(8, 0.55, 3), Vector3(4, 1.1, 4))
+	context.make_collision_box("Cistern", Vector3(8, 0.55, 3), Vector3(4, 1.1, 4))
 	_make_architecture(context, "VarganAuthoredCistern", VarganCistern, Vector3(8, 0, 3))
 	context.append_prepared_detail("CisternWater_b129d80134")
+	context.dress_structure(context.zone_root,"inner_yard")
 	for i in range(4):
 		context.make_prop_box("ServantStair", Vector3(-15 + i * 0.8, 0.18 + i * 0.35, -7), Vector3(1.2, 0.35, 4), Color(0.17, 0.17, 0.16))
 	for p in [Vector3(-5,0,10), Vector3(5,0,10), Vector3(-6,0,-10), Vector3(6,0,-10)]:
@@ -217,6 +221,7 @@ func _make_gatehouse(context: ZoneBuildContext, pos: Vector3) -> void:
 	shape.shape = VarganGatehouse.create_trimesh_shape()
 	body.add_child(shape)
 	gate.add_child(body)
+	context.dress_structure(landmark,"portcullis")
 
 func _make_castle_door(context: ZoneBuildContext, prompt: String, pos: Vector3, target: String, arrival: Vector3) -> void:
 	var area = context.make_zone_gate(prompt, pos, target, arrival)
@@ -230,18 +235,23 @@ func _make_castle_door(context: ZoneBuildContext, prompt: String, pos: Vector3, 
 		# The open leaves are part of the gatehouse mesh; retain its interaction.
 		return
 	if target == "record_hall":
-		_make_architecture(context, "VarganRecordHallVestibule", VarganRecordEntry, pos)
+		var entry:=_make_architecture(context, "VarganRecordHallVestibule", VarganRecordEntry, pos)
+		if bool(area.get_meta("seamless_exterior_gate",false)):
+			preload("res://scripts/views/authored_door_hinge.gd").open_authored_door(entry,VarganDoor)
+		Masonry.doorway(context,pos,false)
 		for side in [-1.0, 1.0]:
 			context.make_collision_box("RecordVestibuleWing", pos + Vector3(side * 2.5, 1.7, -0.15), Vector3(2.5, 3.4, 0.55))
 			context.make_collision_box("RecordVestibuleReturn", pos + Vector3(side * 3.75, 1.7, -1.3), Vector3(0.40, 3.4, 2.8))
 		return
 	# Keep the existing nonblocking interaction Area and arrival state unchanged.
-	var door := _make_architecture(context, "VarganFittedDoor", VarganDoor, pos)
+	var frame:=Vector3(pos.x,0,signf(pos.z)*(18. if context.zone_id=="record_hall" else 17.))
+	var door := _make_architecture(context, "VarganFittedDoor", VarganDoor, frame)
+	Masonry.doorway(context,frame,true)
 	if bool(area.get_meta("seamless_exterior_gate",false)):
 		preload("res://scripts/connected_route_geometry.gd").open_authored_door(door)
 
 func _make_tower(context: ZoneBuildContext, pos: Vector3, height: float) -> void:
-	context.make_reserved_collision_box("CrackedVarganTower", pos + Vector3(0, height * 0.5, 0), Vector3(5, height, 5))
+	context.make_collision_box("CrackedVarganTower", pos + Vector3(0, height * 0.5, 0), Vector3(5, height, 5))
 	_make_architecture(context, "VarganAuthoredTower", VarganTower, pos, Vector3(1, height, 1))
 
 func _make_distant_keep(context: ZoneBuildContext, pos: Vector3) -> void:
@@ -256,19 +266,7 @@ func _make_architecture(context: ZoneBuildContext, id: String, source: ArrayMesh
 	node.mesh = source
 	node.position = pos
 	node.scale = scale_value
-	var stone: StandardMaterial3D = null
-	if context.zone_root.has_meta("vargan_masonry_material"):
-		stone = context.zone_root.get_meta("vargan_masonry_material") as StandardMaterial3D
-	if stone == null:
-		stone = context.make_world_material("medieval_brick").duplicate() as StandardMaterial3D
-		stone.vertex_color_use_as_albedo = true
-		context.zone_root.set_meta("vargan_masonry_material", stone)
-	node.set_surface_override_material(0, stone)
-	if source.get_surface_count() > 1:
-		var detail := context.make_world_material("timber", Color(0.62, 0.55, 0.44)).duplicate() as StandardMaterial3D
-		detail.vertex_color_use_as_albedo = true
-		node.set_surface_override_material(1, detail)
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Masonry.finish(context,node)
 	context.add_node(node)
 	return node
 
@@ -297,8 +295,7 @@ func _make_curtain_walls(context: ZoneBuildContext) -> void:
 		context.make_collision_box("VarganSideCurtain", Vector3(side * 21, 3, 0), Vector3(1.4, 6, 32))
 
 func _make_banner(context: ZoneBuildContext, pos: Vector3, color: Color) -> void:
-	context.make_prop_box("WornVarganBanner", pos, Vector3(1.6, 3.2, 0.08), color)
-	context.make_prop_box("BannerIronBar", pos + Vector3(0, 1.8, 0), Vector3(2.1, 0.10, 0.12), Color(0.08, 0.075, 0.065))
+	Masonry.banner(context,pos,color)
 
 func _make_approach_dressing(context: ZoneBuildContext) -> void:
 	# The approach is a military road, not an isolated green slab. Low visual
@@ -309,13 +306,6 @@ func _make_approach_dressing(context: ZoneBuildContext) -> void:
 	for z in [-9.0, -2.0, 5.0, 12.0]:
 		context.make_path_stone(Vector3(-4.2, 0.04, z), 0.72)
 		context.make_path_stone(Vector3(4.2, 0.04, z + 0.45), 0.62)
-	for side in [-1.0, 1.0]:
-		for z in [-9.5, -3.5, 2.5, 8.5]:
-			# These outer wall blocks are visual dressing around the military road.
-			# Their wide footprints intersect the diagonal edge lane on both the
-			# bandit-road arrival and the return trip, so the real boundary walls
-			# remain authoritative while these sections stay non-blocking.
-			_make_architecture(context, "ApproachCurtainWall", VarganCurtain, Vector3(side * 8.6, 0, z), Vector3(0.53, 0.72, 1.42)).rotation.y = PI * 0.5
 
 func _make_courtyard_dressing(context: ZoneBuildContext) -> void:
 	for z in [-11.0, -5.5, 0.0, 5.5, 11.0]:
@@ -384,6 +374,7 @@ func _make_record_hall_vault(context: ZoneBuildContext) -> void:
 	context.add_node(vault_walls)
 	preload("res://scripts/interior_occlusion.gd").attach(vault_walls)
 	_make_record_hall_ribs(context)
+	Masonry.arcade(context,true)
 	var floor_node := MeshInstance3D.new()
 	floor_node.name = "RecordHallStoneFloor"
 	floor_node.mesh = preload("res://scripts/prepared_zone_geometry.gd").mesh("record_floor")
@@ -403,13 +394,6 @@ func _make_record_hall_ribs(context: ZoneBuildContext) -> void:
 	ribs.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	context.add_node(ribs)
 
-
-func _make_authored_approach_dressing(context: ZoneBuildContext) -> void:
-	# Use the actual medieval kit as architectural punctuation while keeping the
-	# existing collision shell and gate coordinates stable.
-	for x in [-10.8, 10.8]:
-		context.make_fitted_environment_role("castle_wall", Vector3(x, 0, -8.5), Vector3(3.6, 3.6, 0.50), 0.0)
-		context.make_fitted_environment_role("castle_wall", Vector3(x, 0, 1.5), Vector3(3.6, 3.6, 0.50), 0.0)
 
 func _make_authored_courtyard_dressing(context: ZoneBuildContext) -> void:
 	for pos in [Vector3(-16.0, 0.7, -7.0), Vector3(-16.0, 0.7, 4.0), Vector3(14.8, 0.7, -6.5)]:

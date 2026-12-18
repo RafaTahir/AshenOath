@@ -25,7 +25,7 @@ func _initialize() -> void:
 	for x in [-8.8, -6.4, 6.4, 8.8]:
 		for z in [-9.5, -3.2, 3.2, 9.5]:
 			_cabinet(Vector3(x, 0.0, z), Vector3(2.15, 2.15, 0.48), 75.0 if x < 0.0 else -75.0)
-	for x in [-8.2, -5.0, 5.0, 8.2]:
+	for x in [-8.2, -5.0, 4.12, 8.56]:
 		_cabinet(Vector3(x, 0.0, -15.6), Vector3(2.15, 2.15, 0.48), 0.0)
 	for position in [Vector3(-2.7, 0.0, -7.8), Vector3(2.7, 0.0, -7.8), Vector3(-2.7, 0.0, 5.0), Vector3(2.7, 0.0, 5.0)]:
 		_furniture("Chair_1.obj", position, Vector3(0.54, 1.02, 0.54), 180.0)

@@ -10,6 +10,11 @@ static func materials(context: ZoneBuildContext, stone: bool) -> Dictionary:
 	var banks := context.make_world_material("medieval_brick" if stone else "forest_ground", Color(0.39, 0.43, 0.35)).duplicate() as BaseMaterial3D
 	ground.cull_mode = BaseMaterial3D.CULL_DISABLED
 	banks.cull_mode = BaseMaterial3D.CULL_DISABLED
+	# No polished highlights on the clay of the banks, especially at dusk.
+	banks.roughness=.965
+	banks.metallic_specular=.11 if stone else .046
+	ground.roughness=.94
+	ground.metallic_specular=.142
 	ground.emission_enabled = true
 	ground.emission = Color(0.06, 0.07, 0.06)
 	ground.emission_energy_multiplier = 0.2
