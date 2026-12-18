@@ -60,7 +60,12 @@ func inspect(opts: PackedStringArray) -> void:
 		var role:=str(index[id].role)
 		if not id.begins_with("M"):
 			role=PEOPLE[0 if id=="P01" else int(id.right(2))]
-		await shoot(id,role,index[id])
+		if rendering.begins_with("motion"):
+			var inspector = load(get_script().resource_path.get_base_dir()+"/performance.gd")
+			if not inspector or not inspector.can_instantiate(): quit(1);return
+			await inspector.new().inspect(self,id,role,index[id])
+		else:
+			await shoot(id,role,index[id])
 	load("res://scripts/views/monster_material_view.gd").clear_material_cache()
 	load("res://scripts/views/creature_contours.gd").clear()
 	viewport.free()

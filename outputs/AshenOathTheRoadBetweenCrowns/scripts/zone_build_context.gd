@@ -359,7 +359,7 @@ func spawn_enemy(id: String, pos: Vector3, visual_role: String = ""):
 func enemy_exists(id: String) -> bool:
 	return enemy_defs.has(id)
 
-func dress_structure(parent: Node3D, id: String, pos:=Vector3.ZERO, tints:Dictionary={}, detail_limit:=0.) -> MeshInstance3D:
+func dress_structure(parent: Node3D, id: String, pos: Vector3 = Vector3.ZERO, tints: Dictionary = {}, detail_limit: float = 0.0) -> MeshInstance3D:
 	if cancelled or not is_instance_valid(parent) or not is_instance_valid(zone_root):
 		return null
 	if parent!=zone_root and not zone_root.is_ancestor_of(parent):
@@ -470,29 +470,7 @@ func make_herb(id: String, pos: Vector3, color: Color) -> void:
 	construction_host()._make_herb(id, pos, color)
 
 func validate() -> Dictionary:
-	var errors: Array[String] = []
-	if zone_root != null:
-		errors.append_array(preload("res://scripts/character_animation_driver.gd").zone_contract(zone_root).errors)
-	if ground_count < 1:
-		errors.append("missing ground")
-	if bounds_count < 1:
-		errors.append("missing play-area bounds")
-	if gate_count < 1:
-		errors.append("missing return gate")
-	if zone_root == null or zone_root.get_child_count() == 0:
-		errors.append("empty zone root")
-	elif str(zone_root.name) != zone_id:
-		errors.append("zone root identity mismatch")
-	var result := {
-		"ok": errors.is_empty(),
-		"zone": zone_id,
-		"errors": errors,
-		"ground_count": ground_count,
-		"bounds_count": bounds_count,
-		"gate_count": gate_count,
-		"operation_count": operation_count,
-		"operations": operations.duplicate(),
-	}
+	var result := preload("res://scripts/builders/zone_structure_inspection.gd").report(self)
 	if zone_root != null:
 		zone_root.set_meta("zone_build_contract", result)
 	return result

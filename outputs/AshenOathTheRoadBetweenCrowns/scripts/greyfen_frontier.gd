@@ -69,15 +69,6 @@ static func build(context: ZoneBuildContext) -> void:
 	var ground := MeshInstance3D.new()
 	ground.name = "VillageAdjoiningLandscape"
 	ground.mesh = mesh
-	# This is part of the same wooded valley visible behind the roofs. Its
-	# original UVs already wrap, independently of the village road's UVs.
-	for index in 2:
-		var layer_mat:=mesh.surface_get_material(index).duplicate(false) as StandardMaterial3D
-		layer_mat.albedo_color=Color("626f4b") if index==0 else Color("84725e")
-		layer_mat.metallic=0.0
-		layer_mat.metallic_specular=.12
-		layer_mat.roughness=.96
-		ground.set_surface_override_material(index,layer_mat)
-	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	preload("res://scripts/views/forest_finishes.gd").valley(ground, mesh)
 	layer.add_child(ground)
 	context.add_node(layer)

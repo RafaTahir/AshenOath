@@ -340,53 +340,6 @@ func _build_horizon_forest(context: ZoneBuildContext) -> void:
 			var basis := Basis(Vector3.UP, float(index) * 1.71) * Basis.from_scale(Vector3(1.11 + .17*sin(index*2.7), 1.0, 1.17 + .16*cos(index*1.34)) * scale_factor)
 			multimesh.set_instance_transform(local_index, Transform3D(basis, positions[index] - basis * bottom_center))
 
-func _add_horizon_ridge(parent: Node3D, node_name: String, position: Vector3, width: float, height: float, color: Color, yaw: float) -> void:
-	var vertices := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var colors := PackedColorArray()
-	var indices := PackedInt32Array()
-	var segments := 18
-	var orientation := Basis(Vector3.UP, yaw)
-	# Every side uses the same radial bands and world-space height function.
-	# Adjacent corners match exactly, outside all existing playable bounds.
-	for row in range(3):
-		for index in range(segments + 1):
-			var x := -width * 0.5 + width * float(index) / float(segments)
-			var world: Vector3 = (Vector3(position.x, 0.0, position.z) + orientation * Vector3(x, 0.0, 0.0)) * [1.0, 1.25, 1.6][row]
-			var shoulder := 0.36 + sin(world.x * 0.23 + world.z * 0.17) * 0.14 + cos(world.x * 0.49 - world.z * 0.31) * 0.095
-			world.y = 0.0 if row == 0 else height * shoulder * (0.62 if row == 1 else 1.0)
-			vertices.append(orientation.inverse() * (world - Vector3(position.x, 0.0, position.z)))
-			colors.append(color.lightened(0.035 * float(row) + 0.045 * sin(world.x * 0.4 - world.z * 0.27)))
-			normals.append(Vector3.UP)
-	for row in range(2):
-		for index in range(segments):
-			var base := row * (segments + 1) + index
-			var next := base + segments + 1
-			indices.append_array(PackedInt32Array([base, next, base + 1, base + 1, next, next + 1]))
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_COLOR] = colors
-	arrays[Mesh.ARRAY_INDEX] = indices
-	var surface := SurfaceTool.new()
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	surface.create_from(mesh, 0)
-	surface.generate_normals()
-	mesh = surface.commit()
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.roughness = 1.0
-	var ridge := MeshInstance3D.new()
-	ridge.name = node_name
-	ridge.mesh = mesh
-	ridge.material_override = material
-	ridge.position = position
-	ridge.rotation.y = yaw
-	ridge.set_meta("world_visual_role", "horizon_ridge")
-	parent.add_child(ridge)
-
 func _build_landmarks(context: ZoneBuildContext) -> void:
 	context.make_notice_board(NOTICE_BOARD_POSITION)
 	context.make_shrine_scene(Vector3(6.0, 0, -7.0))

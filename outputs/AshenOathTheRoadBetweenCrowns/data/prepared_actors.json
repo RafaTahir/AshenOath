@@ -4,7 +4,7 @@
 			"res://assets_external/characters_prepared/animations/life_C01.res"
 		],
 		"stride_profile": {"Directional_RunLeft":{"cycles":1,"distance":2.0336,"left":[0.0417,0.2583],"right":[0.3917,0.4417],"seconds":1.0},"Directional_RunRight":{"cycles":1,"distance":1.9688,"left":[0.4,0.4917],"right":[0.0417,0.225],"seconds":1.0},"Directional_WalkBack":{"cycles":1,"distance":2.2854,"left":[0.225,0.4083],"right":[0.7917,0.1833],"seconds":1.0417},"Sprint":{"cycles":1,"distance":5.6159,"left":[0.0417,0.1667],"right":[0.6,0.1667],"seconds":0.6667},"Walk":{"cycles":1,"distance":1.346,"left":[0.0,0.5083],"right":[0.5,0.5167],"seconds":1.3333}},
-		"compiled_sha256": "41d959acd3293336ba6e21a3458d6a74a04d394ad4b15797742f1627cd04abf0",
+		"compiled_sha256": "35142ba366acc1d83cc6604d24efeb8cfd72fcf092358eda9c7128154b23d8a8",
 		"material_bindings": [
 			{
 				"mesh": "C01_Anwen_Rig/Skeleton3D/Anwen_Review_body",
@@ -1251,7 +1251,7 @@
 			"res://assets_external/characters_prepared/animations/life_C03.res"
 		],
 		"stride_profile": {"Directional_RunLeft":{"cycles":1,"distance":2.0336,"left":[0.0417,0.2583],"right":[0.3917,0.4417],"seconds":1.0},"Directional_RunRight":{"cycles":1,"distance":1.9688,"left":[0.4,0.4917],"right":[0.0417,0.225],"seconds":1.0},"Directional_WalkBack":{"cycles":1,"distance":2.2854,"left":[0.225,0.4083],"right":[0.7917,0.1833],"seconds":1.0417},"Sprint":{"cycles":1,"distance":5.6159,"left":[0.0417,0.1667],"right":[0.6,0.1667],"seconds":0.6667},"Walk":{"cycles":1,"distance":1.346,"left":[0.0,0.5083],"right":[0.5,0.5167],"seconds":1.3333}},
-		"compiled_sha256": "8d09c460beb41d0537c17d1cc169fb31ba2f7d0ee6eb1089ef8f42613186315b",
+		"compiled_sha256": "77af3c0d99b02cbdb3a9f32e0da7f0ff0d573707ce862e11510c3788421d2c1d",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C03_MotionFittedAssembly",
@@ -3242,7 +3242,7 @@
 			"res://assets_external/characters_prepared/animations/life_C03.res"
 		],
 		"stride_profile": {"Directional_RunLeft":{"cycles":1,"distance":2.0336,"left":[0.0417,0.2583],"right":[0.3917,0.4417],"seconds":1.0},"Directional_RunRight":{"cycles":1,"distance":1.9688,"left":[0.4,0.4917],"right":[0.0417,0.225],"seconds":1.0},"Directional_WalkBack":{"cycles":1,"distance":2.2854,"left":[0.225,0.4083],"right":[0.7917,0.1833],"seconds":1.0417},"Sprint":{"cycles":1,"distance":5.6159,"left":[0.0417,0.1667],"right":[0.6,0.1667],"seconds":0.6667},"Walk":{"cycles":1,"distance":1.346,"left":[0.0,0.5083],"right":[0.5,0.5167],"seconds":1.3333}},
-		"compiled_sha256": "8d09c460beb41d0537c17d1cc169fb31ba2f7d0ee6eb1089ef8f42613186315b",
+		"compiled_sha256": "77af3c0d99b02cbdb3a9f32e0da7f0ff0d573707ce862e11510c3788421d2c1d",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C03_MotionFittedAssembly",
@@ -3404,7 +3404,7 @@
 			"res://assets_external/characters_prepared/animations/life_C11.res"
 		],
 		"stride_profile": {"Directional_RunLeft":{"cycles":1,"distance":2.0336,"left":[0.0417,0.2583],"right":[0.3917,0.4417],"seconds":1.0},"Directional_RunRight":{"cycles":1,"distance":1.9688,"left":[0.4,0.4917],"right":[0.0417,0.225],"seconds":1.0},"Directional_WalkBack":{"cycles":1,"distance":2.2854,"left":[0.225,0.4083],"right":[0.7917,0.1833],"seconds":1.0417},"Sprint":{"cycles":1,"distance":5.6159,"left":[0.0417,0.1667],"right":[0.6,0.1667],"seconds":0.6667},"Walk":{"cycles":1,"distance":1.346,"left":[0.0,0.5083],"right":[0.5,0.5167],"seconds":1.3333}},
-		"compiled_sha256": "a0d4645d2f515bccbb9e81fd0b301659965f7f4fbe01a412bb4994e154d16435",
+		"compiled_sha256": "d5d916656f5e518bd53f8a6bb0a856443cfb6f893d1d3d34cec5e37b3e718dca",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C11_MotionFittedAssembly",
@@ -3569,7 +3569,7 @@
 			"res://assets_external/characters_prepared/animations/life_C03.res"
 		],
 		"stride_profile": {"Directional_RunLeft":{"cycles":1,"distance":2.0336,"left":[0.0417,0.2583],"right":[0.3917,0.4417],"seconds":1.0},"Directional_RunRight":{"cycles":1,"distance":1.9688,"left":[0.4,0.4917],"right":[0.0417,0.225],"seconds":1.0},"Directional_WalkBack":{"cycles":1,"distance":2.2854,"left":[0.225,0.4083],"right":[0.7917,0.1833],"seconds":1.0417},"Sprint":{"cycles":1,"distance":5.6159,"left":[0.0417,0.1667],"right":[0.6,0.1667],"seconds":0.6667},"Walk":{"cycles":1,"distance":1.346,"left":[0.0,0.5083],"right":[0.5,0.5167],"seconds":1.3333}},
-		"compiled_sha256": "8d09c460beb41d0537c17d1cc169fb31ba2f7d0ee6eb1089ef8f42613186315b",
+		"compiled_sha256": "77af3c0d99b02cbdb3a9f32e0da7f0ff0d573707ce862e11510c3788421d2c1d",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C03_MotionFittedAssembly",
@@ -3622,7 +3622,7 @@
 			"res://assets_external/characters_prepared/animations/life_C03.res"
 		],
 		"stride_profile": {"Directional_RunLeft":{"cycles":1,"distance":2.0336,"left":[0.0417,0.2583],"right":[0.3917,0.4417],"seconds":1.0},"Directional_RunRight":{"cycles":1,"distance":1.9688,"left":[0.4,0.4917],"right":[0.0417,0.225],"seconds":1.0},"Directional_WalkBack":{"cycles":1,"distance":2.2854,"left":[0.225,0.4083],"right":[0.7917,0.1833],"seconds":1.0417},"Sprint":{"cycles":1,"distance":5.6159,"left":[0.0417,0.1667],"right":[0.6,0.1667],"seconds":0.6667},"Walk":{"cycles":1,"distance":1.346,"left":[0.0,0.5083],"right":[0.5,0.5167],"seconds":1.3333}},
-		"compiled_sha256": "8d09c460beb41d0537c17d1cc169fb31ba2f7d0ee6eb1089ef8f42613186315b",
+		"compiled_sha256": "77af3c0d99b02cbdb3a9f32e0da7f0ff0d573707ce862e11510c3788421d2c1d",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C03_MotionFittedAssembly",
@@ -3675,7 +3675,7 @@
 			"res://assets_external/characters_prepared/animations/life_C03.res"
 		],
 		"stride_profile": {"Directional_RunLeft":{"cycles":1,"distance":2.0336,"left":[0.0417,0.2583],"right":[0.3917,0.4417],"seconds":1.0},"Directional_RunRight":{"cycles":1,"distance":1.9688,"left":[0.4,0.4917],"right":[0.0417,0.225],"seconds":1.0},"Directional_WalkBack":{"cycles":1,"distance":2.2854,"left":[0.225,0.4083],"right":[0.7917,0.1833],"seconds":1.0417},"Sprint":{"cycles":1,"distance":5.6159,"left":[0.0417,0.1667],"right":[0.6,0.1667],"seconds":0.6667},"Walk":{"cycles":1,"distance":1.346,"left":[0.0,0.5083],"right":[0.5,0.5167],"seconds":1.3333}},
-		"compiled_sha256": "8d09c460beb41d0537c17d1cc169fb31ba2f7d0ee6eb1089ef8f42613186315b",
+		"compiled_sha256": "77af3c0d99b02cbdb3a9f32e0da7f0ff0d573707ce862e11510c3788421d2c1d",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C03_MotionFittedAssembly",
@@ -3781,7 +3781,7 @@
 			"res://assets_external/characters_prepared/animations/life_C11.res"
 		],
 		"stride_profile": {"Directional_RunLeft":{"cycles":1,"distance":2.0336,"left":[0.0417,0.2583],"right":[0.3917,0.4417],"seconds":1.0},"Directional_RunRight":{"cycles":1,"distance":1.9688,"left":[0.4,0.4917],"right":[0.0417,0.225],"seconds":1.0},"Directional_WalkBack":{"cycles":1,"distance":2.2854,"left":[0.225,0.4083],"right":[0.7917,0.1833],"seconds":1.0417},"Sprint":{"cycles":1,"distance":5.6159,"left":[0.0417,0.1667],"right":[0.6,0.1667],"seconds":0.6667},"Walk":{"cycles":1,"distance":1.346,"left":[0.0,0.5083],"right":[0.5,0.5167],"seconds":1.3333}},
-		"compiled_sha256": "a0d4645d2f515bccbb9e81fd0b301659965f7f4fbe01a412bb4994e154d16435",
+		"compiled_sha256": "d5d916656f5e518bd53f8a6bb0a856443cfb6f893d1d3d34cec5e37b3e718dca",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C11_MotionFittedAssembly",
@@ -4960,7 +4960,7 @@
 			"res://assets_external/characters_prepared/animations/life_C03.res"
 		],
 		"stride_profile": {"Directional_RunLeft":{"cycles":1,"distance":2.0336,"left":[0.0417,0.2583],"right":[0.3917,0.4417],"seconds":1.0},"Directional_RunRight":{"cycles":1,"distance":1.9688,"left":[0.4,0.4917],"right":[0.0417,0.225],"seconds":1.0},"Directional_WalkBack":{"cycles":1,"distance":2.2854,"left":[0.225,0.4083],"right":[0.7917,0.1833],"seconds":1.0417},"Sprint":{"cycles":1,"distance":5.6159,"left":[0.0417,0.1667],"right":[0.6,0.1667],"seconds":0.6667},"Walk":{"cycles":1,"distance":1.346,"left":[0.0,0.5083],"right":[0.5,0.5167],"seconds":1.3333}},
-		"compiled_sha256": "8d09c460beb41d0537c17d1cc169fb31ba2f7d0ee6eb1089ef8f42613186315b",
+		"compiled_sha256": "77af3c0d99b02cbdb3a9f32e0da7f0ff0d573707ce862e11510c3788421d2c1d",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C03_MotionFittedAssembly",
@@ -5178,7 +5178,7 @@
 			"res://assets_external/characters_prepared/animations/life_C03.res"
 		],
 		"stride_profile": {"Directional_RunLeft":{"cycles":1,"distance":2.0336,"left":[0.0417,0.2583],"right":[0.3917,0.4417],"seconds":1.0},"Directional_RunRight":{"cycles":1,"distance":1.9688,"left":[0.4,0.4917],"right":[0.0417,0.225],"seconds":1.0},"Directional_WalkBack":{"cycles":1,"distance":2.2854,"left":[0.225,0.4083],"right":[0.7917,0.1833],"seconds":1.0417},"Sprint":{"cycles":1,"distance":5.6159,"left":[0.0417,0.1667],"right":[0.6,0.1667],"seconds":0.6667},"Walk":{"cycles":1,"distance":1.346,"left":[0.0,0.5083],"right":[0.5,0.5167],"seconds":1.3333}},
-		"compiled_sha256": "8d09c460beb41d0537c17d1cc169fb31ba2f7d0ee6eb1089ef8f42613186315b",
+		"compiled_sha256": "77af3c0d99b02cbdb3a9f32e0da7f0ff0d573707ce862e11510c3788421d2c1d",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C03_MotionFittedAssembly",
@@ -5337,7 +5337,7 @@
 			"res://assets_external/characters_prepared/animations/life_C11.res"
 		],
 		"stride_profile": {"Directional_RunLeft":{"cycles":1,"distance":2.0336,"left":[0.0417,0.2583],"right":[0.3917,0.4417],"seconds":1.0},"Directional_RunRight":{"cycles":1,"distance":1.9688,"left":[0.4,0.4917],"right":[0.0417,0.225],"seconds":1.0},"Directional_WalkBack":{"cycles":1,"distance":2.2854,"left":[0.225,0.4083],"right":[0.7917,0.1833],"seconds":1.0417},"Sprint":{"cycles":1,"distance":5.6159,"left":[0.0417,0.1667],"right":[0.6,0.1667],"seconds":0.6667},"Walk":{"cycles":1,"distance":1.346,"left":[0.0,0.5083],"right":[0.5,0.5167],"seconds":1.3333}},
-		"compiled_sha256": "a0d4645d2f515bccbb9e81fd0b301659965f7f4fbe01a412bb4994e154d16435",
+		"compiled_sha256": "d5d916656f5e518bd53f8a6bb0a856443cfb6f893d1d3d34cec5e37b3e718dca",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C11_MotionFittedAssembly",
@@ -5674,7 +5674,7 @@
 			"res://assets_external/characters_prepared/animations/life_C01.res"
 		],
 		"stride_profile": {"Directional_RunLeft":{"cycles":1,"distance":2.0336,"left":[0.0417,0.2583],"right":[0.3917,0.4417],"seconds":1.0},"Directional_RunRight":{"cycles":1,"distance":1.9688,"left":[0.4,0.4917],"right":[0.0417,0.225],"seconds":1.0},"Directional_WalkBack":{"cycles":1,"distance":2.2854,"left":[0.225,0.4083],"right":[0.7917,0.1833],"seconds":1.0417},"Sprint":{"cycles":1,"distance":5.6159,"left":[0.0417,0.1667],"right":[0.6,0.1667],"seconds":0.6667},"Walk":{"cycles":1,"distance":1.346,"left":[0.0,0.5083],"right":[0.5,0.5167],"seconds":1.3333}},
-		"compiled_sha256": "41d959acd3293336ba6e21a3458d6a74a04d394ad4b15797742f1627cd04abf0",
+		"compiled_sha256": "35142ba366acc1d83cc6604d24efeb8cfd72fcf092358eda9c7128154b23d8a8",
 		"material_bindings": [
 			{
 				"mesh": "C01_Anwen_Rig/Skeleton3D/Anwen_Review_body",
@@ -5875,7 +5875,7 @@
 			"res://assets_external/characters_prepared/animations/life_C01.res"
 		],
 		"stride_profile": {"Directional_RunLeft":{"cycles":1,"distance":2.0336,"left":[0.0417,0.2583],"right":[0.3917,0.4417],"seconds":1.0},"Directional_RunRight":{"cycles":1,"distance":1.9688,"left":[0.4,0.4917],"right":[0.0417,0.225],"seconds":1.0},"Directional_WalkBack":{"cycles":1,"distance":2.2854,"left":[0.225,0.4083],"right":[0.7917,0.1833],"seconds":1.0417},"Sprint":{"cycles":1,"distance":5.6159,"left":[0.0417,0.1667],"right":[0.6,0.1667],"seconds":0.6667},"Walk":{"cycles":1,"distance":1.346,"left":[0.0,0.5083],"right":[0.5,0.5167],"seconds":1.3333}},
-		"compiled_sha256": "41d959acd3293336ba6e21a3458d6a74a04d394ad4b15797742f1627cd04abf0",
+		"compiled_sha256": "35142ba366acc1d83cc6604d24efeb8cfd72fcf092358eda9c7128154b23d8a8",
 		"material_bindings": [
 			{
 				"mesh": "C01_Anwen_Rig/Skeleton3D/Anwen_Review_body",
@@ -5930,7 +5930,7 @@
 			"res://assets_external/characters_prepared/animations/life_C01.res"
 		],
 		"stride_profile": {"Directional_RunLeft":{"cycles":1,"distance":2.0336,"left":[0.0417,0.2583],"right":[0.3917,0.4417],"seconds":1.0},"Directional_RunRight":{"cycles":1,"distance":1.9688,"left":[0.4,0.4917],"right":[0.0417,0.225],"seconds":1.0},"Directional_WalkBack":{"cycles":1,"distance":2.2854,"left":[0.225,0.4083],"right":[0.7917,0.1833],"seconds":1.0417},"Sprint":{"cycles":1,"distance":5.6159,"left":[0.0417,0.1667],"right":[0.6,0.1667],"seconds":0.6667},"Walk":{"cycles":1,"distance":1.346,"left":[0.0,0.5083],"right":[0.5,0.5167],"seconds":1.3333}},
-		"compiled_sha256": "41d959acd3293336ba6e21a3458d6a74a04d394ad4b15797742f1627cd04abf0",
+		"compiled_sha256": "35142ba366acc1d83cc6604d24efeb8cfd72fcf092358eda9c7128154b23d8a8",
 		"material_bindings": [
 			{
 				"mesh": "C01_Anwen_Rig/Skeleton3D/Anwen_Review_body",
@@ -6480,7 +6480,7 @@
 			"res://assets_external/characters_prepared/animations/life_C11.res"
 		],
 		"stride_profile": {"Directional_RunLeft":{"cycles":1,"distance":2.0336,"left":[0.0417,0.2583],"right":[0.3917,0.4417],"seconds":1.0},"Directional_RunRight":{"cycles":1,"distance":1.9688,"left":[0.4,0.4917],"right":[0.0417,0.225],"seconds":1.0},"Directional_WalkBack":{"cycles":1,"distance":2.2854,"left":[0.225,0.4083],"right":[0.7917,0.1833],"seconds":1.0417},"Sprint":{"cycles":1,"distance":5.6159,"left":[0.0417,0.1667],"right":[0.6,0.1667],"seconds":0.6667},"Walk":{"cycles":1,"distance":1.346,"left":[0.0,0.5083],"right":[0.5,0.5167],"seconds":1.3333}},
-		"compiled_sha256": "a0d4645d2f515bccbb9e81fd0b301659965f7f4fbe01a412bb4994e154d16435",
+		"compiled_sha256": "d5d916656f5e518bd53f8a6bb0a856443cfb6f893d1d3d34cec5e37b3e718dca",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C11_MotionFittedAssembly",
@@ -7246,7 +7246,7 @@
 			"res://assets_external/characters_prepared/animations/life_C03.res"
 		],
 		"stride_profile": {"Directional_RunLeft":{"cycles":1,"distance":2.0336,"left":[0.0417,0.2583],"right":[0.3917,0.4417],"seconds":1.0},"Directional_RunRight":{"cycles":1,"distance":1.9688,"left":[0.4,0.4917],"right":[0.0417,0.225],"seconds":1.0},"Directional_WalkBack":{"cycles":1,"distance":2.2854,"left":[0.225,0.4083],"right":[0.7917,0.1833],"seconds":1.0417},"Sprint":{"cycles":1,"distance":5.6159,"left":[0.0417,0.1667],"right":[0.6,0.1667],"seconds":0.6667},"Walk":{"cycles":1,"distance":1.346,"left":[0.0,0.5083],"right":[0.5,0.5167],"seconds":1.3333}},
-		"compiled_sha256": "8d09c460beb41d0537c17d1cc169fb31ba2f7d0ee6eb1089ef8f42613186315b",
+		"compiled_sha256": "77af3c0d99b02cbdb3a9f32e0da7f0ff0d573707ce862e11510c3788421d2c1d",
 		"material_bindings": [
 			{
 				"mesh": "Armature/Skeleton3D/C03_MotionFittedAssembly",
@@ -7299,7 +7299,7 @@
 			"res://assets_external/characters_prepared/animations/life_C01.res"
 		],
 		"stride_profile": {"Directional_RunLeft":{"cycles":1,"distance":2.0336,"left":[0.0417,0.2583],"right":[0.3917,0.4417],"seconds":1.0},"Directional_RunRight":{"cycles":1,"distance":1.9688,"left":[0.4,0.4917],"right":[0.0417,0.225],"seconds":1.0},"Directional_WalkBack":{"cycles":1,"distance":2.2854,"left":[0.225,0.4083],"right":[0.7917,0.1833],"seconds":1.0417},"Sprint":{"cycles":1,"distance":5.6159,"left":[0.0417,0.1667],"right":[0.6,0.1667],"seconds":0.6667},"Walk":{"cycles":1,"distance":1.346,"left":[0.0,0.5083],"right":[0.5,0.5167],"seconds":1.3333}},
-		"compiled_sha256": "41d959acd3293336ba6e21a3458d6a74a04d394ad4b15797742f1627cd04abf0",
+		"compiled_sha256": "35142ba366acc1d83cc6604d24efeb8cfd72fcf092358eda9c7128154b23d8a8",
 		"material_bindings": [
 			{
 				"mesh": "C01_Anwen_Rig/Skeleton3D/Anwen_Review_body",

@@ -12,7 +12,7 @@ var owner: Node
 var nodes: Dictionary = {}
 var transitions: Dictionary = {}
 var strides: Dictionary = {}
-var profile := preload("res://scripts/systems/gait_profile.gd").new()
+var profile := preload("res://scripts/views/gait_profile.gd").new()
 var requested := "locomotion"
 var active_state := ""
 var walk_speed := 1.45
@@ -26,7 +26,7 @@ var gait_phase := 0.0
 var proportion := 1.0
 var evaluation_suspended := false
 
-func configure(host: Node, player: AnimationPlayer, clips: Dictionary, directions: Dictionary, height_scale: float) -> bool:
+func configure(host: Node, player: AnimationPlayer, clips: Dictionary, directions: Dictionary, height_scale: float, measurements: Dictionary = {}) -> bool:
 	owner = host
 	source = player
 	proportion = height_scale
@@ -35,36 +35,24 @@ func configure(host: Node, player: AnimationPlayer, clips: Dictionary, direction
 		return false
 	walk_distance *= height_scale
 	run_distance *= height_scale
-	profile.bind(owner.character_root, owner.get("skeleton") as Skeleton3D)
+	profile.bind(owner.character_root, owner.get("skeleton") as Skeleton3D, measurements)
 	var slow := str(clips.get("walk", clips.idle))
 	var fast := str(clips.get("run", slow))
 	walk_speed = clampf(profile.speed(slow, walk_distance), 0.65 * proportion, 1.8 * proportion)
-	# Preserve the game speed range, even when the source sprint is much
-	# faster than Kael. This puts a blended jog between walk and full run.
 	run_speed = clampf(profile.speed(fast, run_distance), maxf(walk_speed + 0.6, 2.2 * proportion), 5.3 * proportion)
 	machine = AnimationNodeStateMachine.new()
 	for gait: String in GAITS:
-		var walk := str(clips.get("walk", clips.idle))
-		var run := str(clips.get("run", walk))
-		var backward := false
-		if gait == "locomotion_back":
-			walk = str(clips.get("walk_back", walk))
-			run = str(clips.get("run_back", walk)) if bool(directions.get("run_back", false)) else walk
-			backward = not bool(directions.get("walk_back", false))
-		elif gait in ["locomotion_left", "locomotion_right"]:
-			var key := "strafe_left" if gait == "locomotion_left" else "strafe_right"
-			walk = str(clips.get(key, clips.get("strafe", walk)))
-			run = walk
+		var take := profile.branch(gait, clips, directions)
+		var walk: String = take.walk
+		var run: String = take.run
 		var space := AnimationNodeBlendSpace1D.new()
 		space.min_space = 0.0
 		space.max_space = run_speed
 		space.value_label = "Ground speed (m/s)"
 		space.sync = true
 		space.add_blend_point(_clip(str(clips.idle), true), 0.0)
-		space.add_blend_point(_clip(walk, true, true, backward), walk_speed)
-		var reverse_run := gait == "locomotion_back" and run == walk and backward
-		profile.register(gait, walk, run, backward, reverse_run)
-		space.add_blend_point(_clip(run, true, true, reverse_run), run_speed)
+		space.add_blend_point(_clip(walk, true, true, take.backward), walk_speed)
+		space.add_blend_point(_clip(run, true, true, take.reverse), run_speed)
 		strides[gait] = Vector2(_distance(walk, walk_distance), _distance(run, walk_distance if run == walk else run_distance))
 		_add(gait, space)
 	for logical: String in clips:

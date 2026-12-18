@@ -306,7 +306,6 @@ func _update_view(delta: float) -> void:
 	var target_distance = maxf(MIN_ZOOM_DISTANCE, distance - 0.75 * (1.0 - close_weight)) if combat_focus != null else distance
 	var target_height = 2.25 if combat_focus != null else height
 	# Keep Kael on one side of the reticle as the shoulder bow comes up.
-	# A narrow landscape viewport needs a little less lateral displacement.
 	var shoulder := (0.43 if combat_focus != null else 0.63) * minf(1.0, get_viewport().get_visible_rect().size.x / 860.0)
 	var look_ahead = 2.35 if combat_focus != null else 3.45
 	var target_fov = 65.0 if combat_focus != null else 63.0
@@ -373,7 +372,6 @@ func _update_view(delta: float) -> void:
 	_smoothed_anchor = target_pos
 	global_position = target_pos
 	# A wall retracts the camera on this frame via the swept sphere below.
-	# Release out of a compressed boom more slowly, without lagging free aim.
 	var recovering := _smoothed_position.distance_to(target_pos) + 0.40 < desired.distance_to(target_pos)
 	var follow_rate := 7.5 if recovering and not _manual_orbit and _bow_camera_weight < 0.05 else POSITION_STIFFNESS
 	_smoothed_position = _smoothed_position.lerp(desired, _smooth_weight(delta, follow_rate))
@@ -420,7 +418,7 @@ func frame_dialogue_target(dialogue_target: Node3D) -> void:
 		return
 	begin_story_frame("two_shot")
 	_dialogue_actor = weakref(dialogue_target)
-	_dialogue_last_cut = Time.get_ticks_msec()
+	_note_dialogue_cut()
 	var flat_to_target := dialogue_target.global_position - target.global_position
 	flat_to_target.y = 0.0
 	if flat_to_target.length_squared() < 0.04:
@@ -433,13 +431,12 @@ func frame_dialogue_target(dialogue_target: Node3D) -> void:
 	var actor_bounds := _dialogue_actor_bounds(dialogue_target)
 	var actor_focus := actor_bounds.position + actor_bounds.size * Vector3(0.5, 0.72, 0.5)
 	var midpoint := (target.global_position + Vector3.UP * 1.30 + actor_focus) * 0.5
-	var anchor := midpoint
 	var orbit := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)
 	var framing_distance := maxf(3.15, actor_bounds.size.y * 1.65)
-	var desired := anchor + orbit * Vector3(-0.60, 0.30, framing_distance)
+	var desired := midpoint + orbit * Vector3(-0.60, 0.30, framing_distance)
 	desired = _resolve_dialogue_camera(midpoint, desired, dialogue_target)
 	desired.y = maxf(desired.y, target.global_position.y + 0.55)
-	_smoothed_anchor = anchor
+	_smoothed_anchor = midpoint
 	_dialogue_focus = midpoint
 	_cached_collision_position = desired
 	_transition_dialogue_camera(desired, midpoint, 58.0)
@@ -453,7 +450,7 @@ func frame_dialogue_insert(actor: Node3D, compose: Callable) -> bool:
 	var key := "insert:" + str(shot.subject_id)
 	if _dialogue_frame_key == key: return true
 	begin_story_frame(key)
-	_dialogue_last_cut = Time.get_ticks_msec()
+	_note_dialogue_cut()
 	_dialogue_focus = shot.look
 	_cached_collision_position = shot.eye
 	_place_dialogue_camera(shot.eye)
@@ -581,25 +578,16 @@ func _collide_camera(from_pos: Vector3, desired: Vector3) -> Vector3:
 	return desired
 
 func _dialogue_actor_bounds(actor: Node3D) -> AABB:
-	var combined := AABB()
-	var found := false
 	var visual_owner: Node = actor
 	var external_id: String = str(actor.get_meta("external_character_visual", ""))
 	if external_id != "" and actor.get_parent() != null:
 		var external: Node = actor.get_parent().find_child(external_id, true, false)
 		if external != null:
 			visual_owner = external
-	var meshes: Array[Node] = visual_owner.find_children("*", "MeshInstance3D", true, false)
-	if visual_owner is MeshInstance3D:
-		meshes.push_front(visual_owner)
-	for raw in meshes:
-		var mesh := raw as MeshInstance3D
-		if mesh.mesh == null or not mesh.is_visible_in_tree() or str(mesh.name).to_lower().contains("shadow"):
-			continue
-		var bounds: AABB = mesh.global_transform * mesh.mesh.get_aabb()
-		combined = combined.merge(bounds) if found else bounds
-		found = true
-	return combined if found else AABB(actor.global_position + Vector3(-0.35, 0, -0.35), Vector3(0.7, 1.7, 0.7))
+	return preload("res://scripts/views/speaker_framing.gd").bounds(visual_owner, actor)
+
+func _note_dialogue_cut() -> void:
+	_dialogue_last_cut = Time.get_ticks_msec()
 
 func _resolve_dialogue_camera(focus: Vector3, desired: Vector3, actor: Node3D) -> Vector3:
 	var actor_bounds := _dialogue_actor_bounds(actor)

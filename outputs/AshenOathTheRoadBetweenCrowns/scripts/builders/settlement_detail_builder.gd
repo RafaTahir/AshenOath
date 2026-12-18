@@ -396,15 +396,4 @@ func _is_bad_white_material(material: Material) -> bool:
 		return not has_texture and color.r > 0.85 and color.g > 0.85 and color.b > 0.85
 	return false
 func _surface_has_authored_colors(mesh: Mesh, surface_index: int, material: Material) -> bool:
-	if not material is StandardMaterial3D or not (material as StandardMaterial3D).vertex_color_use_as_albedo:
-		return false
-	var arrays: Variant = mesh.surface_get_arrays(surface_index)
-	if not arrays[Mesh.ARRAY_COLOR] is PackedColorArray:
-		return false
-	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
-	if colors.size() != (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size():
-		return false
-	for color in colors:
-		if color.r <= 0.85 or color.g <= 0.85 or color.b <= 0.85:
-			return true
-	return false
+	return preload("res://scripts/views/forest_finishes.gd").has_authored_color(mesh, surface_index, material)

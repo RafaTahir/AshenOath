@@ -1,0 +1,1189 @@
+{
+  "C01": {
+    "rig": 76,
+    "sensors": 801,
+    "clips": {
+      "idle": 46,
+      "life/Life_Idle_A": 52,
+      "life/Life_Idle_B": 52,
+      "life/Life_Listen": 52,
+      "life/Life_Speak": 52,
+      "life/Life_Work": 52,
+      "run": 46,
+      "walk": 46
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.550006259231858
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.847457345499454
+    ],
+    "walk_delta": 0.201354609572597,
+    "run_delta": 0.337051128250949,
+    "restored_delta": 0.138734666881488,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.337508449963008
+    ],
+    "faults": [],
+    "palm_error_m": 1.80205503852449e-07
+  },
+  "C02": {
+    "rig": 76,
+    "sensors": 1011,
+    "clips": {
+      "idle": 46,
+      "life/Life_Idle_A": 52,
+      "life/Life_Idle_B": 52,
+      "life/Life_Listen": 52,
+      "life/Life_Speak": 52,
+      "life/Life_Work": 52,
+      "run": 46,
+      "walk": 46
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.550006259359092
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.847064959013625
+    ],
+    "walk_delta": 0.296294097425151,
+    "run_delta": 0.558616521678035,
+    "restored_delta": 0.207229382316524,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.337508450134775
+    ],
+    "faults": [],
+    "palm_error_m": 8.94845442189762e-08
+  },
+  "C03": {
+    "rig": 76,
+    "sensors": 1069,
+    "clips": {
+      "idle": 46,
+      "life/Life_Idle_A": 52,
+      "life/Life_Idle_B": 52,
+      "life/Life_Listen": 52,
+      "life/Life_Speak": 52,
+      "life/Life_Work": 52,
+      "run": 46,
+      "walk": 46
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.550006259872391
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.853767409490302
+    ],
+    "walk_delta": 0.148073654559636,
+    "run_delta": 0.316307137310609,
+    "restored_delta": 0.147279239945219,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.337508450827729
+    ],
+    "faults": [],
+    "palm_error_m": 7.15604926426749e-08
+  },
+  "C04": {
+    "rig": 76,
+    "sensors": 918,
+    "clips": {
+      "idle": 46,
+      "life/Life_Idle_A": 52,
+      "life/Life_Idle_B": 52,
+      "life/Life_Listen": 52,
+      "life/Life_Speak": 52,
+      "life/Life_Work": 52,
+      "run": 46,
+      "walk": 46
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.55000624372782
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.845689312353573
+    ],
+    "walk_delta": 0.129365939720309,
+    "run_delta": 0.319499596375162,
+    "restored_delta": 0.129520066715046,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.337508429032557
+    ],
+    "faults": [],
+    "palm_error_m": 8.94845442189762e-08
+  },
+  "C05": {
+    "rig": 76,
+    "sensors": 1019,
+    "clips": {
+      "idle": 46,
+      "life/Life_Idle_A": 52,
+      "life/Life_Idle_B": 52,
+      "life/Life_Listen": 52,
+      "life/Life_Speak": 53,
+      "life/Life_Work": 53,
+      "run": 46,
+      "walk": 46
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.550006259872391
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.843171079142307
+    ],
+    "walk_delta": 0.151754895553923,
+    "run_delta": 0.304750111383681,
+    "restored_delta": 0.148051279617239,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.337508450827729
+    ],
+    "faults": [],
+    "palm_error_m": 9.99600260342959e-08
+  },
+  "C06": {
+    "rig": 76,
+    "sensors": 808,
+    "clips": {
+      "idle": 46,
+      "life/Life_Idle_A": 52,
+      "life/Life_Idle_B": 52,
+      "life/Life_Listen": 52,
+      "life/Life_Speak": 52,
+      "life/Life_Work": 53,
+      "run": 46,
+      "walk": 46
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.550006259591085
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.847157460436963
+    ],
+    "walk_delta": 0.179208376715511,
+    "run_delta": 0.351405457021869,
+    "restored_delta": 0.166678038525443,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.337508450447964
+    ],
+    "faults": [],
+    "palm_error_m": 3.33200098623365e-08
+  },
+  "C07": {
+    "rig": 76,
+    "sensors": 957,
+    "clips": {
+      "idle": 46,
+      "life/Life_Idle_A": 52,
+      "life/Life_Idle_B": 52,
+      "life/Life_Listen": 52,
+      "life/Life_Speak": 52,
+      "life/Life_Work": 52,
+      "run": 46,
+      "walk": 46
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.550006239483075
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.846130574666219
+    ],
+    "walk_delta": 0.182577636483466,
+    "run_delta": 0.365542096726868,
+    "restored_delta": 0.16132304344995,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.337508423302151
+    ],
+    "faults": [],
+    "palm_error_m": 9.01027519262243e-08
+  },
+  "C08": {
+    "rig": 76,
+    "sensors": 722,
+    "clips": {
+      "idle": 46,
+      "life/Life_Idle_A": 52,
+      "life/Life_Idle_B": 52,
+      "life/Life_Listen": 52,
+      "life/Life_Speak": 52,
+      "life/Life_Work": 53,
+      "run": 46,
+      "walk": 46
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.550006248016277
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.846800020958106
+    ],
+    "walk_delta": 0.138751209615682,
+    "run_delta": 0.302262702277724,
+    "restored_delta": 0.135873260788587,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.337508434821974
+    ],
+    "faults": [],
+    "palm_error_m": 1.07711791486054e-07
+  },
+  "C09": {
+    "rig": 76,
+    "sensors": 1115,
+    "clips": {
+      "idle": 46,
+      "life/Life_Idle_A": 52,
+      "life/Life_Idle_B": 52,
+      "life/Life_Listen": 52,
+      "life/Life_Settle_Ledger": 53,
+      "life/Life_Speak": 52,
+      "life/Life_Work": 53,
+      "run": 46,
+      "walk": 46
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.550006261367267
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.843125499724112
+    ],
+    "walk_delta": 0.153850148055535,
+    "run_delta": 0.283847105089555,
+    "restored_delta": 0.136909900598195,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.33750845284581
+    ],
+    "faults": [],
+    "palm_error_m": 6.24472420440725e-08
+  },
+  "C10": {
+    "rig": 76,
+    "sensors": 787,
+    "clips": {
+      "idle": 46,
+      "life/Life_Cup_Hold": 52,
+      "life/Life_Drink": 52,
+      "life/Life_Idle_A": 52,
+      "life/Life_Idle_B": 52,
+      "life/Life_Listen": 52,
+      "life/Life_Speak": 52,
+      "life/Life_Work": 53,
+      "run": 46,
+      "walk": 46
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.550006248016277
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.846800020958106
+    ],
+    "walk_delta": 0.133087621149181,
+    "run_delta": 0.298916182744659,
+    "restored_delta": 0.130379053309091,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.337508434821974
+    ],
+    "faults": [],
+    "palm_error_m": 1.60663262249727e-07
+  },
+  "C11": {
+    "rig": 76,
+    "sensors": 860,
+    "clips": {
+      "idle": 46,
+      "life/Life_Idle_A": 52,
+      "life/Life_Idle_B": 52,
+      "life/Life_Listen": 52,
+      "life/Life_Speak": 52,
+      "life/Life_Work": 53,
+      "run": 46,
+      "walk": 46
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.550006259872391
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.853767409490302
+    ],
+    "walk_delta": 0.155259713145004,
+    "run_delta": 0.316664210354066,
+    "restored_delta": 0.146225299105686,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.337508450827729
+    ],
+    "faults": [],
+    "palm_error_m": 6.6640019724673e-08
+  },
+  "C12": {
+    "rig": 76,
+    "sensors": 1138,
+    "clips": {
+      "idle": 46,
+      "life/Life_Idle_A": 52,
+      "life/Life_Idle_B": 52,
+      "life/Life_Listen": 52,
+      "life/Life_Speak": 52,
+      "life/Life_Work": 52,
+      "run": 46,
+      "walk": 46
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.550006245829119
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.842291976249425
+    ],
+    "walk_delta": 0.140919796310927,
+    "run_delta": 0.303138367647942,
+    "restored_delta": 0.135425145559717,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.337508431869311
+    ],
+    "faults": [],
+    "palm_error_m": 1.61910904239448e-07
+  },
+  "M01": {
+    "rig": 65,
+    "sensors": 583,
+    "clips": {
+      "idle": 56,
+      "run": 56,
+      "walk": 56
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.542424238981549
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      1.02242423898155
+    ],
+    "walk_delta": 0.232055952666167,
+    "run_delta": 0.245649797619671,
+    "restored_delta": 0.258384991040987,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.327272722625091
+    ],
+    "faults": [],
+    "palm_error_m": null
+  },
+  "M02": {
+    "rig": 55,
+    "sensors": 334,
+    "clips": {
+      "idle": 63,
+      "run": 63,
+      "walk": 63
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.505542523409554
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.754422289655196
+    ],
+    "walk_delta": 0.62376875717776,
+    "run_delta": 1.28605679142553,
+    "restored_delta": 0.421815507937479,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.277482406602899
+    ],
+    "faults": [],
+    "palm_error_m": null
+  },
+  "M03": {
+    "rig": 65,
+    "sensors": 674,
+    "clips": {
+      "idle": 56,
+      "run": 56,
+      "walk": 56
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.5
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.979999999999999
+    ],
+    "walk_delta": 0.246962225536407,
+    "run_delta": 0.196490633530646,
+    "restored_delta": 0.257542853175043,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.27
+    ],
+    "faults": [],
+    "palm_error_m": null
+  },
+  "M04": {
+    "rig": 65,
+    "sensors": 327,
+    "clips": {
+      "idle": 56,
+      "run": 56,
+      "walk": 56
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.542424247754597
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      1.0224242477546
+    ],
+    "walk_delta": 0.260429948529487,
+    "run_delta": 0.243456410676746,
+    "restored_delta": 0.217679817761278,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.327272734468706
+    ],
+    "faults": [],
+    "palm_error_m": null
+  },
+  "M05": {
+    "rig": 65,
+    "sensors": 727,
+    "clips": {
+      "idle": 56,
+      "run": 56,
+      "walk": 56
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.5
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.979999999999999
+    ],
+    "walk_delta": 0.269232886885143,
+    "run_delta": 0.275467375887299,
+    "restored_delta": 0.201808364090922,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.27
+    ],
+    "faults": [],
+    "palm_error_m": null
+  },
+  "M06": {
+    "rig": 14,
+    "sensors": 314,
+    "clips": {
+      "idle": 15,
+      "run": 15,
+      "walk": 15
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.585706137790482
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      1.00925549682034
+    ],
+    "walk_delta": 0.0966969863783504,
+    "run_delta": 0.113321921589502,
+    "restored_delta": 0.145981100024227,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.38570328601715
+    ],
+    "faults": [],
+    "palm_error_m": null
+  },
+  "M07": {
+    "rig": 28,
+    "sensors": 320,
+    "clips": {
+      "idle": 29,
+      "run": 29,
+      "walk": 29
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.688747872514939
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      1.16874787251494
+    ],
+    "walk_delta": 0.97972987176575,
+    "run_delta": 1.15786509322138,
+    "restored_delta": 0.612263052588836,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.524809627895168
+    ],
+    "faults": [],
+    "palm_error_m": null
+  },
+  "M08": {
+    "rig": 38,
+    "sensors": 397,
+    "clips": {
+      "idle": 42,
+      "run": 42,
+      "walk": 42
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.585706115269517
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      1.06570611526952
+    ],
+    "walk_delta": 0.192228499776904,
+    "run_delta": 0.573341456872039,
+    "restored_delta": 0.196196870534402,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.385703255613848
+    ],
+    "faults": [],
+    "palm_error_m": null
+  },
+  "M09": {
+    "rig": 10,
+    "sensors": 202,
+    "clips": {
+      "idle": 12,
+      "run": 12,
+      "walk": 12
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.63333333501976
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.933333346023695
+    ],
+    "walk_delta": 0.0626593510684657,
+    "run_delta": 0.202815573841674,
+    "restored_delta": 0.317858259937034,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.450000002276676
+    ],
+    "faults": [],
+    "palm_error_m": null
+  },
+  "M10": {
+    "rig": 20,
+    "sensors": 195,
+    "clips": {
+      "idle": 22,
+      "run": 22,
+      "walk": 22
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.597163428746882
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      1.07716342874688
+    ],
+    "walk_delta": 0.0444076257923736,
+    "run_delta": 0.0971205906560503,
+    "restored_delta": 0.0549559152474618,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.40117062880829
+    ],
+    "faults": [],
+    "palm_error_m": null
+  },
+  "M11": {
+    "rig": 20,
+    "sensors": 347,
+    "clips": {
+      "idle": 22,
+      "run": 22,
+      "walk": 22
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.63333333501976
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.933333346023695
+    ],
+    "walk_delta": 0.10849544638879,
+    "run_delta": 0.0492677627668828,
+    "restored_delta": 0.0744550254505304,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.450000002276676
+    ],
+    "faults": [],
+    "palm_error_m": null
+  },
+  "M12": {
+    "rig": 10,
+    "sensors": 197,
+    "clips": {
+      "idle": 12,
+      "run": 12,
+      "walk": 12
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.63333333501976
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.933333346023695
+    ],
+    "walk_delta": 0.0385792125231215,
+    "run_delta": 0.146330889638141,
+    "restored_delta": 0.214280445964431,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.450000002276676
+    ],
+    "faults": [],
+    "palm_error_m": null
+  },
+  "M13": {
+    "rig": 15,
+    "sensors": 263,
+    "clips": {
+      "idle": 18,
+      "run": 18,
+      "walk": 18
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.589893552647339
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      1.06989355264734
+    ],
+    "walk_delta": 0.0331737760453835,
+    "run_delta": 0.067104487620594,
+    "restored_delta": 0.0631957991429172,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.391356296073908
+    ],
+    "faults": [],
+    "palm_error_m": null
+  },
+  "M14": {
+    "rig": 20,
+    "sensors": 293,
+    "clips": {
+      "idle": 22,
+      "run": 22,
+      "walk": 22
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.833333333333333
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      1.31333333333333
+    ],
+    "walk_delta": 0.0771715169961242,
+    "run_delta": 0.197978448233324,
+    "restored_delta": 0.0769132732611546,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.72
+    ],
+    "faults": [],
+    "palm_error_m": null
+  },
+  "M15": {
+    "rig": 17,
+    "sensors": 200,
+    "clips": {
+      "idle": 16,
+      "run": 16,
+      "walk": 16
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.729690765594481
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      1.20969076559448
+    ],
+    "walk_delta": 0.0437788250355148,
+    "run_delta": 0.102085482964215,
+    "restored_delta": 0.010508817271603,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.58008253355255
+    ],
+    "faults": [],
+    "palm_error_m": null
+  },
+  "M16": {
+    "rig": 16,
+    "sensors": 263,
+    "clips": {
+      "idle": 18,
+      "run": 18,
+      "walk": 18
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.833333333333333
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      1.31333333333333
+    ],
+    "walk_delta": 0.0235053208455445,
+    "run_delta": 0.0596008818446886,
+    "restored_delta": 0.0234378505548943,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.72
+    ],
+    "faults": [],
+    "palm_error_m": null
+  },
+  "M17": {
+    "rig": 8,
+    "sensors": 261,
+    "clips": {
+      "idle": 10,
+      "run": 10,
+      "walk": 10
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.633333347218248
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.933333357947084
+    ],
+    "walk_delta": 0.0240650860637846,
+    "run_delta": 0.0108695137110679,
+    "restored_delta": 0.0162159997210879,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.450000018744634
+    ],
+    "faults": [],
+    "palm_error_m": null
+  },
+  "M18": {
+    "rig": 13,
+    "sensors": 199,
+    "clips": {
+      "idle": 15,
+      "run": 15,
+      "walk": 15
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.63333333501976
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.933333346023695
+    ],
+    "walk_delta": 0.0559205570538934,
+    "run_delta": 0.0304868269569167,
+    "restored_delta": 0.10574501003116,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.450000002276676
+    ],
+    "faults": [],
+    "palm_error_m": null
+  },
+  "M19": {
+    "rig": 65,
+    "sensors": 661,
+    "clips": {
+      "idle": 56,
+      "run": 56,
+      "walk": 56
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.558057866527992
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      1.03805786652799
+    ],
+    "walk_delta": 0.243154327375948,
+    "run_delta": 0.273548994375644,
+    "restored_delta": 0.268426874518497,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.348378119812789
+    ],
+    "faults": [],
+    "palm_error_m": null
+  },
+  "M20": {
+    "rig": 65,
+    "sensors": 582,
+    "clips": {
+      "idle": 56,
+      "run": 56,
+      "walk": 56
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.5
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.979999999999999
+    ],
+    "walk_delta": 0.260585609239766,
+    "run_delta": 0.223999808566541,
+    "restored_delta": 0.261594967765137,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.27
+    ],
+    "faults": [],
+    "palm_error_m": null
+  },
+  "P01": {
+    "rig": 76,
+    "sensors": 1637,
+    "clips": {
+      "idle": 46,
+      "life/Life_Idle_A": 52,
+      "life/Life_Idle_B": 52,
+      "run": 46,
+      "walk": 46
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.550006258985739
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.847480454054108
+    ],
+    "walk_delta": 0.137482893297842,
+    "run_delta": 0.296116015404089,
+    "restored_delta": 0.123913520882171,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.337508449630748
+    ],
+    "faults": [],
+    "palm_error_m": null
+  }
+}

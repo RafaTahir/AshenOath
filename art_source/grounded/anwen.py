@@ -271,8 +271,65 @@ def wrap(f):
                       3.1,"62432e",leg,1,5)
         strap.band([(145,43,58,-67,side*111),(153,49,61,-66,side*111),(140,53,61,-63,side*111),(112,55,74,-61,side*111)],'593925',leg,14)
 
+def riding_hem(f):
+    # The original hem hangs from the pelvis, with a void between its edge
+    # and each ankle. Use the matching C05 tailoring block for the inner
+    # stockings, and give this robe its own longer sweep over the knee.
+    from bind_body import Body
+    source=Body(f.actor.path,'C05')
+    body=f.actor.parts[0]
+    def weight(y):
+        upper=float(ramp((y-430)/180))
+        hip=float(ramp((y-626)/247))
+        return (1.-upper,upper*(1.-hip),hip)
+    inside=f.add('Darned stockings')
+    boot=f.add('Turned leather gaiter','leather')
+    for side,suffix in [(1,'l'),(-1,'r')]:
+        ankle='foot_'+suffix
+        shin='calf_'+suffix
+        leg='thigh_'+suffix
+        for name in [ankle,shin,leg]:
+            assert np.allclose(source.skeleton[name],f.actor.skeleton[name],atol=.003)
+        data=source.parts[2]
+        cloth=data.v[(data.influence(leg,shin)>.5)&(data.v[:,1]<.85)]*1000.
+        def fit(pos,w):
+            k,t,h=weight(pos[1])
+            return {shin:k,leg:t,'pelvis':h}
+        fitted=[(123,36,45,-73,111*side),(167,45,50,-71,111*side),
+                (218,42,47,-68,111*side),(276,47,54,-66,111*side),
+                (345,55,63,-62,111*side),(411,59,68,-60,111*side)]
+        for y in (465,504,539,564,601,642,693,743,794,841):
+            patch=cloth[abs(cloth[:,1]-y)<48]
+            assert len(patch)
+            x,z=np.percentile(patch[:,[0,2]],(3,97),axis=0).T
+            fitted.append((y,min(75,max(53,np.ptp(x)/2)), min(82,max(55,np.ptp(z)/2)),z.mean(),x.mean()))
+        inside.band(fitted,'393537',fit,14,lambda a,t,c:tint(c,.88+.1*cos(5*a+t*22)+.09*sin(2*a)))
+        boot.band([(123,43,52,-72,111*side),(166,50,58,-72,111*side),
+            (182,48,54,-71,111*side),(221,48,51,-66,111*side),(256,51,56,-65,111*side),
+            (277,52,59,-66,111*side),(284,54,59,-66,111*side),(286,47,54,-66,111*side)],
+            '4d3426',lambda pos,w:{shin:min(1,w*3+.65),ankle:max(0,.35-w*3)},16,
+            lambda a,t,c:tint(c,1.+.10*cos(7*a)+.26*sin(19*t)),
+            lambda v,a,t:v+np.array([1.8*sin(3*a),4.6*sin(2*a)*t,2.2*cos(a)]))
+    # New bindings only for verified robe vertices. Never modify the boots,
+    # belt, authored torso, sockets or any element of the facial rig.
+    x,y,z=body.orig.T*1000
+    mask=(y<869)&(y>153)&(body.influence("pelvis")>.49)
+    assert mask.sum()>1500
+    body.refit_skin=np.flatnonzero(mask)
+    for i in body.refit_skin:
+        k,t,h=weight(y[i])
+        # A shared centre strip stretches over the two kneecaps.
+        left=.5+.49*np.tanh(x[i]/88.)
+        weights=[('calf_l',left*k),('calf_r',(1-left)*k),('thigh_l',left*t),
+                 ('thigh_r',(1-left)*t),('pelvis',h)]
+        assert sum(v>0 for b,v in weights)<=4
+        for j,(name,value) in enumerate(sorted(weights,key=lambda e:-e[1])[:4]):
+            body.bones[i,j]=body.bind.index(name)
+            body.weights[i,j]=value
+
 def design(f):
     face(f.actor)
     keeper_hair(f)
     expression(f)
     wrap(f)
+    riding_hem(f)

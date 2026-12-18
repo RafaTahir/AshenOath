@@ -1,6 +1,7 @@
 extends SkeletonModifier3D
 
 const ArmIK = preload("res://scripts/views/character_arm_ik.gd")
+const Rest = preload("res://scripts/views/character_rest.gd")
 const StationaryWorkGrip = preload("res://scripts/stationary_work_grip.gd")
 
 ## Small authored work/attention poses on the retained rig. Hands solve to
@@ -11,6 +12,8 @@ var activity := ""
 var elapsed := 0.0
 var pose_weight := 0.0
 var arms: Array[Dictionary] = []
+var carry_arms := {}
+var lap_height := .091
 var spine := -1
 var head := -1
 var wings: Array[int] = []
@@ -109,9 +112,12 @@ func configure(body: Node3D, motion: Node) -> void:
 		var hand := skeleton.find_bone("hand_" + side)
 		if upper >= 0 and lower >= 0 and hand >= 0:
 			arms.append({"upper":upper, "lower":lower, "hand":hand, "side":-1.0 if side == "l" else 1.0})
+			var grasp := ArmIK.bind_gripping_hand(skeleton, side, -1.0 if side == "l" else 1.0)
+			if not grasp.is_empty(): carry_arms[side] = grasp
 	elapsed = float(absi(str(body.name).hash()) % 41) * 0.1
-	idle_rng.seed = absi((str(body.name) + str(body.get_instance_id())).hash())
+	idle_rng.seed = absi(str(body.name).hash())
 	next_shift = elapsed + idle_rng.randf_range(6.0, 10.0)
+	lap_height = Rest.waist_clearance(body)
 	var role := str(body.get_meta("character_visual_role", ""))
 	humanoid = not arms.is_empty() and wings.is_empty() and role not in ["ghoulkin", "wychwood_stalker", "wychwood_raider", "wychwood_brute", "bog_wretch", "gravebound_knight", "bell_eater", "rootbound_colossus", "ashwing", "white_hart_avatar"]
 
@@ -143,6 +149,8 @@ func _update_life_pose() -> void:
 			_staff_pose(skeleton, minf(get_process_delta_time(), 0.05), "")
 		elif anwen_staff_pose and is_instance_valid(staff_equipment) and not bool(driver.distance_suspended):
 			staff_equipment.visible = false
+		if not driver.dead and not driver.distance_suspended and driver.current_state == "greet":
+			Rest.acknowledge(self, skeleton)
 		return
 	var delta := minf(get_process_delta_time(), 0.05)
 	elapsed += delta
@@ -187,24 +195,19 @@ func _update_life_pose() -> void:
 	pose_weight = move_toward(pose_weight, 1.0 if requested else 0.0, delta * 4.5)
 	# The seated lower body persists while the animation graph blends idle variants.
 	if effective == "rest" and awake_seat_weight > 0.001 and pose_weight > 0.001:
-		_pose_supported_seat(skeleton, minf(pose_weight, awake_seat_weight), false)
+		Rest.sit(self, skeleton, minf(pose_weight, awake_seat_weight), false, false, true)
+		if anwen_staff_pose: _staff_pose(skeleton, 0.0, effective)
 		return
 	if pose_weight <= 0.001 or awaiting_native:
 		if not scoped_grip.is_empty() and is_instance_valid(tool):
 			tool.visible = false
 		return
 	if effective == "sleep":
-		_pose_supported_seat(skeleton, pose_weight, true)
+		Rest.sit(self, skeleton, pose_weight, true, false, true)
 		return
 	if effective in ["sit", "seated_eat"]:
-		if pelvis >= 0:
-			var parent := skeleton.get_bone_parent(pelvis)
-			var frame := skeleton.global_basis * (skeleton.get_bone_global_pose(parent).basis if parent >= 0 else Basis.IDENTITY)
-			var offset := frame.inverse() * Vector3(0,-0.45,0)
-			skeleton.set_bone_pose_position(pelvis,skeleton.get_bone_pose_position(pelvis)+offset*pose_weight)
-		for leg: Dictionary in seated_legs:
-			skeleton.set_bone_pose_rotation(leg.thigh,skeleton.get_bone_pose_rotation(leg.thigh)*Quaternion(Vector3.RIGHT,-1.35*pose_weight))
-			skeleton.set_bone_pose_rotation(leg.calf,skeleton.get_bone_pose_rotation(leg.calf)*Quaternion(Vector3.RIGHT,1.35*pose_weight))
+		Rest.sit(self, skeleton, pose_weight, false, effective == "seated_eat", false)
+		if anwen_staff_pose and effective == "seated_eat": _staff_pose(skeleton, 0.0, effective)
 		if effective == "sit": return
 	if spine >= 0 and native_motion.is_empty():
 		var base := skeleton.get_bone_pose_rotation(spine)
@@ -214,6 +217,11 @@ func _update_life_pose() -> void:
 		return
 	var forward: Vector3 = driver.get_visible_forward()
 	var right := forward.cross(Vector3.UP).normalized()
+	var hand_task := tool_kind == "bread" and effective in ["eat","seated_eat"] or tool_kind == "supply" and effective in ["carry","check_supplies","sort_supplies"]
+	var free_hands: bool = requested and hand_task and is_instance_valid(tool) and driver.activity_prop_pose_ready()
+	if (not scoped_grip.is_empty() or free_hands) and spine >= 0 and station.is_empty():
+		if preload("res://scripts/views/character_carry.gd").place(self, skeleton, scoped_grip, forward):
+			return
 	var period := float(station.get("period", 2.0))
 	var cycle := floori(elapsed / period)
 	var phase := fmod(elapsed, period) / period
@@ -385,11 +393,12 @@ func _update_tool(kind: String, visible_now: bool, allow_authored_prop: bool = t
 			var mode: String = driver.activity_grip_pose_mode(kind, style, route) if station.is_empty() and is_instance_valid(driver) else ""
 			use_measured_grip = goals.has(mode)
 			if use_measured_grip:
-				scoped_grip = {"bone": record.bone, "goal": goals[mode], "visible": visible_now}
+				scoped_grip = {"record": record, "bone": record.bone, "goal": goals[mode], "visible": visible_now}
 	if style != "" and (style != tool_kind or use_measured_grip != tool_uses_measured_grip or not is_instance_valid(tool)):
 		_release_tool()
 		tool = preload("res://scripts/character_presentation.gd").attach_activity_tool(actor, style, use_measured_grip)
 		StationaryWorkGrip.bind(actor, tool, style)
+		preload("res://scripts/views/character_carry.gd").finish(tool, style)
 		tool_uses_measured_grip = use_measured_grip
 		if not scoped_grip.is_empty() and is_instance_valid(tool):
 			tool.visible = false
@@ -466,38 +475,6 @@ func _contact_socket_frame(contact: Node3D) -> Transform3D:
 		local = cursor.transform * local
 		cursor = cursor.get_parent() as Node3D
 	return local if cursor is BoneAttachment3D else Transform3D.IDENTITY
-
-func _pose_supported_seat(skeleton: Skeleton3D, weight: float, sleeping: bool) -> void:
-	# Offset the pose onto the routine's real seat while keeping the movement
-	# root at its safe approach.
-	if rest_anchor.is_empty() or pelvis < 0:
-		return
-	if not sleeping:
-		var reference: WeakRef = rest_anchor.get("node")
-		var marker := reference.get_ref() as Marker3D if reference != null else null
-		if not is_instance_valid(marker) or marker.is_queued_for_deletion() or not marker.is_visible_in_tree():
-			return
-	var seat: Vector3 = rest_anchor.get("seat", Vector3.INF)
-	var stand: Vector3 = rest_anchor.get("stand", Vector3.INF)
-	if not seat.is_finite() or not stand.is_finite() or actor.global_position.distance_squared_to(stand) > 0.16:
-		return
-	var forward: Vector3 = driver.get_visible_forward()
-	var right := forward.cross(Vector3.UP).normalized()
-	var parent := skeleton.get_bone_parent(pelvis)
-	var frame := skeleton.global_basis * (skeleton.get_bone_global_pose(parent).basis if parent >= 0 else Basis.IDENTITY)
-	var offset := seat + Vector3.UP * 0.12 - _world(skeleton, pelvis)
-	if offset.length() > 1.0:
-		return
-	skeleton.set_bone_pose_position(pelvis, skeleton.get_bone_pose_position(pelvis) + frame.inverse() * offset * weight)
-	for leg: Dictionary in seated_legs:
-		if int(leg.foot) < 0: continue
-		var foot_goal := seat + forward * 0.42 + right * float(leg.side) * 0.12
-		foot_goal.y = stand.y + 0.095
-		var chain := {"upper":leg.thigh, "lower":leg.calf, "hand":leg.foot, "side":leg.side}
-		var sole_basis := (skeleton.global_basis * skeleton.get_bone_global_pose(int(leg.foot)).basis).orthonormalized()
-		_solve_arm(skeleton, chain, _world(skeleton, int(leg.foot)).lerp(foot_goal, weight), sole_basis, forward)
-	if sleeping and spine >= 0:
-		skeleton.set_bone_pose_rotation(spine, skeleton.get_bone_pose_rotation(spine) * Quaternion(Vector3.RIGHT, 0.08 * weight))
 
 func _ambient_pose(skeleton: Skeleton3D, delta: float, near: bool, effective: String, native_pose: bool = false) -> void:
 	if native_pose:
@@ -613,13 +590,8 @@ func _staff_pose(skeleton: Skeleton3D, delta: float, effective: String) -> void:
 	for arm: Dictionary in arms:
 		if float(arm.side) > 0:
 			_solve_arm(skeleton, arm, _world(skeleton, int(arm.hand)).lerp(goal, staff_weight), wrist, Vector3.ZERO, staff_weight)
-	if not bool(driver.story_dialogue_active):
-		for finger: String in ["index", "middle", "ring", "pinky"]:
-			for joint: String in ["01", "02", "03"]:
-				var bone := skeleton.find_bone("%s_%s_r" % [finger, joint])
-				if bone >= 0:
-					var relaxed := skeleton.get_bone_rest(bone).basis.get_rotation_quaternion() * Quaternion(Vector3.RIGHT, 0.12)
-					skeleton.set_bone_pose_rotation(bone, skeleton.get_bone_pose_rotation(bone).slerp(relaxed, staff_weight))
+	if carry_arms.has("r") and staff_weight > 0.01:
+		ArmIK.close_gripping_fingers(skeleton, carry_arms.r, grip + Vector3.UP * 0.028 - right * 0.012, staff_weight * 0.82)
 
 func _solve_arm(skeleton: Skeleton3D, arm: Dictionary, goal: Vector3, wrist_target: Variant = null, elbow_direction: Vector3 = Vector3.ZERO, wrist_weight: float = -1.0) -> void:
 	var weight := pose_weight if wrist_weight < 0.0 else wrist_weight

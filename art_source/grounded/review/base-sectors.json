@@ -1,0 +1,4884 @@
+{
+  "fail": [],
+  "roads": {
+    "bandit_road_marsh_crossing": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "bandit_road_vargan_approach": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "burned_farmstead_marsh_crossing": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "burned_farmstead_old_mill": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "deep_wood_greyfen": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "deep_wood_old_mill": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "deep_wood_wychwood": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "greyfen_deep_wood": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "greyfen_hart_glade": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "greyfen_vargan_approach": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "greyfen_wychwood": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "hart_glade_greyfen": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "hart_glade_ruins": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "hearthward_undercroft": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "lantern_reach_old_mill": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "marsh_crossing_bandit_road": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "marsh_crossing_burned_farmstead": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "old_mill_burned_farmstead": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "old_mill_deep_wood": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "old_mill_lantern_reach": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "record_hall_undercroft": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "record_hall_vargan_court": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "ruins_hart_glade": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "undercroft_hearthward": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "undercroft_record_hall": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "vargan_approach_bandit_road": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "vargan_approach_greyfen": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "vargan_approach_vargan_court": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "vargan_court_record_hall": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "vargan_court_vargan_approach": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "wychwood_deep_wood": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "wychwood_greyfen": {
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    }
+  },
+  "world": {
+    "bandit_road": {
+      "actors": {
+        "/root/AshenOath/bandit_road/StoryActivities/SixWorldStories/saga_tavin/Person": [
+          "res://assets_external/design_pack_v1/humans/C02_Rook.glb",
+          [
+            -5.56,
+            0.0,
+            5.51
+          ]
+        ],
+        "/root/AshenOath/bandit_road/captain_senn/captain_senn": [
+          "res://assets_external/design_pack_v1/humans/C07_Captain_Senn.glb",
+          [
+            8.51,
+            0.0,
+            -0.41
+          ]
+        ]
+      },
+      "marks": {
+        "BackSlope": [
+          22.0,
+          0.0,
+          7.0
+        ],
+        "BanditAdjoiningGroundAndWorkLanes": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "BanditAuthoredCheckpoint": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Bank": [
+          22.0,
+          0.0,
+          7.0
+        ],
+        "BatchedPropCollisions": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "BatchedTreeCollisions": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "BendArch": [
+          22.0,
+          0.0,
+          7.0
+        ],
+        "CameraVisualClearance": [
+          22.0,
+          0.0,
+          7.0
+        ],
+        "CampaignAuthoredLandscape": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "GateBody": [
+          30.0,
+          2.25,
+          13.0
+        ],
+        "Ground": [
+          22.0,
+          0.0,
+          7.0
+        ],
+        "RingTarget0": [
+          12.6,
+          1.25,
+          12.7
+        ],
+        "RoadPreparation": [
+          28.4,
+          0.9,
+          13.0
+        ],
+        "SeatSolid": [
+          6.7,
+          0.0,
+          2.8
+        ],
+        "SupportedTimberSeat": [
+          6.7,
+          0.0,
+          2.24
+        ],
+        "TerrainPatchBatch_-9223370916338063881": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "TreeCameraClearance_forest_tree": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "TreeCameraClearance_forest_tree_variant": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "WorldBoundary": [
+          0.0,
+          1.6,
+          -19.65
+        ],
+        "captain_senn": [
+          8.5,
+          0.0,
+          -0.38
+        ],
+        "cart": [
+          -8.5,
+          0.0,
+          4.0
+        ],
+        "everyday_stone": [
+          -3.8,
+          0.0,
+          10.4
+        ],
+        "everyday_trail_0": [
+          -7.0,
+          0.0,
+          11.0
+        ],
+        "everyday_trail_1": [
+          -6.0,
+          0.0,
+          9.0
+        ],
+        "everyday_trail_2": [
+          -5.7,
+          0.0,
+          7.0
+        ],
+        "gate_marsh_crossing": [
+          -7.0,
+          0.0,
+          17.0
+        ],
+        "gate_vargan_approach": [
+          20.0,
+          0.0,
+          7.0
+        ],
+        "lr_archery": [
+          6.8,
+          0.0,
+          12.7
+        ],
+        "rest_long_road": [
+          -8.0,
+          0.0,
+          5.6
+        ],
+        "saga_roa_q01_offer": [
+          -3.6,
+          0.0,
+          9.4
+        ],
+        "saga_roa_q03_offer": [
+          -5.57,
+          0.0,
+          7.17
+        ],
+        "saga_secret_ROA-S02": [
+          -7.5,
+          0.0,
+          7.5
+        ],
+        "saga_secret_ROA-S03": [
+          6.7,
+          0.0,
+          2.8
+        ],
+        "saga_tavin": [
+          -5.57,
+          0.0,
+          5.5
+        ],
+        "senn_guard_stand_down": [
+          2.0,
+          0.0,
+          4.5
+        ],
+        "story_waypost": [
+          -1.8,
+          0.0,
+          11.0
+        ]
+      },
+      "start": [
+        -7.0,
+        0.01,
+        15.75
+      ],
+      "static": 28
+    },
+    "burned_farmstead": {
+      "actors": {
+        "/root/AshenOath/burned_farmstead/StoryActivities/SixWorldStories/saga_ressa/Person": [
+          "res://assets_external/design_pack_v1/humans/C05_Widow_Elna.glb",
+          [
+            3.2,
+            0.01,
+            8.34
+          ]
+        ],
+        "/root/AshenOath/burned_farmstead/design_ecology_hearthscale/hearthscale": [
+          "res://assets_external/design_pack_v1/creatures/M13_Hearthscale.glb",
+          [
+            -8.27,
+            -0.01,
+            5.17
+          ]
+        ]
+      },
+      "marks": {
+        "BackSlope": [
+          7.0,
+          0.0,
+          -16.0
+        ],
+        "BanditAdjoiningGroundAndWorkLanes": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Bank": [
+          7.0,
+          0.0,
+          -16.0
+        ],
+        "BatchedPropCollisions": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "BatchedTreeCollisions": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "BendArch": [
+          7.0,
+          0.0,
+          -16.0
+        ],
+        "CameraVisualClearance": [
+          -7.2,
+          0.0,
+          7.04
+        ],
+        "CampaignAuthoredLandscape": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "EastFarmsteadAuthoredRuins": [
+          7.0,
+          0.0,
+          2.0
+        ],
+        "GateBody": [
+          13.0,
+          2.25,
+          -24.0
+        ],
+        "Ground": [
+          7.0,
+          0.0,
+          -16.0
+        ],
+        "M13_CompiledPrivateBody": [
+          -8.27,
+          -0.01,
+          5.17
+        ],
+        "RecordApproachRamp": [
+          -6.0,
+          0.0,
+          -8.25
+        ],
+        "RoadPreparation": [
+          13.0,
+          0.9,
+          -22.4
+        ],
+        "SeatSolid": [
+          2.8,
+          0.0,
+          9.4
+        ],
+        "SupportedTimberSeat": [
+          2.8,
+          0.0,
+          8.84
+        ],
+        "SupportedWorkTable": [
+          -7.2,
+          0.0,
+          7.04
+        ],
+        "TableSolid": [
+          -7.2,
+          0.0,
+          7.8
+        ],
+        "TerrainPatchBatch_-9223371049733708270": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "TerrainPatchBatch_-9223371049767262704": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "TerrainPatchBatch_-9223371520368175018": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "TreeCameraClearance_forest_tree_variant": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "WestFarmsteadAuthoredRuins": [
+          -8.0,
+          0.0,
+          -5.0
+        ],
+        "WorldBoundary": [
+          -7.7,
+          1.6,
+          -16.65
+        ],
+        "cart": [
+          -10.0,
+          0.0,
+          -8.0
+        ],
+        "design_ecology_hearthscale": [
+          -8.5,
+          0.0,
+          4.6
+        ],
+        "gate_marsh_crossing": [
+          7.0,
+          0.0,
+          -14.0
+        ],
+        "gate_old_mill": [
+          -7.0,
+          0.0,
+          14.0
+        ],
+        "register_rook": [
+          -6.0,
+          0.4,
+          -5.8
+        ],
+        "saga_dep_q02_offer": [
+          3.5,
+          0.0,
+          8.8
+        ],
+        "saga_dep_q03_offer": [
+          -4.0,
+          0.0,
+          -6.0
+        ],
+        "saga_dep_q04_offer": [
+          -5.0,
+          0.0,
+          7.8
+        ],
+        "saga_ressa": [
+          3.2,
+          0.0,
+          8.33
+        ],
+        "saga_secret_DEP-S01": [
+          -4.0,
+          0.0,
+          -5.2
+        ],
+        "saga_secret_DEP-S03": [
+          -7.2,
+          0.0,
+          7.8
+        ]
+      },
+      "start": [
+        -7.0,
+        0.01,
+        12.75
+      ],
+      "static": 30
+    },
+    "deep_wood": {
+      "actors": {
+        "/root/AshenOath/deep_wood/design_ecology_gallows_weaver/gallows_weaver": [
+          "res://assets_external/design_pack_v1/creatures/M14_Gallows_Weaver.glb",
+          [
+            10.78,
+            -0.13,
+            5.52
+          ]
+        ]
+      },
+      "marks": {
+        "BackSlope": [
+          20.0,
+          0.0,
+          9.0
+        ],
+        "BanditAdjoiningGroundAndWorkLanes": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Bank": [
+          20.0,
+          0.0,
+          9.0
+        ],
+        "BatchedPropCollisions": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "BatchedTreeCollisions": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "BendArch": [
+          20.0,
+          0.0,
+          9.0
+        ],
+        "CameraVisualClearance": [
+          20.0,
+          0.0,
+          9.0
+        ],
+        "CampaignAuthoredLandscape": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "EastBerm": [
+          20.0,
+          0.9,
+          13.7
+        ],
+        "GateBody": [
+          28.0,
+          2.25,
+          15.0
+        ],
+        "Ground": [
+          20.0,
+          0.0,
+          9.0
+        ],
+        "M14_RuntimeAssembly": [
+          10.78,
+          -0.13,
+          5.52
+        ],
+        "RoadPreparation": [
+          26.4,
+          0.9,
+          15.0
+        ],
+        "TerrainPatchBatch_-9223371173549558601": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "TerrainPatchBatch_-9223371173583113040": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "TerrainPatchBatch_-9223371520368175018": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "TreeCameraClearance_forest_tree": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "TreeCameraClearance_forest_tree_variant": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "WeatheredLandscapeBoundary": [
+          20.0,
+          0.9,
+          13.7
+        ],
+        "WorldBoundary": [
+          -7.7,
+          1.6,
+          -16.65
+        ],
+        "approach_rootbound_colossus": [
+          -5.0,
+          0.0,
+          7.0
+        ],
+        "design_ecology_gallows_weaver": [
+          10.8,
+          0.0,
+          5.5
+        ],
+        "everyday_trail_0": [
+          -3.0,
+          0.0,
+          11.0
+        ],
+        "everyday_trail_1": [
+          -4.0,
+          0.0,
+          9.0
+        ],
+        "everyday_trail_2": [
+          -5.0,
+          0.0,
+          7.0
+        ],
+        "forest_rock": [
+          -6.6,
+          0.0,
+          -10.0
+        ],
+        "gate_greyfen": [
+          18.0,
+          0.0,
+          9.0
+        ],
+        "gate_old_mill": [
+          7.0,
+          0.0,
+          -14.0
+        ],
+        "gate_wychwood": [
+          -7.0,
+          0.0,
+          14.0
+        ],
+        "root_testimony": [
+          -2.6,
+          0.0,
+          -6.7
+        ],
+        "story_waypost": [
+          -1.8,
+          0.0,
+          11.0
+        ]
+      },
+      "start": [
+        -7.0,
+        0.01,
+        12.75
+      ],
+      "static": 34
+    },
+    "greyfen": {
+      "actors": {
+        "/root/AshenOath/greyfen/StoryActivities/SixWorldStories/saga_maren/Person": [
+          "res://assets_external/design_pack_v1/humans/C12_Nera.glb",
+          [
+            -2.02,
+            0.01,
+            13.45
+          ]
+        ],
+        "/root/AshenOath/greyfen/StoryActivities/SixWorldStories/saga_nessa/Person": [
+          "res://assets_external/design_pack_v1/humans/C11_Nessa.glb",
+          [
+            -3.7,
+            0.01,
+            7.35
+          ]
+        ],
+        "/root/AshenOath/greyfen/blacksmith_tor/blacksmith_tor": [
+          "res://assets_external/design_pack_v1/humans/C04_Blacksmith_Tor.glb",
+          [
+            8.79,
+            0.0,
+            -3.55
+          ]
+        ],
+        "/root/AshenOath/greyfen/design_ecology_reed_choir/reed_choir": [
+          "res://assets_external/design_pack_v1/creatures/M15_Reed_Choir.glb",
+          [
+            5.38,
+            0.0,
+            1.07
+          ]
+        ],
+        "/root/AshenOath/greyfen/farmer_toma/farmer_toma": [
+          "res://assets_external/design_pack_v1/humans/C06_Farmer_Toma.glb",
+          [
+            9.68,
+            0.0,
+            -10.75
+          ]
+        ],
+        "/root/AshenOath/greyfen/mira/mira_human": [
+          "res://assets_external/design_pack_v1/humans/C03_Mira_Fen.glb",
+          [
+            -6.56,
+            0.01,
+            -0.62
+          ]
+        ],
+        "/root/AshenOath/greyfen/rook/rook_human": [
+          "res://assets_external/design_pack_v1/humans/C02_Rook.glb",
+          [
+            -6.98,
+            0.0,
+            8.95
+          ]
+        ],
+        "/root/AshenOath/greyfen/sister_anwen/sister_anwen_human": [
+          "res://assets_external/design_pack_v1/humans/C01_Anwen.glb",
+          [
+            1.74,
+            0.01,
+            -5.74
+          ]
+        ],
+        "/root/AshenOath/greyfen/widow_elna/widow_elna": [
+          "res://assets_external/design_pack_v1/humans/C05_Widow_Elna.glb",
+          [
+            1.99,
+            0.01,
+            -6.99
+          ]
+        ]
+      },
+      "marks": {
+        "AuthoredHouse": [
+          14.0,
+          0.0,
+          -8.4
+        ],
+        "BackSlope": [
+          0.0,
+          0.0,
+          17.0
+        ],
+        "Bank": [
+          0.0,
+          0.0,
+          17.0
+        ],
+        "BatchedPropCollisions": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "BatchedTreeCollisions": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "BendArch": [
+          0.0,
+          0.0,
+          17.0
+        ],
+        "BlacksmithAuthoredForge": [
+          10.5,
+          0.0,
+          -1.2
+        ],
+        "BlacksmithFittedWork": [
+          10.5,
+          0.0,
+          -1.2
+        ],
+        "BridgeSafetyRail_East": [
+          2.54,
+          0.88,
+          4.5
+        ],
+        "BridgeSafetyRail_West": [
+          -2.54,
+          0.88,
+          4.5
+        ],
+        "CameraRoofCollision": [
+          14.0,
+          0.0,
+          -8.4
+        ],
+        "CameraVisualClearance": [
+          -2.8,
+          0.0,
+          12.74
+        ],
+        "CemeteryBellHouseHood": [
+          15.75,
+          0.0,
+          9.68
+        ],
+        "CemeteryFittedGraveEarth": [
+          14.0,
+          0.0,
+          8.6
+        ],
+        "CemeteryFittedGraveRows": [
+          14.0,
+          0.0,
+          8.6
+        ],
+        "CemeteryNorthWallFittedVisual": [
+          14.0,
+          0.0,
+          11.14
+        ],
+        "CemeterySouthWallFittedVisual": [
+          14.0,
+          0.0,
+          8.6
+        ],
+        "CrowChapelAuthoredArchitecture": [
+          17.05,
+          0.0,
+          8.05
+        ],
+        "EastBermNorth": [
+          21.0,
+          0.9,
+          -10.4
+        ],
+        "EastBermSouth": [
+          21.0,
+          0.9,
+          10.4
+        ],
+        "Figure": [
+          8.0,
+          0.0,
+          -6.2
+        ],
+        "FlowingRiverWater": [
+          0.0,
+          -0.24,
+          4.5
+        ],
+        "GateBody": [
+          -6.0,
+          2.25,
+          25.0
+        ],
+        "GreyfenAuthoredFrontages": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "GreyfenAuthoredOathstone": [
+          6.0,
+          0.0,
+          -7.0
+        ],
+        "GreyfenGroundMerged": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "GreyfenMarketStall": [
+          -6.9,
+          0.0,
+          8.45
+        ],
+        "GreyfenShrineStoneArch": [
+          6.0,
+          0.0,
+          -7.75
+        ],
+        "GreyfenSocialFurniture": [
+          7.0,
+          0.0,
+          10.3
+        ],
+        "GreyfenWellBody": [
+          -8.0,
+          0.42,
+          -0.5
+        ],
+        "Ground": [
+          0.0,
+          0.0,
+          17.0
+        ],
+        "GroundNorthEast": [
+          11.85,
+          -0.08,
+          -7.1
+        ],
+        "GroundNorthWest": [
+          -11.85,
+          -0.08,
+          -7.1
+        ],
+        "GroundSouthEast": [
+          11.85,
+          -0.08,
+          11.6
+        ],
+        "GroundSouthWest": [
+          -11.85,
+          -0.08,
+          11.6
+        ],
+        "HouseCollision": [
+          14.0,
+          0.0,
+          -8.4
+        ],
+        "M13_CompiledPrivateBody": [
+          -2.0,
+          0.0,
+          -11.0
+        ],
+        "MiraRaisedDryingRack": [
+          -5.75,
+          0.78,
+          -1.74
+        ],
+        "NorthBermEast": [
+          13.0,
+          0.9,
+          -17.0
+        ],
+        "NorthBermWest": [
+          -13.0,
+          0.9,
+          -17.0
+        ],
+        "NoticeBoardSolid": [
+          4.4,
+          0.0,
+          12.1
+        ],
+        "PavedRoad": [
+          10.0,
+          0.02,
+          8.0
+        ],
+        "PavedRoadCastle": [
+          15.2,
+          0.02,
+          0.0
+        ],
+        "PavedRoadMain": [
+          0.0,
+          0.02,
+          0.0
+        ],
+        "PavedRoadVillage": [
+          -5.0,
+          0.02,
+          9.0
+        ],
+        "PocketDoor": [
+          5.6,
+          0.0,
+          -2.86
+        ],
+        "RetainedTimberTable": [
+          3.5,
+          0.0,
+          -7.35
+        ],
+        "RingTarget0": [
+          12.6,
+          1.25,
+          12.7
+        ],
+        "RiverBankBarrier_0": [
+          -11.85,
+          0.74,
+          2.62
+        ],
+        "RiverBankBarrier_1": [
+          11.85,
+          0.74,
+          2.62
+        ],
+        "RiverBankBarrier_2": [
+          -11.85,
+          0.74,
+          6.38
+        ],
+        "RiverBankBarrier_3": [
+          11.85,
+          0.74,
+          6.38
+        ],
+        "RiverBankWetness_North": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "RiverBankWetness_South": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "RiverBridgeContinuousSurface": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "RiverRecoveryVolume_0": [
+          -11.85,
+          -0.7,
+          4.5
+        ],
+        "RiverRecoveryVolume_1": [
+          11.85,
+          -0.7,
+          4.5
+        ],
+        "RiverShoreFoam_North": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "RiverShoreFoam_South": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "RoadPreparation": [
+          -6.0,
+          0.9,
+          23.4
+        ],
+        "SivWithWaterPails": [
+          -2.15,
+          0.0,
+          8.54
+        ],
+        "SolidFurniture": [
+          7.0,
+          0.0,
+          10.3
+        ],
+        "SortedLeaves0": [
+          -5.9,
+          0.93,
+          -1.77
+        ],
+        "SortedLeaves1": [
+          -5.75,
+          0.93,
+          -1.77
+        ],
+        "SortedLeaves2": [
+          -5.6,
+          0.93,
+          -1.77
+        ],
+        "SouthBerm": [
+          -11.7,
+          0.9,
+          17.0
+        ],
+        "SouthBermEast": [
+          11.7,
+          0.9,
+          17.0
+        ],
+        "SupportedWorkTable": [
+          -2.8,
+          0.0,
+          12.74
+        ],
+        "TableSolid": [
+          -2.8,
+          0.0,
+          13.5
+        ],
+        "TerrainPatchBatch_-9223371520368175018": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "TerrainPatchBatch_-9223371520720496564": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "TreeCameraClearance_forest_tree": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "TreeCameraClearance_forest_tree_variant": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "VillageAdjoiningLandscape": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "WestBermNorth": [
+          -21.0,
+          0.9,
+          -15.1
+        ],
+        "WestBermSouth": [
+          -21.0,
+          0.9,
+          5.1
+        ],
+        "WorldBoundaryEastNorth": [
+          21.65,
+          1.6,
+          -10.4
+        ],
+        "WorldBoundaryEastSouth": [
+          21.65,
+          1.6,
+          10.4
+        ],
+        "WorldBoundaryNorthEast": [
+          13.0,
+          1.6,
+          -17.65
+        ],
+        "WorldBoundaryNorthWest": [
+          -13.0,
+          1.6,
+          -17.65
+        ],
+        "WorldBoundarySouth": [
+          -11.7,
+          1.6,
+          17.65
+        ],
+        "WorldBoundarySouthEast": [
+          11.7,
+          1.6,
+          17.65
+        ],
+        "WorldBoundaryWestNorth": [
+          -21.65,
+          1.6,
+          -15.1
+        ],
+        "WorldBoundaryWestSouth": [
+          -21.65,
+          1.6,
+          5.1
+        ],
+        "aftermath_names": [
+          6.9,
+          0.0,
+          -4.2
+        ],
+        "aftermath_road": [
+          -1.5,
+          0.0,
+          7.4
+        ],
+        "aftermath_work": [
+          0.0,
+          0.0,
+          -12.5
+        ],
+        "barrel_board": [
+          7.0,
+          0.0,
+          10.3
+        ],
+        "blacksmith_tor": [
+          8.79,
+          0.0,
+          -3.55
+        ],
+        "bracken": [
+          -2.0,
+          0.0,
+          -11.0
+        ],
+        "cart_kitchen_delivery": [
+          -4.6,
+          0.0,
+          1.45
+        ],
+        "chapel_door": [
+          16.3,
+          0.0,
+          8.0
+        ],
+        "children_and_the_square_hen": [
+          8.96,
+          0.0,
+          -5.1
+        ],
+        "common_table": [
+          -5.4,
+          0.0,
+          11.5
+        ],
+        "common_table_CarvedBoard": [
+          -5.4,
+          0.95,
+          11.5
+        ],
+        "design_ecology_reed_choir": [
+          5.4,
+          0.0,
+          1.1
+        ],
+        "edric_proclamation": [
+          5.3,
+          0.0,
+          10.7
+        ],
+        "everyday_clean": [
+          8.8,
+          0.0,
+          -6.1
+        ],
+        "everyday_fish": [
+          -8.0,
+          0.0,
+          8.0
+        ],
+        "everyday_keepsake_slot_0": [
+          -2.68,
+          0.78,
+          11.68
+        ],
+        "everyday_keepsake_slot_1": [
+          -2.2,
+          0.78,
+          11.68
+        ],
+        "everyday_keepsake_slot_2": [
+          -1.72,
+          0.78,
+          11.68
+        ],
+        "everyday_keepsake_slot_3": [
+          -2.68,
+          0.78,
+          11.92
+        ],
+        "everyday_keepsake_slot_4": [
+          -2.2,
+          0.78,
+          11.92
+        ],
+        "everyday_keepsake_slot_5": [
+          -1.72,
+          0.78,
+          11.92
+        ],
+        "everyday_keepsakes": [
+          -2.2,
+          0.0,
+          11.8
+        ],
+        "everyday_kitchen": [
+          -1.0,
+          0.0,
+          7.6
+        ],
+        "everyday_meet": [
+          0.0,
+          0.0,
+          12.5
+        ],
+        "everyday_stock_mira_apothecary": [
+          0.0,
+          0.0,
+          -12.5
+        ],
+        "everyday_stock_nessa_kitchen": [
+          -1.0,
+          0.0,
+          8.3
+        ],
+        "everyday_stock_tor_forge": [
+          9.3,
+          0.0,
+          -2.6
+        ],
+        "everyday_stone": [
+          0.0,
+          0.0,
+          12.5
+        ],
+        "everyday_trail_0": [
+          0.0,
+          0.0,
+          12.5
+        ],
+        "everyday_trail_1": [
+          -4.0,
+          0.0,
+          10.0
+        ],
+        "everyday_trail_2": [
+          -3.0,
+          0.0,
+          8.0
+        ],
+        "everyday_work_everyday_rook_outing": [
+          0.0,
+          0.0,
+          12.5
+        ],
+        "farmer_toma": [
+          9.67,
+          0.0,
+          -10.75
+        ],
+        "forest_rock": [
+          13.0,
+          0.0,
+          11.38
+        ],
+        "forge_corner": [
+          11.0,
+          0.0,
+          -1.2
+        ],
+        "gate_deep_wood": [
+          -19.0,
+          0.0,
+          -10.0
+        ],
+        "gate_hart_glade": [
+          0.0,
+          0.0,
+          15.0
+        ],
+        "gate_vargan_approach": [
+          19.0,
+          0.0,
+          0.0
+        ],
+        "gate_wychwood": [
+          0.0,
+          0.0,
+          -15.0
+        ],
+        "grave_child": [
+          14.0,
+          0.0,
+          10.2
+        ],
+        "grave_harl": [
+          12.2,
+          0.0,
+          7.55
+        ],
+        "grave_soldier": [
+          16.2,
+          0.0,
+          7.55
+        ],
+        "greyfen_bed_water": [
+          -4.85,
+          0.0,
+          -1.95
+        ],
+        "greyfen_cart_work": [
+          -4.9,
+          0.0,
+          8.9
+        ],
+        "greyfen_detail_bell_catch": [
+          -11.45,
+          0.0,
+          -6.8
+        ],
+        "greyfen_detail_bell_rope": [
+          -10.3,
+          0.0,
+          -6.65
+        ],
+        "greyfen_detail_bellows": [
+          11.9,
+          0.0,
+          -2.0
+        ],
+        "greyfen_detail_care_linen": [
+          3.25,
+          0.0,
+          -5.8
+        ],
+        "greyfen_detail_cart_ties": [
+          -5.85,
+          0.0,
+          9.55
+        ],
+        "greyfen_detail_cemetery_return": [
+          12.4,
+          0.0,
+          11.1
+        ],
+        "greyfen_detail_challenges": [
+          6.1,
+          0.0,
+          13.7
+        ],
+        "greyfen_detail_common_seat": [
+          -7.7,
+          0.0,
+          13.0
+        ],
+        "greyfen_detail_delivery_slips": [
+          -4.0,
+          0.0,
+          8.15
+        ],
+        "greyfen_detail_dummy": [
+          7.5,
+          0.0,
+          15.0
+        ],
+        "greyfen_detail_forge_marks": [
+          9.15,
+          0.0,
+          -1.25
+        ],
+        "greyfen_detail_forge_tools": [
+          11.9,
+          0.0,
+          -0.55
+        ],
+        "greyfen_detail_game_pieces": [
+          -5.8,
+          0.0,
+          11.05
+        ],
+        "greyfen_detail_grave_offerings": [
+          12.6,
+          0.0,
+          10.6
+        ],
+        "greyfen_detail_guide": [
+          -1.7,
+          0.0,
+          11.7
+        ],
+        "greyfen_detail_herb_jars": [
+          -6.0,
+          0.0,
+          -2.15
+        ],
+        "greyfen_detail_kitchen_lid": [
+          -3.05,
+          0.0,
+          7.35
+        ],
+        "greyfen_detail_kitchen_stock": [
+          -4.35,
+          0.0,
+          7.4
+        ],
+        "greyfen_detail_knock_east": [
+          5.55,
+          0.0,
+          -3.1
+        ],
+        "greyfen_detail_knock_north": [
+          15.37,
+          0.0,
+          -9.99
+        ],
+        "greyfen_detail_knock_south": [
+          -10.9,
+          0.0,
+          9.1
+        ],
+        "greyfen_detail_knock_west": [
+          -5.34,
+          0.0,
+          -5.07
+        ],
+        "greyfen_detail_lamp_-199_-1080": [
+          -1.99,
+          0.0,
+          -10.8
+        ],
+        "greyfen_detail_lamp_-219_-250": [
+          -2.19,
+          0.0,
+          -2.5
+        ],
+        "greyfen_detail_lamp_-224_570": [
+          -2.24,
+          0.0,
+          7.4
+        ],
+        "greyfen_detail_lamp_-229_640": [
+          -2.29,
+          0.0,
+          7.4
+        ],
+        "greyfen_detail_lamp_321_150": [
+          3.21,
+          0.0,
+          1.5
+        ],
+        "greyfen_detail_lamp_341_-680": [
+          3.41,
+          0.0,
+          -6.8
+        ],
+        "greyfen_detail_lamp_351_220": [
+          3.51,
+          0.0,
+          1.6
+        ],
+        "greyfen_detail_lamp_396_-425": [
+          3.96,
+          0.0,
+          -4.25
+        ],
+        "greyfen_detail_lamp_821_-610": [
+          8.21,
+          0.0,
+          -6.1
+        ],
+        "greyfen_detail_quench": [
+          10.0,
+          0.0,
+          -2.0
+        ],
+        "greyfen_detail_road_sign": [
+          -1.5,
+          0.0,
+          -12.3
+        ],
+        "greyfen_detail_shutter_east": [
+          4.18,
+          0.0,
+          -3.06
+        ],
+        "greyfen_detail_shutter_north": [
+          14.32,
+          0.0,
+          -10.88
+        ],
+        "greyfen_detail_shutter_south": [
+          -12.14,
+          0.0,
+          9.7
+        ],
+        "greyfen_detail_shutter_west": [
+          -6.69,
+          0.0,
+          -4.84
+        ],
+        "greyfen_detail_well_bucket": [
+          -7.0,
+          0.0,
+          -0.5
+        ],
+        "greyfen_detail_well_cover": [
+          -8.6,
+          0.0,
+          -0.2
+        ],
+        "greyfen_detail_yard_storage": [
+          6.8,
+          0.0,
+          9.0
+        ],
+        "greyfen_grain_ferry": [
+          5.6,
+          0.0,
+          0.06
+        ],
+        "greyfen_relief_board": [
+          -4.4,
+          0.0,
+          0.9
+        ],
+        "greyfen_road_work": [
+          3.1,
+          0.0,
+          7.3
+        ],
+        "greyfen_threshold_0": [
+          -10.76,
+          0.0,
+          9.3
+        ],
+        "greyfen_threshold_1": [
+          -5.26,
+          0.0,
+          -4.84
+        ],
+        "greyfen_threshold_2": [
+          5.6,
+          0.0,
+          -2.86
+        ],
+        "greyfen_threshold_3": [
+          15.24,
+          0.0,
+          -9.78
+        ],
+        "lr_archery": [
+          6.8,
+          0.0,
+          12.7
+        ],
+        "lr_gathering": [
+          0.0,
+          0.0,
+          12.5
+        ],
+        "lr_trial": [
+          -4.0,
+          0.0,
+          10.5
+        ],
+        "lr_work_anwen_shrine": [
+          7.0,
+          0.0,
+          -6.1
+        ],
+        "lr_work_mira_garden": [
+          -7.7,
+          0.0,
+          -2.8
+        ],
+        "lr_work_rook_stool": [
+          -6.8,
+          0.0,
+          11.5
+        ],
+        "lr_work_tor_hinge": [
+          10.4,
+          0.0,
+          -2.2
+        ],
+        "massacre_iron": [
+          15.4,
+          0.0,
+          8.5
+        ],
+        "mira": [
+          -6.56,
+          0.0,
+          -0.61
+        ],
+        "mira_apothecary": [
+          -5.4,
+          0.0,
+          -1.2
+        ],
+        "notice_board": [
+          4.4,
+          0.0,
+          12.1
+        ],
+        "novel_gate_hub_0": [
+          -3.2,
+          0.0,
+          10.6
+        ],
+        "opening_coat_shelter": [
+          3.3,
+          0.0,
+          -4.4
+        ],
+        "opening_cup_deliver": [
+          1.15,
+          0.0,
+          -6.1
+        ],
+        "opening_cup_pickup": [
+          1.15,
+          0.0,
+          -3.6
+        ],
+        "pell_at_the_fold_window": [
+          14.36,
+          1.14,
+          -11.07
+        ],
+        "relief_house_east": [
+          7.3,
+          0.0,
+          1.45
+        ],
+        "relief_house_west": [
+          -9.0,
+          0.0,
+          1.45
+        ],
+        "road_drain_work": [
+          3.4,
+          0.0,
+          7.55
+        ],
+        "rook": [
+          -6.97,
+          0.0,
+          8.96
+        ],
+        "saga_gre_q01_offer": [
+          -4.5,
+          0.0,
+          7.4
+        ],
+        "saga_gre_q02_offer": [
+          -11.57,
+          0.0,
+          -7.57
+        ],
+        "saga_gre_q03_offer": [
+          9.0,
+          0.0,
+          8.8
+        ],
+        "saga_gre_q04_offer": [
+          -7.57,
+          0.0,
+          12.67
+        ],
+        "saga_jory": [
+          8.94,
+          0.0,
+          -3.39
+        ],
+        "saga_maren": [
+          -2.02,
+          0.0,
+          13.45
+        ],
+        "saga_nessa": [
+          -3.7,
+          0.0,
+          7.4
+        ],
+        "saga_secret_GRE-S01": [
+          -11.45,
+          0.0,
+          -6.8
+        ],
+        "saga_secret_GRE-S02": [
+          -8.65,
+          0.0,
+          -0.2
+        ],
+        "saga_secret_GRE-S03": [
+          8.57,
+          0.0,
+          9.83
+        ],
+        "shrine_prayer": [
+          8.0,
+          0.0,
+          -6.2
+        ],
+        "shrine_prayer_VisibleProp": [
+          8.0,
+          0.48,
+          -6.2
+        ],
+        "side_contracts": [
+          5.05,
+          0.0,
+          12.1
+        ],
+        "side_escort_01_offer": [
+          -2.23,
+          0.0,
+          14.07
+        ],
+        "sister_anwen": [
+          1.74,
+          0.0,
+          -5.75
+        ],
+        "story_waypost": [
+          -2.8,
+          0.0,
+          7.6
+        ],
+        "tor_forge": [
+          10.2,
+          0.0,
+          -0.3
+        ],
+        "village_well": [
+          -8.0,
+          0.0,
+          -0.5
+        ],
+        "widow_elna": [
+          1.99,
+          0.0,
+          -6.98
+        ]
+      },
+      "start": [
+        0.0,
+        0.0,
+        9.8
+      ],
+      "static": 96
+    },
+    "hart_glade": {
+      "actors": {
+        "/root/AshenOath/hart_glade/WhiteHartWitnessDisplay/white_hart_boss": [
+          "res://assets_external/design_pack_v1/creatures/M08_White_Hart_Avatar.glb",
+          [
+            0.0,
+            -0.66,
+            -9.0
+          ]
+        ],
+        "/root/AshenOath/hart_glade/design_ecology_cairn_mother/cairn_mother": [
+          "res://assets_external/design_pack_v1/creatures/M17_Cairn_Mother.glb",
+          [
+            -12.35,
+            -0.01,
+            7.67
+          ]
+        ]
+      },
+      "marks": {
+        "BackSlope": [
+          22.0,
+          0.0,
+          9.0
+        ],
+        "Bank": [
+          22.0,
+          0.0,
+          9.0
+        ],
+        "BatchedPropCollisions": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "BatchedTreeCollisions": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "BendArch": [
+          22.0,
+          0.0,
+          9.0
+        ],
+        "CameraVisualClearance": [
+          22.0,
+          0.0,
+          9.0
+        ],
+        "EastBerm": [
+          22.0,
+          0.9,
+          15.2
+        ],
+        "GateBody": [
+          30.0,
+          2.25,
+          15.0
+        ],
+        "Ground": [
+          22.0,
+          0.0,
+          9.0
+        ],
+        "HartAdjoiningWoodlandGround": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "HartAuthoredLandscape": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "HartGladeMossGround": [
+          0.0,
+          0.01,
+          0.0
+        ],
+        "HartGroveMarker_00": [
+          4.3,
+          0.0,
+          -9.0
+        ],
+        "HartGroveMarker_01": [
+          3.04,
+          0.0,
+          -5.96
+        ],
+        "HartGroveMarker_03": [
+          -3.04,
+          0.0,
+          -5.96
+        ],
+        "HartGroveMarker_04": [
+          -4.3,
+          0.0,
+          -9.0
+        ],
+        "HartGroveMarker_05": [
+          -3.04,
+          0.0,
+          -12.04
+        ],
+        "HartGroveMarker_07": [
+          3.04,
+          0.0,
+          -12.04
+        ],
+        "HartWitnessMonoliths": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "M17_RuntimeAssembly": [
+          -12.35,
+          -0.01,
+          7.67
+        ],
+        "MudRoad": [
+          15.0,
+          0.03,
+          9.0
+        ],
+        "NorthBerm": [
+          -15.7,
+          0.9,
+          -19.0
+        ],
+        "RoadPreparation": [
+          28.4,
+          0.9,
+          15.0
+        ],
+        "Stag": [
+          -0.05,
+          0.05,
+          -9.44
+        ],
+        "TerrainPatchBatch_-9223371520368175018": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "TreeCameraClearance_forest_tree": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "TreeCameraClearance_forest_tree_variant": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "WeatheredLandscapeBoundary": [
+          22.0,
+          0.9,
+          15.2
+        ],
+        "WhiteHartMemoryPlinth": [
+          0.0,
+          -0.12,
+          -9.0
+        ],
+        "WorldBoundary": [
+          -15.7,
+          1.6,
+          -19.65
+        ],
+        "approach_white_hart_avatar": [
+          -7.0,
+          0.0,
+          8.0
+        ],
+        "design_ecology_cairn_mother": [
+          -12.4,
+          0.0,
+          7.6
+        ],
+        "everyday_trail_0": [
+          -7.0,
+          0.0,
+          12.0
+        ],
+        "everyday_trail_1": [
+          -7.2,
+          0.0,
+          10.0
+        ],
+        "everyday_trail_2": [
+          -7.0,
+          0.0,
+          8.0
+        ],
+        "forest_rock": [
+          -6.2,
+          0.0,
+          -10.8
+        ],
+        "gate_greyfen": [
+          -7.0,
+          0.0,
+          -17.0
+        ],
+        "gate_ruins": [
+          20.0,
+          0.0,
+          9.0
+        ],
+        "saga_har_q03_offer": [
+          -7.0,
+          0.0,
+          8.0
+        ],
+        "white_hart": [
+          0.0,
+          0.0,
+          -9.0
+        ]
+      },
+      "start": [
+        -7.0,
+        0.01,
+        -15.75
+      ],
+      "static": 27
+    },
+    "hearthward": {
+      "actors": {
+        "/root/AshenOath/hearthward/blacksmith_tor/blacksmith_tor": [
+          "res://assets_external/design_pack_v1/humans/C04_Blacksmith_Tor.glb",
+          [
+            -11.0,
+            0.0,
+            -1.0
+          ]
+        ],
+        "/root/AshenOath/hearthward/farmer_toma/farmer_toma": [
+          "res://assets_external/design_pack_v1/humans/C06_Farmer_Toma.glb",
+          [
+            -2.0,
+            0.0,
+            -5.99
+          ]
+        ],
+        "/root/AshenOath/hearthward/mira/mira_human": [
+          "res://assets_external/design_pack_v1/humans/C03_Mira_Fen.glb",
+          [
+            -6.67,
+            0.01,
+            -3.21
+          ]
+        ],
+        "/root/AshenOath/hearthward/rook/rook_human": [
+          "res://assets_external/design_pack_v1/humans/C02_Rook.glb",
+          [
+            3.0,
+            0.0,
+            10.01
+          ]
+        ],
+        "/root/AshenOath/hearthward/saga_nessa/saga_nessa": [
+          "res://assets_external/design_pack_v1/humans/C11_Nessa.glb",
+          [
+            -5.5,
+            0.01,
+            7.45
+          ]
+        ],
+        "/root/AshenOath/hearthward/sister_anwen/sister_anwen_human": [
+          "res://assets_external/design_pack_v1/humans/C01_Anwen.glb",
+          [
+            -8.0,
+            0.01,
+            1.0
+          ]
+        ],
+        "/root/AshenOath/hearthward/vargan_record_keeper/vargan_record_keeper": [
+          "res://assets_external/design_pack_v1/humans/C09_Record_Keeper_Vale.glb",
+          [
+            7.32,
+            0.01,
+            -4.76
+          ]
+        ],
+        "/root/AshenOath/hearthward/vargan_steward/vargan_steward": [
+          "res://assets_external/design_pack_v1/humans/C10_Steward_Merrow.glb",
+          [
+            -1.52,
+            0.0,
+            4.2
+          ]
+        ],
+        "/root/AshenOath/hearthward/widow_elna/widow_elna": [
+          "res://assets_external/design_pack_v1/humans/C05_Widow_Elna.glb",
+          [
+            -10.0,
+            0.01,
+            4.99
+          ]
+        ]
+      },
+      "marks": {
+        "AuthoredHouse": [
+          14.0,
+          0.0,
+          -10.0
+        ],
+        "BackSlope": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "Bank": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "BatchedPropCollisions": [
+          -9.8,
+          0.0,
+          -0.95
+        ],
+        "BatchedTreeCollisions": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "BendArch": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "CameraRoofCollision": [
+          14.0,
+          0.0,
+          -10.0
+        ],
+        "CameraVisualClearance": [
+          3.0,
+          0.0,
+          -3.76
+        ],
+        "CommunityRainShelter": [
+          -5.0,
+          3.8,
+          0.0
+        ],
+        "GateBody": [
+          -6.0,
+          2.25,
+          24.0
+        ],
+        "GreyfenSocialFurniture": [
+          -8.0,
+          0.0,
+          -2.2
+        ],
+        "Ground": [
+          0.0,
+          0.0,
+          16.0
+        ],
+        "HouseCollision": [
+          14.0,
+          0.0,
+          -10.0
+        ],
+        "MiraRaisedDryingRack": [
+          -8.35,
+          0.78,
+          -2.74
+        ],
+        "MudRoad": [
+          -1.0,
+          0.02,
+          5.0
+        ],
+        "RecordPorchRainShelter": [
+          5.5,
+          3.25,
+          -3.0
+        ],
+        "RetainedTimberTable": [
+          -8.0,
+          0.0,
+          1.5
+        ],
+        "RoadPreparation": [
+          -6.0,
+          0.9,
+          22.4
+        ],
+        "SeatSolid": [
+          -1.8,
+          0.0,
+          -3.0
+        ],
+        "SortedLeaves0": [
+          -8.5,
+          0.93,
+          -2.77
+        ],
+        "SortedLeaves1": [
+          -8.35,
+          0.93,
+          -2.77
+        ],
+        "SortedLeaves2": [
+          -8.2,
+          0.93,
+          -2.77
+        ],
+        "SupportedTimberSeat": [
+          -1.8,
+          0.0,
+          -3.56
+        ],
+        "SupportedWorkTable": [
+          3.0,
+          0.0,
+          -3.76
+        ],
+        "TableSolid": [
+          3.0,
+          0.0,
+          -3.0
+        ],
+        "TreeCameraClearance_forest_tree": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "TreeCameraClearance_forest_tree_variant": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "WorldBoundary": [
+          0.0,
+          1.6,
+          -16.65
+        ],
+        "blacksmith_tor": [
+          -11.0,
+          0.0,
+          -1.0
+        ],
+        "community_aftermath_main_house_many_names": [
+          -7.0,
+          0.0,
+          5.0
+        ],
+        "community_aftermath_main_what_we_promise": [
+          0.0,
+          0.0,
+          11.0
+        ],
+        "community_board": [
+          0.0,
+          0.0,
+          7.0
+        ],
+        "community_departure_arrival": [
+          -7.0,
+          0.0,
+          4.5
+        ],
+        "community_departure_handover": [
+          -4.5,
+          0.0,
+          5.75
+        ],
+        "community_work_promise_alarm": [
+          7.0,
+          0.0,
+          3.0
+        ],
+        "community_work_promise_meal": [
+          -4.0,
+          0.0,
+          6.0
+        ],
+        "community_work_promise_records": [
+          5.0,
+          0.0,
+          -2.0
+        ],
+        "community_work_refuge_bunks": [
+          -6.0,
+          0.0,
+          2.0
+        ],
+        "community_work_refuge_places": [
+          -5.0,
+          0.0,
+          -3.0
+        ],
+        "community_work_refuge_shelves": [
+          5.0,
+          0.0,
+          -4.0
+        ],
+        "farmer_toma": [
+          -2.0,
+          0.0,
+          -6.0
+        ],
+        "gate_undercroft": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "greyfen_threshold_0": [
+          14.39,
+          0.0,
+          -11.82
+        ],
+        "mira": [
+          -6.67,
+          0.0,
+          -3.22
+        ],
+        "rest_hearthward": [
+          -9.0,
+          0.0,
+          4.0
+        ],
+        "road_shift_hearthward": [
+          -2.45,
+          0.0,
+          -0.95
+        ],
+        "rook": [
+          3.0,
+          0.0,
+          10.0
+        ],
+        "saga_nessa": [
+          -5.5,
+          0.0,
+          7.5
+        ],
+        "sister_anwen": [
+          -8.0,
+          0.0,
+          1.0
+        ],
+        "vargan_record_keeper": [
+          7.31,
+          0.0,
+          -4.76
+        ],
+        "vargan_steward": [
+          -1.51,
+          0.0,
+          4.2
+        ],
+        "widow_elna": [
+          -10.0,
+          0.0,
+          5.0
+        ]
+      },
+      "start": [
+        0.0,
+        0.01,
+        12.75
+      ],
+      "static": 49
+    },
+    "lantern_reach": {
+      "actors": {
+        "/root/AshenOath/lantern_reach/blacksmith_tor/blacksmith_tor": [
+          "res://assets_external/design_pack_v1/humans/C04_Blacksmith_Tor.glb",
+          [
+            1.0,
+            0.0,
+            -5.5
+          ]
+        ],
+        "/root/AshenOath/lantern_reach/farmer_toma/farmer_toma": [
+          "res://assets_external/design_pack_v1/humans/C06_Farmer_Toma.glb",
+          [
+            -2.94,
+            0.0,
+            -4.03
+          ]
+        ],
+        "/root/AshenOath/lantern_reach/rook/rook_human": [
+          "res://assets_external/design_pack_v1/humans/C02_Rook.glb",
+          [
+            3.85,
+            0.0,
+            5.41
+          ]
+        ],
+        "/root/AshenOath/lantern_reach/saga_nessa/saga_nessa": [
+          "res://assets_external/design_pack_v1/humans/C11_Nessa.glb",
+          [
+            -5.92,
+            0.01,
+            2.33
+          ]
+        ],
+        "/root/AshenOath/lantern_reach/widow_elna/widow_elna": [
+          "res://assets_external/design_pack_v1/humans/C05_Widow_Elna.glb",
+          [
+            -9.0,
+            0.01,
+            -2.01
+          ]
+        ]
+      },
+      "marks": {
+        "AuthoredHouse": [
+          14.0,
+          0.0,
+          -10.0
+        ],
+        "BackSlope": [
+          20.0,
+          0.0,
+          10.0
+        ],
+        "Bank": [
+          20.0,
+          0.0,
+          10.0
+        ],
+        "BatchedPropCollisions": [
+          -10.72,
+          0.0,
+          3.5
+        ],
+        "BatchedTreeCollisions": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "BendArch": [
+          20.0,
+          0.0,
+          10.0
+        ],
+        "CameraRoofCollision": [
+          14.0,
+          0.0,
+          -10.0
+        ],
+        "CameraVisualClearance": [
+          11.5,
+          0.0,
+          -4.26
+        ],
+        "CommunityRainShelter": [
+          -5.0,
+          3.8,
+          0.0
+        ],
+        "EastBerm": [
+          20.0,
+          0.9,
+          14.2
+        ],
+        "FerryGuide": [
+          6.5,
+          1.1,
+          -1.0
+        ],
+        "GateBody": [
+          28.0,
+          2.25,
+          16.0
+        ],
+        "Ground": [
+          20.0,
+          0.0,
+          10.0
+        ],
+        "HouseCollision": [
+          14.0,
+          0.0,
+          -10.0
+        ],
+        "LandingChannel": [
+          6.5,
+          -0.2,
+          0.0
+        ],
+        "MudRoad": [
+          6.5,
+          0.02,
+          -3.0
+        ],
+        "RoadPreparation": [
+          26.4,
+          0.9,
+          16.0
+        ],
+        "SeatSolid": [
+          -4.2,
+          0.0,
+          -3.0
+        ],
+        "SupportedTimberSeat": [
+          -4.2,
+          0.0,
+          -3.56
+        ],
+        "SupportedWorkTable": [
+          11.5,
+          0.0,
+          -4.26
+        ],
+        "TableSolid": [
+          11.5,
+          0.0,
+          -3.5
+        ],
+        "TreeCameraClearance_forest_tree": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "TreeCameraClearance_forest_tree_variant": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "WeatheredLandscapeBoundary": [
+          20.0,
+          0.9,
+          14.2
+        ],
+        "WorldBoundary": [
+          0.0,
+          1.6,
+          -16.65
+        ],
+        "blacksmith_tor": [
+          1.0,
+          0.0,
+          -5.5
+        ],
+        "community_aftermath_main_empty_tables": [
+          -5.0,
+          0.0,
+          5.0
+        ],
+        "community_aftermath_main_road_kept_open": [
+          3.0,
+          0.0,
+          0.0
+        ],
+        "community_board": [
+          -2.0,
+          0.0,
+          7.0
+        ],
+        "community_delivery": [
+          11.0,
+          0.0,
+          1.5
+        ],
+        "community_departure_delivery": [
+          11.0,
+          0.0,
+          1.5
+        ],
+        "community_departure_load": [
+          2.0,
+          0.0,
+          1.5
+        ],
+        "community_departure_return_ferry": [
+          10.5,
+          0.0,
+          0.8
+        ],
+        "community_departure_second_rescue": [
+          2.0,
+          0.0,
+          -1.5
+        ],
+        "community_ferry": [
+          3.0,
+          0.0,
+          0.8
+        ],
+        "community_first_load_bridge": [
+          3.7,
+          0.19,
+          0.0
+        ],
+        "community_first_load_bridge_east": [
+          9.65,
+          0.19,
+          0.0
+        ],
+        "community_survey_far": [
+          11.0,
+          0.0,
+          -1.0
+        ],
+        "community_survey_near": [
+          1.0,
+          0.0,
+          -1.0
+        ],
+        "community_work_crossing_beam": [
+          2.0,
+          0.0,
+          -4.0
+        ],
+        "community_work_crossing_load": [
+          8.0,
+          0.0,
+          -4.0
+        ],
+        "community_work_crossing_rail": [
+          5.0,
+          0.0,
+          -4.0
+        ],
+        "community_work_ferry_landing": [
+          2.0,
+          0.0,
+          4.0
+        ],
+        "community_work_ferry_load": [
+          8.0,
+          0.0,
+          4.0
+        ],
+        "community_work_ferry_rope": [
+          5.0,
+          0.0,
+          4.0
+        ],
+        "community_work_kitchen_places": [
+          -4.0,
+          0.0,
+          -3.0
+        ],
+        "community_work_kitchen_screen": [
+          -8.0,
+          0.0,
+          -1.0
+        ],
+        "community_work_kitchen_trestle": [
+          -5.0,
+          0.0,
+          2.0
+        ],
+        "farmer_toma": [
+          -2.94,
+          0.0,
+          -4.01
+        ],
+        "gate_old_mill": [
+          18.0,
+          0.0,
+          10.0
+        ],
+        "greyfen_threshold_0": [
+          14.39,
+          0.0,
+          -11.82
+        ],
+        "rest_lantern": [
+          -9.0,
+          0.0,
+          4.0
+        ],
+        "rook": [
+          3.84,
+          0.0,
+          5.4
+        ],
+        "saga_nessa": [
+          -5.93,
+          0.0,
+          2.38
+        ],
+        "widow_elna": [
+          -9.0,
+          0.0,
+          -2.0
+        ]
+      },
+      "start": [
+        16.75,
+        0.01,
+        10.0
+      ],
+      "static": 47
+    },
+    "marsh_crossing": {
+      "actors": {
+        "/root/AshenOath/marsh_crossing/StoryActivities/SixWorldStories/saga_nera/Person": [
+          "res://assets_external/design_pack_v1/humans/C12_Nera.glb",
+          [
+            -4.41,
+            0.01,
+            8.94
+          ]
+        ],
+        "/root/AshenOath/marsh_crossing/design_ecology_shroud_swimmer/shroud_swimmer": [
+          "res://assets_external/design_pack_v1/creatures/M18_Shroud_Swimmer.glb",
+          [
+            7.2,
+            -0.17,
+            2.12
+          ]
+        ]
+      },
+      "marks": {
+        "BackSlope": [
+          0.0,
+          0.0,
+          -16.0
+        ],
+        "BanditAdjoiningGroundAndWorkLanes": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Bank": [
+          0.0,
+          0.0,
+          -16.0
+        ],
+        "BatchedPropCollisions": [
+          -4.3,
+          0.0,
+          11.65
+        ],
+        "BatchedTreeCollisions": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "BendArch": [
+          0.0,
+          0.0,
+          -16.0
+        ],
+        "CameraVisualClearance": [
+          4.5,
+          0.0,
+          8.24
+        ],
+        "CampaignAuthoredLandscape": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "GateBody": [
+          6.0,
+          2.25,
+          -24.0
+        ],
+        "Ground": [
+          0.0,
+          0.0,
+          -16.0
+        ],
+        "M18_RuntimeAssembly": [
+          7.2,
+          -0.17,
+          2.12
+        ],
+        "PaleMooringStone": [
+          -3.7,
+          0.0,
+          7.35
+        ],
+        "RoadPreparation": [
+          6.0,
+          0.9,
+          -22.4
+        ],
+        "SeatSolid": [
+          -5.8,
+          0.0,
+          8.8
+        ],
+        "SupportedTimberSeat": [
+          -5.8,
+          0.0,
+          8.24
+        ],
+        "SupportedWorkTable": [
+          4.5,
+          0.0,
+          8.24
+        ],
+        "TableSolid": [
+          4.5,
+          0.0,
+          9.0
+        ],
+        "TerrainPatchBatch_-9223370985913174824": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "TerrainPatchBatch_-9223370985946729258": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "TerrainPatchBatch_-9223371520368175018": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "TreeCameraClearance_forest_tree_variant": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "WorldBoundary": [
+          -11.2,
+          1.6,
+          -16.65
+        ],
+        "design_ecology_shroud_swimmer": [
+          5.7,
+          0.0,
+          1.0
+        ],
+        "everyday_fish": [
+          -5.8,
+          0.0,
+          7.3
+        ],
+        "everyday_pale_stone": [
+          -3.7,
+          0.0,
+          7.35
+        ],
+        "everyday_work_everyday_nera_outing": [
+          -7.0,
+          0.0,
+          7.3
+        ],
+        "forest_rock": [
+          -5.2,
+          0.0,
+          -3.5
+        ],
+        "gate_bandit_road": [
+          0.0,
+          0.0,
+          -14.0
+        ],
+        "gate_burned_farmstead": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "register_mira": [
+          3.0,
+          0.0,
+          -7.0
+        ],
+        "road_shift_marsh_crossing": [
+          -4.3,
+          0.0,
+          11.65
+        ],
+        "saga_nera": [
+          -4.41,
+          0.0,
+          8.94
+        ],
+        "saga_roa_q02_offer": [
+          -4.4,
+          0.0,
+          9.8
+        ],
+        "saga_roa_q04_offer": [
+          4.5,
+          0.0,
+          9.0
+        ],
+        "saga_secret_ROA-S01": [
+          6.5,
+          0.0,
+          9.7
+        ]
+      },
+      "start": [
+        0.0,
+        0.01,
+        12.75
+      ],
+      "static": 31
+    },
+    "old_mill": {
+      "actors": {
+        "/root/AshenOath/old_mill/MillWorkersOnTheEscapeRoute/MillWorkerBody0/blacksmith_tor": [
+          "res://assets_external/design_pack_v1/humans/C04_Blacksmith_Tor.glb",
+          [
+            -4.4,
+            0.0,
+            -2.1
+          ]
+        ],
+        "/root/AshenOath/old_mill/MillWorkersOnTheEscapeRoute/MillWorkerBody1/saga_nessa": [
+          "res://assets_external/design_pack_v1/humans/C11_Nessa.glb",
+          [
+            -3.69,
+            0.01,
+            -2.05
+          ]
+        ],
+        "/root/AshenOath/old_mill/design_ecology_millback/millback": [
+          "res://assets_external/design_pack_v1/creatures/M10_Millback.glb",
+          [
+            6.95,
+            0.03,
+            7.41
+          ]
+        ],
+        "/root/AshenOath/old_mill/design_ecology_silt_maw/silt_maw": [
+          "res://assets_external/design_pack_v1/creatures/M09_Silt_Maw.glb",
+          [
+            -7.24,
+            0.0,
+            4.79
+          ]
+        ]
+      },
+      "marks": {
+        "AshMillAuthoredShell": [
+          -5.2,
+          0.0,
+          -5.25
+        ],
+        "AshMillCartTrack": [
+          0.0,
+          0.04,
+          0.0
+        ],
+        "AshMillDistantBank": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "AshMillWaterwheel": [
+          -9.62,
+          1.55,
+          -3.45
+        ],
+        "AshMillYard": [
+          -5.2,
+          0.05,
+          -5.5
+        ],
+        "BackSlope": [
+          -20.0,
+          0.0,
+          9.0
+        ],
+        "BanditAdjoiningGroundAndWorkLanes": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Bank": [
+          -20.0,
+          0.0,
+          9.0
+        ],
+        "BatchedPropCollisions": [
+          -8.1,
+          0.0,
+          4.15
+        ],
+        "BatchedTreeCollisions": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "BendArch": [
+          -20.0,
+          0.0,
+          9.0
+        ],
+        "CameraVisualClearance": [
+          -20.0,
+          0.0,
+          9.0
+        ],
+        "GateBody": [
+          -28.0,
+          2.25,
+          3.0
+        ],
+        "Ground": [
+          -20.0,
+          0.0,
+          9.0
+        ],
+        "M09_RuntimeAssembly": [
+          -7.24,
+          0.0,
+          4.79
+        ],
+        "M10_RuntimeAssembly": [
+          6.95,
+          0.03,
+          7.41
+        ],
+        "RecordApproachRamp": [
+          -5.2,
+          0.0,
+          -1.65
+        ],
+        "RoadPreparation": [
+          -26.4,
+          0.9,
+          3.0
+        ],
+        "RockCameraClearance": [
+          8.2,
+          0.0,
+          -3.0
+        ],
+        "TerrainPatchBatch_-9223371120852329638": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "TerrainPatchBatch_-9223371120885884060": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "TerrainPatchBatch_-9223371520368175018": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "TreeCameraClearance_forest_tree_variant": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "WeatheredLandscapeBoundary": [
+          -20.0,
+          0.9,
+          13.7
+        ],
+        "WestBerm": [
+          -20.0,
+          0.9,
+          -4.7
+        ],
+        "WorldBoundary": [
+          -7.7,
+          1.6,
+          -16.65
+        ],
+        "approach_ashwing": [
+          5.3,
+          0.0,
+          8.0
+        ],
+        "cart": [
+          6.6,
+          0.0,
+          2.8
+        ],
+        "design_ecology_millback": [
+          6.8,
+          0.0,
+          7.5
+        ],
+        "design_ecology_silt_maw": [
+          -7.2,
+          0.0,
+          4.8
+        ],
+        "everyday_clean": [
+          -4.8,
+          0.0,
+          11.0
+        ],
+        "everyday_kitchen": [
+          -5.6,
+          0.0,
+          10.2
+        ],
+        "everyday_meet": [
+          -4.5,
+          0.0,
+          11.8
+        ],
+        "everyday_stone": [
+          -3.8,
+          0.0,
+          10.4
+        ],
+        "everyday_trail_0": [
+          8.0,
+          0.0,
+          11.0
+        ],
+        "everyday_trail_1": [
+          6.5,
+          0.0,
+          9.5
+        ],
+        "everyday_trail_2": [
+          5.3,
+          0.0,
+          8.0
+        ],
+        "forest_rock": [
+          1.8,
+          0.0,
+          -10.0
+        ],
+        "gate_burned_farmstead": [
+          7.0,
+          0.0,
+          -14.0
+        ],
+        "gate_deep_wood": [
+          -7.0,
+          0.0,
+          14.0
+        ],
+        "gate_lantern_reach": [
+          -18.0,
+          0.0,
+          9.0
+        ],
+        "mill_distribution": [
+          -2.0,
+          0.0,
+          2.5
+        ],
+        "mill_ground_perch": [
+          8.0,
+          0.0,
+          -1.4
+        ],
+        "mill_record_chest": [
+          -2.8,
+          0.0,
+          -4.0
+        ],
+        "mill_sluice": [
+          -1.8,
+          0.0,
+          -0.4
+        ],
+        "mill_workers": [
+          -3.15,
+          0.0,
+          -2.1
+        ],
+        "millstones": [
+          -5.0,
+          0.0,
+          -5.0
+        ],
+        "rest_mill": [
+          -5.6,
+          0.0,
+          11.0
+        ],
+        "road_shift_old_mill": [
+          -8.1,
+          0.0,
+          4.15
+        ],
+        "saga_dain": [
+          -4.4,
+          0.0,
+          -2.1
+        ],
+        "saga_dep_q01_offer": [
+          -4.17,
+          0.0,
+          6.93
+        ],
+        "saga_secret_DEP-S02": [
+          -7.8,
+          0.0,
+          1.1
+        ],
+        "story_waypost": [
+          -1.8,
+          0.0,
+          10.0
+        ]
+      },
+      "start": [
+        -7.0,
+        0.01,
+        12.75
+      ],
+      "static": 42
+    },
+    "record_hall": {
+      "actors": {
+        "/root/AshenOath/record_hall/design_ecology_inkblind/inkblind": [
+          "res://assets_external/design_pack_v1/creatures/M16_Inkblind.glb",
+          [
+            10.5,
+            0.01,
+            5.77
+          ]
+        ],
+        "/root/AshenOath/record_hall/edric_castle/lord_edric": [
+          "res://assets_external/design_pack_v1/humans/C08_Lord_Edric_Vargan.glb",
+          [
+            0.02,
+            0.0,
+            -10.22
+          ]
+        ],
+        "/root/AshenOath/record_hall/vargan_record_keeper/vargan_record_keeper": [
+          "res://assets_external/design_pack_v1/humans/C09_Record_Keeper_Vale.glb",
+          [
+            -3.04,
+            0.01,
+            8.22
+          ]
+        ]
+      },
+      "marks": {
+        "ArchiveFurniture": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "BackSlope": [
+          6.0,
+          0.0,
+          -20.0
+        ],
+        "Bank": [
+          6.0,
+          0.0,
+          -20.0
+        ],
+        "BatchedPropCollisions": [
+          4.55,
+          0.0,
+          -5.8
+        ],
+        "BendArch": [
+          6.0,
+          0.0,
+          -20.0
+        ],
+        "CameraVisualClearance": [
+          0.0,
+          0.0,
+          -11.76
+        ],
+        "GateBody": [
+          12.0,
+          2.25,
+          -28.0
+        ],
+        "Ground": [
+          6.0,
+          0.0,
+          -20.0
+        ],
+        "RecordHallAuthoredArchive": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "RecordHallStoneAisle": [
+          0.0,
+          0.03,
+          0.0
+        ],
+        "RecordHallStoneFloor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "RecordHallVaultCeiling": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "RecordHallVaultRibs": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "RecordHallVaultWalls": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "RecordHallWitnessMemorial": [
+          0.0,
+          3.1,
+          -17.82
+        ],
+        "RoadPreparation": [
+          12.0,
+          0.9,
+          -26.4
+        ],
+        "SeatSolid": [
+          1.2,
+          0.0,
+          -10.0
+        ],
+        "SupportedTimberSeat": [
+          1.2,
+          0.0,
+          -10.56
+        ],
+        "SupportedWorkTable": [
+          0.0,
+          0.0,
+          -11.76
+        ],
+        "TableSolid": [
+          0.0,
+          0.0,
+          -11.0
+        ],
+        "VarganFittedDoor": [
+          -6.0,
+          0.0,
+          13.0
+        ],
+        "WorldBoundary": [
+          -6.7,
+          1.6,
+          -20.65
+        ],
+        "design_ecology_inkblind": [
+          10.4,
+          0.0,
+          5.8
+        ],
+        "edric_castle": [
+          0.02,
+          0.0,
+          -10.21
+        ],
+        "gate_undercroft": [
+          6.0,
+          0.0,
+          -18.0
+        ],
+        "gate_vargan_court": [
+          -6.0,
+          0.0,
+          18.0
+        ],
+        "renewal_record": [
+          -3.0,
+          0.0,
+          4.0
+        ],
+        "road_shift_record_hall": [
+          4.55,
+          0.0,
+          -5.8
+        ],
+        "saga_lysa": [
+          -3.63,
+          0.0,
+          8.68
+        ],
+        "saga_secret_VAR-S02": [
+          -8.2,
+          0.0,
+          8.4
+        ],
+        "saga_var_q01_offer": [
+          -4.43,
+          0.0,
+          8.37
+        ],
+        "vargan_ledger_choice": [
+          0.0,
+          0.0,
+          -7.5
+        ],
+        "vargan_record_keeper": [
+          -3.05,
+          0.0,
+          8.22
+        ]
+      },
+      "start": [
+        -6.0,
+        0.01,
+        16.75
+      ],
+      "static": 28
+    },
+    "ruins": {
+      "actors": {
+        "/root/AshenOath/ruins/edric/lord_edric": [
+          "res://assets_external/design_pack_v1/humans/C08_Lord_Edric_Vargan.glb",
+          [
+            -14.0,
+            0.0,
+            3.02
+          ]
+        ]
+      },
+      "marks": {
+        "BackSlope": [
+          -24.0,
+          0.0,
+          5.0
+        ],
+        "Bank": [
+          -24.0,
+          0.0,
+          5.0
+        ],
+        "BatchedPropCollisions": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "BendArch": [
+          -24.0,
+          0.0,
+          5.0
+        ],
+        "CameraVisualClearance": [
+          -24.0,
+          0.0,
+          5.0
+        ],
+        "GateBody": [
+          -32.0,
+          2.25,
+          -1.0
+        ],
+        "Ground": [
+          -24.0,
+          0.0,
+          5.0
+        ],
+        "MudRoad": [
+          -5.0,
+          0.02,
+          3.0
+        ],
+        "OathGateBlackGlass": [
+          20.0,
+          1.1,
+          5.02
+        ],
+        "OathGateStone": [
+          19.0,
+          1.23,
+          5.0
+        ],
+        "OathGateThresholdStone": [
+          20.0,
+          0.05,
+          5.15
+        ],
+        "RoadPreparation": [
+          -30.4,
+          0.9,
+          -1.0
+        ],
+        "WestBerm": [
+          -24.0,
+          0.9,
+          -9.2
+        ],
+        "WorldBoundary": [
+          0.0,
+          1.6,
+          -21.65
+        ],
+        "edric": [
+          -14.0,
+          0.0,
+          3.0
+        ],
+        "everyday_clean": [
+          -1.6,
+          0.0,
+          5.6
+        ],
+        "everyday_meet": [
+          -1.2,
+          0.0,
+          5.8
+        ],
+        "everyday_stone": [
+          -3.8,
+          0.0,
+          10.4
+        ],
+        "gate_greyfen": [
+          20.0,
+          0.0,
+          5.0
+        ],
+        "gate_hart_glade": [
+          -22.0,
+          0.0,
+          5.0
+        ],
+        "old_hall": [
+          -2.0,
+          0.0,
+          -4.0
+        ],
+        "rest_ruins": [
+          -2.4,
+          0.0,
+          5.6
+        ],
+        "ritual_inscription": [
+          4.0,
+          0.0,
+          -8.0
+        ],
+        "ruins_pillar": [
+          -10.0,
+          0.0,
+          -10.0
+        ],
+        "spirit_clearing": [
+          10.0,
+          0.0,
+          8.0
+        ]
+      },
+      "start": [
+        -20.75,
+        0.01,
+        5.0
+      ],
+      "static": 18
+    },
+    "undercroft": {
+      "actors": {
+        "/root/AshenOath/undercroft/design_ecology_knell_leech/knell_leech": [
+          "res://assets_external/design_pack_v1/creatures/M12_Knell_Leech.glb",
+          [
+            -9.78,
+            -0.03,
+            7.19
+          ]
+        ],
+        "/root/AshenOath/undercroft/halvern/halvern_boss": [
+          "res://assets_external/design_pack_v1/creatures/M04_Gravebound_Knight.glb",
+          [
+            -0.02,
+            0.0,
+            -9.3
+          ]
+        ]
+      },
+      "marks": {
+        "BackSlope": [
+          6.0,
+          0.0,
+          -17.0
+        ],
+        "Bank": [
+          6.0,
+          0.0,
+          -17.0
+        ],
+        "BatchedPropCollisions": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "BendArch": [
+          6.0,
+          0.0,
+          -17.0
+        ],
+        "CarvedWitnesses": [
+          0.0,
+          2.38,
+          -13.84
+        ],
+        "GateBody": [
+          12.0,
+          2.25,
+          -25.0
+        ],
+        "Ground": [
+          6.0,
+          0.0,
+          -17.0
+        ],
+        "HalvernDuelDais": [
+          0.0,
+          0.08,
+          -6.4
+        ],
+        "RoadPreparation": [
+          12.0,
+          0.9,
+          -23.4
+        ],
+        "UndercroftAuthoredVault": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "UndercroftFittedDoor": [
+          -6.0,
+          0.0,
+          15.0
+        ],
+        "UndercroftProcessionalAisle": [
+          0.0,
+          0.02,
+          0.0
+        ],
+        "UndercroftStoneCeiling": [
+          0.0,
+          5.95,
+          0.0
+        ],
+        "UndercroftStoneFloor": [
+          0.0,
+          0.01,
+          0.0
+        ],
+        "UndercroftStoneRear_0": [
+          -5.05,
+          2.8,
+          -14.02
+        ],
+        "UndercroftStoneRear_1": [
+          11.05,
+          2.8,
+          -14.02
+        ],
+        "UndercroftStoneRear_2": [
+          6.0,
+          4.5,
+          -14.02
+        ],
+        "UndercroftStoneSide": [
+          -13.96,
+          2.8,
+          0.0
+        ],
+        "UndercroftVaultCollision": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "WorldBoundary": [
+          -7.2,
+          1.6,
+          -17.65
+        ],
+        "approach_halvern_boss": [
+          -4.0,
+          0.0,
+          8.0
+        ],
+        "castle_arch": [
+          6.0,
+          0.0,
+          -13.48
+        ],
+        "castle_bench": [
+          -9.8,
+          0.0,
+          -7.0
+        ],
+        "design_ecology_knell_leech": [
+          -9.8,
+          0.0,
+          7.1
+        ],
+        "forest_rock": [
+          -4.0,
+          0.0,
+          8.0
+        ],
+        "gate_hearthward": [
+          6.0,
+          0.0,
+          -15.0
+        ],
+        "gate_record_hall": [
+          -6.0,
+          0.0,
+          15.0
+        ],
+        "halvern": [
+          0.0,
+          0.0,
+          -9.0
+        ],
+        "halverns_lantern_star": [
+          -3.58,
+          0.01,
+          5.91
+        ]
+      },
+      "start": [
+        -6.0,
+        0.01,
+        13.75
+      ],
+      "static": 19
+    },
+    "vargan_approach": {
+      "actors": {},
+      "marks": {
+        "ApproachCurtainWall": [
+          -8.6,
+          0.0,
+          -9.5
+        ],
+        "AuthoredMasonryCollision": [
+          0.0,
+          0.0,
+          -14.0
+        ],
+        "BackSlope": [
+          -23.0,
+          0.0,
+          0.0
+        ],
+        "Bank": [
+          -23.0,
+          0.0,
+          0.0
+        ],
+        "BatchedPropCollisions": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "BendArch": [
+          -23.0,
+          0.0,
+          0.0
+        ],
+        "GateBody": [
+          -31.0,
+          2.25,
+          -6.0
+        ],
+        "Ground": [
+          -23.0,
+          0.0,
+          0.0
+        ],
+        "MudRoad": [
+          0.0,
+          0.02,
+          1.0
+        ],
+        "RoadPreparation": [
+          -29.4,
+          0.9,
+          -6.0
+        ],
+        "TerrainPatchBatch_-9223371520368175018": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "VarganAuthoredGatehouse": [
+          0.0,
+          0.0,
+          -14.0
+        ],
+        "VarganAuthoredKeep": [
+          -13.0,
+          0.0,
+          -29.0
+        ],
+        "VarganAuthoredTower": [
+          -8.5,
+          0.0,
+          -13.5
+        ],
+        "VarganKeepFlank": [
+          -18.6,
+          0.0,
+          -29.0
+        ],
+        "VarganStoneRoad": [
+          0.0,
+          0.05,
+          0.0
+        ],
+        "WestBerm": [
+          -23.0,
+          0.9,
+          18.7
+        ],
+        "WorldBoundary": [
+          -12.7,
+          1.6,
+          -19.65
+        ],
+        "cart": [
+          7.0,
+          0.0,
+          1.0
+        ],
+        "castle_wall": [
+          -10.8,
+          0.0,
+          -8.5
+        ],
+        "everyday_clean": [
+          -3.6,
+          0.0,
+          9.5
+        ],
+        "everyday_meet": [
+          -4.4,
+          0.0,
+          10.6
+        ],
+        "everyday_stone": [
+          -3.8,
+          0.0,
+          10.4
+        ],
+        "gate_bandit_road": [
+          -21.0,
+          0.0,
+          16.0
+        ],
+        "gate_greyfen": [
+          -21.0,
+          0.0,
+          0.0
+        ],
+        "gate_vargan_court": [
+          0.0,
+          0.0,
+          -17.0
+        ],
+        "rest_castle": [
+          -4.4,
+          0.0,
+          9.5
+        ],
+        "ruins_pillar": [
+          -8.0,
+          0.0,
+          -12.0
+        ],
+        "story_waypost": [
+          -1.8,
+          0.0,
+          11.0
+        ],
+        "vargan_mile_marker": [
+          -3.8,
+          0.0,
+          7.0
+        ],
+        "vargan_service_shortcut": [
+          -6.0,
+          0.0,
+          -5.0
+        ],
+        "vargan_supply_cart": [
+          7.0,
+          0.0,
+          1.0
+        ]
+      },
+      "start": [
+        -19.75,
+        0.01,
+        16.0
+      ],
+      "static": 28
+    },
+    "vargan_court": {
+      "actors": {
+        "/root/AshenOath/vargan_court/vargan_patrol/rook_human": [
+          "res://assets_external/design_pack_v1/humans/C02_Rook.glb",
+          [
+            10.69,
+            0.0,
+            -2.0
+          ]
+        ],
+        "/root/AshenOath/vargan_court/vargan_servant/saga_nessa": [
+          "res://assets_external/design_pack_v1/humans/C11_Nessa.glb",
+          [
+            -7.04,
+            0.01,
+            4.44
+          ]
+        ],
+        "/root/AshenOath/vargan_court/vargan_steward/vargan_steward": [
+          "res://assets_external/design_pack_v1/humans/C10_Steward_Merrow.glb",
+          [
+            -1.54,
+            0.0,
+            10.43
+          ]
+        ]
+      },
+      "marks": {
+        "AuthoredMasonryCollision": [
+          0.0,
+          0.0,
+          14.0
+        ],
+        "BackSlope": [
+          0.0,
+          0.0,
+          -19.0
+        ],
+        "Bank": [
+          0.0,
+          0.0,
+          -19.0
+        ],
+        "BatchedPropCollisions": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "BendArch": [
+          0.0,
+          0.0,
+          -19.0
+        ],
+        "CameraVisualClearance": [
+          3.5,
+          0.0,
+          8.74
+        ],
+        "CourtyardAuthoredForge": [
+          13.0,
+          0.0,
+          -3.0
+        ],
+        "CourtyardAuthoredServiceGroundAndSupplies": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "GateBody": [
+          6.0,
+          2.25,
+          -27.0
+        ],
+        "Ground": [
+          0.0,
+          0.0,
+          -19.0
+        ],
+        "MudRoad": [
+          0.0,
+          0.02,
+          0.0
+        ],
+        "RoadPreparation": [
+          6.0,
+          0.9,
+          -25.4
+        ],
+        "SeatSolid": [
+          4.1,
+          0.0,
+          10.3
+        ],
+        "SupportedTimberSeat": [
+          4.1,
+          0.0,
+          9.74
+        ],
+        "SupportedWorkTable": [
+          3.5,
+          0.0,
+          8.74
+        ],
+        "TableSolid": [
+          3.5,
+          0.0,
+          9.5
+        ],
+        "TerrainPatchBatch_-9223371520368175018": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "VarganAuthoredCistern": [
+          8.0,
+          0.0,
+          3.0
+        ],
+        "VarganAuthoredGatehouse": [
+          0.0,
+          0.0,
+          -16.0
+        ],
+        "VarganAuthoredKeep": [
+          0.0,
+          0.0,
+          -25.0
+        ],
+        "VarganAuthoredStable": [
+          -13.0,
+          0.0,
+          1.0
+        ],
+        "VarganAuthoredTower": [
+          -9.0,
+          0.0,
+          -10.0
+        ],
+        "VarganFittedDoor": [
+          -10.5,
+          0.0,
+          16.0
+        ],
+        "VarganKeepFlank": [
+          -5.6,
+          0.0,
+          -25.0
+        ],
+        "VarganNorthCurtain": [
+          -15.2,
+          0.0,
+          -16.0
+        ],
+        "VarganRecordHallVestibule": [
+          0.0,
+          0.0,
+          -14.0
+        ],
+        "VarganSideCurtain": [
+          -21.0,
+          0.0,
+          -10.6
+        ],
+        "VarganStoneRoad": [
+          0.0,
+          0.05,
+          0.0
+        ],
+        "WorldBoundary": [
+          -12.7,
+          1.6,
+          -19.65
+        ],
+        "castle_wall": [
+          -16.0,
+          0.0,
+          -7.0
+        ],
+        "gate_record_hall": [
+          0.0,
+          0.0,
+          -17.0
+        ],
+        "gate_vargan_approach": [
+          -10.5,
+          0.0,
+          17.0
+        ],
+        "saga_odran": [
+          -6.3,
+          0.0,
+          7.3
+        ],
+        "saga_secret_VAR-S03": [
+          -5.73,
+          0.0,
+          7.87
+        ],
+        "saga_var_q02_offer": [
+          5.8,
+          0.0,
+          8.0
+        ],
+        "vargan_gate_notice": [
+          3.8,
+          0.0,
+          10.0
+        ],
+        "vargan_iron_binding": [
+          -4.0,
+          0.0,
+          -6.0
+        ],
+        "vargan_patrol": [
+          10.7,
+          0.0,
+          -2.0
+        ],
+        "vargan_servant": [
+          -7.08,
+          0.0,
+          4.42
+        ],
+        "vargan_steward": [
+          -1.54,
+          0.0,
+          10.43
+        ]
+      },
+      "start": [
+        -10.5,
+        0.01,
+        15.75
+      ],
+      "static": 26
+    },
+    "wychwood": {
+      "actors": {
+        "/root/AshenOath/wychwood/@CharacterBody3D@1273/visual_root/ghoulkin_visual": [
+          "res://assets_external/design_pack_v1/creatures/M01_Ghoulkin.glb",
+          [
+            -4.22,
+            -0.05,
+            -8.17
+          ]
+        ],
+        "/root/AshenOath/wychwood/@CharacterBody3D@1283/visual_root/ghoulkin_visual": [
+          "res://assets_external/design_pack_v1/creatures/M01_Ghoulkin.glb",
+          [
+            2.7,
+            0.01,
+            -9.59
+          ]
+        ],
+        "/root/AshenOath/wychwood/@CharacterBody3D@1289/visual_root/wychwood_stalker_visual": [
+          "res://assets_external/design_pack_v1/creatures/M02_Wychwood_Stalker.glb",
+          [
+            -4.8,
+            0.0,
+            -4.07
+          ]
+        ],
+        "/root/AshenOath/wychwood/@CharacterBody3D@1295/visual_root/wychwood_raider_visual": [
+          "res://assets_external/design_pack_v1/creatures/M19_Wychwood_Raider.glb",
+          [
+            4.6,
+            0.01,
+            -5.29
+          ]
+        ],
+        "/root/AshenOath/wychwood/@CharacterBody3D@1301/visual_root/wychwood_brute_visual": [
+          "res://assets_external/design_pack_v1/creatures/M20_Wychwood_Brute.glb",
+          [
+            0.2,
+            0.02,
+            -12.38
+          ]
+        ],
+        "/root/AshenOath/wychwood/StoryActivities/SixWorldStories/saga_edda/Person": [
+          "res://assets_external/design_pack_v1/humans/C03_Mira_Fen.glb",
+          [
+            6.86,
+            0.01,
+            9.04
+          ]
+        ],
+        "/root/AshenOath/wychwood/StoryActivities/SixWorldStories/saga_iven/Person": [
+          "res://assets_external/design_pack_v1/humans/C06_Farmer_Toma.glb",
+          [
+            -5.82,
+            0.0,
+            10.15
+          ]
+        ],
+        "/root/AshenOath/wychwood/design_ecology_glassmoth/glassmoth": [
+          "res://assets_external/design_pack_v1/creatures/M11_Glassmoth.glb",
+          [
+            -9.22,
+            1.27,
+            7.23
+          ]
+        ]
+      },
+      "marks": {
+        "AuthoredFarTerrain": [
+          0.0,
+          -0.35,
+          0.0
+        ],
+        "BackSlope": [
+          10.8,
+          0.0,
+          -17.0
+        ],
+        "Bank": [
+          10.8,
+          0.0,
+          -17.0
+        ],
+        "BatchedPropCollisions": [
+          -9.22,
+          0.0,
+          3.72
+        ],
+        "BatchedTreeCollisions": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "BendArch": [
+          10.8,
+          0.0,
+          -17.0
+        ],
+        "BridgeSafetyRail_East": [
+          2.54,
+          0.88,
+          0.0
+        ],
+        "BridgeSafetyRail_West": [
+          -2.54,
+          0.88,
+          0.0
+        ],
+        "CameraVisualClearance": [
+          7.7,
+          0.0,
+          -6.56
+        ],
+        "DividedDragMarks": [
+          0.0,
+          0.0,
+          -4.2
+        ],
+        "FlowingRiverWater": [
+          0.0,
+          -0.24,
+          0.0
+        ],
+        "GateBody": [
+          16.8,
+          2.25,
+          -25.0
+        ],
+        "Ground": [
+          10.8,
+          0.0,
+          -17.0
+        ],
+        "LowBerm": [
+          -4.25,
+          0.24,
+          9.0
+        ],
+        "M11_RuntimeAssembly": [
+          -9.22,
+          1.27,
+          7.23
+        ],
+        "M19_Connected_Anatomy_SkinnedAssembly": [
+          4.6,
+          0.02,
+          -5.29
+        ],
+        "M20_Connected_Anatomy_SkinnedAssembly": [
+          0.2,
+          0.03,
+          -12.38
+        ],
+        "NorthBankSlope": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "NorthBerm": [
+          17.6,
+          0.9,
+          -17.0
+        ],
+        "RingTarget0": [
+          12.6,
+          1.25,
+          12.7
+        ],
+        "RiverBankBarrier_0": [
+          -12.35,
+          0.74,
+          -1.88
+        ],
+        "RiverBankBarrier_1": [
+          12.35,
+          0.74,
+          -1.88
+        ],
+        "RiverBankBarrier_2": [
+          -12.35,
+          0.74,
+          1.88
+        ],
+        "RiverBankBarrier_3": [
+          12.35,
+          0.74,
+          1.88
+        ],
+        "RiverBankWetness_North": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "RiverBankWetness_South": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "RiverBridgeContinuousSurface": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "RiverRecoveryVolume_0": [
+          -12.35,
+          -0.7,
+          0.0
+        ],
+        "RiverRecoveryVolume_1": [
+          12.35,
+          -0.7,
+          0.0
+        ],
+        "RiverShoreFoam_North": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "RiverShoreFoam_South": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "RoadCrowsClearingDraggedMarks": [
+          0.0,
+          0.07,
+          -5.65
+        ],
+        "RoadCrowsDraggedTrackA": [
+          -1.05,
+          0.07,
+          6.4
+        ],
+        "RoadPreparation": [
+          16.8,
+          0.9,
+          -23.4
+        ],
+        "RoundedEarthBerm": [
+          4.25,
+          0.24,
+          6.0
+        ],
+        "SeatSolid": [
+          -5.0,
+          0.0,
+          12.0
+        ],
+        "SouthBankSlope": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "SupportedTimberSeat": [
+          -5.0,
+          0.0,
+          11.44
+        ],
+        "SupportedWorkTable": [
+          7.7,
+          0.0,
+          -6.56
+        ],
+        "TableSolid": [
+          7.7,
+          0.0,
+          -5.8
+        ],
+        "TreeCameraClearance_forest_tree_secondary": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "TreeCameraClearance_forest_tree_variant": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "WeatheredLandscapeBoundary": [
+          17.6,
+          0.9,
+          -17.0
+        ],
+        "WorldBoundary": [
+          -6.8,
+          1.6,
+          -17.65
+        ],
+        "WychwoodClearingAshStain_0": [
+          -2.3,
+          0.04,
+          -8.1
+        ],
+        "WychwoodClearingAshStain_1": [
+          2.1,
+          0.04,
+          -7.4
+        ],
+        "WychwoodClearingBoundaryStones": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "WychwoodDistantForestGround": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "WychwoodIntegratedGround_0": [
+          -12.35,
+          -0.08,
+          -9.35
+        ],
+        "WychwoodIntegratedGround_1": [
+          12.35,
+          -0.08,
+          -9.35
+        ],
+        "WychwoodIntegratedGround_2": [
+          -12.35,
+          -0.08,
+          9.35
+        ],
+        "WychwoodIntegratedGround_3": [
+          12.35,
+          -0.08,
+          9.35
+        ],
+        "WychwoodIntegratedGround_4": [
+          0.0,
+          -0.08,
+          -10.9
+        ],
+        "WychwoodIntegratedGround_5": [
+          0.0,
+          -0.08,
+          10.9
+        ],
+        "WychwoodInvestigationEvidence": [
+          -0.9,
+          0.08,
+          9.0
+        ],
+        "WychwoodMemoryWitnessTree": [
+          0.0,
+          0.0,
+          -10.8
+        ],
+        "WychwoodPathFloorEdge_East_North": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "WychwoodPathFloorEdge_East_South": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "WychwoodPathFloorEdge_West_North": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "WychwoodPathFloorEdge_West_South": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "WychwoodPathRockBatch": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "WychwoodRootArchPost": [
+          -3.68,
+          0.05,
+          10.42
+        ],
+        "approach_bog_wretch": [
+          7.7,
+          0.0,
+          -3.05
+        ],
+        "bitter_roots": [
+          8.0,
+          0.0,
+          -7.8
+        ],
+        "bitterleaf": [
+          2.75,
+          0.0,
+          11.65
+        ],
+        "black_feathers": [
+          0.9,
+          0.0,
+          7.3
+        ],
+        "brams_roadside_stone": [
+          -0.9,
+          0.08,
+          9.0
+        ],
+        "claw_marks": [
+          -0.8,
+          0.0,
+          5.6
+        ],
+        "corpse": [
+          -0.9,
+          0.0,
+          9.0
+        ],
+        "design_ecology_glassmoth": [
+          -9.2,
+          0.0,
+          7.2
+        ],
+        "everyday_fish": [
+          -7.0,
+          0.0,
+          3.6
+        ],
+        "everyday_road_call": [
+          4.6,
+          0.0,
+          -5.3
+        ],
+        "everyday_stone": [
+          -3.8,
+          0.0,
+          10.4
+        ],
+        "everyday_trail_0": [
+          9.0,
+          0.0,
+          -6.0
+        ],
+        "everyday_trail_1": [
+          8.5,
+          0.0,
+          -5.0
+        ],
+        "everyday_trail_2": [
+          7.7,
+          0.0,
+          -3.6
+        ],
+        "everyday_work_everyday_mira_outing": [
+          0.0,
+          0.0,
+          12.5
+        ],
+        "forest_rock": [
+          -4.6,
+          0.0,
+          9.0
+        ],
+        "gate_deep_wood": [
+          10.8,
+          0.0,
+          -15.0
+        ],
+        "gate_greyfen": [
+          0.0,
+          0.0,
+          15.0
+        ],
+        "grave_moss": [
+          5.0,
+          0.0,
+          -13.0
+        ],
+        "lr_archery": [
+          6.8,
+          0.0,
+          12.7
+        ],
+        "mooncap": [
+          -7.0,
+          0.0,
+          -6.0
+        ],
+        "oren_in_the_water": [
+          4.82,
+          0.0,
+          -2.46
+        ],
+        "oren_token": [
+          3.8,
+          0.0,
+          3.05
+        ],
+        "redroot": [
+          -10.0,
+          0.0,
+          -3.05
+        ],
+        "rest_wychwood": [
+          -4.9,
+          0.0,
+          11.0
+        ],
+        "road_shift_wychwood": [
+          -9.22,
+          0.0,
+          3.72
+        ],
+        "sacrifice_roots": [
+          10.0,
+          0.0,
+          -9.2
+        ],
+        "saga_edda": [
+          6.85,
+          0.0,
+          9.05
+        ],
+        "saga_iven": [
+          -5.83,
+          0.0,
+          10.14
+        ],
+        "saga_secret_WYC-S01": [
+          -10.0,
+          0.0,
+          10.8
+        ],
+        "saga_secret_WYC-S02": [
+          5.2,
+          0.0,
+          10.0
+        ],
+        "saga_wyc_q01_offer": [
+          -6.37,
+          0.0,
+          9.63
+        ],
+        "saga_wyc_q02_offer": [
+          8.0,
+          0.0,
+          7.8
+        ],
+        "saga_wyc_q03_offer": [
+          5.43,
+          0.0,
+          10.57
+        ],
+        "saga_wyc_q04_offer": [
+          -5.0,
+          0.0,
+          12.0
+        ],
+        "sella_in_the_bracken": [
+          3.2,
+          0.06,
+          7.11
+        ],
+        "tracks": [
+          0.0,
+          0.0,
+          -4.2
+        ],
+        "wychwood_axle_ring": [
+          3.25,
+          0.0,
+          3.35
+        ]
+      },
+      "start": [
+        0.0,
+        0.01,
+        13.75
+      ],
+      "static": 48
+    }
+  }
+}

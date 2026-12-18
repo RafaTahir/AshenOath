@@ -1,5 +1,5 @@
 """Return the sculpt edits to the retained binary scenes without a reimport.
-Read bone, animation and material slots untouched. Fail closed on any mismatch.
+Retain the skeleton, animation and material slots. Refit marked hem weights only. Fail closed on any mismatch.
 Run on the pinned input checkout from the Godot project directory.
 """
 from pathlib import Path as P
@@ -82,6 +82,26 @@ def change_frame(p,frames):
     encoded[:,1]=32768+sign*(encoded[:,1]//2)
     frames[sel,2:]=encoded
 
+def refit_hem(payload,p,edits,j):
+    sel=edits['index%d'%j]
+    allowed={'Anwen_Review_body':0, 'C03_MotionFittedAssembly':3, 'C11_MotionFittedAssembly':3}
+    assert p.name in allowed and allowed[p.name]==j==p.idx
+    if j==3:assert len(sel)==156
+    raw=list(arrays(payload,b'skin_data'))[j]
+    assert len(raw)==p.n*16
+    skin=np.frombuffer(raw,'<8H')
+    assert np.array_equal(skin[:,:4],p.bones)
+    assert np.allclose(skin[:,4:]/65535,p.weights,atol=.00002)
+    names=edits['bone%d'%j]
+    weights=edits['weight%d'%j]
+    assert np.isfinite(weights).all() and np.allclose(weights.sum(1),1,atol=1e-5)
+    assert np.min(names)>=0 and np.max(names)<len(p.bind)
+    encoded=np.floor(weights*65535).astype(np.int32)
+    encoded[:,0]+=65535-encoded.sum(1)
+    assert np.all((encoded>=0)&(encoded<=65535))
+    skin[sel,:4]=names
+    skin[sel,4:]=encoded
+
 def surface(data,p):
     vertices=list(arrays(data,b'vertex_data'))
     attrs=list(arrays(data,b'attribute_data'))
@@ -150,6 +170,7 @@ def apply(code):
     payload=bytearray(unpack(src)[0])
     with np.load(base/'bakes'/(code+'.npz')) as edits:
         for j,p in enumerate(b.parts):
+            if 'index%d'%j in edits: refit_hem(payload,p,edits,j)
             if 'v%d'%j not in edits and 'c%d'%j not in edits and 'u%d'%j not in edits:continue
             if 'v%d'%j in edits:p.v=edits['v%d'%j]
             if 'c%d'%j in edits:p.color=edits['c%d'%j]

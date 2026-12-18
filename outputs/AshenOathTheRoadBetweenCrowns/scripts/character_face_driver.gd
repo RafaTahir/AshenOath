@@ -6,6 +6,7 @@ const StoryHeadModifier = preload("res://scripts/story_head_modifier.gd")
 ## Unrigged actors retain head attention without claiming eyelid animation.
 
 var character_root: Node3D
+var front_sign := -1.0
 var role_id := ""
 var eye_meshes: Array[MeshInstance3D] = []
 var brow_meshes: Array[MeshInstance3D] = []
@@ -99,6 +100,7 @@ func _reset_transient_face_state() -> void:
 		head_modifier.look_pitch = 0.0
 		head_modifier.attention_pitch = 0.0
 		head_modifier.current_yaw = 0.0
+		head_modifier.eye_offset = Vector2.ZERO
 		head_modifier.current_pitch = head_modifier.emotion_pitch
 		head_modifier.current_roll = head_modifier.emotion_roll
 		head_modifier.blink_closure = 0.0
@@ -200,6 +202,7 @@ func configure(root: Node3D, role: String) -> bool:
 	_reset_transient_face_state()
 	head_modifier = null
 	character_root = root
+	front_sign = 1.0 if bool(root.get_meta("source_forward_positive_z", false)) else -1.0
 	if not root.visibility_changed.is_connected(_on_root_visibility_changed):
 		root.visibility_changed.connect(_on_root_visibility_changed)
 	role_id = role
@@ -319,26 +322,12 @@ func _on_update_timer_timeout() -> void:
 		if not following_cargo and attention_mode != "point":
 			target_point = focus_target.global_position + Vector3.UP * float(focus_target.get_meta("cast_eye_height", 1.55))
 		var own_height := float(character_root.get_meta("cast_eye_height", 1.55))
-		var to_target := target_point - character_root.global_position - Vector3.UP * own_height
-		if to_target.length_squared() > 0.04 and to_target.length() < 10.0:
-			var local_target := character_root.global_basis.orthonormalized().transposed() * to_target.normalized()
-			var front := local_target.z if bool(character_root.get_meta("source_forward_positive_z", false)) else -local_target.z
-			if front > -0.15:
-				wanted_look = clampf(local_target.x, -0.85, 0.85)
-				if head_modifier != null:
-					var pitch := -atan2(to_target.y, maxf(Vector2(to_target.x, to_target.z).length(), 0.1))
-					# Explicit work/listener focus shares the angle between neck and
-					# eyes. Auto attention preserves its existing eye-only pitch.
-					var head_pitch := clampf(pitch * 0.65, -0.20, 0.28) if following_cargo or attention_mode in ["point", "actor"] else 0.0
-					head_modifier.attention_pitch = head_pitch
-					head_modifier.look_pitch = clampf(pitch - head_pitch, -0.15, 0.15)
-	# Brief, staggered breaks in eye contact rather than a permanent player stare.
-	var attention_phase := fmod(attention_elapsed + float(absi(role_id.hash()) % 37) * 0.1, 6.8)
-	if not following_cargo and attention_mode == "auto" and not conversation_active and role_id not in NATIVE_MONSTER_ROLES and attention_phase > 5.6:
-		wanted_look = 0.16 * sin((attention_phase - 5.6) / 1.2 * PI)
-	# One head owner supplies gentle idle scanning as well as directed gaze.
-	# Conversation, greeting nods and explicit focus retain their authored view.
-	if not following_cargo and attention_mode == "auto" and not conversation_active and role_id not in NATIVE_MONSTER_ROLES and (head_modifier == null or head_modifier.gesture_time <= 0.0):
+		var shared := conversation_active or following_cargo or attention_mode in ["point", "actor"]
+		wanted_look = preload("res://scripts/views/character_attention.gd").track(character_root, own_height, target_point, front_sign, head_modifier, shared)
+	var idle := not following_cargo and attention_mode == "auto" and not conversation_active and role_id not in NATIVE_MONSTER_ROLES
+	if idle:
+		wanted_look = preload("res://scripts/views/character_attention.gd").blink_away(role_id, attention_elapsed, wanted_look)
+	if idle and (head_modifier == null or head_modifier.gesture_time <= 0.0):
 		var motion_ref: WeakRef = head_modifier.get_parent().get_meta("character_motion_owner") if head_modifier != null and head_modifier.get_parent().has_meta("character_motion_owner") else null
 		var motion: Node = motion_ref.get_ref() if motion_ref != null else null
 		if is_instance_valid(motion) and not motion.has_active_action() and not motion.story_dialogue_active and motion.presentation_state in ["", "life:idle", "life:rest", "life:watch", "life:lookout"] and float(motion.current_speed_mps) < 0.08:
@@ -348,8 +337,6 @@ func _on_update_timer_timeout() -> void:
 	if blink_remaining > 0.0:
 		blink_remaining = maxf(blink_remaining - step, 0.0)
 		var blink_progress := 1.0 - blink_remaining / 0.14
-		# A fast closing lid, brief contact and a slower release. Keep the
-		# same duration, and leave sleep and authored expressions in charge.
 		var closure := smoothstep(0.0,.32,blink_progress) * (1.-smoothstep(.44,1.,blink_progress))
 		_apply_blink(closure)
 	else:
@@ -366,7 +353,7 @@ func set_distance_suspended(suspended: bool) -> void:
 
 func _apply_eye_look() -> void:
 	if head_modifier != null:
-		head_modifier.look_yaw = -look_offset * 0.24
+		head_modifier.look_yaw = front_sign * look_offset * (0.34 if conversation_active else 0.27)
 
 func _apply_blink(closure: float) -> void:
 	if head_modifier != null:
@@ -429,7 +416,7 @@ func capture_attention() -> Dictionary:
 		"look_offset":look_offset, "update_accumulator":update_accumulator,
 		"blink_remaining":blink_remaining, "next_blink":next_blink, "head":{}}
 	if is_instance_valid(head_modifier):
-		for key: String in ["look_yaw", "look_pitch", "attention_pitch", "current_yaw", "current_pitch", "current_roll", "blink_closure", "speech_amount", "current_speech", "gesture_time", "gesture_kind", "expression_weights"]:
+		for key: String in ["eye_offset", "look_yaw", "look_pitch", "attention_pitch", "current_yaw", "current_pitch", "current_roll", "blink_closure", "speech_amount", "current_speech", "gesture_time", "gesture_kind", "expression_weights"]:
 			state.head[key] = head_modifier.get(key)
 	return state
 

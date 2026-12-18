@@ -10,8 +10,8 @@ var has_pads := false
 var _last_left := -1.0
 var _last_right := -1.0
 
-func bind(actor: Node, rig: Skeleton3D) -> void:
-	clips = actor.get_meta("stride_profile", {})
+func bind(actor: Node, rig: Skeleton3D, measurements: Dictionary) -> void:
+	clips = measurements
 	var cursor: Node = rig
 	var frame := Basis.IDENTITY
 	while cursor != null:
@@ -89,3 +89,20 @@ func emit_crossings(actor: Node, before: float, after: float) -> int:
 		actor.emit_signal("locomotion_step", &"right")
 		count += 1
 	return count
+
+## Backward blends invert only the clip that lacks its own rearward take.
+func branch(gait: String, actions: Dictionary, directions: Dictionary) -> Dictionary:
+	var walk := str(actions.get("walk", actions.idle))
+	var run := str(actions.get("run", walk))
+	var backward := false
+	if gait == "locomotion_back":
+		walk = str(actions.get("walk_back", walk))
+		run = str(actions.get("run_back", walk)) if bool(directions.get("run_back", false)) else walk
+		backward = not bool(directions.get("walk_back", false))
+	elif gait in ["locomotion_left", "locomotion_right"]:
+		var key := "strafe_left" if gait == "locomotion_left" else "strafe_right"
+		walk = str(actions.get(key, actions.get("strafe", walk)))
+		run = walk
+	var reverse_run := gait == "locomotion_back" and run == walk and backward
+	register(gait, walk, run, backward, reverse_run)
+	return {"walk":walk, "run":run, "backward":backward, "reverse":reverse_run}

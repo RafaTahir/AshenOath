@@ -17,9 +17,11 @@ func _initialize() -> void:
 	for file in DirAccess.get_files_at(base+"native"):
 		if file.ends_with(".pck") and file!="index.pck":
 			if not ProjectSettings.load_resource_pack(base+"native/"+file,false): push_error(file)
-	if label=="original" and FileAccess.file_exists(base+"missing.pck"):
+	if (label=="original" or "prior" in options) and FileAccess.file_exists(base+"missing.pck"):
 		if not ProjectSettings.load_resource_pack(base+"missing.pck",true): push_error("No restored textures")
-	if label!="original":
+	if "prior" in options:
+		if not ProjectSettings.load_resource_pack(base+"prior.pck",true): push_error("Missing baseline repairs")
+	if label!="original" and "prior" not in options:
 		if not ProjectSettings.load_resource_pack(base+"studio.pck",true): push_error("No studio.pck")
 	loader=load("res://scripts/core/surface_texture_loader.gd").new()
 	ResourceLoader.add_resource_format_loader(loader,true)
@@ -80,6 +82,13 @@ func run() -> void:
 	game.day_night.set_time(765.)
 	await frames(22)
 	await shot("arrival")
+	if "tour" in options:
+		var trip := load(get_script().resource_path.get_base_dir()+"/tour.gd")
+		if trip != null and trip.can_instantiate():
+			await trip.new().run(self)
+		else: push_error("Tour script failed to load")
+		await finish()
+		return
 	if "steps" in options:
 		await movement_study()
 		await finish()

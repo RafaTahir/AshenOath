@@ -84,16 +84,28 @@ Before, fitted and Blender sheets for 12 creatures are in review. The isolated g
 
 25 of 33 bodies now have editable sources, native fittings, ownership and isolated visual evidence. Eight creatures remain. No user acceptance or deployment.
 
-## 05B \u00b7 Marsh life, shells and gliders
+## 05B · Marsh life, shells and gliders
 
 Eight remaining bodies and two costume corrections are fitted and exported. The full roster includes the Stalker, the twentieth species missing from the family list. Retained the articulated paddles, fins, tentacles and throat chambers and fitted new surface pieces to their existing weights. Reversed the inward-facing Inkblind valves, reshaped the foot of the Cairn Mother to meet her shell, and joined the line beneath the Reed Choir's sacs after inspecting the walking pose. Changed camera centering to keep large tails visible. Retained the Knight's original shield and Hearthscale's wing roots.
 
 The review directory pairs original and fitted four-angle Godot sheets with posed views and Blender studies. These are isolated inspections. Cairn Mother in particular still needs distance control for her ridged shell. Unusual mouths and eyes use the existing joints and lack the independent expression range of a human face. Level performance, motion checks and user approval are still open.
 
-## 06 \u00b7 Locomotion, combat and shoulder camera
+## 06 · Locomotion, combat and shoulder camera
 
 The prepared actor compiler now samples 106 gait clips from the 33 bodies. The 129 entries contain real stance phases and skeleton-space stride distance. Repeated cycles, right and left direction changes and discontinuous clip endpoints are handled explicitly. Wing, shell and fin travel without a measured pad never generates a false footfall. The same graph owns gait, contacts and time scaling. The solver corrects the sole and tilt on the existing support layer, with bounded lateral pinning and hip reach. Perspective changes keep one shoulder and the existing swept probe. Contact and recovery still use the original damage windows.
 
 Isolated Compatibility sessions in Greyfen used the actual controller, virtual axes, hand and blade attachments, camera and full outfit. The first Balanced trace caught two adjacent left taps in acceleration and a whole-body parry outliving guard. Both were corrected. A Quality repeat recorded 0.986 m/s at 29%, 2.584 at 76%, 5.30 sprint, a turn through 166 degrees by the sixth sampled beat, a stop, 1.632 left strafe, 2.210 backward guard, a peak landing response of 0.809, dodge, sword, two attacks with 17 sampled blade segments and an aimed 0.714 m/s right strafe. See review/kael-in-greyfen.txt and the stride frames. No authored damage, economy or stamina cost changed.
 
 These are sampled poses. The underlying sideways and reverse clips still limit the maximum matching speed at sprint, and close-packed back gear can overlap in projection. The winged rigs use their retained motion. Actual iPhone ergonomics and overall performance are open.
+
+## 07. Attention, grip and weight
+
+The game still owns gesture timing, work schedules, dialogue, suspensions, injuries and restoration. Animated lids follow the eyes, neck motion shares a directed glance and the gaze sign follows the actual source front. A seated pose places feet on the floor and hands above the garment. Seated native clips have priority. Fallback greetings and the keeper's raised left hand leave authored waves, dialogue and wounds in charge. A scored loaf and iron-bound pot now follow the measured hand frame and the other arm supports them when free.
+
+The motion viewer sampled 20,181 skinned points over 33 bodies. It detected deformation on walking, running or the species travel equivalent and return after a terminal interruption. The stance clock held during suspension. The twelve named people with existing meal records retained primary palm anchors within 0.000001 m. This is a socket calculation, not a claim of finger contact on every frame. Individual records and sheets are in review/pose-samples.json and review/motion-*.png. Earlier motion0-C01 and motion-rest-C11 show the open robe and dark hem bleed that led to a second fit. New C01 stockings follow the matching female rig. The 156 inner facing vertices on each of the C03 and C11 garments now bend with the outer cloth. The motion-rest2 sheets show seven seated, greeting and resumed performances. Cloth remains skinned. Minor intersections in fast strides, at the belt and beneath the shoulder wrap remain possible.
+
+The 45 changed game scripts compiled against the mounted native packs. The architecture diagnostics on the affected scripts fell from nine on 0da9a58 to zero, with no new baseline. The full starting checkout had 955 diagnostics. The unrelated remainder is still outstanding.
+
+## 08. Landscape baseline
+
+The isolated tour covers the 15 physical destinations including Lantern Reach and Hearthward, 16 connector pairs in total. It uses loaded actors and real collision from the native release. It requests zones through the coordinator without a campaign playthrough. The prior pack needed the four staff textures, fletching shader repair and two state callbacks. Its Wychwood purse still raised a null texture error. The material restoration in abeb5bf must be checked in context. All 1,280 centre-line probes returned support without a tall obstacle. See review/base-sectors.json. This is a baseline for placement and does not certify streaming latency or story access.

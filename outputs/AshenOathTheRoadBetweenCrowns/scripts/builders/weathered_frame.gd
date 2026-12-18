@@ -5,7 +5,7 @@ extends RefCounted
 const DIR := "res://assets/grounded/"
 const NEUTRAL := { "metal":true, "patina":true, "contact":true, "reed":true, "ember":true, "linen":true }
 
-static func place(parent:Node3D, library:Node, quality:String, id:String, where:=Vector3.ZERO, tint:Dictionary={}, distance:=0.0) -> MeshInstance3D:
+static func place(parent:Node3D, library:Node, quality:String, id:String, where: Vector3 = Vector3.ZERO, tint: Dictionary = {}, distance: float = 0.0) -> MeshInstance3D:
 	var mesh:=load(DIR+id+".res") as ArrayMesh
 	if mesh==null:
 		push_error("Missing prepared detail "+id)

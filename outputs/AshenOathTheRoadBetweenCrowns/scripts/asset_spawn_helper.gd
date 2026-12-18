@@ -302,7 +302,6 @@ func _spawn_from_entry(entry: Dictionary, role_name: String, fallback_category: 
 			spawned.name = role_name
 			spawned.set_meta("character_region", _zone_scope)
 			_apply_runtime_policy_metadata(spawned, role_name, runtime_policy, path)
-			if prepared.has("stride_profile"): spawned.set_meta("stride_profile", prepared.stride_profile)
 			_prepare_spawned_asset(spawned,path,role_name,fallback_category)
 			if spawned.get_meta("character_material_bindings_valid", true) == false:
 				var material_errors := str(spawned.get_meta("character_material_errors", []))
@@ -1068,7 +1067,7 @@ func _category_color(path: String) -> Color:
 		return Color(0.38, 0.29, 0.20)
 	return Color(0.50, 0.48, 0.43)
 
-func _finalize_asset_root(root: Node3D, role_name: String = "") -> void:
+func _finalize_asset_root(root: Node3D, role_name: String = "", strides: Dictionary = {}) -> void:
 	if role_name != "":
 		root.rotation_degrees.y = CharacterRoleSpec.visual_forward_degrees(role_name)
 	else:
@@ -1081,7 +1080,9 @@ func _finalize_asset_root(root: Node3D, role_name: String = "") -> void:
 		mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mesh_instance.lod_bias = lod_bias
 		mesh_instance.visibility_range_end = lod_distance
-	root.set_meta("character_role_spec", CharacterRoleSpec.for_role(role_name))
+	var spec := CharacterRoleSpec.for_role(role_name)
+	if not strides.is_empty(): spec["stride_profile"] = strides
+	root.set_meta("character_role_spec", spec)
 	root.set_meta("source_forward_positive_z", role_name in [
 		"player_human", "player_kael", "sister_anwen", "sister_anwen_human",
 		"mira_human", "rook_human", "villager_human", "villager_female_human",
@@ -1123,7 +1124,8 @@ func _prepare_spawned_asset(root: Node3D, path: String, role_name: String = "", 
 		if character and not CharacterMaterialBindings.capture(root, path):
 			push_error("Required prepared actor material is incomplete: %s (%s)" % [role_name, path])
 			return
-	_finalize_asset_root(root, role_name)
+	var archive := PreparedActorCatalog.entry(role_name, path) if prepared and character else {}
+	_finalize_asset_root(root, role_name, archive.get("stride_profile", {}))
 	if path.begins_with("res://assets_external/design_pack_v1/"):
 		root.set_meta("source_forward_positive_z", true)
 	if authored_creature:

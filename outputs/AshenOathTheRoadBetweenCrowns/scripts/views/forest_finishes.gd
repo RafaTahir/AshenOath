@@ -63,3 +63,29 @@ void fragment() {
 	leaf.set_shader_parameter("shade",Color("243721") if "NormalTree" in surface else Color("203128"))
 	cloth_or_tree(leaf)
 	return leaf
+
+static func valley(ground: MeshInstance3D, mesh: ArrayMesh) -> void:
+	# This is part of the same wooded valley visible behind the roofs. Its
+	# original UVs already wrap, independently of the village road's UVs.
+	for index in 2:
+		var layer_mat:=mesh.surface_get_material(index).duplicate(false) as StandardMaterial3D
+		layer_mat.albedo_color=Color("626f4b") if index==0 else Color("84725e")
+		layer_mat.metallic=0.0
+		layer_mat.metallic_specular=.12
+		layer_mat.roughness=.96
+		ground.set_surface_override_material(index,layer_mat)
+	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+static func has_authored_color(mesh: Mesh, surface_index: int, material: Material) -> bool:
+	if not material is StandardMaterial3D or not (material as StandardMaterial3D).vertex_color_use_as_albedo:
+		return false
+	var arrays: Variant = mesh.surface_get_arrays(surface_index)
+	if not arrays[Mesh.ARRAY_COLOR] is PackedColorArray:
+		return false
+	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	if colors.size() != (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size():
+		return false
+	for color in colors:
+		if color.r <= 0.85 or color.g <= 0.85 or color.b <= 0.85:
+			return true
+	return false

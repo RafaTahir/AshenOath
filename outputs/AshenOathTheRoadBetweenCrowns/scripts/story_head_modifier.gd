@@ -10,6 +10,8 @@ var look_yaw := 0.0
 var emotion_pitch := 0.0
 var emotion_roll := 0.0
 var current_yaw := 0.0
+var eye_offset := Vector2.ZERO
+var neck := -1
 var current_pitch := 0.0
 var current_roll := 0.0
 var gesture_time := 0.0
@@ -49,6 +51,7 @@ func configure(skeleton: Skeleton3D) -> void:
 	for alias in ["Jaw", "jaw", "jaw_01", "DEF-jaw"]:
 		jaw_index = skeleton.find_bone(alias)
 		if jaw_index >= 0: break
+	neck = skeleton.find_bone("neck_01")
 	for alias in ["Head", "head", "head_01", "DEF-head"]:
 		head_index = skeleton.find_bone(alias)
 		if head_index >= 0:
@@ -117,7 +120,14 @@ func _process_modification() -> void:
 	current_pitch = lerpf(current_pitch, 0.0 if authored_head else clampf(emotion_pitch + attention_pitch + delivery.x + current_speech * 0.012, -0.38, 0.38), weight)
 	current_roll = lerpf(current_roll, 0.0 if authored_head else emotion_roll + delivery.z, weight)
 	var base := skeleton.get_bone_pose_rotation(head_index)
-	var target_rotation := base * Quaternion.from_euler(Vector3(current_pitch, current_yaw, current_roll))
+	var angles := Vector3(current_pitch, current_yaw, current_roll)
+	if neck >= 0 and not authored_head and has_living_face():
+		# Spread the listen/turn over two joints. Preserve authored work,
+		# wound, combat and dialogue head tracks whenever they own the pose.
+		var lead := angles * Vector3(0.27, 0.33, 0.18)
+		skeleton.set_bone_pose_rotation(neck, skeleton.get_bone_pose_rotation(neck) * Quaternion.from_euler(lead))
+		angles -= lead
+	var target_rotation := base * Quaternion.from_euler(angles)
 	if not authored_head and base != target_rotation:
 		skeleton.set_bone_pose_rotation(head_index, target_rotation)
 	if jaw_index >= 0:
@@ -128,18 +138,11 @@ func _process_modification() -> void:
 	if not has_living_face():
 		return
 	expression_weights = expression_weights.lerp(wanted_expression, weight)
-	var brow_raise := expression_weights.x * 0.005
-	var brow_tension := expression_weights.y * 0.08
-	for side: String in ["L", "R"]:
-		var sign_value := 1.0 if side == "L" else -1.0
-		_face_pose(skeleton, "Eye_" + side, Vector3.ZERO, Vector3(clampf(look_pitch, -0.15, 0.15), clampf(-look_yaw * 0.9, -0.18, 0.18), 0))
-		var upper := lerpf(right_upper_lid_rest,1.,blink_closure) if side=="R" else blink_closure
-		_face_pose(skeleton, "LidUpper_" + side, Vector3(0, -0.018 * upper, 0.004 * upper))
-		_face_pose(skeleton, "LidLower_" + side, Vector3(0, 0.010 * blink_closure, 0.003 * blink_closure))
-		_face_pose(skeleton, "Brow_" + side, Vector3(0, brow_raise, 0), Vector3(0, 0, brow_tension * sign_value))
-		var warmth := expression_weights.z * (0.7 if emotion == "wry" and side == "R" else 1.0)
-		_face_pose(skeleton, "Mouth_" + side, Vector3(sign_value * expression_weights.w * 0.0015, warmth * 0.004, 0))
-	_face_pose(skeleton, "Jaw", Vector3(0, -current_speech * 0.003, 0), Vector3(current_speech * 0.08, 0, 0))
+	# Eyes settle before the head. A nod is a separate gesture, so do
+	# not cancel an expressive head turn with an equal opposite gaze.
+	var tracking := look_yaw * 0.40 + (look_yaw - current_yaw) * 0.44
+	eye_offset = eye_offset.lerp(Vector2(clampf(tracking,-0.17,0.17),clampf(look_pitch,-0.15,0.15)), 1.0-exp(-20.0*delta))
+	preload("res://scripts/views/character_attention.gd").express(self, skeleton, expression_weights, right_upper_lid_rest, blink_closure, eye_offset, emotion, current_speech)
 
 func _face_pose(skeleton: Skeleton3D, control: String, offset: Vector3, angles := Vector3.ZERO) -> void:
 	var bone: int = facial_bones[control]

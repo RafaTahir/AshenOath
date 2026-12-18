@@ -86,24 +86,7 @@ static func attach_activity_tool(owner: Node3D, style: String, use_measured_grip
 		if style == "rope":
 			mesh = HeldProps.rope()
 		elif style == "bread":
-			# A low oval flatbread retains the former board's exact fitting box.
-			var loaf := SphereMesh.new()
-			loaf.radius = 0.5
-			loaf.height = 1.0
-			loaf.radial_segments = 32
-			loaf.rings = 12
-			var arrays := loaf.get_mesh_arrays()
-			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-			for index in vertices.size():
-				vertices[index] *= Vector3(.20,.025,.32)
-				normals[index] = (normals[index] / Vector3(.20,.025,.32)).normalized()
-			arrays[Mesh.ARRAY_VERTEX] = vertices
-			arrays[Mesh.ARRAY_NORMAL] = normals
-			arrays[Mesh.ARRAY_TANGENT] = null
-			var flatbread := ArrayMesh.new()
-			flatbread.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-			mesh = flatbread
+			mesh = preload("res://scripts/views/character_carry.gd").flatbread()
 		elif style == "cloth":
 			mesh = HeldProps.cloth()
 		else:
@@ -119,11 +102,7 @@ static func attach_activity_tool(owner: Node3D, style: String, use_measured_grip
 	visual.position.y = -0.08
 	grip.add_child(visual)
 	if style == "bread":
-		var scores := MeshInstance3D.new()
-		scores.name = "ScoredFlatbreadCrust"
-		scores.mesh = HeldProps.bread_scores()
-		scores.material_override = _mat(Color(.64,.42,.20),.94)
-		visual.add_child(scores)
+		preload("res://scripts/views/character_carry.gd").score(visual)
 	var measured: Dictionary = owner.get_meta("activity_prop_grips", {})
 	if use_measured_grip and measured.has(style):
 		if not _fit_activity_grip(hand, grip, visual, measured[style]):

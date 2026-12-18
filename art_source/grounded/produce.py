@@ -206,6 +206,11 @@ def make(code):
         if p.name=="Stag":
             for tri in mesh.data.polygons:
                 tri.use_smooth=tri.center.z>.736
+        if hasattr(p,'refit_skin'):
+            sel=p.refit_skin
+            patch['index%d'%j]=sel
+            patch['bone%d'%j]=p.bones[sel]
+            patch['weight%d'%j]=p.weights[sel]
         if not np.array_equal(p.orig,p.v):
             patch['v%d'%j]=p.v
         if p.uv is not None and not np.array_equal(p.orig_uv,p.uv):

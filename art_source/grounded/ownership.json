@@ -200,8 +200,8 @@
   "assets/grounded/c11_torso.res": {
     "actor": "C11",
     "pack": "actor_c11",
-    "sha256": "714cf28d822135ed26b8084ccb7b5fb3fc63b63e6433a36483b14f0935fb1dc8",
-    "bytes": 172326
+    "sha256": "fc3504bcc770c124f1bd1b44a6963969f52f0532c2b54edac464daebaabf605c",
+    "bytes": 172255
   },
   "assets/grounded/c12_torso.res": {
     "actor": "C12",
@@ -620,8 +620,8 @@
   "assets_external/characters_prepared/opening/389b6010725c3e16267ca9af.scn": {
     "actor": "C01",
     "pack": "actor_c01",
-    "sha256": "41d959acd3293336ba6e21a3458d6a74a04d394ad4b15797742f1627cd04abf0",
-    "bytes": 1607038
+    "sha256": "35142ba366acc1d83cc6604d24efeb8cfd72fcf092358eda9c7128154b23d8a8",
+    "bytes": 1610617
   },
   "assets_external/characters_prepared/opening/78c1c4ab9ec59dce9a7a9a34.scn": {
     "actor": "C04",
@@ -650,8 +650,8 @@
   "assets_external/characters_prepared/opening/anwen_shawl_mend.res": {
     "actor": "C01",
     "pack": "actor_c01",
-    "sha256": "5b22148ef09ee61e4a4a93eb48464ff10e18e7ae0dd9ad9537fa1595a2a48c45",
-    "bytes": 126801
+    "sha256": "4c429bbdbfce6b7320e19b026f024dc33284c08be22199b352ef3761155f10a5",
+    "bytes": 145552
   },
   "assets_external/characters_prepared/opening/bf1d22ef816048a229ef8e40.scn": {
     "actor": "C12",
@@ -668,14 +668,14 @@
   "assets_external/characters_prepared/opening/cd7669b118baf13b26544ba4.scn": {
     "actor": "C03",
     "pack": "actor_c03",
-    "sha256": "8d09c460beb41d0537c17d1cc169fb31ba2f7d0ee6eb1089ef8f42613186315b",
-    "bytes": 865956
+    "sha256": "77af3c0d99b02cbdb3a9f32e0da7f0ff0d573707ce862e11510c3788421d2c1d",
+    "bytes": 866232
   },
   "assets_external/characters_prepared/opening/dbd096eb4800fa65005f7037.scn": {
     "actor": "C11",
     "pack": "actor_c11",
-    "sha256": "a0d4645d2f515bccbb9e81fd0b301659965f7f4fbe01a412bb4994e154d16435",
-    "bytes": 850468
+    "sha256": "d5d916656f5e518bd53f8a6bb0a856443cfb6f893d1d3d34cec5e37b3e718dca",
+    "bytes": 850765
   },
   "assets_external/characters_prepared/opening/f29c74d5a5f88898d0e0a68e.scn": {
     "actor": "C05",

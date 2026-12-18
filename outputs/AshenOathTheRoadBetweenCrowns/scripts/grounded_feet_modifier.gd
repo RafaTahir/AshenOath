@@ -76,6 +76,8 @@ func _process_modification() -> void:
 	if is_instance_valid(motion_driver):
 		can_plant = can_plant and bool(motion_driver.get("grounded")) and not bool(motion_driver.get("distance_suspended")) and not bool(motion_driver.get("dead")) and not motion_driver.has_active_action()
 		can_plant = can_plant and str(motion_driver.presentation_state) not in ["life:sit", "life:seated_eat", "life:sleep"]
+		if can_plant and is_instance_valid(motion_driver.life_modifier):
+			can_plant = float(motion_driver.life_modifier.awake_seat_weight) <= .001
 	sample_clock -= delta
 	var sample := sample_clock <= 0.0
 	if sample: sample_clock = 1.0 / (30.0 if physical_actor != null else 20.0)
@@ -126,7 +128,7 @@ func _process_modification() -> void:
 	# Only the modifier pose changes. Capsule, sockets and motion stay owned.
 	_compression = lerpf(_compression, maxf(-0.105, drop * 0.65), 1.0 - exp(-18.0 * delta))
 	if _pelvis >= 0 and absf(_compression) > 0.0005:
-		var frame := skeleton.global_basis * _parent_basis(skeleton, _pelvis)
+		var frame := skeleton.global_basis * preload("res://scripts/views/sole_contact.gd").parent_basis(skeleton, _pelvis)
 		skeleton.set_bone_pose_position(_pelvis, skeleton.get_bone_pose_position(_pelvis) + frame.inverse() * Vector3.UP * _compression)
 	for leg: Dictionary in legs:
 		var foot := world_position(skeleton, int(leg.foot))
@@ -139,53 +141,7 @@ func _process_modification() -> void:
 			pin = pin.limit_length(0.085)
 		if absf(float(leg.offset) - _compression) < 0.001 and pin.is_zero_approx() and (leg.normal as Vector3).dot(Vector3.UP) > 0.9999:
 			continue
-		var hip := world_position(skeleton, int(leg.hip))
-		var knee := world_position(skeleton, int(leg.knee))
-		var goal := foot + pin + Vector3.UP * (float(leg.offset) - _compression)
-		var upper := hip.distance_to(knee)
-		var lower := knee.distance_to(foot)
-		if upper < 0.03 or lower < 0.03: continue
-		var axis := (goal - hip).normalized()
-		var reach := clampf(hip.distance_to(goal), absf(upper - lower) + 0.005, upper + lower - 0.005)
-		goal = hip + axis * reach
-		var along := (upper * upper + reach * reach - lower * lower) / (2.0 * reach)
-		var bend := knee - hip - axis * (knee - hip).dot(axis)
-		if bend.length_squared() < 0.00001:
-			bend = -actor.global_basis.z
-			bend -= axis * bend.dot(axis)
-		if bend.length_squared() < 0.00001: continue
-		var desired_knee := hip + axis * along + bend.normalized() * sqrt(maxf(upper * upper - along * along, 0.0))
-		_solve_leg(skeleton, leg, hip, knee, foot, desired_knee, goal)
+		preload("res://scripts/views/sole_contact.gd").place(skeleton, leg, foot, pin, _compression, -actor.global_basis.z)
 
 func world_position(skeleton: Skeleton3D, bone: int) -> Vector3:
 	return (skeleton.global_transform * skeleton.get_bone_global_pose(bone)).origin
-
-func _parent_basis(skeleton: Skeleton3D, bone: int) -> Basis:
-	var parent := skeleton.get_bone_parent(bone)
-	return skeleton.get_bone_global_pose(parent).basis.orthonormalized() if parent >= 0 else Basis.IDENTITY
-
-func _solve_leg(skeleton: Skeleton3D, leg: Dictionary, hip: Vector3, knee: Vector3, foot: Vector3, desired_knee: Vector3, goal: Vector3) -> void:
-	# One pose snapshot and analytic parent propagation avoid four full-rig
-	# refreshes per actor. The ankle retains authored yaw and receives slope tilt.
-	var frame := skeleton.global_basis.orthonormalized()
-	var hip_parent := _parent_basis(skeleton, int(leg.hip))
-	var knee_parent := _parent_basis(skeleton, int(leg.knee))
-	var foot_parent := _parent_basis(skeleton, int(leg.foot))
-	var hip_basis := skeleton.get_bone_global_pose(int(leg.hip)).basis.orthonormalized()
-	var knee_basis := skeleton.get_bone_global_pose(int(leg.knee)).basis.orthonormalized()
-	var foot_basis := skeleton.get_bone_global_pose(int(leg.foot)).basis.orthonormalized()
-	var upper_turn := Basis(Quaternion((knee - hip).normalized(), (desired_knee - hip).normalized()))
-	var local_turn := frame.inverse() * upper_turn * frame
-	var moved_knee := hip + upper_turn * (knee - hip)
-	var moved_foot := hip + upper_turn * (foot - hip)
-	if moved_foot.distance_squared_to(moved_knee) < 0.00001 or goal.distance_squared_to(moved_knee) < 0.00001:
-		return
-	var lower_turn := frame.inverse() * Basis(Quaternion((moved_foot - moved_knee).normalized(), (goal - moved_knee).normalized())) * frame
-	var normal: Vector3 = leg.normal
-	var slope := acos(clampf(normal.dot(Vector3.UP), -1.0, 1.0))
-	var tilt_weight := minf(1.0, deg_to_rad(28.0) / maxf(slope, 0.001)) * float(leg.plant)
-	var tilt := Basis(Quaternion.IDENTITY.slerp(Quaternion(Vector3.UP, normal), tilt_weight))
-	var ankle := (lower_turn * local_turn * foot_parent).inverse() * frame.inverse() * tilt * frame * foot_basis
-	skeleton.set_bone_pose_rotation(int(leg.hip), (hip_parent.inverse() * local_turn * hip_basis).orthonormalized().get_rotation_quaternion())
-	skeleton.set_bone_pose_rotation(int(leg.knee), ((local_turn * knee_parent).inverse() * lower_turn * local_turn * knee_basis).orthonormalized().get_rotation_quaternion())
-	skeleton.set_bone_pose_rotation(int(leg.foot), ankle.orthonormalized().get_rotation_quaternion())

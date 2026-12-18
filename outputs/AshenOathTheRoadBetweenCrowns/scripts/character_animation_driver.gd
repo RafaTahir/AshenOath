@@ -222,7 +222,7 @@ func configure(root: Node3D, clips: Dictionary) -> bool:
 	for state: String in resolved_clip_map:
 		if resolved_clip_map[state] != StringName():
 			graph_clips[state] = resolved_clip_map[state]
-	if not animation_graph.configure(self, animation_player, graph_clips, directions, locomotion_height_scale):
+	if not animation_graph.configure(self, animation_player, graph_clips, directions, locomotion_height_scale, role_spec.get("stride_profile", {})):
 		return _fail_contract("AnimationTree cannot bind its animation root")
 	configured = true
 	skeleton.set_meta("character_motion_owner", weakref(self))

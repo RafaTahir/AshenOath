@@ -142,6 +142,24 @@ def woven(f,note,tone,scale,low,lining,twist,low_edge=0):
             return {'calf_l':left*calf,'calf_r':(1-left)*calf,
                     'thigh_l':left*(1-calf),'thigh_r':(1-left)*(1-calf)}
         return {'pelvis':1.-thigh,'thigh_l':left*thigh,'thigh_r':(1.-left)*thigh}
+    # The older work skirts include a slit facing and separate hem tapes.
+    # Fit those eight source islands inside the new lining. Identical knee
+    # weighting keeps narrow tapes from escaping on a high seated bend.
+    strips=[]
+    for region in islands(p):
+        if y[region].min()<280 and y[region].max()>425 and z[region].min()>0:
+            strips.extend(region)
+    assert len(strips)==156
+    p.refit_skin=np.asarray(strips)
+    for j in strips:
+        t=float(ramp((905-y[j])/300))
+        p.v[j,0]*=1.-.24*t
+        p.v[j,2]=p.v[j,2]*(1.-.36*t)-.023*t
+        p.v[j,1]+=.115*ramp((331-y[j])/164)
+        weights=sorted(bind(p.v[j]*1000.,None).items(),key=lambda pair:-pair[1])
+        weights+= [('pelvis',0.)]*(4-len(weights))
+        p.bones[j,:]=[p.bind.index(bone) for bone,value in weights]
+        p.weights[j,:]=[value for bone,value in weights]
     def shade(a,w,c):
         return tint(c,(.89+.095*sin(13*a+w*twist)+.06*cos(5*a-w*2.)+.05*cos(16*a)+
                    .03*cos(2*w+a))*(.82+.18*ramp(w*6)))
@@ -356,7 +374,7 @@ def nessa(f):
         cuff(sleeve,s,[(445,1414,-50,85,83),(448,1416,-51,90,86),(456,1418,-51,85,83)],"49516a")
         roll_edge(lacing,[(s*x,y,z) for x,y,z in [(143,1350,183),(129,1404,139),(121,1457,68),(119,1489,-1),
                     (122,1478,-103),(97,1407,-162),(77,1310,-172)]],29,"464559")
-        roll_edge(flour,[(s*x,y,z) for x,y,z in [(143,1391,112),(127,1397,131),(67,1401,157),(29,1403,157),(0,1396,159)]],10,"cbb697")
+        roll_edge(flour,[(s*x,y,z) for x,y,z in [(142,1369,133),(127,1373,153),(87,1374,178),(44,1372,188),(0,1368,195)]],6.4,"cbb697","spine_03",depth=.56)
     # Follow the actual centre of her bib instead of placing free-floating laces.
     relief=Foreground(dress)
     for y0 in [1205,1255,1305,1355]:

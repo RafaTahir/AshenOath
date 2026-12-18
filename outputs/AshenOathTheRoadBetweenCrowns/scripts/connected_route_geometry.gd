@@ -284,17 +284,8 @@ static func _make_landmark(parent: Node3D, edge: Dictionary, half: float, timber
 				pieces.append(_landmark_part(Vector3(side*x,h*0.84,-1.8),Vector3(0.6,0.65,0.6),0.5))
 		if kind == "gantry":
 			pieces.append(_landmark_part(Vector3(0,h*0.91,-1.8),Vector3(x*2.0,0.30,0.35)))
-	if _landmark_box == null: _landmark_box = BoxMesh.new()
-	var batch := MultiMesh.new()
-	batch.transform_format = MultiMesh.TRANSFORM_3D
-	batch.mesh = _landmark_box
-	batch.instance_count = pieces.size()
-	for i in pieces.size(): batch.set_instance_transform(i, pieces[i])
-	var visual := MultiMeshInstance3D.new()
-	visual.multimesh = batch
-	visual.material_override = stone if kind in ["aqueduct", "ruined_arch", "bastion", "cellar_lintel"] else timber
-	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	landmark.add_child(visual)
+	var finish := stone if kind in ["aqueduct", "ruined_arch", "bastion", "cellar_lintel"] else timber
+	_add_box_batch(landmark, "LandmarkStructure", pieces, finish)
 
 static func _landmark_part(position: Vector3, size: Vector3, roll: float = 0.0) -> Transform3D:
 	return Transform3D(Basis(Vector3.BACK,roll) * Basis.from_scale(size),position)
