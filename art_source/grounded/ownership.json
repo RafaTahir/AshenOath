@@ -8,8 +8,8 @@
   "assets/characters/kael_hand_exam_body.res": {
     "actor": "P01",
     "pack": "novel_road_accounts",
-    "sha256": "1c4e8772dd0d8228a561c174f1eab65a001af585642f3678e2ba0a73b013fd16",
-    "bytes": 453009
+    "sha256": "0db7977eff3244d0fdc7f85c141a906529bf0522d7a85984c415e35f403c5fc7",
+    "bytes": 452990
   },
   "assets/characters/kael_hunter_hair.res": {
     "actor": "P01",
@@ -20,8 +20,8 @@
   "assets/characters/kael_travel_cloak.res": {
     "actor": "P01",
     "pack": "actor_p01",
-    "sha256": "2a4f5fc3cc9de4ed55bebf1d74c1b5f22269e776d580bf7f16fe2a46c3ca2f8d",
-    "bytes": 658871
+    "sha256": "22427a9cdbcab5a4ea2a6c7ffcaac822605ca616139a868ad60f387827360d2d",
+    "bytes": 658873
   },
   "assets/characters/merrows_office_coat.res": {
     "actor": "C10",
@@ -536,8 +536,8 @@
   "assets/grounded/p01_torso.res": {
     "actor": "P01",
     "pack": "actor_p01",
-    "sha256": "6fd90278b3ffc48d7812dd87095850e24e91381e8ca770c485f45b1183e5f097",
-    "bytes": 120116
+    "sha256": "a3b3833cd68e2e46e244dee2eafcc9b4eb3a6a61d6be266df1990e33b1029859",
+    "bytes": 159771
   },
   "assets/grounded/porridge.res": {
     "group": "furnishings",
@@ -794,8 +794,8 @@
   "assets/narrative_props/field/willow_kael_at_the_graves.res": {
     "actor": "P01",
     "pack": "novel_field_willow",
-    "sha256": "9b3c9d7c25ec71be4c5ed1c46e2b415be3ab7fffb73f6465f01f6158d9ef51ab",
-    "bytes": 1647122
+    "sha256": "b3332d0b14c8df740446f5e3d8b171501e2c35948cf54a03df88b6587beb3019",
+    "bytes": 1647046
   },
   "assets/narrative_props/field/willow_mira_at_the_graves.res": {
     "actor": "C03",
@@ -1028,14 +1028,14 @@
   "assets_external/characters_prepared/opening/1fec61ee4b81b380819ea472.scn": {
     "actor": "P01",
     "pack": "actor_p01",
-    "sha256": "db0cb83266a5aab897c70a09877fd0c5e188b4b161e60d9dcd566c0dc6317356",
-    "bytes": 760685
+    "sha256": "3de181de596b696150bb1062440a340900065341524682f84d84fca80153bfbd",
+    "bytes": 760634
   },
   "assets_external/characters_prepared/opening/389b6010725c3e16267ca9af.scn": {
     "actor": "C01",
     "pack": "actor_c01",
-    "sha256": "35142ba366acc1d83cc6604d24efeb8cfd72fcf092358eda9c7128154b23d8a8",
-    "bytes": 1610617
+    "sha256": "998df9798f7d0a44c58d5ac6c6ededca1d61afd0dcb762ed5f7325298a0c4cfc",
+    "bytes": 1613687
   },
   "assets_external/characters_prepared/opening/78c1c4ab9ec59dce9a7a9a34.scn": {
     "actor": "C04",
@@ -1058,14 +1058,14 @@
   "assets_external/characters_prepared/opening/anwen_keeper_groom.res": {
     "actor": "C01",
     "pack": "actor_c01",
-    "sha256": "3e6c3b30bb5773cb8e5ebf271b698f245319c1d6b6ddfbad13528cc9c5ecd947",
-    "bytes": 326212
+    "sha256": "d9a4238abb4857b1eb0ce15777afd511dc8ef3aba480a49439a46605c5f82251",
+    "bytes": 340242
   },
   "assets_external/characters_prepared/opening/anwen_shawl_mend.res": {
     "actor": "C01",
     "pack": "actor_c01",
-    "sha256": "4c429bbdbfce6b7320e19b026f024dc33284c08be22199b352ef3761155f10a5",
-    "bytes": 145552
+    "sha256": "5cb5f1a5766cadd125e1a2b11b7e6f7edd9d962e5ebe04d6d6505ec34d472fe4",
+    "bytes": 145534
   },
   "assets_external/characters_prepared/opening/bf1d22ef816048a229ef8e40.scn": {
     "actor": "C12",

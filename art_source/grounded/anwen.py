@@ -10,7 +10,7 @@ def face(body):
         front=ramp((z-28)/52)
         # Shorter lower third, less angular mass over the buccal fat pad.
         # Use the same continuous displacement through the split UV seams.
-        jaw=hill(y,1569,39)*ramp((a-23)/41)
+        jaw=hill(y,1569,38)*ramp((a-15)/31)*ramp((z+12)/51)
         mouth=hill(y,1596,19)*hill(a,24,12)*front
         orbit=hill(y,1664,12)*hill(a,31,17)*front
         arch=hill(y,1688,15)*hill(a,31,23)*front
@@ -19,20 +19,29 @@ def face(body):
         chin=hill(y,1565,32)*hill(x,0,28)*front
         temple=hill(y,1690,57)*ramp((a-38)/32)
         ear=hill(y,1620,32)*ramp((a-60)/17)*(1-ramp((z-25)/35))
-        s.v[:,0] += .001*np.sign(x)*(-5.2*jaw-3.6*cheek-4*ear+2.5*temple-1.7*nose+mouth)
-        s.v[:,1] += .001*(4*chin+2.1*mouth-1.4*arch+1.4*cheek)
-        s.v[:,2] += .001*(1.5*chin+1.25*mouth-2.8*nose-1.2*cheek+1.4*orbit-0.3*arch)
+        s.v[:,0] += .001*np.sign(x)*(-6.9*jaw-1.3*cheek-4.5*ear+1.5*temple-1.8*nose+mouth)
+        s.v[:,1] += .001*(3.2*chin+3.35*mouth-1.1*arch+2.3*cheek+1.1*jaw)
+        s.v[:,2] += .001*(2.9*chin+1.4*mouth-2.8*nose+1.4*cheek+.7*orbit-.2*arch)
         if s.color is not None:
             # Rosy bridge and cheeks, warmer lips, natural orbital falloff.
             t=hill(y,1597,6)*hill(x,0,22)*front
             lid=hill(y,1672,7)*hill(a,30,19)*front
-            f=1-.155*arch-.11*lid-.18*hill(y,1550,20)*front-.18*temple
+            f=1-.12*arch-.22*lid-.15*hill(y,1550,20)*front-.17*temple
             s.tint(np.column_stack([f*(.97-.045*cheek),f*(1.04+.15*cheek-.15*t),f*(1.055+.09*cheek-.04*t)]))
     eye=face.influence('Face_Eye_L','Face_Eye_R')
     lid=face.influence('Face_LidUpper_L','Face_LidUpper_R')
-    face.v[:,2]+=.0014*eye
-    face.v[:,1]+=.0009*lid
-    face.tint(np.column_stack((1-.07*eye,1+.04*eye,1+.05*eye)))
+    lower=face.influence('Face_LidLower_L','Face_LidLower_R')
+    x,y,z=face.orig.T*1000
+    # Centre the iris beneath the individual aperture. Keep the original
+    # eye pivot, tear duct and blink bones. Ease the upper lid over the iris.
+    face.v[:,0]+=.00124*np.sign(x)*eye
+    face.v[:,2]+=.00136*eye+.00067*lid
+    face.v[:,1]-=.00072*lid-.00027*lower
+    socket=hill(abs(x),31,17)*hill(y,1665,8)*ramp((z-66)/23)
+    lash=socket*lid
+    iris=hill(abs(x),30,7)*hill(y,1664,6)*eye
+    tone=1.-.17*eye+.23*iris-.17*lash-.04*lower
+    face.tint(np.column_stack((tone,tone*(1.-.043*iris),tone*(1.-.02*iris))))
     # Several small UV islands on the earlier neck share the former outfit's
     # piping and collar. Resample them on an adjacent plain section of the
     # SAME head atlas, including the two panels beneath the jaw hinges.
@@ -62,6 +71,7 @@ def face(body):
             face.uv[rows,1]+=.014*ratio
             face.color[rows,:3]*=np.column_stack((1+.045*ratio,1+.16*ratio,1+.15*ratio))
         # Leave original jaw, cheek and ear landmarks intact.
+    blend_charts(face,body.path)
     # Give the heavy skirt real gores and a stronger lower sweep. Keep cuffs
     # and the belt clear. No change to wrist, ankle or foot positions.
     garment=body.parts[0]
@@ -82,6 +92,42 @@ def face(body):
         slot.v[:,1]-=.029*chest
         peak=ramp((y-1370)/42)*ramp((160-abs(x))/40)*ramp((70-z)/31)
         slot.v[:,1]-=.014*peak
+
+def blend_charts(face,work):
+    # Balance the exposed neck across the split UV charts using the retained
+    # colour texture. Sample in scene-linear and bias the two sides together
+    # without flattening the painted variations within each chart.
+    import bpy
+    from pathlib import Path
+    atlas=work/'atlases'/Path(face.info['texture']).name
+    image=bpy.data.images.load(str(atlas),check_existing=True)
+    w,h=image.size
+    rgb=np.empty(4*w*h,'<f4')
+    image.pixels.foreach_get(rgb)
+    rgb=rgb.reshape(h,w,4)[::-1,:,:3]
+    uv=np.floor(face.uv*[w,h]).astype(int)
+    rgb=np.maximum(.025,rgb[uv[:,1]%h,uv[:,0]%w,:])
+    rgb=rgb**(1./2.2)
+    pos,lookup=np.unique(np.round(face.orig,5),axis=0,return_inverse=True)
+    lookup=lookup.ravel()
+    # A large cheek chart continues down the left side of the throat.
+    # Correct its warm cast gradually behind the angle of the mandible.
+    x,y,z=face.orig.T
+    area=ramp((1.594-y)/.033)*ramp((.089-z)/.039)*ramp((y-1.483)/.021)
+    area*=ramp((rgb[:,1]-.34)/.115)
+    target=np.array([.656,.504,.38])
+    ratio=np.clip(target/np.maximum(rgb*face.color[:,:3],.036),.78,1.25)
+    face.color[:,:3]=np.clip(face.color[:,:3]*(1.+.83*area[:,None]*(ratio-1.)),0.,1.)
+    select=(pos[:,1]>1.497)&(pos[:,1]<1.615)&(pos[:,2]<.078)
+    for i in np.flatnonzero(select&(np.bincount(lookup)>1)):
+        idx=np.flatnonzero(lookup==i)
+        y,z=pos[i,1:]
+        if (face.norm[idx]@face.norm[idx].T).min()<.92:continue
+        colour=rgb[idx]*face.color[idx,:3]
+        weight=.97*ramp((1.604-y)/.046)*ramp((.076-z)/.023)
+        target=colour.mean(0)*(.98+.02*weight)
+        change=np.clip(target/np.maximum(.012,colour),.74,1.24)
+        face.color[idx,:3]=np.clip(face.color[idx,:3]*(1.+weight*(change-1.)),0.,1.)
 
 def plait(layer,guide,width,side,colour):
     # Braid the three sections over and under along a pinned guide.
@@ -118,7 +164,7 @@ def keeper_hair(f):
             row.append(hair.vertex([91*sin(a)*cos(h),1690+123*sin(h),15+110*cos(a)*cos(h)],tint("776552",w),"Head"))
         rows.append(row)
     hair.rows(rows,True,True)
-    tones=["88725f","a48e76","947e6c","b69e85","917e6d","b29f89","857263"]
+    tones=["74675b","a89988","948779","c1b39d","8e8070","b9a893","756e66"]
     for side in [-1,1]:
         # Fan the roots over the dome rather than cutting them all at the part.
         # Depth and height at the crown follow an ellipse to keep the head round.
@@ -138,7 +184,7 @@ def keeper_hair(f):
             hair.line(points,[2,7,9,10,10,10,9,3],tones[(j+side)%7],"Head",3,7,.72,rough=.07)
             if j%2==0:
                 offset=np.array([[0,0,0],[0,5*sin(ph),5*cos(ph)],[2*side,8*sin(ph+.1),8*cos(ph+.04)],[5*side,6*sin(ph+.1),6*cos(ph+.14)],[7*side,4,2],[7*side,2,0],[2*side,0,-4],[0,0,0]])
-                hair.line(np.array(points)+offset,[.1,1.1,1.8,1.6,1.8,1.6,1,.2],"c6b29b","Head",3,4)
+                hair.line(np.array(points)+offset,[.1,1.1,1.8,1.6,1.8,1.6,1,.2],"d7ccba","Head",3,4)
         # A little lifted edge on either side of the part. Both roots disappear
         # under the fringe. Allow the left side to fall more heavily.
         for j in range(4):
@@ -146,6 +192,13 @@ def keeper_hair(f):
             lock=[(4*side+3,1748,96),(side*13+5,1752+h,108),(side*28,1756+h,108),(side*48,1745+h,103),
                   (side*67,1725+h,87),(side*77,1705+h,60),(side*89,1696+h,27),(side*84,1680,-15)]
             hair.line(lock,[.7,4,6,6,5,6,5,1],['ac9880','9f886e','7b644f','c4ad94'][j],"Head",3,6,.78,rough=.079)
+        # Asymmetric uncombed locks, tucked behind the lower braid.
+        for j in range(3):
+            s=j-1
+            ribbon=[(side*13+3,1753+3*j,99),(side*(38+s*5),1750+4*j,109),
+                    (side*(58+s*4),1737+6*j,97),(side*(64+5*j),1713+3*j,82),
+                    (side*(73+4*j),1690-6*side,59),(side*(82+2*j),1679-8*side,1)]
+            hair.line(ribbon,[.24,2.11,2.33,1.57,1.05,.2],['ac9c85','897c6c','c6b7a0'][j],"Head",3,5,.81,rough=.16)
         for j in range(9):
             q=(j+.05)/9
             hair.line([(2*side,1806,-15),(side*(3+43*q),1812-23*q,-39),
@@ -187,9 +240,9 @@ def expression(f):
         name="Face_Brow_"+("L" if side==1 else "R")
         x=[10,18,28,36,44,51,56]
         for j in range(2):
-            y=[1682,1684,1687,1689,1689,1687,1685]
+            y=[1683,1684,1686,1688+side,1689+side,1687,1684]
             z=[117,116,114,111,105,98,91]
-            brow.line([(s*side,v+j*2.4,u+1.2) for s,v,u in zip(x,y,z)],[.35,2.66,3.12,2.65,2.09,1.1,.1],["584334","806957"][j],name,2,5,.56,ref=(0,1,0))
+            brow.line([(s*side,v+j*2.4,u+1.2) for s,v,u in zip(x,y,z)],[.3,2.26,2.65,2.46,1.78,.86,.08],["584334","806957"][j],name,2,5,.56,ref=(0,1,0))
 
 def wrap(f):
     shirt=f.add("Linen standing collar")
@@ -199,7 +252,7 @@ def wrap(f):
         side='clavicle_l' if p[0]>0 else 'clavicle_r'
         return {'neck_01':collar*.73,side:clav,'spine_03':1-collar*.73-clav}
     def notch(p,a,t):
-        p[1]-=(1-t)**1.1*(4*cos(a)+57*max(0,cos(a+.12))**21)
+        p[1]-=(1-t)**1.1*(4*cos(a)+57*max(0,cos(a+.12))**21-11*sin(a)**2)
         p[0]+=2*cos(a*6)
         return p
     shirt.band([(1521,46,45,1),(1534,58,59,0),(1535,61,62,1),(1504,69,67,3),

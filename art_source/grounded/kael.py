@@ -101,6 +101,8 @@ def move_clasp(v):
     v[:,1]+=(p[:,1]-1.465)*t
     v[:,2]+=(p[:,2]-np.where(x>0,.052,.069)-.004)*t+.018*(1-t)
     v[:,0]*=.89
+    # Place the original toggle, thread and leather over the new padded bib.
+    v[:,2]+=.015*ramp((.118-np.abs(v[:,0]))/.065)
 
 def locks(v,label,uv,b,bones,weights):
     x,y,z=(v.T*1000)
@@ -159,12 +161,14 @@ def features(body):
             continue
         eyes=p.influence('Face_Eye_L','Face_Eye_R')
         lash=p.influence('Face_LidUpper_L','Face_LidUpper_R')
-        p.v[:,2]+=.0009*eyes
+        p.v[:,2]+=.0009*eyes+.00077*lash
+        p.v[:,1]-=.00073*lash
+        p.v[:,1]+=.00085*hill(y,1622,6)*hill(a,17,8)*f
         # A little sun and real structure in the planes around the eye.
         orbital=hill(y,1692,19)*hill(a,33,21)*f
         lips=hill(y,1622,7)*hill(a,8,20)*f
         stubble=ramp((1640-y)/26)*ramp((y-1550)/37)*ramp((z-6)/65)
-        factor=(1.-.22*orbital-.14*crease-.14*drawn-.30*stubble-.19*lash-.10*temple-.13*neck)
+        factor=(1.-.12*orbital-.13*crease-.12*drawn-.26*stubble-.16*lash-.13*temple-.14*neck)
         factor=factor*(1-eyes)+eyes
         p.tint(np.column_stack([factor*(.96+.015*cheek),factor*(.985-.026*cheek-.04*nose-.15*lips),factor*(.99-.035*cheek-.025*nose-.075*lips+.06*stubble)]))
     # A broader upper trunk tapering into his load-bearing waist. The forearm,
@@ -205,7 +209,20 @@ def beard(f):
                 strand.append([x,height,front+.6+t*2.7])
             if min(q[2] for q in strand)>19:
                 hair.line(strand,[.22,1.02,.31],['533d32','483324','6a5141'][j%3],'Head',1,4)
-        arch(hair,face,side,[(10,1719),(16,1721),(24,1724),(32,1726),(40,1726),(48,1724),(55,1720)],"493529",3.7)
+        arch(hair,face,side,[(10,1719),(16,1721),(24,1723),(32,1725),(40,1726+side),(48,1724+side),(55,1720)],"493529",3.26)
+        for j in (0,1):
+            arch(hair,face,side,[(12,1720+j),(19,1722+j),(25,1723+j),(38,1725+j),(49,1723+j)],["604736","422e22"][j],1.13)
+        # Give each receding temple a continuous dark hairline. Shorter locks
+        # break the hard polygon silhouettes without crossing an eyebrow.
+        for j in range(4):
+            path=[]
+            for t in (0.,.25,.52,.74,1.):
+                xx=side*(18+j*11+11*t)
+                yy=1789-4*j-5*side-t*(19+j*2.9)
+                front=z(xx,yy)
+                if front>0:path.append([xx,yy,front+1.4+cos(t*pi)])
+            if len(path)==5:
+                hair.line(path,[4.3,5.5,4.8,3,.16],["3b3027","503d31","3b2c21","513d2d"][j],"Head",2,7,.55,ref=[1,0,0],rough=.15)
         # Blend into the lower edges of the upper lip without a pointed tail.
         for i in range(9):
             x=side*(3+i*3.1)
@@ -251,6 +268,24 @@ def wardrobe(f):
     cowl.band([(1583,56,72,-25),(1595,74,99,-26),(1580,84,103,-24),(1560,86,93,-19),(1535,99,104,-19),(1495,113,125,-19)],"414739",tip,30,
               lambda a,t,c:tint(c,.97+.12*cos(t*tau*2+a*1.37)+.094*cos(8*a+6*t)),
               lambda v,a,t:v+[3*sin(4*a),-max(0,cos(a))**3*(33+16*t)+9*sin(a+.4)+3*sin(3*a),4*cos(a*5)])
+    # The old mantle has an open neck and deliberately separate folded
+    # facings. A backed gambeson covers the gap to the moving shoulders.
+    def bib(p,a,t):
+        forward=max(0,cos(a))
+        p[1]-=forward**4*(29+43*t)+6*sin(a+.6)
+        p[2]+=forward*(5+7*sin(4*a+5*t)+1.5*cos(a*14))
+        return p
+    cowl.band([(1556,88,106,-23),(1549,115,124,-26),(1533,158,137,-24),
+               (1520,192,148,-22),(1492,198,150,-21),(1451,182,153,-18),
+               (1434,157,154,-18),(1417,125,138,-13)],"3d473b",tip,40,
+              lambda a,t,c:tint(c,.79+.15*sin(4*a+t*4)+.058*cos(14*a+6*t)),bib)
+    # Keep the cloak's original leather tie and its moving toggle. Place
+    # the new tongue over that strap rather than stacking a second one.
+    for x,y,z in [(-84,1471,135),(67,1468,146)]:
+        brass.oval([x,y,z+2],[3.6,3.6,2.9],"b29261",tip([x,y,z],0),8,4)
+    link=[(-9+13*cos(a),1435+14*sin(a),151+2*cos(a)) for a in np.linspace(0,tau,15)]
+    brass.line(link,2.8,'9c8158','spine_03',1,6)
+    brass.line([(-19,1425,153),(-10,1438,155),(-4,1449,152)],[1.9,2.22,1.4],"b0925e","spine_03",1,6)
     # A broad strap crosses the quilted coat, with a pair of keeper studs.
     band=[(-141,1101,62),(-118,1167,91),(-69,1248,127),(-35,1286,140),(22,1351,141),
         (88,1426,134),(137,1482,109),(160,1514,71),(163,1543,30),(168,1547,-24),
