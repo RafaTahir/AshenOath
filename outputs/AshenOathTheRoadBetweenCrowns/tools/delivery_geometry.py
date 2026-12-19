@@ -114,6 +114,22 @@ def lod_ranges(b):
             i += (n + 3) & ~3
 
 
+def image_ranges(blob):
+    # Only uncompressed R8, RGB8, and RGBA8 in a Godot Image dictionary.
+    # Keep every mip and every byte, including invisible RGB. Compressed
+    # texture streams must never be treated as a component array.
+    for m in re.finditer(rb"format\0\x05\0\0\0[\x05\x06]\0\0\0(Red8|RGB8|RGBA8)\0"
+                         rb"\x05\0\0\0\x08\0\0\0mipmaps\0\x02\0\0\0[\0\x01]\0\0\0"
+                         rb"\x05\0\0\0\x05\0\0\0data\0\x1f\0\0\0", blob):
+        if m.end() + 4 > len(blob):
+            continue
+        depth = {b"Red8": 1, b"RGB8": 3, b"RGBA8": 4}[m[1]]
+        size = u32(blob, m.end())
+        offset = m.end() + 4
+        if size >= 768 and size % depth == 0 and size <= len(blob) - offset:
+            yield offset, size, "channel", 1, depth, 0
+
+
 def webp_ranges(b):
     for m in re.finditer(rb"RIFF....WEBPVP8", b, flags=re.S):
         n = u32(b, m.start() + 4) + 8
@@ -148,10 +164,13 @@ def encoded(k, b, width=1, stride=1, base=None):
         if len(a) % 3 == 0:
             yield 1, unpack_planes(zig(diff1(a.reshape(-1, 3))))
         yield 2, unpack_planes(zig(diff1(a)))
-        m = np.maximum.accumulate(a.ravel())
-        g = a.ravel().copy()
-        g[1:] -= m[:-1] + 1
-        yield 13, unpack_planes(zig(g.reshape(-1, 1)))
+        # The running-maximum opcode uses 16-bit state in the shipped
+        # decoder. Wider archive indices use triplets or ordinary deltas.
+        if width == 2:
+            m = np.maximum.accumulate(a.ravel())
+            g = a.ravel().copy()
+            g[1:] -= m[:-1] + 1
+            yield 13, unpack_planes(zig(g.reshape(-1, 1)))
         if len(a) % 3 == 0:
             r = a.reshape(-1, 3)
             g = diff1(r)
@@ -202,12 +221,19 @@ def fields(s):
             for a in range(p, p + n, v):
                 ranges.append((a, num * 12, m + "v", 4, 3, vert if m else 0))
                 ranges.append((a + num * 12, num * 8, m + "nt", 2, 4, vert + num * 12 if m else 0))
+        elif k == "vertex_data" and stride == 12 and n == num * 12:
+            # Lossless split of Godot's native compressed-attribute streams.
+            ranges.append((p, num * 8, "position", 2, 4, 0))
+            ranges.append((p + num * 8, num * 4, "rotation", 2, 2, 0))
+        elif k == "index_data" and n % 12 == 0 and num >= 65536:
+            ranges.append((p, n, "idx", 4, 1, 0))
         elif k == "index_data" and n % 6 == 0 and 0 < num < 65536:
             ranges.append((p, n, "idx", 2, 1, 0))
         elif k == "skin_data" and n % 16 == 0:
             ranges.append((p, n, "skin", 2, 8, 0))
         elif k == "attribute_data" and num and n % num == 0 and n // num <= 64:
             ranges.append((p, n, "attr", 1, n // num, 0))
+    ranges.extend(image_ranges(s))
     for p, n, stride in track_info(s):
         if n >= 192:
             ranges.append((p, n, "track", 4, stride, 0))
@@ -273,7 +299,7 @@ def geometry(entry):
         s = b
     else:
         return None
-    if not (b"vertex_data\0" in s or b"AnimationLibrary\0" in s):
+    if not (b"vertex_data\0" in s or b"AnimationLibrary\0" in s or b"Image\0" in s and next(image_ranges(s), None)):
         return None
     return Record(s, tuple(fields(s)))
 
@@ -389,7 +415,15 @@ class Encoder:
                     self.stats["shared"] += n
                 else:
                     base = s[ref : ref + n] if ref else None
-                    _, op, pred = self.choose(k, b, w, t, base)
+                    size, op, pred = self.choose(k, b, w, t, base)
+                    if k == "attr" and t % 4 == 0 and n > 1536:
+                        # Attribute blocks can be colours, half UVs, full UVs,
+                        # or a mix. Only the grouping of bytes changes.
+                        for width in (2, 4):
+                            score, opcode, stream = self.choose(k, b, width, t * w // width, base)
+                            if score < size:
+                                t, w = t * w // width, width
+                                size, op, pred = score, opcode, stream
                     if op & REPEATS:
                         self.stats["seams"] += n - len(pred)
                     if (op & ~REPEATS) not in (7, 8, 9, 12):

@@ -1,0 +1,26 @@
+{
+  "assets_external/design_pack_v1/C01_ash_staff_C01_StaffAshWood_authored_grain.png": {
+    "source_sha256": "8483fe44fc3d93a32115efc3e81265a2ab2dd121a1b133dace559876bd054156",
+    "uid": "uid://biq7tiulwh63b",
+    "import_sha256": "e58a26e3ef04ba3c28d74dbb8839861678eadbd9009450d567dc4802f1b516d6",
+    "pack": "opening"
+  },
+  "assets_external/design_pack_v1/C01_ash_staff_C01_StaffAshWood_fine_normal.png": {
+    "source_sha256": "aabac87c2a729c6a0038bb3e752551b579ab5b125c893f37644033c4ef6be32c",
+    "uid": "uid://ekl8afi4rj36",
+    "import_sha256": "61ad367b2318e476f9f9cf7f3425d4065121e005d56d1af727cf3b27d1fced1a",
+    "pack": "opening"
+  },
+  "assets_external/design_pack_v1/C01_ash_staff_C01_StaffGrip_authored_grain.png": {
+    "source_sha256": "2a09a7240128a545d14e5f4c7eb11577483bf5512a307b192d71b230c9493cc2",
+    "uid": "uid://edec5yotk376",
+    "import_sha256": "908426859e2481e4017b37afbe101ea2237a84ea52c21598aa3666de5cf3cfc7",
+    "pack": "opening"
+  },
+  "assets_external/design_pack_v1/C01_ash_staff_C01_StaffGrip_fine_normal.png": {
+    "source_sha256": "6f971f497f8d9a7fe9bedfadb11cca61adebda2aff679164cceb2af61146b60e",
+    "uid": "uid://8dtbfeittf8k",
+    "import_sha256": "ac7b628069ea93aef93512ba591db0cb1c4ea65585b683a838a6d0fc63728201",
+    "pack": "opening"
+  }
+}

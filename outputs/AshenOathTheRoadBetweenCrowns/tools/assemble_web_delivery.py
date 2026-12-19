@@ -154,7 +154,8 @@ def output_pack(stage, codec, key, archive, source, retained, runtime, rows):
 
 
 def assemble(
-    original, staging, build, cache, script_pack=None, replacements=None, wardrobe=(), retained=None
+    original, staging, build, cache, script_pack=None, replacements=None, wardrobe=(), retained=None,
+    grounded_godot=None,
 ):
     """Build beside web/. Any failure leaves both source and live bundle intact."""
     original = original.resolve()
@@ -196,7 +197,8 @@ def assemble(
         "scenes",
         "project.godot",
     ).splitlines()
-    tokens = scripts(script_pack, changes)
+    tokens = scripts(script_pack, changes) if not grounded_godot else {}
+    written_scripts = set()
     replacements = replacements or {}
     consumed = set()
     owners = Layout(wardrobe)
@@ -205,7 +207,24 @@ def assemble(
     if not first_migration and replacements:
         raise ValueError("Use a full fresh native export to replace textures")
 
+    delta = None
+    if grounded_godot:
+        from grounded_delivery import GroundedDelta
+
+        if first_migration or replacements or script_pack:
+            raise ValueError("Use the grounded overlay on an existing lossless release only")
+        added = set(git(
+            "diff", "--relative", "--no-renames", "--diff-filter=A", "--name-only",
+            prior_source, source, "--", "scripts", "assets", "assets_external", "shaders", "data",
+        ).splitlines())
+        delta = GroundedDelta(
+            PROJECT, staging / "compiler", grounded_godot.resolve(strict=True),
+            changes, added, runtime, scripts,
+        )
+
     def archive(name):
+        if name == "joinery" and delta and delta.joinery is not None:
+            return delta.joinery
         pack = (
             original / urlsplit(runtime["packs"][name]["url"]).path
             if name != "base"
@@ -216,7 +235,13 @@ def assemble(
             raise ValueError("Prior native identity: " + name)
         return parse_archive(data)
 
-    def revised(a):
+    if delta and "joinery" not in original_ids:
+        delta.split(archive("opening"), rows, candidates)
+        original_ids = sorted(original_ids + ["joinery"])
+
+    def revised(key, a):
+        if delta:
+            return delta.apply(key, a)
         entries = []
         for e in a.entries:
             if e.path in replacements:
@@ -225,12 +250,18 @@ def assemble(
                 consumed.add(e.path)
                 e = replacements[e.path]
             if e.path in tokens:
-                e = tokens.pop(e.path)
+                written_scripts.add(e.path)
+                e = tokens[e.path]
             entries.append(e)
         return replace(a, entries=tuple(entries), was_gzip=False)
 
     codec = Delivery(build / "stream.wasm", cache, level=19)
-    delivery = codec.prepare(stage, ((k, archive(k)) for k in original_ids), build / "zstd-license.txt")
+    def inputs():
+        for key in original_ids:
+            native = archive(key)
+            yield key, delta.apply(key, native) if delta else native
+
+    delivery = codec.prepare(stage, inputs(), build / "zstd-license.txt")
     retained = retained or {}
     expected = Counter()
     reports = {}
@@ -244,7 +275,7 @@ def assemble(
             print("packed", k, n, flush=True)
 
     for key in original_ids:
-        record = revised(archive(key))
+        record = revised(key, archive(key))
         expected.update(inventory(record))
         if first_migration:
             record = owners.take(key, record)
@@ -266,10 +297,13 @@ def assemble(
         candidates["packs"].append(rows[CLOSEUPS])
         for key, part in owners.emit(template, shared).items():
             emit(key, part)
-    base = revised(archive("base"))
+    base = revised("base", archive("base"))
+    if delta:
+        delta.finish(staging)
     if set(replacements) != consumed:
         raise ValueError("Unused texture replacements")
-    base = replace(base, entries=base.entries + tuple(tokens.values()))
+    extras = tuple(entry for name, entry in tokens.items() if name not in written_scripts)
+    base = replace(base, entries=base.entries + extras)
     baseline = encode_archive(base)
     base_sha = digest(baseline)
     runtime["packs"]["base"].update(
@@ -390,7 +424,9 @@ def main():
     parser.add_argument(
         "--script-pack", type=Path, help="Godot export of every changed GDScript and remap"
     )
-    parser.add_argument("--godot", type=Path, help="Required for the first surface migration only")
+    parser.add_argument("--godot", type=Path, help="Required for surface migration or --grounded")
+    parser.add_argument("--grounded", action="store_true", help="Compile changed scripts, registered models and maps")
+    parser.add_argument("--retained", type=Path, help="Existing packs folder. Reuse only after exact WASM decode.")
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
     replacements = {}
@@ -399,8 +435,12 @@ def main():
         if not args.godot:
             parser.error("Supply Godot for the surface migration")
         replacements, references = migrate_surfaces(args.original, args.godot, args.cache)
+    if args.grounded and not args.godot:
+        parser.error("Provide --godot to build the reviewed delta")
+    retained = {p.stem: p for p in args.retained.glob("*.pck")} if args.retained else {}
     assemble(
-        args.original, args.staging, args.build, args.cache, args.script_pack, replacements, references
+        args.original, args.staging, args.build, args.cache, args.script_pack, replacements, references,
+        retained, grounded_godot=args.godot if args.grounded else None,
     )
 
 
