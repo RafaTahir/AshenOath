@@ -155,11 +155,11 @@
       "name": "Hearthscale",
       "zone": "burned_farmstead",
       "position": [
-        -8.5,
+        -6.22,
         0,
-        4.6
+        -1.19
       ],
-      "yaw": 22,
+      "yaw": -89,
       "clip": "Sleep",
       "title": "Warmth without a house",
       "observation": "A plated creature lies against sun-warmed masonry. Its flank rises slowly. It opens one eye at Kael, then settles rather than pursuing him.",

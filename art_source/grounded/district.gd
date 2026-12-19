@@ -23,7 +23,7 @@ func _initialize() -> void:
 		if not ProjectSettings.load_resource_pack(base+"missing.pck",true): push_error("No restored textures")
 	if "prior" in options:
 		if not ProjectSettings.load_resource_pack(base+"prior.pck",true): push_error("Missing baseline repairs")
-	if label!="original" and "prior" not in options:
+	if label!="original" and "prior" not in options and "delivered" not in options:
 		if not ProjectSettings.load_resource_pack(base+"studio.pck",true): push_error("No studio.pck")
 	loader=load("res://scripts/core/surface_texture_loader.gd").new()
 	ResourceLoader.add_resource_format_loader(loader,true)
@@ -105,6 +105,12 @@ func run() -> void:
 		else: push_error("Tour script failed to load")
 		await finish()
 		return
+	if "kit" in options:
+		var outfitter=load(get_script().resource_path.get_base_dir()+"/road_kit.gd")
+		await outfitter.new().study(self)
+		if "sparks" not in options and "steps" not in options:
+			await finish()
+			return
 	if "sparks" in options:
 		await study_strikes()
 		await finish()

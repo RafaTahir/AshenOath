@@ -1251,23 +1251,53 @@ def coalback(f):
     p.v[:,0]+=.001*(x*(.083*chest-.041*skull)+np.sign(x)*47*paw)
     p.v[:,2]+=.001*(98*skull+143*throat+49*chest)
     tone(p,.84-.11*paw+.14*skull+pores(x,y,z),(.994,.953,.915))
-    # The old lip is one wide flat strip. Take its line back into
-    # the curved cheek before adding the fleshy upper and lower folds.
-    for island in islands(p):
+    # Measure the closed muzzle on the continuous cheek and chin panels.
+    # Project the nostrils, lip seam and folds on the skin beneath them,
+    # excluding the separate features themselves from the depth sample.
+    # Compress the round juvenile throat into a broad lower jaw.
+    # Sculpt folds into the actual surface. Do not paint ribs across it.
+    X,H,Z=p.v.T*1000
+    chin=p.influence("Jaw")*hill(H,390,182)*hill(X,0,298)*hill(Z,731,248)
+    crease=H+31*np.cos(X*.012)+8*np.sin(.017*X-.006*H)
+    p.v[:,2]+=.001*chin*(-42+10*np.sin(crease*.095)+4*np.sin(crease*.145))
+    p.color[:,:3]*=1.-chin[:,None]*np.array([.235,.32,.24])
+    pieces=islands(p)
+    panels=np.concatenate([m for m in pieces if len(m)>112])
+    skin=Foreground(SimpleNamespace(v=p.v,tri=p.tri[np.isin(p.tri[:,0],panels)]))
+    for island in pieces:
         vs=p.orig[island]*1000
         if len(vs)==22 and vs[:,2].min()>640 and vs[:,1].max()<392:
             u=vs[:,0]/342.
             p.v[island,0]=.251*u
-            p.v[island,1]=.001*(587-25*u*u+(vs[:,1]-362)*.32)
-            p.v[island,2]=.001*(865-144*u*u)
+            p.v[island,1]=.001*(587+6*u*u+(vs[:,1]-362)*.30)
+            p.v[island,2]=[.001*(skin(x*1000,y*1000,675)+1.) for x,y in p.v[island,:2]]
+        if len(vs)==88 and vs[:,2].min()>700 and vs[:,1].min()>498:
+            side=np.sign(vs[:,0].mean())
+            xy=p.v[island,:2]*1000
+            xy[:,0]=side*156+(xy[:,0]-xy[:,0].mean())*.87
+            xy[:,1]=742+(xy[:,1]-xy[:,1].mean())*.89
+            deep=(p.v[island,2]-.828)*1000
+            p.v[island,:2]=xy*.001
+            p.v[island,2]=[.001*(skin(x,y,815)+.68*q-1.7) for (x,y),q in zip(xy,deep)]
+        # Keep the original nail bed inside each keratin sheath.
+        if len(vs) in (18,19,20) and np.min(abs(vs[:,0]))>360 and np.max(vs[:,1])<175 and (np.min(vs[:,2])>509 or -253<np.min(vs[:,2])<-210):
+            p.color[island,:3]*=[.27,.24,.23]
         if (vs[:,1].min()>530 and vs[:,1].max()<635 and abs(vs[:,0]).min()>188 and
                 vs[:,2].min()>479 and vs[:,2].max()<556):
-            p.v[island,2]+=.096
-            p.v[island,1]-=.038
-    for j in (-1,1):
-        ridge(m.skin,[(u*291,588+j*14-36*u*u,863-173*u*u) for u in np.linspace(-1,1,17)],
-              [9]+[20]*15+[9],"8f5536" if j>0 else "a57144","Head" if j>0 else "Jaw",.68,.23,7)
-    throat_line=Foreground(p)
+            side=np.sign(vs[:,0].mean())
+            gaze=p.v[island]-[side*.265,.867,.628]
+            p.v[island,0]=side*.252+gaze[:,0]*.815
+            p.v[island,1]=.817+gaze[:,1]*.814+abs(gaze[:,0])*.10
+            p.v[island,2]=.731+gaze[:,2]*.85-side*gaze[:,0]*.52
+            p.color[island,:3]*=[.81,.75,.64]
+    # Narrow hinge at the commissure, with ochre scales below. One
+    # unbroken line tucked into the muzzle, following the lower jaw.
+    border=[]
+    for u in np.linspace(-1.,1.,29):
+        x=u*255
+        y=587+6*u*u+1.7*sin(u*9)
+        border.append((x,y,skin(x,y,684)+1-9*abs(u)**6))
+    ridge(m.skin,border,[3,7]+[9]*25+[7,3],"422b20","Jaw",.66,.09,8)
     rock=f.add("Basalt scales","bark")
     def shingle(center,span,long,v,bone,tilt=.36):
         x0,y0,z0=center
@@ -1299,15 +1329,25 @@ def coalback(f):
             shingle((s*287,h0-21,z0-116),99+3*j,181,tint("675244",.93+.18*sin(j*5)),bone if j<3 else "Body",.72)
         ridge(rock,pair([(69,781,796),(199,897,723),(319,906,669),(391,843,458),(409,789,324)]),
             [9,39,42,73,9],"544235",bone,.73,.28,7)
-        ridge(m.skin,pair([(128,712,771),(258,762,721),(336,736,611),(394,732,439),(380,659,332)]),
-            [7,23,32,56,7],"935a34",bone,.66,.25,7)
-        for j in range(4):
+        # A padded cheek bridges the edge of the socket to the first
+        # armour scale. The eye rim beds into it rather than crossing air.
+        m.skin.oval([s*269,664,553],[98,125,141],"754d31",bone,14,9)
+        m.skin.oval([s*242,792,673],[92,62,57],"59412d",bone,14,8)
+        ridge(rock,pair([(50,771,805),(108,822,801),(184,849,781),(252,858,742),(301,844,683),(336,809,567)]),
+              [6,15,24,21,24,8],"584632",bone,.84,.11,8)
+        # Dense nasal shield between brow and nostril.
+        q=[(s*u,t,skin(s*u,t,780)-6) for u,t in [(34,775),(91,798),(145,783),(186,766),(197,741)]]
+        ridge(m.skin,q,[4,17,23,18,4],"745236",bone,.72,.17,7)
+        ridge(m.skin,pair([(128,712,771),(258,762,721),(314,732,654),(338,700,487),(347,643,332)]),
+            [7,23,30,61,7],"764527",bone,.66,.18,7)
+        for j in range(2):
             fold=[]
-            for t in np.linspace(.0,1.,11):
-                u=s*t*(295-15*j)
-                h0=484-39*j+t*t*67
-                fold.append((u,h0,throat_line(u,h0,405)-12))
-            ridge(m.skin,fold,[23]+[28]*8+[22,2],tint("9b6235",1.-.081*j),"near",.72,.21,7,1)
+            for t in np.linspace(0.,1.,14):
+                u=s*(t*198+22)
+                h0=491-60*j+31*t*t-12*sin(5.12*t+j*2)
+                fold.append((u,h0,skin(u,h0,641)-21))
+            ridge(m.skin,fold,[2,14,23,29,32,34,35,33,28,26,24,19,12,3],
+                  tint("997348",1.-.07*j),"Jaw",.76,.13,8,1)
         for k in range(3):
             for j in range(5):
                 h0=881-k*81-j*61
@@ -1321,13 +1361,14 @@ def coalback(f):
                     shingle((s*(444+j*77),yp-j*103-k*35,z0-j*19-k*154),123,158,
                            tint("6f5441",.88+.19*cos(j*2+k*.7)),joint+"_0",.69+.14*j)
             for j in range(4):
-                h0=148-7*j
-                x0=421+j*86
-                if role=="Fore":
-                    x0+=80
-                dist=428 if role=="Fore" else -334
-                ridge(m.teeth,pair([(x0,h0+12,dist),(x0,h0,dist+81),(x0,h0-32,dist+135),(x0+7*(j-1),56,dist+172)]),
-                       [39,41,33,4],"3e3224",joint+"_1",.87,.18,7)
+                fore=role=="Fore"
+                x0,h0=([(516,121),(630,155),(724,158),(817,161)] if fore else
+                       [(430,24),(516,32),(602,43),(684,45)])[j]
+                dist=519 if fore else -242
+                x1=(x0*.72+(538+j*76)*.28) if fore else x0
+                ridge(m.teeth,pair([(x1,h0-4,dist-55),(x0,h0+8,dist),(x0,h0,dist+42),
+                                     (x0,h0*.63,dist+77),(x0+6*(j-1),12,dist+106)]),
+                       [24,34,29,19,3] if fore else [17,22,19,14,3],"4f4030",joint+"_1",.88,.14,8)
         for j in range(8):
             x0=99-j*8
             z0=-761-j*134

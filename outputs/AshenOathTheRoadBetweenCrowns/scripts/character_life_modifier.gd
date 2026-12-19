@@ -581,19 +581,19 @@ func _staff_pose(skeleton: Skeleton3D, delta: float, effective: String) -> void:
 			staff_tip = desired_tip
 		staff_planted = true
 	else:
-		var swing := (phase - 0.55) / 0.45
 		staff_tip = staff_tip.lerp(desired_tip, minf(1.0, delta * 12.0))
 		staff_planted = false
 	var lift := sin((phase - 0.55) / 0.45 * PI) * 0.07 * scale if moving and phase >= 0.55 else 0.0
 	# The shaft crosses the curled palm, perpendicular to the finger axes.
-	var wrist := Basis(-Vector3.UP, forward, (-Vector3.UP).cross(forward)).orthonormalized()
+	var wrist := Basis(Vector3.UP.cross(right), Vector3.UP, right) * staff_equipment.basis.transposed()
 	var grip := staff_tip + Vector3.UP * (0.93 * scale + lift)
-	var goal := grip - wrist * Vector3(0, 0.045, -0.012) * scale
+	var goal := grip - wrist * staff_equipment.position * scale
 	for arm: Dictionary in arms:
 		if float(arm.side) > 0:
 			_solve_arm(skeleton, arm, _world(skeleton, int(arm.hand)).lerp(goal, staff_weight), wrist, Vector3.ZERO, staff_weight)
 	if carry_arms.has("r") and staff_weight > 0.01:
-		ArmIK.close_gripping_fingers(skeleton, carry_arms.r, grip + Vector3.UP * 0.028 - right * 0.012, staff_weight * 0.82)
+		var contact := _world(skeleton, int(carry_arms.r.hand)) + wrist * staff_equipment.position * scale
+		ArmIK.close_gripping_fingers(skeleton, carry_arms.r, contact + (Vector3.UP * (0.048 + ArmIK.STAFF_RISE) - forward * 0.027 - right * 0.015) * scale, staff_weight, staff_equipment.basis.y)
 
 func _solve_arm(skeleton: Skeleton3D, arm: Dictionary, goal: Vector3, wrist_target: Variant = null, elbow_direction: Vector3 = Vector3.ZERO, wrist_weight: float = -1.0) -> void:
 	var weight := pose_weight if wrist_weight < 0.0 else wrist_weight

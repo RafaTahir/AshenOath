@@ -136,6 +136,7 @@ def partition_actor_packs(project, config, sections, manifest, catalog, standalo
     resources.setdefault("res://assets/companions/brackens_spring_plates.res", set()).add("actor_m13")
     resources.setdefault("res://assets/companions/brackens_trail_turn.res", set()).add("actor_m13")
     resources.setdefault("res://assets/characters/kael_road_scabbards.res", set()).add("actor_p01")
+    resources.setdefault("res://assets/characters/kaels_bow_and_baldric.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kaels_road_sheath.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kael_field_quiver.res", set()).add("actor_p01")
     resources.setdefault("res://assets/characters/kaels_road_fletching.res", set()).add("actor_p01")

@@ -459,8 +459,7 @@ static func _add_anwen_staff(owner: Node3D) -> void:
 			existing_socket.bone_idx = hand_index
 			existing_socket.bone_name = skeleton.get_bone_name(hand_index)
 			var existing_equipment := owner.find_child("AnwenStaffEquipment", true, false) as Node3D
-			existing_equipment.position = Vector3(0, 0.045, -0.012)
-			existing_equipment.rotation_degrees = Vector3(0, 0, 90)
+			existing_equipment.transform = preload("res://scripts/views/character_arm_ik.gd").staff_socket(skeleton)
 			var existing_model := existing_equipment.find_child("AnwenStaffModeled", true, false) as Node3D
 			if existing_model != null: existing_model.scale.y = 0.93 / 0.86
 		return
@@ -477,8 +476,7 @@ static func _add_anwen_staff(owner: Node3D) -> void:
 	# upright shaft while the socket supplies the animated hand position.
 	equipment.rotation_degrees = Vector3.ZERO
 	if fitted_staff:
-		equipment.position = Vector3(0, 0.045, -0.012)
-		equipment.rotation_degrees.z = 90.0
+		equipment.transform = preload("res://scripts/views/character_arm_ik.gd").staff_socket(skeleton)
 	attachment.add_child(equipment)
 	var modeled_staff := _instantiate_prop(CLERIC_STAFF_PATH)
 	if modeled_staff != null:

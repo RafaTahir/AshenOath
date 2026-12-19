@@ -23,6 +23,12 @@
     "sha256": "41723e758fbe8a849a6858feebefc0e2b45fcef2fafdca4952185d49fdb2c93b",
     "bytes": 658705
   },
+  "assets/characters/kaels_bow_and_baldric.res": {
+    "pack": "actor_p01",
+    "bytes": 77835,
+    "sha256": "57f94385849ec5aa3bbd11120d8056f2f18a2cb3e5a88e895facd1d1dde480fe",
+    "actor": "P01"
+  },
   "assets/characters/kaels_road_fletching.res": {
     "actor": "P01",
     "pack": "actor_p01",
@@ -476,8 +482,8 @@
   "assets/grounded/m13_torso.res": {
     "actor": "M13",
     "pack": "actor_m13",
-    "sha256": "b65e3684b4a221e2ba0eeba25f3ab787ef07b948488aeeca979525959e1bd880",
-    "bytes": 218031
+    "sha256": "4f4a796f976c23d541aab4e6326f8f1df255579fa5d2a8dd01ef76e8900e40c7",
+    "bytes": 249834
   },
   "assets/grounded/m14_torso.res": {
     "actor": "M14",
@@ -1100,8 +1106,8 @@
   "assets_external/characters_prepared/opening/c261a9a645913615e5e58e3f.scn": {
     "actor": "M13",
     "pack": "actor_m13",
-    "sha256": "992dc154b3ce5fc5be0cd042c958650c7d4701a356e42cdb7894c5bf2ac457fd",
-    "bytes": 665283
+    "sha256": "f78c383e87b9d61db8c26362ecfc119dcbdfc9e9a5ff014a022457801d5dbaf7",
+    "bytes": 666658
   },
   "assets_external/characters_prepared/opening/cd7669b118baf13b26544ba4.scn": {
     "actor": "C03",

@@ -216,11 +216,16 @@ func _attach_modeled_sword(oathblade: Node3D, blade_id: String = "steel") -> boo
 					mesh_instance.set_surface_override_material(surface_index, finish)
 				elif label.contains("gold") or label.contains("brass"):
 					var fitting: Variant = source.duplicate() as StandardMaterial3D
+					# Use the same aged brass and oxblood at the shoulder
+					# and in the hand. Keep both blade finishes distinct.
+					fitting.albedo_color = Color(.61,.48,.284) if blade_id == "oathblade" else Color(.55,.417,.255)
 					fitting.metallic = .72
 					fitting.roughness = .46
 					mesh_instance.set_surface_override_material(surface_index, fitting)
 				elif label.contains("brown") or label.contains("red") or label.contains("leather"):
 					var grip: Variant = source.duplicate() as StandardMaterial3D
+					if label.contains("red"):
+						grip.albedo_color = Color(.25,.125,.09) if blade_id == "oathblade" else Color(.193,.099,.067)
 					grip.metallic = 0.0
 					grip.roughness = .88
 					mesh_instance.set_surface_override_material(surface_index, grip)

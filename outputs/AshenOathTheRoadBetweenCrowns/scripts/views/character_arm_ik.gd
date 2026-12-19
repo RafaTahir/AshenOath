@@ -2,6 +2,10 @@ extends RefCounted
 ## Two-joint arm solve shared by workstation grips, supporting poses and injuries.
 ## The returned world-space wrist goal is used by contact verification.
 
+# Seat the web of the thumb 26 mm higher on the long leather grip.
+# This gives the elbow some room even at the top of an idle breath.
+const STAFF_RISE := 0.026
+
 static func world(skeleton: Skeleton3D, bone: int) -> Vector3:
 	return (skeleton.global_transform * skeleton.get_bone_global_pose(bone)).origin
 
@@ -88,18 +92,45 @@ static func wrap_hand(rig: Skeleton3D, arm: Dictionary, center: Vector3, shaft: 
 	return held
 
 
+## Align the grip along the row of right knuckles. The centre of the
+## existing ash staff is 22 mm inside the leather. Leave another 11 mm
+## for the pad of the hand. The local Y axis follows the shaft.
+static func staff_socket(rig: Skeleton3D) -> Transform3D:
+	var arm := bind_gripping_hand(rig, "r", 1.0)
+	if arm.is_empty():
+		return Transform3D(Basis(Vector3.BACK, PI / 2.0), Vector3(0.0, 0.045, -0.012))
+	var inverse := rig.get_bone_global_rest(arm.hand).affine_inverse()
+	var index: Vector3 = inverse * rig.get_bone_global_rest(arm.index_01).origin
+	var little: Vector3 = inverse * rig.get_bone_global_rest(arm.pinky_01).origin
+	var up := little.direction_to(index)
+	var pad: Vector3 = arm.frame.z
+	var out := pad.cross(up).normalized()
+	var center := (index + little) * 0.5 - up * (0.010 + STAFF_RISE) - out * 0.017 + pad * 0.033
+	return Transform3D(Basis(out, up, -pad).orthonormalized(), center)
+
+
 ## The wrist can also belong to a previously posed, stationary figure.
-static func close_gripping_fingers(rig: Skeleton3D, arm: Dictionary, thumb_contact: Vector3, curl: float) -> void:
+static func close_gripping_fingers(rig: Skeleton3D, arm: Dictionary, thumb_contact: Vector3, curl: float, shaft_local: Vector3 = Vector3.ZERO) -> void:
 	var frame: Basis = arm.frame
 	var curl_axis := frame.y.cross(frame.z * float(arm.side))
 	var wrist_rest := rig.get_bone_global_rest(int(arm.hand))
+	var on_shaft := not shaft_local.is_zero_approx()
+	if on_shaft:
+		curl_axis = shaft_local
 	for digit: String in ["index", "middle", "ring", "pinky"]:
+		var bend := curl
+		if on_shaft:
+			# The two longest fingers travel further around the same handle.
+			match digit:
+				"middle": bend *= 1.07
+				"ring": bend *= 1.05
+				"pinky": bend *= 0.98
 		for joint: int in [1, 2, 3]:
 			var bone := rig.find_bone("%s_0%d_%s" % [digit, joint, arm.suffix])
 			if bone < 0: continue
 			var local := (rig.get_bone_global_rest(bone).basis.inverse() * wrist_rest.basis * curl_axis).normalized()
 			var angle := 0.91 if joint == 1 else (1.10 if joint == 2 else 0.47)
-			rig.set_bone_pose_rotation(bone, rig.get_bone_rest(bone).basis.orthonormalized().get_rotation_quaternion() * Quaternion(local, angle * curl))
+			rig.set_bone_pose_rotation(bone, rig.get_bone_rest(bone).basis.orthonormalized().get_rotation_quaternion() * Quaternion(local, angle * bend))
 	_close_thumb(rig, str(arm.suffix), thumb_contact)
 
 

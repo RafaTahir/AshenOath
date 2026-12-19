@@ -64,6 +64,15 @@ func inspect(viewer: SceneTree, code: String, person: String, entry: Dictionary)
 		report["staff"] = driver.life_modifier != null and driver.life_modifier.anwen_staff_pose
 		for b in ["Face_Eye_L","Face_Mouth_L","hand_l","hand_r","neck_01"]:
 			if rig.find_bone(b)>=0:report[b]=str(rig.get_bone_global_rest(rig.find_bone(b)))
+	if code == "C01" and host.rendering.begins_with("motion-staff"):
+		var study = load(get_script().resource_path.get_base_dir()+"/keeper_hand.gd")
+		if study and study.can_instantiate():
+			await study.new().study(self)
+		else:
+			push_error("Staff inspection failed to load")
+		actor.free()
+		await host.process_frame
+		return
 	if human and host.rendering.begins_with("motion-rest"):
 		await gestures()
 		actor.free()

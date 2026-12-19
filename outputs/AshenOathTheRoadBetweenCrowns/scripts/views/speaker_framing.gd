@@ -81,5 +81,15 @@ static func action(subject:Node3D, frame:AABB, forward:Vector3) -> Dictionary:
 	var width:=bounds.size.dot(across.abs())
 	var range_to_body:=clampf(maxf(bounds.size.y*1.07,width*.68)+half_depth*.6,1.83,7.85)
 	var angle:=(along+across*.51).normalized()
+	# A low, long creature can fill the whole lens even when its
+	# shoulder fits. Clear the front of the body before orbit testing.
+	# Otherwise the wall check can reject the requested shot and leave
+	# the camera against its flank, particularly beside the old hearth.
+	if half_depth>bounds.size.y*.78:
+		var margin:=clampf(1.26*bounds.size.y,1.21,1.52)
+		var extent:=bounds.size*.5+Vector3.ONE*margin
+		var leave_x:=extent.x/maxf(.001,absf(angle.x))
+		var leave_z:=extent.z/maxf(.001,absf(angle.z))
+		range_to_body=clampf(maxf(range_to_body,minf(leave_x,leave_z)),1.83,7.85)
 	var rise:=clampf(range_to_body*.12,.27,.68)
 	return {"focus":focus,"desired":focus+angle*range_to_body+Vector3.UP*rise}

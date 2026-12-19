@@ -41,7 +41,7 @@ func build(tag:String) -> void:
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,st.commit_to_arrays(),[],{},Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
 		mesh.surface_set_name(mesh.get_surface_count()-1,str(surface.surface))
 	assert(stream.get_position()==stream.get_length())
-	var path:=home+"patch/assets/grounded/"+tag+".res"
+	var path:=home+("out/" if tag in ["keepers","oath_knot"] else "patch/assets/grounded/")+tag+".res"
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	if ResourceSaver.save(mesh,path,ResourceSaver.FLAG_COMPRESS)!=OK:push_error(path)
 	print(tag," ",mesh.get_surface_count()," ",mesh.get_aabb()," ",FileAccess.open(path,FileAccess.READ).get_length())

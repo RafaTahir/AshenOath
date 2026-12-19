@@ -2,6 +2,7 @@ extends RefCounted
 ## player equipment view: scene-only responsibilities.
 
 const QuiverStock = preload("res://scripts/views/player_quiver_stock.gd")
+const BOWYER := "res://assets/characters/kaels_bow_and_baldric.res"
 const QUIVER := "res://assets/characters/kael_field_quiver.res"
 
 var _actor: CharacterBody3D
@@ -35,6 +36,7 @@ func _build_bow_visual() -> void:
 	_actor.bow_visual.scale = Vector3.ONE
 	_actor.bow_visual.visible = false
 	hand_parent.add_child(_actor.bow_visual)
+	var kit:=load(BOWYER) as MeshLibrary
 	var modeled_bow: Variant = _actor._instantiate_modeled_prop(_actor.MODELED_BOW_PATH)
 	if modeled_bow != null:
 		modeled_bow.name = "KaelBowModeled"
@@ -46,6 +48,7 @@ func _build_bow_visual() -> void:
 		_actor._prepare_modeled_prop(modeled_bow, Color(0.24, 0.12, 0.055))
 		_actor.write_presentation_tag(modeled_bow, "equipment_visual_source", _actor.MODELED_BOW_PATH)
 		_actor.write_presentation_tag(_actor.bow_visual, "equipment_visual_source", _actor.MODELED_BOW_PATH)
+		_finish_ranger_bow(modeled_bow, kit)
 		_actor.bow_visual.add_child(modeled_bow)
 	else:
 		_actor.write_presentation_tag(_actor.bow_visual, "equipment_visual_failure", _actor.MODELED_BOW_PATH)
@@ -64,8 +67,10 @@ func _build_bow_visual() -> void:
 	if quiver_parent != _actor.visual_root:
 		_actor.bow_back_visual = Node3D.new()
 		_actor.bow_back_visual.name = "KaelStowedBow"
-		_actor.bow_back_visual.position = Vector3(-0.25, 0.16, -0.36)
-		_actor.bow_back_visual.rotation_degrees = Vector3(0.0, 0.0, 24.0)
+		# The short grip faces Kael's left hand. Lay the limbs across
+		# his back with the string running outside the shoulder guard.
+		_actor.bow_back_visual.position = Vector3(.088, .072, -.375)
+		_actor.bow_back_visual.basis = Basis(Vector3.RIGHT, .126) * Basis(Vector3.BACK, -.405) * Basis(Vector3.UP, 1.503)
 		_actor.bow_back_visual.scale = Vector3.ONE * 0.82
 		quiver_parent.add_child(_actor.bow_back_visual)
 		var stowed_bow: Variant = _actor._instantiate_modeled_prop(_actor.MODELED_BOW_PATH)
@@ -76,7 +81,13 @@ func _build_bow_visual() -> void:
 			_actor._prepare_modeled_prop(stowed_bow, Color(0.24, 0.12, 0.055))
 			for packed_prop in stowed_bow.find_children("*", "MeshInstance3D", true, false):
 				if str(packed_prop.name).to_lower().contains("arrow"): packed_prop.visible = false
+			_finish_ranger_bow(stowed_bow, kit)
 			_actor.bow_back_visual.add_child(stowed_bow)
+		if kit != null:
+			var harness:=MeshInstance3D.new()
+			harness.name="KaelQuiverKeepers"
+			harness.mesh=kit.get_item_mesh(1)
+			quiver_parent.add_child(harness)
 	if skeleton != null:
 		_actor.equipment_left_arm_ik = _actor._make_arm_pose_ik(skeleton, "BowEquipmentReach", &"upperarm_l", &"hand_l")
 	_actor.bow_quiver_visual = Node3D.new()
@@ -84,8 +95,8 @@ func _build_bow_visual() -> void:
 	# P01 faces +Z in bind space. The spine's backward tilt and the winter coat
 	# give the leather toe more clearance than the mouth at his shoulder.
 	if quiver_parent != _actor.visual_root:
-		_actor.bow_quiver_visual.position = Vector3(-0.148, -0.06, -0.24)
-		_actor.bow_quiver_visual.rotation_degrees = Vector3(19.0, 0.0, 14.0)
+		_actor.bow_quiver_visual.position = Vector3(-.257, -.056, -.319)
+		_actor.bow_quiver_visual.rotation_degrees = Vector3(6.5, 0., 9.5)
 	else:
 		_actor.bow_quiver_visual.position = Vector3(-0.22, 1.05, 0.28)
 		_actor.bow_quiver_visual.rotation_degrees = Vector3(12.0, 0.0, -18.0)
@@ -113,6 +124,18 @@ func _build_bow_visual() -> void:
 		var nocked_arrow: Variant = _actor._instantiate_modeled_prop(_actor.MODELED_ARROW_PATH)
 		if nocked_arrow != null: _actor._prepare_modeled_prop(nocked_arrow, Color(0.58, 0.42, 0.24))
 		_actor.bow_presentation.setup(_actor, _actor.bow_visual, modeled_bow, nocked_arrow,_quiver_stock)
+
+# Identical grip, limbs, string, normals and triangle order to the Ranger
+# source. Install its baked colour/finish before BowPresentation bends it.
+# The hand and shoulder copies keep their own transforms and visibility.
+func _finish_ranger_bow(prop: Node3D, kit: MeshLibrary) -> void:
+	if kit == null: return
+	var stave := prop.find_child("Ranger_Bow", true, false) as MeshInstance3D
+	if stave == null or not kit.get_item_mesh(0):
+		push_error("Kael's carried bow could not bind the Ranger finish")
+		return
+	stave.set_surface_override_material(0, null)
+	stave.mesh = kit.get_item_mesh(0)
 
 func bind_quiver_stock(inventory: Node) -> void:
 	if is_instance_valid(_quiver_stock):
@@ -182,8 +205,11 @@ func _build_sheathed_sword() -> void:
 		var oath: Variant = blade_id == "oathblade"
 		var assembly: Variant = Node3D.new()
 		assembly.name = "OathbladeBackScabbard" if oath else "SteelBackScabbard"
-		assembly.position = Vector3(0.14 if oath else -0.12, 0.22, -0.20)
-		assembly.rotation_degrees = Vector3(-6.0, 0.0, 28.0 if oath else -28.0)
+		# In P01's spine space +X points at the left shoulder. The
+		# blades extend down -Y. Cross the leather behind the mantle,
+		# one welt above the other, with both hilts outside the neck.
+		assembly.position = Vector3(.153 if oath else -.147, .229, -.169 if oath else -.227)
+		assembly.rotation_degrees = Vector3(7.2, 0., -22.8 if oath else 17.8)
 		_actor.sheathed_sword_visual.add_child(assembly)
 		_actor.blade_scabbards[blade_id] = assembly
 		var housed_blade: Variant = Node3D.new()
@@ -200,6 +226,13 @@ func _build_sheathed_sword() -> void:
 		if road_sheaths != null and road_sheaths.get_item_list().has(slot):
 			scabbard.mesh = road_sheaths.get_item_mesh(slot)
 			if scabbard.mesh != null:
+				# Keep the two original leathers, grain and sewn welts.
+				# Mute the sun-facing broad flats without tinting the steel.
+				var shell := scabbard.mesh.surface_get_material(0) as StandardMaterial3D
+				if shell != null:
+					var hide := shell.duplicate(false) as StandardMaterial3D
+					hide.albedo_color = Color(.79, .78, .74) if oath else Color(.66, .63, .62)
+					scabbard.set_surface_override_material(0, hide)
 				continue
 		scabbard.mesh = _actor._build_scabbard_mesh()
 		scabbard.material_override = _actor._mat(Color(0.15, 0.18, 0.18) if oath else Color(0.20, 0.14, 0.10))
