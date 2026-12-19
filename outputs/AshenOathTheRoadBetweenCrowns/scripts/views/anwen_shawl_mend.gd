@@ -15,6 +15,7 @@ static func attach(owner: Node3D) -> void:
 	var patch := MeshInstance3D.new()
 	patch.name = "AnwenShawlMend"
 	patch.mesh = mend
+	preload("res://scripts/views/fitted_finish.gd").dress(patch,"c01")
 	patch.skin = body.skin
 	patch.layers = body.layers
 	patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

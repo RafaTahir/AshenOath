@@ -7,6 +7,7 @@ static var _landmark_box: BoxMesh
 const SOIL_SECTIONS := 6
 const SOIL_CROSS_SECTIONS := 6
 const SOIL_CREST_HEIGHT := 2.2
+const RoadSurfaces := preload("res://scripts/views/connected_road_surfaces.gd")
 
 static func soil_crest_height(station: int) -> float:
 	return SOIL_CREST_HEIGHT + sin(float(station) * 1.7) * 0.15
@@ -28,7 +29,7 @@ static func install(context: ZoneBuildContext, only_edge: int = -1) -> void:
 		roads.name = "ConnectedRoads"
 		context.add_node(roads)
 	var stone := context.zone_id in ["vargan_approach","vargan_court","record_hall","undercroft"]
-	var materials := preload("res://scripts/views/connected_road_surfaces.gd").materials(context, stone)
+	var materials := RoadSurfaces.materials(context, stone)
 	var ground: Material = materials.ground
 	var banks: Material = materials.banks
 	var timber: Material = materials.timber
@@ -74,7 +75,7 @@ static func install(context: ZoneBuildContext, only_edge: int = -1) -> void:
 			else:
 				_strip(path,"Bank",side,crest,banks,true,"bank")
 				_strip(path,"BackSlope",crest,outer,banks,false,"backslope")
-		if not stone:preload("res://scripts/views/connected_road_surfaces.gd").verge(context,path,style)
+		if not stone:RoadSurfaces.verge(context,path,style)
 		# Only the bends need a covered passage and its camera clearance.
 		var roof_left := PackedVector3Array([left[1]+Vector3.UP*4.5,left[2]+Vector3.UP*4.5])
 		var roof_right := PackedVector3Array([right[1]+Vector3.UP*4.5,right[2]+Vector3.UP*4.5])
@@ -411,22 +412,11 @@ static func _build_contoured_strip(left: PackedVector3Array, right: PackedVector
 					var inner := left[segment].lerp(left[segment + 1], u)
 					var outer := right[segment].lerp(right[segment + 1], u)
 					var point := inner.lerp(outer, v)
-					var ridge := outer if profile == "bank" else inner
-					var undulation := sin(ridge.x * 1.13 + ridge.z * 0.67) * 0.22 + cos(ridge.x * 0.47 - ridge.z * 1.31) * 0.12
-					if profile == "arch":
-						point.y += sin(v * PI) * 0.70
-					else:
-						# Meet the existing ground at both ends instead of exposing a
-						# full-height triangular soil cut to the village/return camera.
+					if soil:
 						var progress := (float(segment) + u) / float(left.size() - 1)
-						var runout := smoothstep(0.0, 1.0 / 3.0, progress) * smoothstep(0.0, 1.0 / 3.0, 1.0 - progress)
-						var crest_weight := smoothstep(0.0,1.0,v) if profile == "bank" else 1.0 - smoothstep(0.0,1.0,v)
-						var foot_height := inner.y if profile == "bank" else outer.y
-						point.y = lerpf(foot_height, ridge.y + undulation, crest_weight * runout)
-						var outward := outer - inner
-						outward.y = 0.0
-						# Never push a bank inward across the retained walkable edge.
-						point += outward.normalized() * sin(v * PI) * (0.10 + 0.10 * sin(point.x * 2.1 + point.z * 1.7))
+						point = RoadSurfaces.bank_station(inner,outer,progress,v,profile=="bank")
+					elif profile == "arch":
+						point.y += sin(v * PI) * 0.70
 					corners.append(point)
 					# Retain the soil texture at metre scale, not stretched over a tall face.
 					uvs.append(Vector2(v * inner.distance_to(outer), distance + u * length) if soil else Vector2(v * 2.0, distance + u * length) * 0.35)

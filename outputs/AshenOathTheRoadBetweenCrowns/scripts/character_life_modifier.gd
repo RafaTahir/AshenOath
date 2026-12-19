@@ -14,6 +14,7 @@ var pose_weight := 0.0
 var arms: Array[Dictionary] = []
 var carry_arms := {}
 var lap_height := .091
+var seat_shift:=Vector3.ZERO
 var spine := -1
 var head := -1
 var wings: Array[int] = []
@@ -122,6 +123,7 @@ func configure(body: Node3D, motion: Node) -> void:
 	humanoid = not arms.is_empty() and wings.is_empty() and role not in ["ghoulkin", "wychwood_stalker", "wychwood_raider", "wychwood_brute", "bog_wretch", "gravebound_knight", "bell_eater", "rootbound_colossus", "ashwing", "white_hart_avatar"]
 
 func _process_modification() -> void:
+	seat_shift=Vector3.ZERO
 	_update_life_pose()
 	if not is_instance_valid(driver) or driver.novel_injury == &"" or driver.dead or driver.distance_suspended:
 		return

@@ -13,7 +13,8 @@
         0,
         1.1
       ],
-      "yaw": 32,
+      "yaw": 90,
+      "visual_offset": [-0.69, 0, 0],
       "clip": "Idle",
       "title": "The bank sings before the bell",
       "observation": "Small throats pulse among the wet reeds. The calls stop when Kael steps close, then answer one another beneath the bridge. These are living creatures, not voices from the binding.",
@@ -44,11 +45,11 @@
       "name": "Glassmoth",
       "zone": "wychwood",
       "position": [
-        -9.2,
-        1.3,
-        7.2
+        -7.39,
+        1.24,
+        7.64
       ],
-      "yaw": -28,
+      "yaw": -66,
       "clip": "Idle",
       "title": "Light caught in old resin",
       "observation": "A translucent wing catches the light above a split trunk. The moth works at hardened resin, turning away when a shadow crosses its perch.",
@@ -204,11 +205,11 @@
       "name": "Knell Leech",
       "zone": "undercroft",
       "position": [
-        -9.8,
+        -9.24,
         0,
-        7.1
+        8.05
       ],
-      "yaw": 16,
+      "yaw": -69,
       "clip": "Feed",
       "title": "Movement under the ringing stone",
       "observation": "A soft body contracts against damp stone. It recoils from a footfall, then extends along the same wet seam. The response follows vibration, not spoken promises.",

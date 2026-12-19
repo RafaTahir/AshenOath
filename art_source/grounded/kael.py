@@ -36,6 +36,8 @@ def mantle(a,t):
     relief=(5.2*fold+4*gathers+12*(np.abs(fold)**3))*depth*(.42+.89*t)
     p[:,0]+=side*relief
     p[:,1]+=np.cos(5*a-3*t)*3+seam*(3+2*t)
+    p[:,1]+=seam*(14.*hill(t,.37,.205)-24.*ramp((t-.51)/.36))
+    p[:,0]+=side*seam*9.2*hill(t,.41,.31)
     p[:,2]-=np.cos(a)*relief
     p[:,2]+=front**2*23-14*back**2
     p[:,2]-=18*back*ramp((t-.18)/.35)*ramp((.94-t)/.25)
@@ -158,6 +160,12 @@ def features(body):
             p.v[bristle,0]*=.91
             p.v[bristle,2]-=.0028
             p.tint(np.column_stack((1-.14*bristle,1-.065*bristle,1-.04*bristle)))
+            # The keeper and ring use the same authored atlas as the rest of
+            # the equipment. Keep both, taking the white edge down to brass.
+            groups=islands(p)
+            hip=np.concatenate([groups[2],groups[7],groups[8]])
+            assert len(hip)==311 and abs(x[hip].mean()+170)<3 and max(y[hip])<1116.
+            p.color[hip,:3]*=[.61,.52,.39]
             continue
         eyes=p.influence('Face_Eye_L','Face_Eye_R')
         lash=p.influence('Face_LidUpper_L','Face_LidUpper_R')
@@ -169,6 +177,13 @@ def features(body):
         lips=hill(y,1622,7)*hill(a,8,20)*f
         stubble=ramp((1640-y)/26)*ramp((y-1550)/37)*ramp((z-6)/65)
         factor=(1.-.12*orbital-.13*crease-.12*drawn-.26*stubble-.16*lash-.13*temple-.14*neck)
+        # Sun and wind darken the forehead and outer face. The nose and
+        # lip planes retain their own pigment. No makeup over the eye atlas.
+        temple_beard=hill(a,63,14)*hill(y,1647,27)*ramp((z-5)/18.)
+        cheek_beard=ramp((1621+20*(a/68)**2-y)/19)*ramp((z-12)/24.)
+        pores=.019*np.cos(x*.41+.27*y)*np.sin(z*.47+.13*y)+.02*np.sin(.68*y+.37*x)
+        pigment=1.-.134*temple_beard-.078*cheek_beard-.04*hill(y,1752,29)+pores*.88
+        factor*=1.+ramp((y-1479)/80)*(pigment*.93-1)
         factor=factor*(1-eyes)+eyes
         p.tint(np.column_stack([factor*(.96+.015*cheek),factor*(.985-.026*cheek-.04*nose-.15*lips),factor*(.99-.035*cheek-.025*nose-.075*lips+.06*stubble)]))
     # A broader upper trunk tapering into his load-bearing waist. The forearm,
@@ -194,24 +209,36 @@ def beard(f):
     face=f.actor.parts[0]
     z=Foreground(face)
     from facial import arch,growth
-    growth(hair,face,1621,"483329",4.3,.72,.82)
+    growth(hair,face,1621,"4f382d",4.1,.70,.78,soft=True)
     for side in [-1,1]:
         # A broken upper line, emulating cropped dark stubble. The tips tuck
         # into the shell instead of crossing the animation of the lips.
-        for j in range(18):
-            u=7+j*3.05
+        for j in range(27):
+            u=6+j*2.12+.46*sin(j*1.53)
             y=1605+24*(u/70)**1.7+23*(u/70)**5-9*hill(u,22,15)+sin(j*4.8)
             strand=[]
             for t in (0, .45, 1):
-                x=side*(u+1.2*t)
-                height=y+3-t*10
+                x=side*(u-t*(.88+2.1*sin(j*1.31)))
+                height=y+2+2.1*sin(j*1.42)-t*(9+2.2*cos(j*1.61))
                 front=z(x,height)
                 strand.append([x,height,front+.6+t*2.7])
             if min(q[2] for q in strand)>19:
-                hair.line(strand,[.22,1.02,.31],['533d32','483324','6a5141'][j%3],'Head',1,4)
-        arch(hair,face,side,[(10,1719),(16,1721),(24,1723),(32,1725),(40,1726+side),(48,1724+side),(55,1720)],"493529",3.26)
+                hair.line(strand,[.13,.78,.27],['705341','543a29','755440'][j%3],'Head',1,4)
+        arch(hair,face,side,[(10,1717),(16,1719),(24,1722),(32,1724),(40,1724+side),(48,1723+side),(55,1719)],"493529",3.97)
         for j in (0,1):
-            arch(hair,face,side,[(12,1720+j),(19,1722+j),(25,1723+j),(38,1725+j),(49,1723+j)],["604736","422e22"][j],1.13)
+            arch(hair,face,side,[(12,1719+j),(19,1721+j),(25,1723+j),(38,1724+j),(49,1723+j)],["604736","422e22"][j],1.13)
+        # A narrow, uneven overlap keeps the sideburn continuous when
+        # the lower cheek moves. Sample the side of the actual face.
+        points=face.v[islands(face)[0]]*1000.
+        for j in range(6):
+            lock=[]
+            for k in range(5):
+                y=1680-11*k+j*1.1
+                depth=16+3*j+2.61*k
+                dist=((points[:,1]-y)/7)**2+((points[:,2]-depth)/8)**2
+                surface=np.max(points[:,0]*side-dist*1.1)
+                lock.append([side*(surface+2.+.82*cos(j+k)),y,depth])
+            hair.line(lock,[.75,2.41,2.02,1.8,.27],['584034','674736','50382a'][j%3],'Head',2,5,.94)
         # Give each receding temple a continuous dark hairline. Shorter locks
         # break the hard polygon silhouettes without crossing an eyebrow.
         for j in range(4):
@@ -226,15 +253,15 @@ def beard(f):
         # Blend into the lower edges of the upper lip without a pointed tail.
         for i in range(9):
             x=side*(3+i*3.1)
-            y=1637-7*(i/8)**1.5
+            y=1637-8.1*(i/8)**1.5+.8*sin(i*3.77)
             u=x+side*4
             p=[[x,y,z(x,y)-1],[u,y-4,z(u,y-4)+.9],[u+side*2,y-8,z(u+side*2,y-8)+1]]
-            hair.line(p,[.55,2.4,.25],['423126','4f3d2f','35261e'][i%3],'Head',2,4)
+            hair.line(p,[.73,2.33,.46],['423126','4f3d2f','35261e'][i%3],'Head',2,4)
         # Stronger sideburn and broken wisps at the hairline.
         for j in range(3):
             off=j*3
-            hair.line([(side*72,1733,31-off),(side*78,1716,28-off),(side*73,1691,24-off),(side*71,1658+j*4,27-off*.8),(side*68,1633+j*5,35-off*.67)],
-                [4,6,6.2,5.7,3.7],['3e3129','38291e','513c2e','392c23'][j],'Head',3,6,.69,rough=.13)
+            hair.line([(side*72,1733,31-off),(side*78,1716,28-off),(side*73,1691,24-off),(side*69,1658+j*4,27-off*.8),(side*66,1632+j*5,35-off*.67)],
+                [4,6,6.5,5.8,2.7],['3e3129','38291e','513c2e','392c23'][j],'Head',3,6,.69,rough=.13)
         for i in (1,2):
             tone=['35281f','4d3c2e','634936','473325'][i]
             x=(i-1)*12
@@ -279,6 +306,19 @@ def wardrobe(f):
                (1520,192,148,-22),(1492,198,150,-21),(1451,182,153,-18),
                (1434,157,154,-18),(1417,125,138,-13)],"3d473b",tip,40,
               lambda a,t,c:tint(c,.79+.15*sin(4*a+t*4)+.058*cos(14*a+6*t)),bib)
+    # The lower fold sits inside the working strap and in front of the
+    # jerkin. This continuous lining closes the gap during a forward reach.
+    def lining(p,a,t):
+        p[2]+=max(0,cos(a))*(.85+3.*sin(a*14+t*1.6))
+        p[1]+=7*sin(a*2+t)-10*max(0,cos(a))
+        return p
+    def lining_weight(p,t):
+        bend=.80*ramp((t-.34)/.66)
+        return {"spine_02":bend,"spine_03":1.-bend}
+    cowl.band([(1491,170,143,-22),(1447,184,158,-18),(1402,192,159,-19),
+               (1368,189,161,-19),(1344,181,162,-20),(1312,178,158,-21),
+               (1291,170,149,-18),(1277,165,139,-21)],"3c4437",lining_weight,32,
+              lambda a,t,c:tint(c,.66+.21*t+.09*cos(a*15+.41*t)+.073*sin(t*tau*2+a)),lining)
     # Keep the cloak's original leather tie and its moving toggle. Place
     # the new tongue over that strap rather than stacking a second one.
     for x,y,z in [(-84,1471,135),(67,1468,146)]:
@@ -287,15 +327,15 @@ def wardrobe(f):
     brass.line(link,2.8,'9c8158','spine_03',1,6)
     brass.line([(-19,1425,153),(-10,1438,155),(-4,1449,152)],[1.9,2.22,1.4],"b0925e","spine_03",1,6)
     # A broad strap crosses the quilted coat, with a pair of keeper studs.
-    band=[(-141,1101,62),(-118,1167,91),(-69,1248,127),(-35,1286,140),(22,1351,141),
-        (88,1426,134),(137,1482,109),(160,1514,71),(163,1543,30),(168,1547,-24),
-        (151,1545,-102),(138,1500,-162),(110,1412,-202),(58,1336,-247),(-16,1222,-253),(-89,1106,-235)]
+    band=[(-141,1101,62),(-118,1167,94),(-69,1248,133),(-35,1286,148),(22,1351,152),
+        (88,1426,142),(138,1482,125),(167,1528,87),(172,1551,39),(177,1558,-24),
+        (161,1558,-104),(145,1505,-169),(110,1412,-202),(58,1336,-247),(-16,1222,-253),(-89,1106,-235)]
     def tie(p,t):
         side=ramp((p[0]-45)/88)*ramp((p[1]-1355)/160)*.52
         low=ramp((1340-p[1])/213)
         return {"spine_03":1.-low-side,"spine_02":low,"clavicle_l":side}
     belt.line(band,[14,16,18,20,21,21,22,22,23,23,22,21,20,20,19,18],"60432f",tie,3,8,.20,ref=[1,-1,0],rough=.06)
-    for x,y,z in [(40,1372,145),(50,1383,144),(72,1357,-239),(65,1347,-244)]:
+    for x,y,z in [(40,1372,154),(50,1383,153),(72,1357,-239),(65,1347,-244)]:
         brass.oval([x,y,z],[4.2,4.2,3],"95714a",tie([x,y,z],0),8,4)
     # Brass tongue and two worked strips at the back of a leather kidney belt.
     for j,h in enumerate((1072,1104)):
@@ -306,12 +346,21 @@ def wardrobe(f):
         pts=[(-32,1103,z),(-32,1070,z),(32,1070,z),(32,1103,z),(-32,1103,z)]
         brass.line(pts,4,'aa8754',"pelvis",1,6)
         brass.line([(-22,1087,z),(6,1087,z+np.sign(z)*5),(38,1087,z)],[1.3,2.9,2.1],"99805b","pelvis",1,5)
+    # Saddle-leather loop through the stock hip ring, on its pelvis bind.
+    belt.line([(-145,1109,46),(-154,1083,76),(-162,1043,93),(-169,1001,109),
+               (-169,991,113),(-170,984,105),(-170,990,96),(-165,1031,77)],
+              [8,13,14,13,12,11,11,10],"64492e","pelvis",2,7,.33,ref=[1,0,0])
+    for h,z in [(1074,83),(1014,110)]:
+        brass.oval([-170+(h-1014)*.211,h,z],[3,3.2,2.94],"a18451","pelvis",8,4)
     for sign in (-1,1):
         suffix="_l" if sign==1 else "_r"
         bone="lowerarm"+suffix
         for k in range(2):
             x=sign*(501+114*k)
-            belt.line([(x+q*sign,1451,-73) for q in [-9,-6,6,9]],[48-11*k,58-13*k,58-13*k,48-11*k],"6d4e34",bone,1,14,.98,close=True)
+            # The sleeve widens and slopes toward the elbow. Seat the
+            # leather on its actual ellipse at each of the two elevations.
+            belt.line([(x+q*sign,1449+k,-76+9*k) for q in [-10,-6,6,10]],
+                      [50-13*k,62-14*k,62-14*k,50-13*k],"654534",bone,1,18,.996,close=True)
         for j in range(2):
             h=148+j*17
             belt.band([(h+9,50,67,-60,sign*112),(h+4,53,75,-60,sign*112),(h-7,51,71,-60,sign*112)],"543a28","calf"+suffix,16)

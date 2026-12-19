@@ -11,16 +11,16 @@ The working limits are below 180 MiB for every deployed file together and below 
 | Stage | Status | Evidence and work remaining |
 |---|---|---|
 | 0. Recover source | Mapped | All 5,407 shipped entries decoded. All 129 role mappings resolve to 33 distinct prepared bodies with identical decoded mesh resources in Git. See [inventory](baseline.json) and the comparison sheets. |
-| 1. Anwen | Fitted and reviewed in isolation | [Before](review/original-C01.png) and [after](review/fitted-C01.png). Body and eyelid edits, linen collar, diagonal wrap, pinned braid, belt and worn boot detail. Existing staff and chapel sleeve owners retained. Faint colour seam on neck in close profile. Check again in Greyfen. |
-| 2. Kael | Fitted and reviewed in isolation | [Before](review/original-P01.png) and [after](review/fitted-P01.png). Fitted beard, lower brow, mantle, leather harness and weathered boots. Two existing alternate scenes transferred. Inspect equipment in the live camera and action review. |
-| 3. Greyfen | Pending | House, shrine, forge, bridge, ground and the two people together |
-| 4. Human cast | Pending | Eleven individual fittings, appearances and alternate poses |
-| 5. Creatures | Pending | Twenty original designs and their runtime consumers |
-| 6. Movement | Pending | Analogue response, facing, stride, footing, actions and camera |
-| 7. Performance | Pending | Faces, work, conversation and interruptions |
-| 8. Places | Pending | Six regions including links and changed story states |
-| 9. Materials and atmosphere | Pending | Surface, light, contact and environmental motion |
-| 10. Integration | Pending | Comparative evidence, isolated reviews, compilation, verified byte budgets and Git |
+| 1. Anwen | Revised twice and seen in play | [Before](review/original-C01.png) and [current fit](review/keeper3-C01.png). Pinning, lids, collar, wrap and supported staff. A faint colour seam persists on her throat. |
+| 2. Kael | Revised twice and seen in play | [Before](review/original-P01.png) and [current fit](review/keeper3-P01.png). Face, gambeson, travelling mantle and harness. Two alternate scenes retained. |
+| 3. Greyfen | Reviewed | [Bridge](review/handloom-bridge.png), [inside](review/handloom-room.png), [street](review/fern-greyfen_south.png). Follow camera and both benchmark actors in the active district. |
+| 4. Human cast | Fitted | Eleven other human designs. Named and alternative looks inherit the compatible skin, fittings and original animations. Close shots under review. |
+| 5. Creatures | Fitted | All twenty including M02. Neutral views and motion sheets for each. Gated actors use labelled stand-ins in the isolated district. |
+| 6. Movement | Implemented and sampled | Analogue steering, facing, stride, leg contact, actions and camera. [Lateral](review/stride-lateral.png), [aim](review/stride-aim.png), [heavy](review/stride-heavy.png). |
+| 7. Performance | Implemented and sampled | Motion samples for all 33. [Tor](review/motion-C04.png), [Rook](review/motion-C02.png). Wound and relationship triggers remain independent. |
+| 8. Places | Built and inspected | Six regions and both community routes. [Wood](review/fern-wychwood_clues.png), [orchard](review/grist2-burned_farmstead_orchard.png), [road](review/grist2-marsh_crossing_walk.png), [archives](review/crown2-record_hall_through.png), [grove](review/hazel-hart_glade_oath.png). Finishing ecology clearance. |
+| 9. Materials and atmosphere | Implemented | Surface, light, contact and environmental motion. [Firelight and smoke](review/hazel-arrival.png). Reviewing combat contacts. |
+| 10. Integration | In progress | Close-up, visual and resource checks, assembly, byte limits and Git. No publication yet. |
 
 ## Method
 
@@ -157,3 +157,11 @@ Kael's throat showed daylight between the folded collars and his undershirt. A f
 ### 09c. Domestic light, tracks and approaches
 
 Ember and smoke origins follow the actual occupied chimney mouths. The new fine leaf edge applies to decorative shrubs, keeping harvest and quest colours intact. The Hartland pool and domestic Greyfen views in hazel show the results. Valley wheel tracks now keep their soil grain. The two belfries at the Greyfen and Wychwood join stand outside the road axis, retaining the long sightline. Ironlace shows the road and house framing from the game camera. The fires are deliberately modest and distance limited. There is no volumetric smoke simulation.
+
+### 09d. Skin, equipment, work and the north road
+
+The [neutral comparisons](review/fitted-cast/) cover all 33 bodies in the same Godot setup as the original sheets. The illustrated animals and named people guided the revisions. Kael is the exception without a separate illustration. His fitting uses the travelling cast for comparison. The new normal detail is baked once from the retained face UV layout. Anwen keeps her individual normal map. A 192 by 192 relief tile from the existing forest floor and wet mud provides surface variation for leather, worn cloth, metal and creature tissue. The material keeps eye, tooth, wing and role accents. An early version mottled the pale cloth and armour too strongly. The final shader gives the weave and the original colour more weight.
+
+Four close-ups prompted further fitting. Senn now has a continuous steel breast, underlying quilting, a broader sleeve head and the original cut ribbon. The razor stain remains a state-driven option. The Silt-Maw has an inset pair of nostrils, new UV placements inside its existing atlas patches and two continuous lip surfaces bound to head and jaw. Kael has a lined jerkin, lifted strap, separate cuff elevations and a leather loop on the original hip ring. Anwen's previous calf weights pulled her robe across the boot during a long stride. The revised back sweep is shaped and weighted around the calf. Compare [prior sprint](review/motion-C01.png) with [new stride](review/fitted-cast/motion3-C01.png). The four [repeat motion observations](review/fitted-cast/rechecks.json) sampled 3,575 moving skin points including interruption and return. The robe and cloak remain skinned cloth with authored folds. At very wide strides the hem still stretches. Hair locks, facial creases, the join below Anwen's ear and the rim of Kael's beard can look angular in close view.
+
+The camera survey caught the high mitre in front of the road and vegetation hidden under it. [Previous](review/anvil-frames.png) and [revised](review/patina-frames.png) show the lower shoulder, exposed stones and two wheel tracks following the same curve as the supported path. The revised collision and visible bank share a surface. No road gate, connection or destination was changed. The Wychwood deadfall, creature orientation and placement adjustments leave the wildlife and the work reach in the same encounter. These isolated visual checks use the live construction and camera code with studio access to each region. They do not exercise the download queue or play the campaign.

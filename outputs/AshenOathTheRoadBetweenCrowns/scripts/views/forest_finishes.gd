@@ -47,7 +47,11 @@ void fragment() {
 	// Silhouette uses the source alpha only. The TwistedTree atlas is red
 	// throughout, so its luminance enriches the region's own leaf colours.
 	vec4 cluster=texture(twig,UV);
-	float cover=cluster.a;
+	// Thin only the leaves directly through the follow camera's eyepiece.
+	// The far canopy and the outline of the thicket retain their density.
+	float margin=length((SCREEN_UV-.5)*vec2(1.4,1.));
+	float proximity=smoothstep(.24,1.95,-VERTEX.z+margin*margin*3.8);
+	float cover=cluster.a*proximity;
 	ALPHA=cover;
 	ALPHA_SCISSOR_THRESHOLD=.315;
 	ALBEDO=mix(shade,spring,clamp(sunward,.0,1.0))*(.86+cluster.r*.56);
@@ -117,6 +121,28 @@ void fragment(){
 	SPECULAR=.13;
 }
 """
+
+## Keep the old charcoal and ghost light in the trunk alone. A single
+## override on the entire tree obliterates the alpha cutout on every twig.
+static func witness(tree:Node, bark:StandardMaterial3D) -> void:
+	var parts:=tree.find_children("*","MeshInstance3D",true,false)
+	if tree is MeshInstance3D:parts.append(tree)
+	var twigs:=dress("TwistedTree",StandardMaterial3D.new()) as ShaderMaterial
+	twigs.set_shader_parameter("spring",Color("445941"))
+	twigs.set_shader_parameter("shade",Color("162821"))
+	bark.albedo_texture=load("res://assets_external/textures/runtime/timber_albedo.jpg")
+	bark.albedo_color=Color("514d43")
+	bark.uv1_scale=Vector3(.79,.42,1.)
+	for piece:MeshInstance3D in parts:
+		var mesh:=piece.mesh as ArrayMesh
+		if mesh==null:continue
+		piece.material_override=null
+		for i in mesh.get_surface_count():
+			var name_on_mesh:=mesh.surface_get_name(i)
+			if name_on_mesh.begins_with("Leaves_"):
+				piece.set_surface_override_material(i,twigs)
+			elif name_on_mesh.begins_with("Bark_"):
+				piece.set_surface_override_material(i,bark)
 
 static func copse(mesh:ArrayMesh,tone:Color) -> void:
 	var leaf:=dress("NormalTree",StandardMaterial3D.new()) as ShaderMaterial

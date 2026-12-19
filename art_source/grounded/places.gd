@@ -60,6 +60,18 @@ func photograph(viewer:SceneTree,zone:String) -> void:
 			marks[str(spot)]=_surface(viewer,spot)
 		viewer.note(["FARM",marks])
 
+func sluice(viewer:SceneTree) -> void:
+	# New lean-to opening, worktop, and both approach axes into the mill.
+	var shed:=Vector3(-9.66,1.,8.54)
+	_pass(viewer,shed+Vector3.BACK*2.35,shed+Vector3.BACK*.91)
+	_pass(viewer,shed+Vector3.BACK*1.1,shed,true)
+	_pass(viewer,Vector3(-7.,1.,7.9),Vector3(-7.,1.,15.))
+	_pass(viewer,Vector3(-12.18,1.,9.),Vector3(-16.12,1.,9.))
+	await viewer.stage(Vector3(-9.65,.35,10.97),.20,-.144)
+	await viewer.shot("sluice_bay")
+	await viewer.stage(Vector3(-6.35,.22,6.1),1.21,-.173)
+	await viewer.shot("sluice_bank")
+
 func _surface(viewer:SceneTree,position:Vector3) -> Variant:
 	var player:CharacterBody3D=viewer.game.player
 	var physics:=player.get_world_3d().direct_space_state

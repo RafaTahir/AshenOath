@@ -68,6 +68,20 @@ func run(tree: SceneTree) -> void:
 		viewer.note([zone, count, cast.size(), game.player.global_position])
 		game.day_night.set_time(765.)
 		await viewer.frames(10)
+		if "company" in viewer.options:
+			var casting:Script=load(get_script().resource_path.get_base_dir()+"/company.gd")
+			if casting==null or not casting.can_instantiate():
+				push_error("Casting script cannot load.")
+				break
+			outcome[zone]["inspection"]=await casting.new().photograph(viewer,zone)
+			if "alignment" in viewer.options and zone=="old_mill":
+				var detail:=load(get_script().resource_path.get_base_dir()+"/places.gd") as Script
+				await detail.new().sluice(viewer)
+			if "alignment" in viewer.options and zone=="wychwood":
+				await viewer.stage(Vector3(.32,.17,-5.84),.26,-.19)
+				await viewer.shot("witness")
+			_save()
+			continue
 		await viewer.shot(zone+"_day")
 		await _thresholds(zone)
 		if "shoulders" in viewer.options and zone in ["hart_glade","ruins","record_hall","vargan_court","lantern_reach","greyfen","wychwood","deep_wood"]:

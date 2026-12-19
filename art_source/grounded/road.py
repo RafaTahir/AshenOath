@@ -268,19 +268,19 @@ def mature(f,*,jaw,gaunt,brow,lids,nose,chin,lip,neck,weather,base,pigment):
 
 def senn(f):
     hair,planes=mature(f,jaw=6.3,gaunt=-11.34,brow=(4.25,1.1,.16),lids=(-2.3,-.94,-1.86),
-                 nose=(2.45,-4.87,4.08),chin=(-4.4,4.56,5.1),lip=(-2.31,1.38),neck=6.5,weather=1.2,
+                 nose=(2.45,-4.87,4.08),chin=(-4.4,4.56,5.1),lip=(-2.31,1.38),neck=6.5,weather=.92,
                  base=(.844,.782,.762),pigment="4c3b32")
     b=f.actor
     skin,pin,coat,hands,boots,trimwork=b.parts
     x,y,z=skin.orig.T*1000
-    five_oclock=hill(y,1601,37)*ramp((z+13)/41)
+    five_oclock=(hill(y,1601,37)+.72*hill(y,1636,8)*hill(x,0,31))*ramp((z+13)/41)
     wash(skin,1-.103*five_oclock,1.-.10*five_oclock,1.-.086*five_oclock)
     # The left breast tab is still cut by the story, so open the lapel
     # to either side of it. Keep the under-mail's original link geometry.
     x,y,z=pin.orig.T*1000
     ribbon=(y<1500)
-    pin.v[ribbon,0]+=.023
-    pin.v[ribbon,2]+=.032
+    pin.v[ribbon,0]+=.029
+    pin.v[ribbon,2]+=.048
     pin.v[ribbon,1]+=.007
     wash(pin,1.-.205*(y>1600),1.-.228*(y>1600),1.-.242*(y>1600))
     def mail(v,label,uv,b,j,w):
@@ -316,12 +316,8 @@ def senn(f):
             hair.line([(s*49,1793-u*66,62-u*134),(s*73,1767-u*43,45-u*129),
                      (s*81,1728-u*27,32-113*u),(s*78,1681+21*sin(pi*u),28-93*u)],
                      [3,12,8.,1.1],tint("988e82",.79+.143*cos(3.6*j)),"Head",2,6,.64,rough=.21)
-        # Upper lip stubble, projected on the moving face.
-        relief=Foreground(skin)
-        for j in range(12):
-            q=1+j*2
-            hair.line([(s*a,h,relief(s*a,h,92)+.22) for a,h in [(q,1640),(q+3,1636),(q+6,1630+cos(j))]],
-                      [.27,1.24,.32],tint("8e7766",.83+.19*sin(j*.6)),"Head",1,4,.8)
+        # The short beard shadow follows the moving lip itself. No little
+        # rods across the mouth when he speaks or shaves at the west post.
     x,y,z=coat.orig.T*1000
     chest=hill(y,1389,107)*ramp((222-abs(x))/49)
     coat.v[:,0]+=.001*.063*x*chest
@@ -345,7 +341,7 @@ def senn(f):
                   (642,253,223,-49,.25),(813,246,206,-38,.16),(904,235,202,-27,.13),
                   (1044,211,179,-18,.1),(1139,196,158,-13,.13)],"343d49","735f46",2.88,12)
     for s in (-1,1):
-        cuff(storm,s,[(196,1469,-61,62,68),(229,1468,-55,91,91),(251,1467,-57,93,84),
+        cuff(storm,s,[(156,1462,-49,65,66),(184,1462,-53,88,98),(222,1460,-54,89,93),(251,1457,-57,83,83),
                      (271,1455,-62,86,82),(320,1451,-65,82,81),(387,1451,-67,80,79),
                      (418,1456,-70,89,79),(459,1453,-73,80,71),(475,1453,-71,77,73),
                      (525,1452,-72,66,71),(583,1451,-71,58,58),(639,1449,-65,48,53)],"3d4753",fold=.078)
@@ -358,27 +354,52 @@ def senn(f):
         for k in range(3):
             iron.oval([s*(127+8*k),1225+k*79,137+6*k],[7,7,5],"947654","near",9,5)
     grid=[]
+    # The officer's open coat shows the lower quilted gambeson. Turn
+    # its sides under the front facings and bind it to the moving jerkin.
+    def quilting(x,y):
+        t=x/154.
+        lo=sin((.78*x+y)*pi/38)
+        hi=sin((.78*x-y)*pi/38)
+        return (x,y,153.+.056*(y-1130)-41*t*t+3.25*lo*hi)
+    for j in range(14):
+        y=1115+20*j
+        row=[]
+        for i in range(-9,10):
+            x=i*16
+            p=quilting(x,y)
+            amt=.92+.05*cos(i*1.57+j*.71)+.04*cos(i*2.43)
+            row.append(storm.vertex(p,tint("55493c",amt),"near"))
+        grid.append(row)
+    storm.rows(grid,False,True)
+    for side in [-1.,1.]:
+        for j in range(8):
+            line=[]
+            for i in range(-8,9):
+                y=1078+j*54+side*i*13.2
+                if 1139<y<1378:line.append(np.array(quilting(i*16,y))+[0.,0.,1.37])
+            if len(line)>2:storm.line(line,1.35,"393330","near",1,4)
+    grid=[]
     # Solid rim above the independent mail. V point protects the sternum.
-    for j,(y,half,z) in enumerate([(1378,114,162),(1390,120,168),(1448,130,143),(1504,113,98),(1528,94,72),(1534,92,66)]):
+    for j,(y,half,z) in enumerate([(1354,113,176),(1362,116,185),(1372,119,181),(1410,128,181),(1448,135,168),(1490,124,135),(1504,113,115),(1528,94,84),(1534,92,78)]):
         ring=[]
         for a in np.linspace(-1,1,23):
-            pos=(half*a,y+33*abs(a)*(1-j/6),z-41*a*a)
-            ring.append(iron.vertex(pos,tint("90877a",.77+.065*cos(a*7)+.13*(j==1)+.052*sin(17*a)+.077*sin(j*4+a*12)),"near"))
+            pos=(half*a,y+35*abs(a)*(1-j/8),z-37*a*a+3.6*hill(a,0,.081))
+            ring.append(iron.vertex(pos,tint("78766c",.8+.065*cos(a*7)+.18*(j==1)+.061*sin(17*a)+.085*sin(j*4+a*12)),"near"))
         grid.append(ring)
     iron.rows(grid,False,True)
     for i in range(7):
         a=(i-3)/3.4
-        iron.oval((111*a,1393+28*abs(a),172-41*a*a),[4.1,4.1,3.3],"a48d62","near",7,4)
+        iron.oval((112*a,1365+31*abs(a),187-37*a*a),[4.1,4.1,3.3],"a48d62","near",7,4)
     # The cut ring returns to the coat on a short brass staple.
-    iron.line([(94,1450,109),(98,1451,133),(107,1453,139),(113,1453,128)],4.7,"84704c","near",2,6)
+    iron.line([(96,1451,125),(99,1453,163),(111,1454,165),(116,1452,142)],4.7,"84704c","near",2,6)
     # A second standing facing covers the stock neck seam.
-    storm.band([(1507,89,85,-28),(1521,93,86,-28),(1544,88,89,-28),
-                (1566,85,85,-29),(1570,72,75,-29)],
+    storm.band([(1507,91,97,-28),(1521,96,102,-27),(1544,94,102,-25),
+                (1566,93,98,-24),(1579,81,91,-26)],
                 "342b26","spine_03",26,shade=lambda a,w,c:tint(c,.91+.23*sin(tau*w)+.08*sin(8*a)))
     # Across the rear of the coat to the small account case.
     roll_edge(saddle,[(174,1502,39),(176,1553,-7),(168,1567,-132),(128,1509,-189),
               (34,1420,-229),(-72,1310,-217),(-151,1196,-159),(-167,1141,-143)],
               21,"57402c")
     belt(saddle,iron,1116,216,177,-15,"503323")
-    buckle(iron,108,1452,128,22,15,"b39b67","near",4)
+    buckle(iron,111,1452,153,22,15,"b39b67","near",4)
     f.frame=((0,1.566,.01),.734)

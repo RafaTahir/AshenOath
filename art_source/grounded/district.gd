@@ -63,7 +63,7 @@ func stage(pos:Vector3,yaw:float=0.,pitch:float=-.16) -> void:
 	game.camera_rig.pitch=pitch
 	await frames(24)
 	if paused and "tour" in options:
-		note(["Interrupted",game.current_zone_id,game.player.health_component.save_state(),game.hud.visible,game.get("game_state"),game.get("current_dialogue"),game.hud.get("current_screen")])
+		note(["Interrupted",game.current_zone_id,game.player.health_component.save_state(),game.hud.visible,game.get("game_state"),game.get("current_dialogue"),game.hud.active_menu,game.input_router.get_context(),game.get("paused_by_menu"),game.zone_transition_pending])
 		push_error("Stage is paused. Inspect the active story or combat before further photography.")
 
 func run() -> void:
@@ -74,6 +74,9 @@ func run() -> void:
 	await frames(3)
 	note("Scene created")
 	game.settings.set_quality_preset("quality" if "quality" in options else "balanced")
+	# A hidden Windows render may lose application focus between captures.
+	# Only this isolated studio profile can disable the menu on that event.
+	game.settings.settings["pause_on_focus_loss"]=false
 	game.call("_new_game")
 	var until:=Time.get_ticks_msec()+245000
 	while not game.game_started or game.zone_transition_pending or game.zone_root==null or not is_instance_valid(game.player):
@@ -100,6 +103,10 @@ func run() -> void:
 		if trip != null and trip.can_instantiate():
 			await trip.new().run(self)
 		else: push_error("Tour script failed to load")
+		await finish()
+		return
+	if "sparks" in options:
+		await study_strikes()
 		await finish()
 		return
 	if "steps" in options:
@@ -208,11 +215,119 @@ func movement_study() -> void:
 	router.clear_virtual_input()
 	note(["motion complete",base_pos])
 
+func study_strikes() -> void:
+	var player=game.player
+	var router=player.input_source
+	var props=load("res://scripts/combat_feedback.gd")
+	var combat=game.combat_vfx_coordinator
+	router.activate_touch()
+	game.camera_rig.distance=4.18
+	await stage(Vector3(0,.19,7.8),.19)
+	note(["control",paused,player.can_control,game.hud.get("current_screen"),player.weapon_mode])
+	if paused:
+		push_error("Combat review interrupted before drawing the sword")
+		return
+	await physics_frame
+	if player.weapon_mode!="sword" or player.sword_sheathed:
+		router.set_virtual_action("weapon_sword",true)
+		for i in 3:await physics_frame
+		router.set_virtual_action("weapon_sword",false)
+	for i in 120:
+		await physics_frame
+		if player.is_blade_ready() and not player.equipment_loadout.is_transitioning():break
+	note(["blade",player.weapon_mode,player.sword_sheathed,player.is_blade_ready(),router.is_gameplay_context()])
+	if not player.is_blade_ready():
+		push_error("No blade ready for review")
+		return
+	# Single-step the sampled attack in the viewer. At low render rates the
+	# engine can run several more sword poses between a sample and a photo.
+	var steps:=Engine.max_physics_steps_per_frame
+	Engine.max_physics_steps_per_frame=1
+	var sweep:Dictionary={}
+	var observe:=func(data:Dictionary) -> void:
+		note(["before",data.contact_phase,data.tip,player.get_blade_world_segment(),player.blade_tip_marker.global_position])
+		if data.contact_phase>=.29: # use the last subsample of a multi-sample physics tick
+			sweep.merge(data,true)
+			paused=true
+	player.blade_contact_requested.connect(observe)
+	# Feed the edge before the router snapshots this physics frame, well
+	# outside any drawing transition. Do not carry input across a pause.
+	await physics_frame
+	var attack_id:int=player.attack_sequence_id
+	router.set_virtual_action("light_attack",true)
+	for i in 49:
+		await physics_frame
+		if i==2 or not sweep.is_empty():router.set_virtual_action("light_attack",false)
+		if i<3 or i==11:
+			note(["phase",i,attack_id,player.attack_sequence_id,player.attack_anim_time,player.is_blade_ready(),player.can_control,player.equipment_pending_attack,router._action_snapshot.get("light_attack",{})])
+		if not sweep.is_empty():break
+	player.blade_contact_requested.disconnect(observe)
+	note(["attack",paused,player.can_control,game.hud.get("current_screen"),player.weapon_mode])
+	note(["contact",sweep.keys()])
+	if not sweep.is_empty():
+		var end:Vector3=sweep.tip
+		var hilt:Vector3=sweep.base
+		var edge:Vector3=end.lerp(hilt,.13)
+		props.weapon_contact(game.zone_root,hilt,end,edge,false,Color(.98,.74,.35),sweep.get("previous_base",hilt),sweep.get("previous_tip",end))
+		combat.surface_contact(game.zone_root,{"point":edge,"direction":Vector3.FORWARD,"normal":Vector3.BACK,"surface":"metal"},false,false)
+		props.impact_burst(game.zone_root,edge,false)
+		await shot("contact")
+		note(["sample",sweep.contact_phase,hilt,end,player.blade_base_marker.global_position,player.blade_tip_marker.global_position,player.get_blade_world_segment(),player.animation_driver.current_state])
+		paused=false
+		for i in 6:
+			await physics_frame
+			await RenderingServer.frame_post_draw
+			var v:Dictionary=player.get_blade_world_segment()
+			note(["published",i,v.tip.distance_to(player.blade_tip_marker.global_position),v.base.distance_to(player.blade_base_marker.global_position)])
+	else:push_error("No measured sword contact")
+	Engine.max_physics_steps_per_frame=steps
+	for i in 61:await physics_frame
+	router.set_virtual_action("oathfire_beam",true)
+	for i in 154:
+		await physics_frame
+		if player.beam_charge_time>=.92:break
+	note(["cast",player.beam_charge_time,player.beam_cast_state])
+	await shot("charge")
+	router.set_virtual_action("oathfire_beam",false)
+	for i in 67:
+		if combat.active_beam_count()>0:break
+		await physics_frame
+	if combat.active_beam_count()>0:
+		await frames(1)
+		note(["release",game.get_meta("last_oathfire_cast",{}),player.beam_release_emitted])
+		await shot("cast")
+	else:push_error("No beam from controller")
+	router.clear_virtual_input()
+	for i in 85:await physics_frame
+	var test_origin:Vector3=player.global_position+Vector3(.34,1.26,-.46)
+	for preset:String in ["quiet","economy","bright"]:
+		combat.make_oathfire_beam(game.zone_root,test_origin,test_origin+Vector3(4.72,.16,-4.12),.66,preset!="economy",preset=="quiet")
+		await create_timer(.129).timeout
+		await shot(preset)
+		await create_timer(.56).timeout
+		note(["released",preset,combat.active_beam_count()])
+		if combat.active_beam_count()!=0:push_error("Effect retained: "+preset)
+	note(["recovered",player.beam_cast_state,player.weapon_mode,player.can_control])
+	if "warning" in options:
+		router.clear_virtual_input()
+		game.camera_rig.distance=6.8
+		await stage(Vector3(0,.18,-10.43))
+		await shot("bells")
+		await stage(Vector3(0,.18,-14.11))
+		await shot("frames")
+	if player.beam_charging or not player.can_control:push_error("No control after cast")
+
 func finish() -> void:
+	paused=false
+	if is_instance_valid(game) and game.has_method("prepare_resource_shutdown"):
+		var session=load("res://scripts/core/session_handoff.gd")
+		var clean:bool=await session.retire(game)
+		note(["session retired",clean,game.pending_zone_retirements])
+		if not clean:push_error("Region resources did not drain during exit")
 	note("Done")
 	ledger.close()
-	paused=false
 	game.queue_free()
+	paused=false
 	await frames(5)
 	ResourceLoader.remove_resource_format_loader(loader)
 	quit()

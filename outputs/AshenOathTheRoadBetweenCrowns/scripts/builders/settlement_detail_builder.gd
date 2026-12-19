@@ -154,7 +154,7 @@ func _make_wychwood_road_of_crows_story_beats() -> void:
 	_host._make_broken_charm("RoadCrowsBrokenPrayerToken", Vector3(-3.18, 0.13, 2.25), -12.0)
 	_host._make_black_feather_scatter("RoadCrowsOldRoadBlackFeathers", Vector3(-3.95, 0.10, 1.75), 6, 0.75)
 	_host._make_dark_track("RoadCrowsClearingDraggedMarks", Vector3(0.0, 0.074, -5.65), Vector3(0.46, 0.020, 3.1), Color(0.060, 0.022, 0.016))
-	_host._append_prepared_detail("RoadCrowsClearingOldBloodMud_3184405d5b")
+	preload("res://scripts/builders/road_deposition.gd").clearing(marker,"RoadCrowsClearingOldBloodMud_3184405d5b")
 	_host._make_broken_charm("RoadCrowsClearingSnappedCharm", Vector3(1.35, 0.13, -6.9), 24.0)
 	_host._make_black_feather_scatter("RoadCrowsClearingFeathers", Vector3(1.55, 0.10, -7.25), 5, 0.72)
 func _make_quality_wychwood_overhaul() -> void:

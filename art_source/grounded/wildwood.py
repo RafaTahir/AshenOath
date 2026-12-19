@@ -130,3 +130,49 @@ def litter():
         p=v(y.rand(-.69,-.3),.018,y.rand(-1.,1.))
         y.spike('cobblestone',p-Y*.022,p+Y*y.rand(.04,.076),y.rand(.062,.129),.047,'c7b9a5',5,jitter=.3)
     y.bake('cocksfoot')
+
+def deadfall():
+    """The same collision envelope and axis as the 3.4m trunk.
+    Broken sapwood, torn bark, branch scar and an end split in low relief."""
+    y=Yard(987)
+    core=v(.028,.0,-.016)
+    n=12
+    sections=[(-1.70,.212),(-1.56,.216),(-.42,.195),(.67,.17),(1.51,.152),(1.685,.15)]
+    rays=[v(cos(tau*j/n),.0,sin(tau*j/n)) for j in range(n)]
+    lines=[y.rand(.93,1.03) for j in range(n)]
+    rings=[]
+    for i,(t,r) in enumerate(sections):
+        base=core*cos(t*1.06)+Y*t
+        ring=[base+ray*r*lines[j]+Y*(y.rand(-.14,.04) if i==5 else .0) for j,ray in enumerate(rays)]
+        rings.append(ring)
+        if i==0: continue
+        for j,ray in enumerate(rays):
+            a,b,c,e=rings[i-1][j-1],rings[i-1][j],ring[j],ring[j-1]
+            k=norm(ray+rays[j-1])
+            tint=['836e59','6a5645','745840','8e7666','7a5c4a','856d58'][j%6]
+            y.face('timber',[a,b,c,e],k,tint,[.81,1.,1.,.81])
+            if i==1 or j%2==i%2 or j==8:
+                l=a*.68+b*.32
+                h=c*.32+e*.68
+                y.face('timber',[l+k*.003,l+(h-l)*.67+(b-a)*.15+k*.004,h+k*.003],k,'43332c')
+    for i,side in [(0,-1),(-1,1)]:
+        ring=rings[i]
+        heart=np.mean(ring,axis=0)+v(.018,0,.019)
+        for j in range(n):
+            a,b=ring[j-1],ring[j]
+            q=heart
+            for h,tint in [(.32,'aa7c50'),(.67,'c19364'),(.74,'987044'),(.9,'dab380'),(1.,'523b2b')]:
+                u,w=heart+(a-heart)*h,heart+(b-heart)*h
+                if q is heart:
+                    face=[q,u,w]
+                else:
+                    face=[q,z,w,u]
+                y.face('timber',face,Y*side,tint if j!=2 else '57402b')
+                q,z=u,w
+    for y0,rot,length in [(-1.12,.8,.38),(.36,2.1,.26),(.89,4.5,.31)]:
+        normal=v(cos(rot),0,sin(rot))
+        start=Y*y0+normal*.095
+        end=start+normal*(length-.10)+Y*.132
+        y.spike('timber',start,end,.104,.053,'76563e',7)
+        y.spike('timber',end,end+normal*.007,.046,.042,'ca9e6a',7)
+    y.bake('fallen_alder')

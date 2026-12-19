@@ -1,0 +1,178 @@
+{
+  "C01": {
+    "rig": 76,
+    "sensors": 801,
+    "clips": {
+      "idle": 46,
+      "life/Life_Idle_A": 52,
+      "life/Life_Idle_B": 52,
+      "life/Life_Listen": 52,
+      "life/Life_Speak": 52,
+      "life/Life_Work": 52,
+      "run": 46,
+      "walk": 46
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.55000625935276
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.854539528147083
+    ],
+    "walk_delta": 0.201871434017544,
+    "run_delta": 0.340203038985794,
+    "restored_delta": 0.139421765542193,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.337508450126225
+    ],
+    "faults": [],
+    "motion": "motion3-C01.png",
+    "eating": {
+      "@MeshInstance3D@8": "[X: (0.129634, 0.349302, -0.928), Y: (-0.0, 0.935897, 0.352274), Z: (0.991562, -0.045667, 0.121324), O: (0.03269, 1.186697, 0.235067)]",
+      "ScoredFlatbreadCrust": "[X: (0.129634, 0.349302, -0.928), Y: (-0.0, 0.935897, 0.352274), Z: (0.991562, -0.045667, 0.121324), O: (0.03269, 1.186697, 0.235067)]",
+      "active": true,
+      "anchor_error": 6.6640019724673e-08,
+      "hand": "hand_l",
+      "measured": true,
+      "scale": "(1.0, 1.0, 1.0)",
+      "socket": "[X: (-0.369133, 0.853092, 0.017854), Y: (-0.409177, -0.194043, 0.81195), Z: (0.748771, 0.314523, 0.452504), O: (0.203006, 1.210112, 0.21702)]"
+    }
+  },
+  "C07": {
+    "rig": 76,
+    "sensors": 957,
+    "clips": {
+      "idle": 46,
+      "life/Life_Idle_A": 52,
+      "life/Life_Idle_B": 52,
+      "life/Life_Listen": 52,
+      "life/Life_Speak": 52,
+      "life/Life_Work": 52,
+      "run": 46,
+      "walk": 46
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.550006239483075
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.84105416839922
+    ],
+    "walk_delta": 0.18092155033256,
+    "run_delta": 0.361153422502442,
+    "restored_delta": 0.159956330919296,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.337508423302151
+    ],
+    "faults": [],
+    "motion": "motion2-C07.png",
+    "eating": {
+      "@MeshInstance3D@8": "[X: (0.129634, -0.07924, 0.988391), Y: (0.0, 0.996802, 0.079915), Z: (-0.991562, -0.01036, 0.12922), O: (-0.028438, 1.034216, 0.350039)]",
+      "ScoredFlatbreadCrust": "[X: (0.129634, -0.07924, 0.988391), Y: (0.0, 0.996802, 0.079915), Z: (-0.991562, -0.01036, 0.12922), O: (-0.028438, 1.034216, 0.350039)]",
+      "active": true,
+      "anchor_error": 6.83872372064798e-08,
+      "hand": "hand_r",
+      "measured": true,
+      "scale": "(1.0, 1.0, 1.0)",
+      "socket": "[X: (-0.405399, -0.872374, -0.049786), Y: (0.359452, -0.216522, 0.867051), Z: (-0.796436, 0.346331, 0.416664), O: (-0.196996, 1.061782, 0.340314)]"
+    }
+  },
+  "M09": {
+    "rig": 10,
+    "sensors": 202,
+    "clips": {
+      "idle": 12,
+      "run": 12,
+      "walk": 12
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.633333322371561
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.933333344723302
+    ],
+    "walk_delta": 0.0610660412260498,
+    "run_delta": 0.196912413181975,
+    "restored_delta": 0.308637059993844,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.449999985201607
+    ],
+    "faults": [],
+    "motion": "motion2-M09.png"
+  },
+  "P01": {
+    "rig": 76,
+    "sensors": 1615,
+    "clips": {
+      "idle": 46,
+      "life/Life_Idle_A": 52,
+      "life/Life_Idle_B": 52,
+      "run": 46,
+      "walk": 46
+    },
+    "standing": [
+      "idle",
+      "locomotion",
+      0.3
+    ],
+    "travel": [
+      "walk",
+      "locomotion",
+      0.550006258656526
+    ],
+    "turn": [
+      "run",
+      "locomotion",
+      0.837453240640272
+    ],
+    "walk_delta": 0.13673858447675,
+    "run_delta": 0.291939153361001,
+    "restored_delta": 0.124085947895855,
+    "restoration": [
+      "walk",
+      "locomotion",
+      0.337508449186311
+    ],
+    "faults": [],
+    "motion": "motion3-P01.png",
+    "eating": {
+      "@MeshInstance3D@16": "[X: (0.129634, -0.341742, 0.93081), Y: (0.0, 0.938731, 0.34465), Z: (-0.991562, -0.044679, 0.121692), O: (-0.020902, 1.239471, 0.268459)]",
+      "ScoredFlatbreadCrust": "[X: (0.129634, -0.341742, 0.93081), Y: (0.0, 0.938731, 0.34465), Z: (-0.991562, -0.044679, 0.121692), O: (-0.020902, 1.239471, 0.268459)]",
+      "active": true,
+      "hand": "hand_r",
+      "measured": false,
+      "socket": "[X: (-0.410478, -0.883303, -0.05041), Y: (0.363955, -0.219235, 0.877912), Z: (-0.806413, 0.35067, 0.421884), O: (-0.210109, 1.247109, 0.203515)]"
+    }
+  }
+}

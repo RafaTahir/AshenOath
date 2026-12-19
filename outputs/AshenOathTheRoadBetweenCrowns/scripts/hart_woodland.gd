@@ -18,12 +18,9 @@ const HEIGHTS := [
 ]
 
 static func height_at(x: float, z: float) -> float:
-	var column := 0
-	var row := 0
-	while column < X_KNOTS.size() - 2 and x > X_KNOTS[column + 1]:
-		column += 1
-	while row < Z_KNOTS.size() - 2 and z > Z_KNOTS[row + 1]:
-		row += 1
+	# Each edge cell includes its upper knot.
+	var column:=clampi(X_KNOTS.bsearch(x)-1,0,X_KNOTS.size()-2)
+	var row:=clampi(Z_KNOTS.bsearch(z)-1,0,Z_KNOTS.size()-2)
 	var u := clampf(inverse_lerp(X_KNOTS[column], X_KNOTS[column + 1], x), 0.0, 1.0)
 	var v := clampf(inverse_lerp(Z_KNOTS[row], Z_KNOTS[row + 1], z), 0.0, 1.0)
 	return 0.0265 + lerpf(lerpf(HEIGHTS[row][column], HEIGHTS[row][column + 1], u), lerpf(HEIGHTS[row + 1][column], HEIGHTS[row + 1][column + 1], u), v)

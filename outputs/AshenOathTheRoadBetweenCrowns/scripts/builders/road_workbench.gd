@@ -2,7 +2,7 @@ extends "res://scripts/interactable.gd"
 
 const Orders = preload("res://scripts/models/road_work_orders.gd")
 const SITING := {
-	"wychwood": Vector3(-9.22,0,3.72), "old_mill": Vector3(-8.1,0,4.15),
+	"wychwood": Vector3(-9.22,0,3.72), "old_mill": Vector3(-9.66,0,8.54),
 	"marsh_crossing": Vector3(-4.3,0,11.65), "record_hall": Vector3(4.55,0,-5.8),
 	"hearthward": Vector3(-2.45,0,-0.95)
 }

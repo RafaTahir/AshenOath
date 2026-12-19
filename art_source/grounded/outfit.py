@@ -41,6 +41,11 @@ def dress(name,style,ctx,arm,b,shelf):
             file.write(j.astype("<i4").tobytes());emit(w)
             mat=ctx['shader'](label,None,True,'hair' if 'hair' in name else 'cloth')
             obj=ctx['sculpt'](shelf,arm,label,v,t[:,::-1],b.bind,j,w,uv,c,mat,original,record=name)
+            if name=='senn_shaving_nick':
+                # Runtime applies a state-driven translucent stain to this
+                # otherwise white mask. It is off for the neutral portrait.
+                obj.hide_render=True
+                obj.hide_set(True)
             if obj.data.shape_keys is None:obj.shape_key_add(name='Rest')
             # Use the fitted coordinates as the relative key for the original
             # poses. A neutral shape key can be disabled to inspect prior art.

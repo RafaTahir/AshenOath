@@ -8,8 +8,8 @@
   "assets/characters/kael_hand_exam_body.res": {
     "actor": "P01",
     "pack": "novel_road_accounts",
-    "sha256": "0db7977eff3244d0fdc7f85c141a906529bf0522d7a85984c415e35f403c5fc7",
-    "bytes": 452990
+    "sha256": "91dde6ed77426b755114be592d8ae03a3335a95650640e1c1b620e8833e1442f",
+    "bytes": 454657
   },
   "assets/characters/kael_hunter_hair.res": {
     "actor": "P01",
@@ -20,8 +20,14 @@
   "assets/characters/kael_travel_cloak.res": {
     "actor": "P01",
     "pack": "actor_p01",
-    "sha256": "22427a9cdbcab5a4ea2a6c7ffcaac822605ca616139a868ad60f387827360d2d",
-    "bytes": 658873
+    "sha256": "41723e758fbe8a849a6858feebefc0e2b45fcef2fafdca4952185d49fdb2c93b",
+    "bytes": 658705
+  },
+  "assets/characters/kaels_road_fletching.res": {
+    "actor": "P01",
+    "pack": "actor_p01",
+    "sha256": "6fe1ec906bddbb9926f7fb4b36881d133d37f69001e5e3f4d29c07a2e52f5407",
+    "bytes": 12105
   },
   "assets/characters/merrows_office_coat.res": {
     "actor": "C10",
@@ -212,8 +218,8 @@
   "assets/grounded/c07_torso.res": {
     "actor": "C07",
     "pack": "actor_c07",
-    "sha256": "4b3d5cbb6c11ec21ebed618db2fdbadf6a02f41568be7574ea8cfd0ce4f80c26",
-    "bytes": 227075
+    "sha256": "ba355e2834a7148acd6c83009181e1f47d6368cd46bfc1952041110804e16172",
+    "bytes": 250538
   },
   "assets/grounded/c08_torso.res": {
     "actor": "C08",
@@ -311,6 +317,12 @@
     "bytes": 21237,
     "sha256": "2d4a3af9af5e1d6079256428025a4874463013742d9484e66db123b4353a52f4"
   },
+  "assets/grounded/dermis.res": {
+    "group": "relief",
+    "pack": "opening",
+    "bytes": 178888,
+    "sha256": "062c189e2e711da7b02e83db5254abf6140946d81f2db4321598a205b4299a4f"
+  },
   "assets/grounded/earth_thorn.res": {
     "group": "valley",
     "pack": "opening",
@@ -322,6 +334,12 @@
     "pack": "campaign",
     "bytes": 45260,
     "sha256": "72a9061a5ce3d4618b0984c0acdf6fa3c0f6bd5f800be3ac82fcd76af5d47f49"
+  },
+  "assets/grounded/fallen_alder.res": {
+    "group": "watershed",
+    "pack": "opening",
+    "bytes": 12255,
+    "sha256": "beeec932dd9abe5cc8cafaa6bd566668076a971fc687c7217aefde9410845984"
   },
   "assets/grounded/forge_joinery.res": {
     "group": "village",
@@ -434,8 +452,8 @@
   "assets/grounded/m09_torso.res": {
     "actor": "M09",
     "pack": "actor_m09",
-    "sha256": "ac972f2ef6d4ca273180fc9d4fc2a934b0de585fef1be2798bc5f5fa3ce0f5cd",
-    "bytes": 236388
+    "sha256": "3f38855e8654050d2ed99a6c627d9bd9ed9740ddab2ad935d75c0b954e63eccb",
+    "bytes": 252040
   },
   "assets/grounded/m10_torso.res": {
     "actor": "M10",
@@ -536,8 +554,8 @@
   "assets/grounded/p01_torso.res": {
     "actor": "P01",
     "pack": "actor_p01",
-    "sha256": "a3b3833cd68e2e46e244dee2eafcc9b4eb3a6a61d6be266df1990e33b1029859",
-    "bytes": 159771
+    "sha256": "a3cf59c4cfa36c49e34d27e2dce9c3a0bac119db670ef0f43ece45dbdba7e100",
+    "bytes": 196353
   },
   "assets/grounded/porridge.res": {
     "group": "furnishings",
@@ -568,6 +586,12 @@
     "pack": "community",
     "bytes": 59923,
     "sha256": "8a755938d34e2dc29caa97ad6d91ca257ba81f5999d5913a87e95ab4148f0070"
+  },
+  "assets/grounded/rest_lines.res": {
+    "group": "expressions",
+    "pack": "opening",
+    "bytes": 25258,
+    "sha256": "f8874fc3eaca406080f9b7ae992d4409eeb7623073eff905c2ee877bac2fa84f"
   },
   "assets/grounded/root_circle.res": {
     "group": "workshop",
@@ -728,8 +752,8 @@
   "assets/grounded/verge_stone.res": {
     "group": "cuttings",
     "pack": "opening",
-    "bytes": 55578,
-    "sha256": "04530cc7879a812b786bf1686213fcc9f06159ff886a515914129a2d5b439737"
+    "bytes": 120042,
+    "sha256": "f8f3b8170c974c6437c49ce6c6cb65c8732b931a7c7b63080938a4f20269f73b"
   },
   "assets/grounded/village_verge.res": {
     "group": "village",
@@ -794,8 +818,8 @@
   "assets/narrative_props/field/willow_kael_at_the_graves.res": {
     "actor": "P01",
     "pack": "novel_field_willow",
-    "sha256": "b3332d0b14c8df740446f5e3d8b171501e2c35948cf54a03df88b6587beb3019",
-    "bytes": 1647046
+    "sha256": "ce26f8654591f260f941a56cf01e09c376811a86805c2b4c247eb26e0f1de67d",
+    "bytes": 1648728
   },
   "assets/narrative_props/field/willow_mira_at_the_graves.res": {
     "actor": "C03",
@@ -884,8 +908,8 @@
   "assets_external/characters_prepared/characters/059afcf524f89e085d260a6e.scn": {
     "actor": "C07",
     "pack": "actor_c07",
-    "sha256": "6614e6f95d26178697b619f28ab663b3e6a903541c59d56f54b28d20a6b06f88",
-    "bytes": 766203
+    "sha256": "8196117dda778f0502dc229ee60560b1549fdd3e21bbca3f6ccb6f36856affe6",
+    "bytes": 766153
   },
   "assets_external/characters_prepared/characters/ae95719dd448b9118c0d59d7.scn": {
     "actor": "C09",
@@ -908,8 +932,8 @@
   "assets_external/characters_prepared/characters/senn_cut_oath_ribbon.res": {
     "actor": "C07",
     "pack": "actor_c07",
-    "sha256": "63953e41ead924adc1dfcf0a9410bf063eea7b9b8c4d6c9c8abd72de8c7b2fe9",
-    "bytes": 867704
+    "sha256": "2f72ef5f83ff153ec6185eb408e4fcc685f89f788f7a64b1dd0c7e71408d0a0c",
+    "bytes": 868195
   },
   "assets_external/characters_prepared/monsters/095b7a187a44dc0010ec1c27.scn": {
     "actor": "M11",
@@ -992,8 +1016,8 @@
   "assets_external/characters_prepared/monsters/a7339a4811b4f65ff472dfe5.scn": {
     "actor": "M09",
     "pack": "actor_m09",
-    "sha256": "285d7836dbed2976e428cbae2ca1a35b460de6f89d13905782cc6c95196d6d2d",
-    "bytes": 412639
+    "sha256": "4ab81ed54897096ff83aaeef580b7e43f119273aa36ba02aca8235008aac15e7",
+    "bytes": 417144
   },
   "assets_external/characters_prepared/monsters/b7ba76fa9ecf7af2932916c3.scn": {
     "actor": "M03",
@@ -1028,14 +1052,14 @@
   "assets_external/characters_prepared/opening/1fec61ee4b81b380819ea472.scn": {
     "actor": "P01",
     "pack": "actor_p01",
-    "sha256": "3de181de596b696150bb1062440a340900065341524682f84d84fca80153bfbd",
-    "bytes": 760634
+    "sha256": "23ab8793f875f1919e7acc146ed13abc6250b2827b3bea811a6bfeda429c505b",
+    "bytes": 762394
   },
   "assets_external/characters_prepared/opening/389b6010725c3e16267ca9af.scn": {
     "actor": "C01",
     "pack": "actor_c01",
-    "sha256": "998df9798f7d0a44c58d5ac6c6ededca1d61afd0dcb762ed5f7325298a0c4cfc",
-    "bytes": 1613687
+    "sha256": "a01f9d80c784586468e9d81813b89fe718df249edf8a0cdfc24425181822cbcb",
+    "bytes": 1612844
   },
   "assets_external/characters_prepared/opening/78c1c4ab9ec59dce9a7a9a34.scn": {
     "actor": "C04",

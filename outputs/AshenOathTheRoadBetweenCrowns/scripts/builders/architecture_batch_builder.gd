@@ -312,12 +312,10 @@ func _publish_environment_5() -> void:
 func _publish_environment_6(include_ecology: bool = true) -> void:
 	if include_ecology: _host._build_design_pack_ecology()
 	if not _scope.deadfall_batch_data.is_empty():
-		var deadfall_mesh: Variant = CylinderMesh.new()
-		deadfall_mesh.top_radius = 0.16
-		deadfall_mesh.bottom_radius = 0.22
-		deadfall_mesh.height = 3.4
-		deadfall_mesh.radial_segments = 7
-		var deadfalls: Variant = _host._make_multimesh_batch("DeadfallBatch", deadfall_mesh, _scope.deadfall_batch_data.size(), _host.world_materials.get_material("timber", str(_host.settings.settings.get("quality_preset", "balanced")), Color(0.34, 0.25, 0.17), 0.0, false))
+		var deadfall_mesh:=load("res://assets/grounded/fallen_alder.res") as ArrayMesh
+		var quality:=str(_host.settings.settings.get("quality_preset","balanced"))
+		var finish:=preload("res://scripts/builders/weathered_frame.gd")._material(_host.world_materials,quality,"timber",{})
+		var deadfalls:Variant=_host._make_multimesh_batch("DeadfallBatch",deadfall_mesh,_scope.deadfall_batch_data.size(),finish)
 		_host._upload_static_batch(deadfalls, _scope.deadfall_batch_data)
 func _ensure_mesh_surface_materials(mesh: Mesh, fallback: Material) -> int:
 	if mesh == null or fallback == null:

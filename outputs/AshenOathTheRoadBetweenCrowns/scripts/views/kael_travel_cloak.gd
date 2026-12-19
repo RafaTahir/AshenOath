@@ -26,6 +26,7 @@ static func attach(owner: Node3D) -> void:
 	var worn := new()
 	worn.name = "TravellingCloak"
 	worn.mesh = fabric
+	preload("res://scripts/views/fitted_finish.gd").dress(worn,"cloak")
 	worn.skin = body.skin
 	worn.forward_fold = worn.find_blend_shape_by_name("ForwardShoulder")
 	worn.rear_fold = worn.find_blend_shape_by_name("GatheredShoulder")

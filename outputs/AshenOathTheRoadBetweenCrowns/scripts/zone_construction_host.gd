@@ -300,20 +300,7 @@ func _make_light(name: String, pos: Vector3, color: Color, energy: float, emitte
 	var balanced_light_cap: Variant = 4 if current_zone_id == "record_hall" else 2
 	if quality == "balanced" and runtime_light_count >= balanced_light_cap:
 		return
-	var light:OmniLight3D = Firelight.new() if emitter!=null else OmniLight3D.new()
-	light.name = name
-	light.position = pos
-	light.light_color = color
-	light.shadow_enabled = false
-	if emitter!=null:
-		(light as Firelight).fit(current_zone_id,energy)
-		emitter.add_child(light)
-	else:
-		var hearth:=name=="ForgeLight"
-		light.light_energy = energy*(.51 if hearth else .73 if name.ends_with("_ShopGlow") else 1.)
-		light.omni_range = 4.35 if hearth or name.ends_with("_ShopGlow") else (14.0 if quality == "quality" or current_zone_id == "record_hall" or name in ["UndercroftNavigationFill","UndercroftHalvernFill"] else 8.0)
-		light.light_specular = .26 if hearth else .62
-		zone_root.add_child(light,true)
+	Firelight.install(emitter,zone_root,current_zone_id,quality,name,pos,color,energy)
 	runtime_light_count += 1
 func _make_pillar(pos: Vector3) -> void:
 	if not context.scope.is_current(_epoch): return

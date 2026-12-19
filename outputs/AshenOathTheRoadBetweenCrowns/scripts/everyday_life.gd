@@ -335,14 +335,9 @@ func counter(parent:Node3D,art:String,size:Vector3,height:float) -> void:
 	_table_solid(parent,size,Vector3.UP*height)
 
 func _table_solid(parent:Node3D,size:Vector3,point:Vector3) -> void:
-	var body:=StaticBody3D.new()
-	body.collision_layer=1
-	body.set_meta("walkable_support",false)
-	parent.add_child(body)
-	body.position=point
-	var collision:=CollisionShape3D.new()
-	collision.shape=preload("res://scripts/immutable_collision_shapes.gd").box(size)
-	body.add_child(collision)
+	ZoneBuildContext.add_collision_box(parent,"Table",point,size)
+	var body:=ZoneBuildContext.existing_collision_batch(parent,"BatchedPropCollisions")
+	if body!=null:body.set_meta("walkable_support",false)
 
 func box(parent: Node3D, size: Vector3, point: Vector3, color: Color = Color(0.28,0.20,0.13), solid: bool = false) -> MeshInstance3D:
 	var mesh := MeshInstance3D.new()

@@ -10,6 +10,19 @@ const SECTORS := [
 ]
 static var programs:Dictionary={}
 
+## Packed roughness multiplies the base. Use softer, broader highlights
+## on dry porous surfaces. Keep the wet profiles and metals separate.
+static func grain(material:StandardMaterial3D,profile:Dictionary,key:String,wet:float) -> void:
+	material.roughness=lerpf(float(profile.roughness),.40,wet)
+	if profile.stem=="" or profile.get("kind","pbr")=="water":return
+	var dry:=.17 if key in ["roof_tiles","cobblestone","plaster"] else .103
+	material.metallic_specular=lerpf(dry,.34,wet)
+	if material.roughness_texture!=null:
+		material.roughness=minf(1.,material.roughness+.095)
+
+static func district(zone:String,kind:String,material:StandardMaterial3D) -> Material:
+	return bind(zone,material) if kind in ["forest_ground","wet_mud","cobblestone"] else material
+
 static func bind(zone:String,source:Material,track:bool=false) -> Material:
 	var old:=source as StandardMaterial3D
 	if old==null or old.albedo_texture==null or zone not in SECTORS:

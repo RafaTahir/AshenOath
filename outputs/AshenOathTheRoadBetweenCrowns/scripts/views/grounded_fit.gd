@@ -1,6 +1,7 @@
 extends RefCounted
 ## Bind the offline fitting to the very same skeleton as the prepared mesh.
-## No socket ticking, scene reload, mesh duplication or material edits.
+## No socket ticking, scene reload or edits to a library material.
+const Finish := preload("res://scripts/views/fitted_finish.gd")
 const BASE := "res://assets/grounded/"
 
 static func resource_for(source: String) -> String:
@@ -10,6 +11,8 @@ static func attach(root: Node3D, source: String) -> void:
 	if not source.begins_with("res://assets_external/design_pack_v1/"):
 		return
 	var key := source.get_file().left(3).to_lower()
+	if not key.begins_with("m"):
+		Finish.native_person(root,key)
 	if key == "c01":
 		# These layers also belong to the shrine pilgrim and late aliases.
 		preload("res://scripts/views/anwen_keeper_groom.gd").attach(root)
@@ -37,6 +40,7 @@ static func attach(root: Node3D, source: String) -> void:
 		part.name = "GroundedFit"
 		part.skin = body.skin
 		part.mesh = cloth
+		Finish.dress(part,key)
 		part.layers = body.layers
 		part.lod_bias = body.lod_bias
 		part.cast_shadow = body.cast_shadow

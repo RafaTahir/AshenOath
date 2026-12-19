@@ -1,4 +1,11 @@
-// Pigment changes use the retained atlas; lighting and surface detail stay native.
+// The original atlas, skin weights and native maps carry the base finish.
+// Two wavelengths from a single packed tile. X/Y are repeats per atlas.
+// The pigment pattern stays on the imported charts during skeleton motion.
+uniform sampler2D relief_tile : filter_linear_mipmap, repeat_enable;
+uniform vec4 cuticle = vec4(0.0);
+uniform vec4 dust_tint = vec4(1.0);
+uniform int plate_layout = 0;
+
 uniform sampler2D authored_atlas : source_color, filter_linear_mipmap, repeat_enable;
 uniform bool hand_painted_albedo = false;
 uniform vec4 authored_tint : source_color = vec4(1.0);

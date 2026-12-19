@@ -369,10 +369,20 @@ def riding_hem(f):
     mask=(y<869)&(y>153)&(body.influence("pelvis")>.49)
     assert mask.sum()>1500
     body.refit_skin=np.flatnonzero(mask)
+    # Give each ankle its own pocket of cloth on the back sweep. With
+    # cross-leg blending on the outside of the calf, the opposite foot
+    # used to pull the entire rear of the skirt through a moving boot.
+    rear=ramp((18.-z)/91.)
+    loop=ramp((875.-y)/523.)*ramp((y-153)/55.)
+    bell=hill(abs(x),117.,92.)
+    sweep=(57.+46.*bell+9.*np.cos(.059*x+.009*y))*rear*loop
+    body.v[mask,2]-=.001*sweep[mask]
+    body.v[mask,2]+=.017*(loop*ramp((z-29)/89.))[mask]
     for i in body.refit_skin:
         k,t,h=weight(y[i])
         # A shared centre strip stretches over the two kneecaps.
-        left=.5+.49*np.tanh(x[i]/88.)
+        softness=72.-39.*rear[i]*ramp((797.-y[i])/228.)
+        left=.5+.497*np.tanh(x[i]/softness)
         weights=[('calf_l',left*k),('calf_r',(1-left)*k),('thigh_l',left*t),
                  ('thigh_r',(1-left)*t),('pelvis',h)]
         assert sum(v>0 for b,v in weights)<=4

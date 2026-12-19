@@ -200,7 +200,7 @@ func _make_path_rock_edges(parent: Node3D) -> void:
 		return
 	var material := StandardMaterial3D.new()
 	material.albedo_texture = rock_texture
-	material.albedo_color = Color(0.68, 0.72, 0.66)
+	material.albedo_color = Color("7a7864")
 	material.roughness = 0.98
 	var batch := MeshInstance3D.new()
 	batch.name = "WychwoodPathRockBatch"
@@ -242,7 +242,7 @@ func _make_clearing_frame(parent: Node3D, context: ZoneBuildContext) -> void:
 	var roadside_stone := Transform3D.IDENTITY
 	for index in range(6):
 		var angle := TAU * float(index) / 6.0
-		var size := Vector3(0.75 + float(index % 2) * 0.17, 0.32 + float(index % 3) * 0.08, 0.62 + float(index % 2) * 0.11)
+		var size := Vector3(0.82 + float(index % 2) * 0.17, 0.17 + float(index % 3) * 0.045, 0.69 + float(index % 2) * 0.11)
 		var scale_value := size / rock_bounds.size.max(Vector3.ONE * 0.01)
 		var basis := Basis(Vector3.UP, angle + float(index) * 0.37).scaled(scale_value)
 		var origin := Vector3(cos(angle) * 5.0, 0.065, -6.5 + sin(angle) * 3.7) - basis * rock_center
@@ -254,7 +254,7 @@ func _make_clearing_frame(parent: Node3D, context: ZoneBuildContext) -> void:
 	stones.mesh = rock_surface.commit()
 	var stone_material := StandardMaterial3D.new()
 	stone_material.albedo_texture = rock_texture
-	stone_material.albedo_color = Color(0.50, 0.55, 0.49)
+	stone_material.albedo_color = Color("545a4c")
 	stone_material.roughness = 0.98
 	stones.material_override = stone_material
 	stones.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -279,12 +279,12 @@ func _make_clearing_frame(parent: Node3D, context: ZoneBuildContext) -> void:
 	if witness_tree != null:
 		witness_tree.name = "WychwoodMemoryWitnessTree"
 		witness_tree.set_meta("purpose", "combat_aftermath_anchor")
-		var witness_material := context.make_material(Color(0.075, 0.090, 0.068))
+		var witness_material:=context.make_material(Color(0.075,0.090,0.068)).duplicate(false) as StandardMaterial3D
 		witness_material.roughness = 0.98
 		witness_material.emission_enabled = true
 		witness_material.emission = Color(0.020, 0.055, 0.038)
 		witness_material.emission_energy_multiplier = 0.28
-		_apply_witness_material(witness_tree, witness_material)
+		preload("res://scripts/views/forest_finishes.gd").witness(witness_tree,witness_material)
 	context.make_ritual_stone(Vector3(0, 0, -10.8))
 
 func _make_clearing_stain(parent: Node3D, material: Material, position: Vector3, radius: float, depth_scale: float, stain_index: int) -> void:
@@ -331,12 +331,6 @@ func _make_memory_shrine(parent: Node3D, context: ZoneBuildContext) -> void:
 		token.rotation_degrees.z = float(data[1])
 		token.material_override = token_material
 		parent.add_child(token)
-
-func _apply_witness_material(node: Node, material: Material) -> void:
-	if node is MeshInstance3D:
-		(node as MeshInstance3D).material_override = material
-	for child in node.get_children():
-		_apply_witness_material(child, material)
 
 func _build_light_composition(context: ZoneBuildContext) -> void:
 	context.make_light("Moon Shaft", Vector3(-2.2, 5.0, -5.5), Color(0.56, 0.64, 0.76), 3.8)
@@ -451,11 +445,8 @@ func _make_route_bush(context: ZoneBuildContext, position: Vector3) -> void:
 		return
 	var bounds := source.get_aabb()
 	var bottom_center := bounds.position + Vector3(bounds.size.x * 0.5, 0, bounds.size.z * 0.5)
-	var material := context.make_material(Color(0.055, 0.17, 0.072))
-	material.roughness = 0.98
-	var mesh := source.duplicate() as ArrayMesh
-	for surface_index in range(mesh.get_surface_count()):
-		mesh.surface_set_material(surface_index, material)
+	var mesh:=source.duplicate(false) as ArrayMesh
+	preload("res://scripts/views/forest_finishes.gd").copse(mesh,Color("445832"))
 	for index in range(3):
 		var leaf_mass := MeshInstance3D.new()
 		leaf_mass.name = "WychwoodRouteBushMass"

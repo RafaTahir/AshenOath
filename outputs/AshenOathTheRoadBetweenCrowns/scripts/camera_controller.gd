@@ -1,5 +1,6 @@
 extends Node3D
 
+const SpeakerFrame = preload("res://scripts/views/speaker_framing.gd")
 const CombatBodyQuery = preload("res://scripts/combat_body_query.gd")
 const CombatLook = preload("res://scripts/core/combat_look_input.gd")
 
@@ -488,17 +489,16 @@ func frame_dialogue_beat(actor: Node3D, speaker_id: String, framing: String) -> 
 	if not actor_changed and side.dot(_cached_collision_position - target.global_position) < 0.0:
 		side = -side
 	var player_speaks := speaker_id in ["player", "kael"]
-	var actor_bounds := _dialogue_actor_bounds(actor)
-	var actor_focus := actor_bounds.position + actor_bounds.size * Vector3(0.5, 0.72, 0.5)
-	var focus := target.global_position + Vector3.UP * 1.30 if player_speaks else actor_focus
-	var view_axis := axis if player_speaks else -axis
-	var distance_to_face := maxf(2.65, actor_bounds.size.y * 1.5)
-	# Both reverse angles stay on the same side of the line between actors.
-	var desired := _resolve_dialogue_camera(focus, focus + view_axis * distance_to_face + side * 0.90 + Vector3.UP * 0.40, actor)
+	var close:=SpeakerFrame.close_up(target if player_speaks else actor,axis,side,player_speaks,_dialogue_actor_bounds(actor))
+	var focus:Vector3=close.focus
+	var desired:=_resolve_dialogue_camera(focus,close.desired,actor)
+	if close.fov<45. and desired.distance_to(focus)<1.12:
+		frame_dialogue_target(actor)
+		return
 	_dialogue_actor = weakref(actor)
 	_dialogue_focus = focus
 	desired.y = maxf(desired.y, target.global_position.y + 0.55)
-	_transition_dialogue_camera(desired, focus, 51.0)
+	_transition_dialogue_camera(desired,focus,close.fov)
 	_cached_collision_position = desired
 
 func begin_story_frame(frame_key: String) -> void:
@@ -513,12 +513,11 @@ func frame_story_action(actor: Node3D) -> void:
 	if not is_instance_valid(actor) or camera == null or not is_instance_valid(target): return
 	begin_story_frame("story_action")
 	_dialogue_actor = weakref(actor)
-	var bounds := _dialogue_actor_bounds(actor)
-	var focus := bounds.position + bounds.size * Vector3(0.5, 0.60, 0.5)
-	var forward := actor.global_basis.z if bool(actor.get_meta("source_forward_positive_z", false)) else -actor.global_basis.z
-	var desired := focus + forward.normalized() * 3.2 + actor.global_basis.x.normalized() * 1.1 + Vector3.UP * 0.35
-	_dialogue_focus = focus
-	desired = _resolve_dialogue_camera(focus, desired, actor)
+	var forward:=actor.global_basis.z if bool(actor.get_meta("source_forward_positive_z",false)) else -actor.global_basis.z
+	var shot:=SpeakerFrame.action(actor,_dialogue_actor_bounds(actor),forward)
+	var focus:Vector3=shot.focus
+	_dialogue_focus=focus
+	var desired:=_resolve_dialogue_camera(focus,shot.desired,actor)
 	_transition_dialogue_camera(desired, focus, 58.0)
 
 func _transition_dialogue_camera(position: Vector3, focus: Vector3, fov: float) -> void:
@@ -584,7 +583,7 @@ func _dialogue_actor_bounds(actor: Node3D) -> AABB:
 		var external: Node = actor.get_parent().find_child(external_id, true, false)
 		if external != null:
 			visual_owner = external
-	return preload("res://scripts/views/speaker_framing.gd").bounds(visual_owner, actor)
+	return SpeakerFrame.bounds(visual_owner,actor)
 
 func _note_dialogue_cut() -> void:
 	_dialogue_last_cut = Time.get_ticks_msec()

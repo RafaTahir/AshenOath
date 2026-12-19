@@ -62,6 +62,38 @@ func wheel_lane(frame:Transform3D,size:Vector3) -> void:
 			var n:=path_start+(i-1)*4+j
 			triangles.append_array(PackedInt32Array([n,n+1,n+4,n+4,n+1,n+5]))
 
+static func clearing(parent:Node3D,key:String) -> void:
+	var mark:=preload("res://scripts/prepared_static_batches.gd").entry(key)
+	if mark.is_empty():return
+	var mud:=new()
+	var here:Vector3=mark.position
+	var size:Vector3=mark.size
+	var tone:Color=mark.color
+	# A heel dragged through the original patch towards the snapped charm.
+	mud._ring(here,size,Color(tone,.74),-.14,21,0.)
+	mud.stain(here+Vector3(.13,.002,.035),Color("411e1699"))
+	for i in 9:
+		var step:=float(i)*.11
+		var blot:=here+Vector3(.25+step,.0025,.08*sin(3.7*i)+.019*i)
+		var width:=.16*(1.-step)+.015
+		mud._ring(blot,Vector3(width,0.,width*.73),Color("361815ad"),.54*i,7,0.)
+	mud.finish(parent,mark.name,.76)
+
+func quill(point:Vector3,length:float,yaw:float) -> void:
+	var spin:=Basis(Vector3.UP,yaw)
+	var start:=vertices.size()
+	for i in 9:
+		var t:=float(i)/8.
+		var width:=.041*pow(sin(PI*t) if i<8 else 0.,.72)*(.55 if i==1 or i==5 else 1.)
+		var centre:=Vector3(length*(t-.5),.013*(1.-t)*cos(t*TAU),-.026*sin(PI*t))
+		for j in 4:
+			vertices.append(point+spin*(centre+Vector3(.0,.003 if j in [1,2] else 0.,[-width,-.0021,.0021,width*.74][j])))
+			colours.append([Color("0d0b10"),Color("63594e"),Color("4b4240"),Color("161721")][j])
+		if i>0:
+			for j in 3:
+				var a:=start+(i-1)*4+j
+				triangles.append_array(PackedInt32Array([a,a+1,a+4,a+1,a+5,a+4]))
+
 func tracks(size:Vector3,paint:Color) -> void:
 	for i in 3:
 		var zone:=Vector3((i-1)*size.x*.31,.002*i,(i-1)*size.z*.083)

@@ -2,7 +2,7 @@
 from loom import *
 from bind_body import hill, islands
 
-def growth(hair,p,y0,tone,height=5.,reach=1.,chin=1.0,turn=0.):
+def growth(hair,p,y0,tone,height=5.,reach=1.,chin=1.0,turn=0.,soft=False):
     # Clip a fitted beard shell *inside* the original face triangles so the
     # border respects the jaw's actual weights even with the mouth open.
     region=islands(p)[0]
@@ -12,6 +12,8 @@ def growth(hair,p,y0,tone,height=5.,reach=1.,chin=1.0,turn=0.):
     chart=(y-y0)
     a=x/70.
     border=chart-(-15-12*hill(a,.29,.17)+26*a**1.7+37*a**5*reach)
+    if soft:
+        border+=1.6*np.sin(.46*x+.52*chart)+1.3*np.cos(1.11*v[:,0]-.37*chart)+3*hill(x,51,13)
     signal=np.maximum.reduce((border,12.-z,36.-a*30.-height*1.5-(y-y0+67)*2.4))
     signal=np.maximum(signal,-(y-y0+47)+14*a**2+3.*hill(x,0,9)+1.2*np.sin(x*.64))
     faces=p.tri[np.isin(p.tri,region).all(axis=1),::-1]
@@ -29,6 +31,12 @@ def growth(hair,p,y0,tone,height=5.,reach=1.,chin=1.0,turn=0.):
         pos[1]-=r*height*chin*ramp((y0-12-a[1])/24)
         pos[0]+=turn*thick
         color=srgb(tone)*(.51+.47*w+.46*(1-r)+.09*sin(a[1]*1.74))
+        if soft:
+            # Blend the cropped, lighter ends up the cheeks into the beard.
+            # Only the tips pick up skin colour, preserving the darker jaw.
+            moss=.63*(1.-r)**1.72*(.92+.08*cos(a[0]*.95))
+            color=color*(1.-moss)+srgb('b07d5a')*moss
+            pos-=normal*(1.-r)*.22
         weights={}
         for vertex,part in ((left,1-s),(right,s)):
             for i,weight in zip(p.bones[vertex],p.weights[vertex]):

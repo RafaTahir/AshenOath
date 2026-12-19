@@ -1484,38 +1484,85 @@ def silt(f):
     p.v[:,2]-=.116*gums*ramp((z-1343)/179)
     p.v[:,1]+=.018*gums
     tone(p,.91+pores(x,y,z)+.05*scar-.12*trunk,(1.,.887,.807))
+    # Follow the plane of the snout instead of wrapping the polar seam over
+    # the face. Keep the clay and throat patches within their respective tiles.
+    shell=islands(p)
+    for index,u0,base,width,pitch in [(1,.125,274,3970,.35),(2,.375,155,3250,.22)]:
+        r=shell[index]
+        ax,ay,az=p.v[r].T*1000.
+        snout=ramp((az-1195)/295)
+        if index==1:
+            p.v[r,2]+=.001*snout*(51*hill(ay,351,144)-32*(ax/297)**2)
+            p.v[r,1]+=.001*snout*(36*hill(ax,0,157)-15)
+        else:
+            p.v[r,2]-=.001*snout*(9+39*(ax/262)**2)
+            p.v[r,1]+=.001*snout*(32*hill(ax,0,114)+12)
+        p.uv[r,0]=u0+ax/width
+        p.uv[r,1]=.75-(ay-base-pitch*(az-1330))/(2040 if index==1 else 1250)
+        assert np.all((p.uv[r,0]>u0-.121)&(p.uv[r,0]<u0+.121)&(p.uv[r,1]>.506)&(p.uv[r,1]<.995))
+    # The nose uses the same two dark islands, now inset under the hood.
+    for index,side in [(3,1.),(5,-1.)]:
+        r=shell[index]
+        p.v[r]=(p.v[r]-p.v[r].mean(axis=0))*[.69,.77,.24]+[side*.056,.412,1.606]
     mud_rings(m,p,np.linspace(-1414,912,23),"695b48",3,11.4)
-    m.skin.oval([0,324,1526],[213,105,108],"6d543c","Head",20,9)
-    m.skin.oval([0,186,1548],[236,83,93],"755437","Jaw",20,9)
+    m.skin.oval([0,329,1510],[233,111,119],"65513d","Head",22,10)
+    m.skin.oval([0,172,1515],[258,82,102],"785e44","Jaw",22,10)
+    # Loft the flared mouth as two continuous fleshy pads. A recess
+    # follows the jaw hinge, meeting a central vertical nose seam.
+    for lower in (False,True):
+        grid=[]
+        levels=([(-13,23),(-8,2),(0,-4),(8,3),(16,9),(30,7),(53,13),(76,19),(100,32),(138,89)] if not lower else
+                [(-8,24),(1,5),(14,-7),(31,-10),(43,1),(56,-4),(82,8),(109,37),(120,111)])
+        for j,(height,offset) in enumerate(levels):
+            row=[]
+            for i in range(-20,21):
+                t=i/20
+                u=abs(t)
+                edge=ramp((u-.74)/.26)
+                depth=1661.-286.*u**1.91-67*edge-8*hill(t,0,.037)
+                mid=231.+30.*hill(t,0,.28)-26.*u+26.*edge
+                rise=height*(1.-.39*edge)
+                bend=offset*(1.+.46*u)
+                if lower:
+                    point=(t*(352.-.19*height-7*edge),mid-14.-rise,depth-bend-9*edge)
+                    amount=(.42,.63,.94,1.,.86,.95,.88,.81,.61)[j]
+                else:
+                    point=(t*(352.+.13*height),mid+rise,depth-bend-3*edge)
+                    amount=(.54,.78,1.,1.,.86,.97,.91,.85,.91,.79)[j]
+                shade=amount*(1.+.079*sin(14*t+j*.12)+.046*sin(16*t-j*.58)-.38*hill(t,0,.048))
+                idx=m.skin.vertex(point,tint("836747" if lower else "72583d",shade),"Jaw" if lower else "Head")
+                m.skin.uv[idx]=[t*4.65,(-1 if lower else 1)*height/75]
+                row.append(idx)
+            grid.append(row)
+        m.skin.rows(grid,False,not lower)
     for s in (-1,1):
         def side(pts):return [(s*x,y,z) for x,y,z in pts]
-        # Keep the original nostril pores and the small eyes under a bony brow.
-        for k in range(3):
-            ridge(m.skin,side([(56,391+23*k,1574-39*k),(192,425+15*k,1397-43*k),
-                    (238,433+21*k,1317-34*k),(301,412+8*k,1192-23*k),(313,352,1034-46*k)]),
-                  [3,24,27,23,3],tint("6d563f",1.-.087*k),"Head",.72,.24,7)
-        ridge(m.skin,side([(23,326,1617),(77,344,1591),(196,360,1451),(257,379,1320),(288,370,1224)]),
-                [11,23,22,21,6],"785839","Head",.87,.17,7)
-        ridge(m.skin,side([(0,247,1665),(86,249,1625),(177,260,1552),(288,271,1427),
-                (338,252,1295),(326,218,1207)]),
-                [26,31,31,36,32,6],"896943","Head",.71,.21,8)
-        for j in range(3):
-            ridge(m.skin,side([(1,144+j*32,1621+13*j),(89,157+j*33,1615),
-                    (214,170+j*26,1530-11*j),(315,177+j*27,1411-14*j),(337,209+j*17,1281)]),
-                [22,24,24,27,11],tint("a47b53",.83+.084*j),"Jaw",.69,.19,8)
-        ridge(m.skin,side([(13,429,1557),(24,383,1623),(15,317,1649),(12,252,1669)]),
-              [4,22,19,11],"5e4935","Head",.72,.23,8)
+        # Nostril cartilage, continuous into the long fold below the brow.
+        ridge(m.skin,side([(40,399,1600),(33,420,1607),(49,433,1596),(69,426,1585),
+                (83,401,1572),(160,346,1533),(244,310,1470),(333,314,1384),
+                (370,302,1287),(391,264,1178)]),
+              [5,11,14,21,26,29,26,29,22,5],"69513b","Head",.92,.11,8)
+        m.skin.oval((s*54,408,1579),(36,40,32),"594633","Head",14,7)
+        for k in range(2):
+            ridge(m.skin,side([(83,415+13*k,1552-22*k),(167,433+28*k,1467-33*k),
+                    (254,451+27*k,1399-35*k),(316,472+20*k,1305-17*k),(341,429+12*k,1191-35*k),
+                    (313,359,1034-41*k)]),
+                  [3,14,18,20,21,3],tint("604e3f",1.-.087*k),"Head",.72,.14,7)
+        ridge(m.skin,side([(17,397,1584),(19,359,1622),(14,315,1641),(9,280,1661)]),
+              [6,22,22,11],"604a37","Head",.72,.17,8)
+        ridge(m.skin,side([(0,242,1655),(77,227,1631),(199,205,1542),(288,197,1448),(314,205,1311)]),
+                [10,16,15,14,4],"36271b","Jaw",.74,.14,7)
         for j in range(10):
             t=j/10.
             x0=22+284*t
             z0=1624-237*t**1.69
-            h=214.+35*t
+            h=221.-36*t
             ridge(m.teeth,side([(x0,h+41,z0-17),(x0,h+19,z0+4),(x0-6,h-14+6*sin(j*4),z0-4)]),
                  [11,9,1],"b09a6d","Head",.83,.11,5)
         for j in range(23):
             x0=47+j*11
             z0=1576-j*13+46*cos(j*1.33)
-            h=414+21*sin(j*.89)
+            h=391-84*t+14*sin(j*.89)
             r=7+6*cos(j*2.74)
             m.skin.oval((s*x0,h,z0),(r,r*.78,r*.88),tint("6e5636",.9+.21*cos(j*6.61)),"Head",6,4)
     f.frame=((0,.268,.862),1.63)

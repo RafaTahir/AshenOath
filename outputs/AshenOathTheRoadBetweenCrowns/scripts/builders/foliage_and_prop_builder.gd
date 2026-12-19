@@ -311,10 +311,14 @@ func _environment_role_scale(role_name: String, target_size: Vector3) -> Vector3
 func _make_deadfall(pos: Vector3) -> void:
 	if _host._is_river_excluded(pos,1.8):
 		return
+	# Maintain the original sampling count. The fallen trunks at the back
+	# of the clearing used to cross the first pack's inner approach.
+	if _scope.zone_id=="wychwood" and pos.z< -6.8 and absf(pos.x)<6.95:
+		pos.x=signf(pos.x)*maxf(absf(pos.x)+1.1,6.56)
 	if _scope.spatial_service != null:
 		_scope.spatial_service.add_presence_landmark("scavenge", pos, 1.0)
 	var rotation: Variant = Vector3(deg_to_rad(88.0), deg_to_rad(_host._scene_randf_range(-20.0, 20.0)), deg_to_rad(_host._scene_randf_range(-8.0, 8.0)))
-	_scope.deadfall_batch_data.append(Transform3D(Basis.from_euler(rotation), pos + Vector3(0, 0.35, 0)))
+	_scope.deadfall_batch_data.append(Transform3D(Basis.from_euler(rotation), pos + Vector3(0, 0.22, 0)))
 func _make_crow_silhouettes() -> void:
 	var silhouette_mesh: Variant = SphereMesh.new()
 	silhouette_mesh.radial_segments = 12
@@ -350,7 +354,10 @@ func _make_fake_fog_bank(pos: Vector3) -> void:
 func _make_herb(id: String, pos: Vector3, color: Color) -> Variant:
 	return _host._make_named_interactable(id, "herb", "Gather %s" % id.capitalize(), pos, color, Vector3(0.35, 0.35, 0.35))
 func _make_black_feather_scatter(base_name: String, center: Vector3, count: int, spread: float) -> void:
+	if count<1:return
+	var down:=preload("res://scripts/builders/road_deposition.gd").new()
 	for i in range(count):
 		var offset = Vector3(_host._scene_randf_range(-spread, spread), 0.0, _host._scene_randf_range(-spread * 0.55, spread * 0.55))
-		var feather = _host._make_visual_box(base_name, center + offset, Vector3(_host._scene_randf_range(0.24, 0.42), 0.022, 0.070), Color(0.010, 0.010, 0.012))
-		feather.rotation_degrees.y = _host._scene_randf_range(-35.0, 35.0)
+		var span:float=_host._scene_randf_range(0.24,0.42)
+		down.quill(center+offset,span,deg_to_rad(_host._scene_randf_range(-35.,35.)))
+	down.finish(_scope.zone_root,base_name,.87)

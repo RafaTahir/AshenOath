@@ -7,7 +7,7 @@ static func partition(host: Node, tray_area: Node3D) -> void:
 	for x: float in [-0.60, 0.60]:
 		box(host, tray_area, "ScreenPost", Vector3(x, 0.91, -0.54), Vector3(0.055, 1.82, 0.055), TIMBER)
 	box(host, tray_area, "ScreenCrossbar", Vector3(0, 1.79, -0.54), Vector3(1.28, 0.055, 0.055), TIMBER)
-	var linen:=preload("res://scripts/builders/weathered_frame.gd").place(tray_area,host.world_materials,str(host.settings.settings.get("quality_preset","balanced")),"care_linen")
+	var linen:=preload("res://scripts/builders/weathered_frame.gd").place(tray_area,host.world_materials,str(host.settings.settings.get("quality_preset","balanced")),"care_linen",Vector3.ZERO,{"linen":Color(.72,.74,.77)})
 	if linen!=null: linen.name="PrivacyLinen"
 	var screen_clearance := StaticBody3D.new()
 	screen_clearance.collision_layer = 1 << 6

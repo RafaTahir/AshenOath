@@ -84,6 +84,7 @@ static func sit(life: Node, rig: Skeleton3D, weight: float, sleeping: bool, dini
 	weight = smoothstep(0.,1.,weight)
 	var rising := sin(weight*PI)
 	var translate := offset*weight + forward*(rising*.085*size)
+	life.seat_shift=translate
 	rig.set_bone_pose_position(pelvis, rig.get_bone_pose_position(pelvis) + frame.inverse()*translate)
 	if spine >= 0:
 		var lean := (-.17 if sleeping else -.055)*weight - .16*rising
