@@ -1,0 +1,11 @@
+{
+  "building_ms": 8783.565,
+  "core_step_worst_ms": 2064.382,
+  "loading_view_ready_ms": 64465,
+  "menu_ready_ms": 205827,
+  "opening_first_draw_ms": 113797.853,
+  "resources_ms": 1891.035,
+  "uid": "web-stream-4fd19e4aee24",
+  "largest_observed_private_bytes": 1897971712,
+  "notes": "Native Windows 4.6.3 ANGLE Intel HD Graphics 620, 60 packs mounted beforehand, fresh isolated profile, 1280 x 720. Spot sample, not peak. No web or phone observation. Not a benchmark."
+}

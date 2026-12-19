@@ -24,12 +24,18 @@ python "$art/studio.py" --work $work review motion-cast C01 P01 M13
 python "$art/studio.py" --work $work review motion-staff C01
 python "$art/studio.py" --work $work district family quality tour company greyfen wychwood
 python "$art/studio.py" --work $work district thresholds quality tour roads sites survey shoulders greyfen wychwood
-python "$art/studio.py" --work $work district harness quality kit
+python "$art/studio.py" --work $work district harness quality kit steps poses
+python "$art/studio.py" --work $work district threshold quality terrain poses
+python "$art/studio.py" --work $work review motion-meal C01 C11
+$env:AO_STUDIO = $work
+$blender = 'D:/Tools/blender-5.2.6-windows-x64/blender.exe'
+& $blender --background --factory-startup --python-exit-code 1 --python "$art/kit_clearance.py" -- harness
+& $blender --background --factory-startup --python-exit-code 1 --python "$art/kit_motion.py" -- harness threshold
 ```
 
-Use a different label for each retained sequence. Omit the zone names for a full tour or split it into small sets. Run one viewer at a time. `motion` at the beginning of a review label selects the animation study. The staff study needs C01 alone. `tour company` and `tour roads sites` are separate passes. Use `select_frames.py` with the chronological company labels and then `make_index.ps1` to make the eight paired sheets for a full roster. The latest pair wins. The index differentiates live actors from models staged without triggering later encounters. Set `AO_STUDIO` to the work folder for the supporting Blender and Python tools. `kit_clearance.py` in Blender takes the label of a district kit pass.
+Use a different label for each retained sequence. Omit the zone names for a full tour or split it into small sets. Run one viewer at a time. `motion` at the beginning of a review label selects the animation study. The staff study needs C01 alone. `tour company` and `tour roads sites` are separate passes. Use `select_frames.py` with the chronological company labels and then `make_index.ps1` to make the eight paired sheets for a full roster. The latest pair wins. The index differentiates live actors from models staged without triggering later encounters. Set `AO_STUDIO` to the work folder for the supporting Blender and Python tools. `kit_clearance.py` compares the six mounted equipment surfaces. `kit_motion.py` reconstructs live skinning and cloth shapes from the samples recorded with `poses`. Read `out/harness-wear.json` for intersections between the visible, stowed bow or quiver and the posed body. Additional labels use the same equipment mount, which also allows comparison against earlier movement samples. Mesh contact is sampled at frames, so this does not prove every possible pose clears. The meal study measures the closest sampled hand vertex in two poses against the food prop.
 
-The viewer reads the Web manifest, checks the transport and decoded SHA-256 for each pack and checks each fitted payload against its expected owner. It rejects unexpected pack overrides. Native Compatibility views have their own profile and run with all the decoded packs present. They do not measure browser transfer, streaming behaviour, frame rate, private memory, phone input or campaign correctness.
+The viewer reads the Web manifest, checks the transport and decoded SHA-256 for each pack and checks each fitted resource against its expected owner. Source file bytes must match the ownership record. The Web codec can repack RSCC compression blocks. The viewer compares the size and SHA-256 of the complete decompressed Godot resource on both sides and rejects a second copy in any pack. It rejects unexpected pack overrides. Native Compatibility views have their own profile and run with all the decoded packs present. They do not measure browser transfer, streaming behaviour, frame rate, private memory, phone input or campaign correctness.
 
 ## Reconstruct from the shipping bind surfaces
 

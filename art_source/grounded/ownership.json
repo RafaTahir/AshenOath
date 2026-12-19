@@ -25,8 +25,8 @@
   },
   "assets/characters/kaels_bow_and_baldric.res": {
     "pack": "actor_p01",
-    "bytes": 77835,
-    "sha256": "57f94385849ec5aa3bbd11120d8056f2f18a2cb3e5a88e895facd1d1dde480fe",
+    "bytes": 77954,
+    "sha256": "83556bd635c68924e8dae51f889d785ffde1995f8cf1081d1b736ff0ea87eeb5",
     "actor": "P01"
   },
   "assets/characters/kaels_road_fletching.res": {
@@ -1064,8 +1064,8 @@
   "assets_external/characters_prepared/opening/389b6010725c3e16267ca9af.scn": {
     "actor": "C01",
     "pack": "actor_c01",
-    "sha256": "a01f9d80c784586468e9d81813b89fe718df249edf8a0cdfc24425181822cbcb",
-    "bytes": 1612844
+    "sha256": "c0a141534453ee14a81e43293ad61911d99d3bc3f90a3ae8b8470813d0500474",
+    "bytes": 1614560
   },
   "assets_external/characters_prepared/opening/78c1c4ab9ec59dce9a7a9a34.scn": {
     "actor": "C04",
@@ -1094,8 +1094,8 @@
   "assets_external/characters_prepared/opening/anwen_shawl_mend.res": {
     "actor": "C01",
     "pack": "actor_c01",
-    "sha256": "5cb5f1a5766cadd125e1a2b11b7e6f7edd9d962e5ebe04d6d6505ec34d472fe4",
-    "bytes": 145534
+    "sha256": "068733078f1aa2c440efb227fe9a5ef2211b3ad0c0bbbafd548a9e75e8f1136a",
+    "bytes": 145541
   },
   "assets_external/characters_prepared/opening/bf1d22ef816048a229ef8e40.scn": {
     "actor": "C12",

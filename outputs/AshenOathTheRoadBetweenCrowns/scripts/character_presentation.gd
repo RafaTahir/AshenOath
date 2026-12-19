@@ -81,31 +81,35 @@ static func attach_activity_tool(owner: Node3D, style: String, use_measured_grip
 			prop.rotation_degrees.z = 90.0 if style == "hammer" else 0.0
 			prop.scale *= 0.65 if style == "book" else 1.0
 		return hand
-	if not _activity_meshes.has(style):
+	var shape_key := "staff_portion" if style == "bread" and free_activity_hand else style
+	if not _activity_meshes.has(shape_key):
 		var mesh: Mesh
 		if style == "rope":
 			mesh = HeldProps.rope()
 		elif style == "bread":
-			mesh = preload("res://scripts/views/character_carry.gd").flatbread()
+			mesh = preload("res://scripts/views/character_carry.gd").flatbread(free_activity_hand)
 		elif style == "cloth":
 			mesh = HeldProps.cloth()
 		else:
 			mesh = HeldProps.vessel(.10 if style == "bowl" else .055, .065 if style == "bowl" else .11, .10 if style == "bowl" else .23)
-		_activity_meshes[style] = mesh
+		_activity_meshes[shape_key] = mesh
 		var material := StandardMaterial3D.new()
 		material.albedo_color = Color(0.55,0.58,0.53) if style == "cloth" else (Color(.47,.28,.13) if style == "bread" else Color(0.36,0.25,0.14))
 		material.roughness = 0.95
 		_activity_materials[style] = material
 	var visual := MeshInstance3D.new()
-	visual.mesh = _activity_meshes[style]
+	visual.mesh = _activity_meshes[shape_key]
 	visual.material_override = _activity_materials[style]
 	visual.position.y = -0.08
 	grip.add_child(visual)
 	if style == "bread":
-		preload("res://scripts/views/character_carry.gd").score(visual)
+		preload("res://scripts/views/character_carry.gd").score(visual,free_activity_hand)
 	var measured: Dictionary = owner.get_meta("activity_prop_grips", {})
 	if use_measured_grip and measured.has(style):
-		if not _fit_activity_grip(hand, grip, visual, measured[style]):
+		var fit: Dictionary = measured[style]
+		if style=="bread" and grip_record_error(skeleton,fit)=="":
+			fit=preload("res://scripts/views/character_carry.gd").bread_grip(skeleton,fit)
+		if not _fit_activity_grip(hand, grip, visual, fit):
 			push_error("Measured activity grip could not bind: " + style)
 			hand.queue_free()
 			return null

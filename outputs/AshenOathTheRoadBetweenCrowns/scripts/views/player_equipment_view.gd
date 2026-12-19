@@ -70,7 +70,7 @@ func _build_bow_visual() -> void:
 		# The short grip faces Kael's left hand. Lay the limbs across
 		# his back with the string running outside the shoulder guard.
 		_actor.bow_back_visual.position = Vector3(.088, .072, -.375)
-		_actor.bow_back_visual.basis = Basis(Vector3.RIGHT, .126) * Basis(Vector3.BACK, -.405) * Basis(Vector3.UP, 1.503)
+		_actor.bow_back_visual.basis = Basis(Vector3.RIGHT, .263) * Basis(Vector3.BACK, -.405) * Basis(Vector3.UP, 1.503)
 		_actor.bow_back_visual.scale = Vector3.ONE * 0.82
 		quiver_parent.add_child(_actor.bow_back_visual)
 		var stowed_bow: Variant = _actor._instantiate_modeled_prop(_actor.MODELED_BOW_PATH)
@@ -95,8 +95,8 @@ func _build_bow_visual() -> void:
 	# P01 faces +Z in bind space. The spine's backward tilt and the winter coat
 	# give the leather toe more clearance than the mouth at his shoulder.
 	if quiver_parent != _actor.visual_root:
-		_actor.bow_quiver_visual.position = Vector3(-.257, -.056, -.319)
-		_actor.bow_quiver_visual.rotation_degrees = Vector3(6.5, 0., 9.5)
+		_actor.bow_quiver_visual.position = Vector3(-.240, -.056, -.267)
+		_actor.bow_quiver_visual.rotation_degrees = Vector3(6.5, 0., 13.)
 	else:
 		_actor.bow_quiver_visual.position = Vector3(-0.22, 1.05, 0.28)
 		_actor.bow_quiver_visual.rotation_degrees = Vector3(12.0, 0.0, -18.0)
@@ -104,6 +104,7 @@ func _build_bow_visual() -> void:
 	var quiver := MeshInstance3D.new()
 	quiver.name = "KaelArrowQuiver"
 	quiver.mesh = load(QUIVER) as Mesh
+	quiver.scale = QuiverStock.CASE_SCALE
 	_actor.bow_quiver_visual.add_child(quiver)
 	var modeled_arrow: Node3D = _actor._instantiate_modeled_prop(_actor.MODELED_ARROW_PATH)
 	if modeled_arrow != null:

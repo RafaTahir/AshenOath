@@ -88,6 +88,7 @@ func photograph(district:SceneTree, zone:String) -> Dictionary:
 		await viewer.shot(tag+"_walk")
 		var direction=load("res://scripts/dialogue_runtime_coordinator.gd").new()
 		if human:
+			game._set_interactable_label_visible(actor,false)
 			direction.stage(actor,hero,rig,Callable())
 			await viewer.create_timer(1.07,true).timeout
 			direction.refresh_page(hero,rig,{"speaker_id":str(actor.name),"performance":{"framing":"authored_close"}},game.settings)

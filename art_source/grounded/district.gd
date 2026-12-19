@@ -6,6 +6,7 @@ var loader: ResourceFormatLoader
 var game
 var label:String
 var ledger:FileAccess
+var recording
 var options:=OS.get_cmdline_user_args()
 func _initialize() -> void:
 	label=options[0]
@@ -39,6 +40,7 @@ func frames(n:int) -> void:
 func shot(name:String) -> void:
 	if "heights" in options:return
 	await RenderingServer.frame_post_draw
+	if recording!=null:recording.sample(name)
 	var image:=root.get_texture().get_image()
 	if image==null or image.is_empty():
 		push_error("No art frame "+name)
@@ -47,6 +49,8 @@ func shot(name:String) -> void:
 	image.save_png(path)
 	var camera:=root.get_camera_3d()
 	note([name,image.get_size(),game.player.global_position,camera.global_position,camera.global_rotation_degrees])
+	if name in ["keeper","word","smith_pair","blacksmith"]:
+		note(["shot",name,game.camera_rig._dialogue_frame_key,game.camera_rig._dialogue_focus,camera.fov])
 
 func stage(pos:Vector3,yaw:float=0.,pitch:float=-.16) -> void:
 	if "tour" in options:
@@ -105,6 +109,14 @@ func run() -> void:
 		else: push_error("Tour script failed to load")
 		await finish()
 		return
+	if "poses" in options:
+		var recorder = load(get_script().resource_path.get_base_dir()+"/kit_pose.gd")
+		if recorder == null or not recorder.can_instantiate():
+			push_error("Kit study failed to load")
+			await finish()
+			return
+		recording=recorder.new()
+		recording.begin(self)
 	if "kit" in options:
 		var outfitter=load(get_script().resource_path.get_base_dir()+"/road_kit.gd")
 		await outfitter.new().study(self)
@@ -138,19 +150,25 @@ func run() -> void:
 	await shot("forge")
 	await stage(Vector3(3.0,.21,-3.56),-.53)
 	await shot("shrine")
-	var speaker=zone.find_child("sister_anwen_human",true,false)
+	# The director owns the pair's turn and suspension of active work.
+	# Calling only the camera leaves Tor facing the anvil. A beat on the
+	# same frame would also fall within the deliberate 900 ms shot hold.
+	var director = load("res://scripts/dialogue_runtime_coordinator.gd").new()
+	var speaker=zone.find_child("sister_anwen",true,false)
 	if speaker is Node3D:
 		await stage(speaker.global_position+Vector3(-.2,.23,1.55))
 		paused=true
-		game.camera_rig.frame_dialogue_target(speaker)
-		await create_timer(.77,true).timeout
+		game._set_interactable_label_visible(speaker,false)
+		director.stage(speaker,game.player,game.camera_rig,Callable())
+		await create_timer(1.07,true).timeout
 		await shot("keeper")
-		game.camera_rig.frame_dialogue_beat(speaker,"anwen","authored_close")
+		director.refresh_page(game.player,game.camera_rig,{"speaker_id":"anwen","performance":{"framing":"authored_close"}},game.settings)
 		await create_timer(.94,true).timeout
 		await shot("word")
 		if "terrain" in options:
 			var cam:=root.get_camera_3d()
 			var state:=cam.global_transform
+			var before_fov:=cam.fov
 			var point:Vector3=speaker.global_position+Vector3(.03,1.24,0)
 			cam.global_position=point+Vector3(1.18,.33,1.03)
 			cam.look_at(point)
@@ -158,8 +176,8 @@ func run() -> void:
 			await frames(3)
 			await shot("hand")
 			cam.global_transform=state
-			cam.fov=51.
-		game.camera_rig.release_dialogue_frame()
+			cam.fov=before_fov
+		director.release(game.player)
 		paused=false
 	var house=zone.find_child("DressedVillageHouse_WestLane",true,false) as Node3D
 	if house!=null:
@@ -174,11 +192,14 @@ func run() -> void:
 		if is_instance_valid(smith):
 			await stage(smith.global_position+Vector3(.36,.2,1.8))
 			paused=true
-			game.camera_rig.frame_dialogue_target(smith)
-			game.camera_rig.frame_dialogue_beat(smith,"tor","authored_close")
-			await create_timer(1.01,true).timeout
+			game._set_interactable_label_visible(smith,false)
+			director.stage(smith,game.player,game.camera_rig,Callable())
+			await create_timer(1.07,true).timeout
+			await shot("smith_pair")
+			director.refresh_page(game.player,game.camera_rig,{"speaker_id":"tor","performance":{"framing":"authored_close"}},game.settings)
+			await create_timer(.94,true).timeout
 			await shot("blacksmith")
-			game.camera_rig.release_dialogue_frame()
+			director.release(game.player)
 			paused=false
 	game.day_night.set_time(1154.)
 	await stage(Vector3(0,.23,7.8))
@@ -324,6 +345,9 @@ func study_strikes() -> void:
 	if player.beam_charging or not player.can_control:push_error("No control after cast")
 
 func finish() -> void:
+	if recording!=null:
+		recording.finish()
+		recording=null
 	paused=false
 	if is_instance_valid(game) and game.has_method("prepare_resource_shutdown"):
 		var session=load("res://scripts/core/session_handoff.gd")

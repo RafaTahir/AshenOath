@@ -1,0 +1,413 @@
+{
+  "scope": "Two samples of each isolated humanoid rig from meal_study.gd. The staff uses the right hand, so Anwen holds a portion with the left. Kael is a rig exercise. This adds no actions or schedule entries.",
+  "method": "Transform visible hand and finger vertices with the final live skin matrices into meal space. For each hand report the smallest local signed offset in mm, approximated using the analytic ellipsoid and its local normal. Negative means inside. This estimates contact at sampled vertices only. The separate anchor error is in mm. No inferred value if a role had no measured socket.",
+  "radii_mm": {
+    "C01": [
+      83,
+      21.5,
+      71
+    ],
+    "others": [
+      100,
+      23.5,
+      160
+    ]
+  },
+  "bodies": {
+    "C01": {
+      "sheet": "motion-meal-stitch-C01.png",
+      "low": {
+        "hand": "hand_l",
+        "anchor_error": 3e-05,
+        "samples": {
+          "l": {
+            "count": 562,
+            "minimum_offset": 0.26
+          }
+        }
+      },
+      "lift": {
+        "hand": "hand_l",
+        "anchor_error": 8e-05,
+        "samples": {
+          "l": {
+            "count": 562,
+            "minimum_offset": -0.04
+          }
+        }
+      }
+    },
+    "C02": {
+      "sheet": "motion-meal4-C02.png",
+      "low": {
+        "hand": "hand_r",
+        "anchor_error": 3e-05,
+        "samples": {
+          "l": {
+            "count": 1104,
+            "minimum_offset": 1.1
+          },
+          "r": {
+            "count": 1104,
+            "minimum_offset": -2.47
+          }
+        }
+      },
+      "lift": {
+        "hand": "hand_r",
+        "anchor_error": 2e-05,
+        "samples": {
+          "l": {
+            "count": 1104,
+            "minimum_offset": 1.07
+          },
+          "r": {
+            "count": 1104,
+            "minimum_offset": -2.53
+          }
+        }
+      }
+    },
+    "C03": {
+      "sheet": "motion-meal4-C03.png",
+      "low": {
+        "hand": "hand_r",
+        "anchor_error": 0.0001,
+        "samples": {
+          "l": {
+            "count": 902,
+            "minimum_offset": 0.96
+          },
+          "r": {
+            "count": 1343,
+            "minimum_offset": 2.15
+          }
+        }
+      },
+      "lift": {
+        "hand": "hand_r",
+        "anchor_error": 6e-05,
+        "samples": {
+          "l": {
+            "count": 902,
+            "minimum_offset": 0.96
+          },
+          "r": {
+            "count": 1343,
+            "minimum_offset": 0.61
+          }
+        }
+      }
+    },
+    "C04": {
+      "sheet": "motion-meal4-C04.png",
+      "low": {
+        "hand": "hand_r",
+        "anchor_error": 6e-05,
+        "samples": {
+          "l": {
+            "count": 1104,
+            "minimum_offset": 0.88
+          },
+          "r": {
+            "count": 1104,
+            "minimum_offset": -2.98
+          }
+        }
+      },
+      "lift": {
+        "hand": "hand_r",
+        "anchor_error": 3e-05,
+        "samples": {
+          "l": {
+            "count": 1104,
+            "minimum_offset": 0.85
+          },
+          "r": {
+            "count": 1104,
+            "minimum_offset": -3.05
+          }
+        }
+      }
+    },
+    "C05": {
+      "sheet": "motion-meal4-C05.png",
+      "low": {
+        "hand": "hand_r",
+        "anchor_error": 9e-05,
+        "samples": {
+          "l": {
+            "count": 902,
+            "minimum_offset": 0.96
+          },
+          "r": {
+            "count": 902,
+            "minimum_offset": 0.84
+          }
+        }
+      },
+      "lift": {
+        "hand": "hand_r",
+        "anchor_error": 8e-05,
+        "samples": {
+          "l": {
+            "count": 902,
+            "minimum_offset": 0.96
+          },
+          "r": {
+            "count": 902,
+            "minimum_offset": 0.61
+          }
+        }
+      }
+    },
+    "C06": {
+      "sheet": "motion-meal4-C06.png",
+      "low": {
+        "hand": "hand_r",
+        "anchor_error": 3e-05,
+        "samples": {
+          "l": {
+            "count": 1104,
+            "minimum_offset": 0.99
+          },
+          "r": {
+            "count": 1104,
+            "minimum_offset": -2.62
+          }
+        }
+      },
+      "lift": {
+        "hand": "hand_r",
+        "anchor_error": 3e-05,
+        "samples": {
+          "l": {
+            "count": 1104,
+            "minimum_offset": 0.95
+          },
+          "r": {
+            "count": 1104,
+            "minimum_offset": -2.69
+          }
+        }
+      }
+    },
+    "C07": {
+      "sheet": "motion-meal4-C07.png",
+      "low": {
+        "hand": "hand_r",
+        "anchor_error": 9e-05,
+        "samples": {
+          "l": {
+            "count": 1141,
+            "minimum_offset": 0.91
+          },
+          "r": {
+            "count": 1141,
+            "minimum_offset": -2.88
+          }
+        }
+      },
+      "lift": {
+        "hand": "hand_r",
+        "anchor_error": 0.00016,
+        "samples": {
+          "l": {
+            "count": 1141,
+            "minimum_offset": 0.87
+          },
+          "r": {
+            "count": 1141,
+            "minimum_offset": -2.95
+          }
+        }
+      }
+    },
+    "C08": {
+      "sheet": "motion-meal4-C08.png",
+      "low": {
+        "hand": "hand_r",
+        "anchor_error": 0.00011,
+        "samples": {
+          "l": {
+            "count": 1123,
+            "minimum_offset": 1.4
+          },
+          "r": {
+            "count": 1123,
+            "minimum_offset": -2.06
+          }
+        }
+      },
+      "lift": {
+        "hand": "hand_r",
+        "anchor_error": 7e-05,
+        "samples": {
+          "l": {
+            "count": 1123,
+            "minimum_offset": 1.36
+          },
+          "r": {
+            "count": 1123,
+            "minimum_offset": -2.13
+          }
+        }
+      }
+    },
+    "C09": {
+      "sheet": "motion-meal4-C09.png",
+      "low": {
+        "hand": "hand_r",
+        "anchor_error": 3e-05,
+        "samples": {
+          "l": {
+            "count": 902,
+            "minimum_offset": 2.15
+          },
+          "r": {
+            "count": 902,
+            "minimum_offset": 2.97
+          }
+        }
+      },
+      "lift": {
+        "hand": "hand_r",
+        "anchor_error": 0.00025,
+        "samples": {
+          "l": {
+            "count": 902,
+            "minimum_offset": 2.16
+          },
+          "r": {
+            "count": 902,
+            "minimum_offset": 2.99
+          }
+        }
+      }
+    },
+    "C10": {
+      "sheet": "motion-meal4-C10.png",
+      "low": {
+        "hand": "hand_r",
+        "anchor_error": 7e-05,
+        "samples": {
+          "l": {
+            "count": 1109,
+            "minimum_offset": 1.4
+          },
+          "r": {
+            "count": 1109,
+            "minimum_offset": -2.06
+          }
+        }
+      },
+      "lift": {
+        "hand": "hand_r",
+        "anchor_error": 9e-05,
+        "samples": {
+          "l": {
+            "count": 1109,
+            "minimum_offset": 1.36
+          },
+          "r": {
+            "count": 1109,
+            "minimum_offset": -2.13
+          }
+        }
+      }
+    },
+    "C11": {
+      "sheet": "motion-meal4-C11.png",
+      "low": {
+        "hand": "hand_r",
+        "anchor_error": 6e-05,
+        "samples": {
+          "l": {
+            "count": 902,
+            "minimum_offset": 0.96
+          },
+          "r": {
+            "count": 902,
+            "minimum_offset": 2.13
+          }
+        }
+      },
+      "lift": {
+        "hand": "hand_r",
+        "anchor_error": 2e-05,
+        "samples": {
+          "l": {
+            "count": 902,
+            "minimum_offset": 0.96
+          },
+          "r": {
+            "count": 902,
+            "minimum_offset": 0.61
+          }
+        }
+      }
+    },
+    "C12": {
+      "sheet": "motion-meal4-C12.png",
+      "low": {
+        "hand": "hand_r",
+        "anchor_error": 8e-05,
+        "samples": {
+          "l": {
+            "count": 902,
+            "minimum_offset": 1.09
+          },
+          "r": {
+            "count": 902,
+            "minimum_offset": 1.11
+          }
+        }
+      },
+      "lift": {
+        "hand": "hand_r",
+        "anchor_error": 6e-05,
+        "samples": {
+          "l": {
+            "count": 902,
+            "minimum_offset": 1.09
+          },
+          "r": {
+            "count": 902,
+            "minimum_offset": 0.88
+          }
+        }
+      }
+    },
+    "P01": {
+      "sheet": "motion-meal4-P01.png",
+      "low": {
+        "hand": "hand_r",
+        "anchor_error": null,
+        "samples": {
+          "l": {
+            "count": 1141,
+            "minimum_offset": 1.0
+          },
+          "r": {
+            "count": 1141,
+            "minimum_offset": -2.76
+          }
+        }
+      },
+      "lift": {
+        "hand": "hand_r",
+        "anchor_error": null,
+        "samples": {
+          "l": {
+            "count": 1141,
+            "minimum_offset": 0.96
+          },
+          "r": {
+            "count": 1141,
+            "minimum_offset": -2.83
+          }
+        }
+      }
+    }
+  }
+}

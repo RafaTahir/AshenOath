@@ -101,10 +101,12 @@ def turn(axis,angle):
 
 def harness():
     y=Yard(257)
-    ring=turn(0,6.5*pi/180)@turn(2,9.5*pi/180)
-    origin=v(-.257,-.056,-.319)
+    ring=turn(0,6.5*pi/180)@turn(2,13.*pi/180)
+    origin=v(-.240,-.056,-.267)
     def tube(h,t,r):
-        return origin+ring@v(.004+1.09*r*cos(t),h,.001+r*sin(t))
+        # Match the radial compression of the field quiver without
+        # changing the mouth height, nock height or arrow length.
+        return origin+ring@v(.75*(.004+1.09*r*cos(t)),h,.75*(.001+r*sin(t)))
     # Two welted bands along the real taper of the arrow case.
     for height,radius in [(.075,.073),(-.148,.061)]:
         for h,width,color,r in [(height,.034,'72452c',radius),
@@ -124,12 +126,12 @@ def harness():
     def thong(points,w=.033):
         for a,b in zip(points,points[1:]):
             y.beam('hide',a,b,.009,w,'69442e',.002)
-    thong([(-.271,.039,-.241),(-.23,.046,-.21),(-.105,.079,-.168),(.098,.136,-.143)])
-    thong([(-.217,-.19,-.232),(-.112,-.173,-.22),(.123,-.15,-.177)],.028)
-    thong([(-.242,.005,-.363),(-.186,.005,-.32),(-.117,.018,-.285),(.022,.052,-.284),(.112,.063,-.248),(.131,.073,-.17)])
+    thong([tube(.075,pi*.50,.073),(-.204,.046,-.195),(-.105,.079,-.168),(.098,.136,-.143)])
+    thong([tube(-.148,pi*.50,.061),(-.112,-.173,-.22),(.123,-.15,-.177)],.028)
+    thong([tube(.063,-1.01,.073),(-.179,.015,-.296),(-.117,.018,-.285),(.022,.052,-.284),(.112,.063,-.248),(.131,.073,-.17)])
     # Independent loop for the handgrip. Leave the opening visible on draw.
     inset=v(.088,.072,-.375)
-    bend=turn(0,.126)@turn(2,-.405)@turn(1,1.503)
+    bend=turn(0,.263)@turn(2,-.405)@turn(1,1.503)
     def loop(a,h):
         return inset+bend@v(.028*cos(a),h,.003+.031*sin(a))
     for i in range(12):

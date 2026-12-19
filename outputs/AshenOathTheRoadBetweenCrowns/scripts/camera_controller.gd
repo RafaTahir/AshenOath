@@ -438,7 +438,7 @@ func frame_dialogue_target(dialogue_target: Node3D) -> void:
 	var orbit := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)
 	var framing_distance := maxf(3.15, actor_bounds.size.y * 1.65)
 	var desired := midpoint + orbit * Vector3(-0.60, 0.30, framing_distance)
-	desired = _resolve_dialogue_camera(midpoint, desired, dialogue_target)
+	desired = _resolve_dialogue_camera(midpoint, desired, dialogue_target, &"pair")
 	desired.y = maxf(desired.y, target.global_position.y + 0.55)
 	_smoothed_anchor = midpoint
 	_dialogue_focus = midpoint
@@ -494,7 +494,7 @@ func frame_dialogue_beat(actor: Node3D, speaker_id: String, framing: String) -> 
 	var player_speaks := speaker_id in ["player", "kael"]
 	var close:=SpeakerFrame.close_up(target if player_speaks else actor,axis,side,player_speaks,_dialogue_actor_bounds(actor))
 	var focus:Vector3=close.focus
-	var desired:=_resolve_dialogue_camera(focus,close.desired,actor)
+	var desired := _resolve_dialogue_camera(focus, close.desired, actor, (&"reply" if player_speaks else &"talk") if close.fov < 45. else &"action")
 	if close.fov<45. and desired.distance_to(focus)<1.12:
 		frame_dialogue_target(actor)
 		return
@@ -591,19 +591,18 @@ func _dialogue_actor_bounds(actor: Node3D) -> AABB:
 func _note_dialogue_cut() -> void:
 	_dialogue_last_cut = Time.get_ticks_msec()
 
-func _resolve_dialogue_camera(focus: Vector3, desired: Vector3, actor: Node3D) -> Vector3:
+func _resolve_dialogue_camera(focus: Vector3, desired: Vector3, actor: Node3D, mode: StringName = &"action") -> Vector3:
 	var actor_bounds := _dialogue_actor_bounds(actor)
 	var bounds := actor_bounds.grow(0.30)
 	var best := _collide_camera(focus, desired)
-	var best_visible := -1
-	var sightlines: Array[Vector3] = [focus, target.global_position + Vector3.UP * 1.30,
-		actor_bounds.position + actor_bounds.size * Vector3(0.5, 0.82, 0.5)]
+	var best_score := -1
+	var sightlines := SpeakerFrame.sightlines(mode, actor, target, focus, actor_bounds)
 	var exclusions: Array[RID] = []
 	if target is CollisionObject3D:
 		exclusions.append(target.get_rid())
 	if actor is CollisionObject3D:
 		exclusions.append(actor.get_rid())
-	for angle in [0.0, 30.0, -30.0, 60.0, -60.0, 90.0, -90.0, 180.0]:
+	for angle in SpeakerFrame.cut_offsets(mode):
 		var candidate := _collide_camera(focus, focus + Basis(Vector3.UP, deg_to_rad(angle)) * (desired - focus))
 		if bounds.has_point(candidate) or candidate.distance_to(target.global_position + Vector3.UP * 1.3) < 0.65:
 			continue
@@ -614,11 +613,13 @@ func _resolve_dialogue_camera(focus: Vector3, desired: Vector3, actor: Node3D) -
 			query.hit_from_inside = true
 			if get_world_3d().direct_space_state.intersect_ray(query).is_empty():
 				visible += 1
-		if visible == sightlines.size():
+		var clear := SpeakerFrame.clear_view(mode, candidate, sightlines, actor, target)
+		if visible == sightlines.size() and clear:
 			return candidate
-		if visible > best_visible:
+		var score := visible * 2 + int(clear)
+		if score > best_score:
 			best = candidate
-			best_visible = visible
+			best_score = score
 	return best
 
 func _place_dialogue_camera(position: Vector3) -> void:

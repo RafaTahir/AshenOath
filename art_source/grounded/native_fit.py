@@ -1,5 +1,5 @@
 """Return the sculpt edits to the retained binary scenes without a reimport.
-Retain the skeleton, animation and material slots. Refit marked hem weights only. Fail closed on any mismatch.
+Retain the skeleton, animation and material slots. Refit the marked hem and shawl weights only. Fail closed on any mismatch.
 Run on the pinned input checkout from the Godot project directory.
 """
 from pathlib import Path as P

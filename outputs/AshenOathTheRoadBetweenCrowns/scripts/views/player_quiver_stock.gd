@@ -6,6 +6,9 @@ const ArrowVisual = preload("res://scripts/arrow_visual.gd")
 
 # X/Z positions measured at the rolled leather mouth, with the depth of each
 # point in the rounded toe. The shafts spread slightly above the bindings.
+# Narrow the case and the seat spacing together. The shafts and feathers
+# keep their full size when the same arrow transfers to the drawing hand.
+const CASE_SCALE := Vector3(.75, 1., .75)
 const SEATS := [
 	Vector3(-.050,-.265,.004), Vector3(.049,-.252,-.023),
 	Vector3(.020,-.267,.041), Vector3(-.026,-.252,-.043),
@@ -48,7 +51,7 @@ func fit(model: Node3D, traveller: CharacterBody3D = null) -> void:
 	group.instance_count=SEATS.size()
 	var size_ratio:=ArrowVisual.LENGTH/bounds.size.y
 	for i in SEATS.size():
-		var seat:Vector3=SEATS[i]
+		var seat: Vector3 = SEATS[i] * CASE_SCALE
 		var rise:=Vector3(seat.x*.93,1.,seat.z*.88).normalized()
 		var right:=Vector3.RIGHT.rotated(Vector3.UP,deg_to_rad(VANE_TURNS[i])).slide(rise).normalized()
 		var axes:=Basis(right,-rise,right.cross(-rise)).scaled(Vector3.ONE*size_ratio)
@@ -121,9 +124,9 @@ func _physics_process(delta: float) -> void:
 		_seat_stock()
 		return
 	for i in multimesh.visible_instance_count:
-		var seat: Vector3 = SEATS[i]
+		var seat: Vector3 = SEATS[i] * CASE_SCALE
 		var rim := Vector3(seat.x,MOUTH_HEIGHT,seat.z)
-		var looseness := .76 + 2.*(seat.z+.05) + float(i%3)*.07
+		var looseness := (.76 + 2.*(seat.z+.05) + float(i%3)*.07) * CASE_SCALE.x
 		var tilt := Basis(Vector3.BACK,-lean.x*looseness)*Basis(Vector3.RIGHT,lean.y*looseness)
 		var rest := resting_stock[i]
 		multimesh.set_instance_transform(i,Transform3D(tilt*rest.basis,rim+tilt*(rest.origin-rim)))

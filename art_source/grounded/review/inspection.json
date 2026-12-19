@@ -7,16 +7,16 @@
       "name": "Anwen",
       "area": "Greyfen",
       "roles": 5,
-      "fit": "stridecoat-C01",
-      "motion": "motion5-C01",
+      "fit": "stitch-C01",
+      "motion": "motion-stitch-C01",
       "page": "company-care",
       "row": 1,
       "evidence": "Live regional actor",
       "samples": 801,
       "motion_deltas": {
-        "restored_delta": 0.139421765542193,
-        "run_delta": 0.340203038985794,
-        "walk_delta": 0.201871434017544
+        "restored_delta": 0.139279034894717,
+        "run_delta": 0.339522220763793,
+        "walk_delta": 0.201764429106278
       }
     },
     "C02": {
@@ -24,7 +24,7 @@
       "area": "Greyfen",
       "roles": 9,
       "fit": "brass-C02",
-      "motion": "motion5-C02",
+      "motion": "motion-crust-C02",
       "page": "company-workers",
       "row": 2,
       "evidence": "Live regional actor",
@@ -40,7 +40,7 @@
       "area": "Greyfen",
       "roles": 8,
       "fit": "brass-C03",
-      "motion": "motion-C03",
+      "motion": "motion-crust-C03",
       "page": "company-workers",
       "row": 3,
       "evidence": "Live regional actor",
@@ -56,7 +56,7 @@
       "area": "Greyfen",
       "roles": 11,
       "fit": "brass-C04",
-      "motion": "motion5-C04",
+      "motion": "motion-crust-C04",
       "page": "company-workers",
       "row": 0,
       "evidence": "Live regional actor",
@@ -72,14 +72,14 @@
       "area": "Greyfen",
       "roles": 8,
       "fit": "brass-C05",
-      "motion": "motion2-C05",
+      "motion": "motion-crust-C05",
       "page": "company-workers",
       "row": 4,
       "evidence": "Live regional actor",
       "samples": 1019,
       "motion_deltas": {
         "restored_delta": 0.148051279617239,
-        "run_delta": 0.304750111383681,
+        "run_delta": 0.306318534929458,
         "walk_delta": 0.151754895553923
       }
     },
@@ -88,7 +88,7 @@
       "area": "Greyfen",
       "roles": 9,
       "fit": "brass-C06",
-      "motion": "motion-C06",
+      "motion": "motion-crust-C06",
       "page": "company-workers",
       "row": 1,
       "evidence": "Live regional actor",
@@ -104,7 +104,7 @@
       "area": "Bandit Road",
       "roles": 4,
       "fit": "brass-C07",
-      "motion": "motion2-C07",
+      "motion": "motion-crust-C07",
       "page": "company-hearing",
       "row": 0,
       "evidence": "Live regional actor",
@@ -120,15 +120,15 @@
       "area": "Record Hall",
       "roles": 5,
       "fit": "brass-C08",
-      "motion": "motion-C08",
+      "motion": "motion-crust-C08",
       "page": "company-hearing",
       "row": 1,
       "evidence": "Live regional actor",
       "samples": 722,
       "motion_deltas": {
-        "restored_delta": 0.135873260788587,
-        "run_delta": 0.302262702277724,
-        "walk_delta": 0.138751209615682
+        "restored_delta": 0.135873260939298,
+        "run_delta": 0.297875014620255,
+        "walk_delta": 0.1387512063023
       }
     },
     "C09": {
@@ -136,14 +136,14 @@
       "area": "Record Hall",
       "roles": 5,
       "fit": "brass-C09",
-      "motion": "motion-C09",
+      "motion": "motion-crust-C09",
       "page": "company-hearing",
       "row": 2,
       "evidence": "Live regional actor",
       "samples": 1115,
       "motion_deltas": {
         "restored_delta": 0.136909900598195,
-        "run_delta": 0.283847105089555,
+        "run_delta": 0.285493339463359,
         "walk_delta": 0.153850148055535
       }
     },
@@ -152,15 +152,15 @@
       "area": "Vargan Court",
       "roles": 7,
       "fit": "brass-C10",
-      "motion": "motion-C10",
+      "motion": "motion-crust-C10",
       "page": "company-hearing",
       "row": 3,
       "evidence": "Live regional actor",
       "samples": 787,
       "motion_deltas": {
-        "restored_delta": 0.130379053309091,
-        "run_delta": 0.298916182744659,
-        "walk_delta": 0.133087621149181
+        "restored_delta": 0.130379053204712,
+        "run_delta": 0.292797690577773,
+        "walk_delta": 0.133087617999275
       }
     },
     "C11": {
@@ -168,15 +168,15 @@
       "area": "Greyfen",
       "roles": 4,
       "fit": "brass-C11",
-      "motion": "motion2-C11",
+      "motion": "motion-crust-C11",
       "page": "company-care",
       "row": 3,
       "evidence": "Live regional actor",
       "samples": 860,
       "motion_deltas": {
-        "restored_delta": 0.146680715446817,
-        "run_delta": 0.3153728635567,
-        "walk_delta": 0.155557682290669
+        "restored_delta": 0.146225299105686,
+        "run_delta": 0.316664210354066,
+        "walk_delta": 0.155259713145004
       }
     },
     "C12": {
@@ -184,14 +184,14 @@
       "area": "Greyfen",
       "roles": 5,
       "fit": "brass-C12",
-      "motion": "motion-C12",
+      "motion": "motion-crust-C12",
       "page": "company-care",
       "row": 2,
       "evidence": "Live regional actor",
       "samples": 1138,
       "motion_deltas": {
         "restored_delta": 0.135425145559717,
-        "run_delta": 0.303138367647942,
+        "run_delta": 0.30430695271526,
         "walk_delta": 0.140919796310927
       }
     },
@@ -520,7 +520,7 @@
       "area": "Greyfen",
       "roles": 4,
       "fit": "stridecoat-P01",
-      "motion": "motion5-P01",
+      "motion": "motion-crust-P01",
       "page": "company-care",
       "row": 0,
       "evidence": "Live regional actor",

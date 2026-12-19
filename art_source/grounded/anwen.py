@@ -300,7 +300,8 @@ def wrap(f):
                    [10,8,9,8,4],"495266","near",3,6,.52,ref=[1,0,0])
         cuff='lowerarm_'+('l' if sign>0 else 'r')
         for j in range(3):
-            t=sign*(529+15*j)
+            # End the binding before the rolled edge of the linen at 548 mm.
+            t=sign*(507+15*j)
             shirt.line([(t-8*sign,1415,-50),(t,1415,-50),(t+9*sign,1415,-50)],
                  [56-j,61-j,55-j],['4e4643','967859','3c4655'][j],cuff,2,16,.92,rough=.055,close=False)
     strap=f.add("Scuffed edges","leather")
@@ -390,9 +391,86 @@ def riding_hem(f):
             body.bones[i,j]=body.bind.index(name)
             body.weights[i,j]=value
 
+def keeper_layers(body):
+    """Repin the shawl end and put the blue under-sleeve inside the linen."""
+    shell,trim=body.parts[:2]
+    # Identify continuous pieces across the tiny UV splits. Do not merge
+    # the native points or the skin weights on opposite sides of a seam.
+    _,labels=np.unique(np.round(shell.orig,4),axis=0,return_inverse=True)
+    labels=labels.ravel()
+    triangles=labels[shell.tri]
+    links=np.arange(labels.max()+1)
+    for _ in range(128):
+        old=links.copy()
+        lowest=links[triangles].min(1)
+        for corner in triangles.T:
+            np.minimum.at(links,corner,lowest)
+        links=links[links]
+        if np.array_equal(old,links): break
+    groups=links[labels]
+    sizes=np.bincount(groups)
+    def piece(n):
+        ids=np.flatnonzero(sizes==n)
+        assert len(ids)==1, ("Revisit the keeper pattern", n)
+        return np.flatnonzero(groups==ids[0])
+
+    # Several thin triangles crossed the atlas' black gutters. Use large
+    # matching islands of her own linen, slate and skin. Preserve the fine
+    # colour grain and the normals without duplicating the texture.
+    def grain(rows,mid,span):
+        u=shell.orig_uv[rows]
+        uv=(u-u.min(0))/np.maximum(np.ptp(u,axis=0),1.e-6)
+        shell.uv[rows]=(np.array(mid)+(uv-.5)*span)/1024.
+    for size in (597,607):
+        hand=piece(size)
+        assert np.min(abs(shell.orig[hand,0]))>.607
+        # Across the palm along the metacarpals, then from heel to tips.
+        x,y,z=shell.orig[hand].T*1000.
+        shell.uv[hand,0]=(429.+(abs(x)-720.)*.146)/1024.
+        shell.uv[hand,1]=(754.+(z+41.)*.112+(y-1400.)*.019)/1024.
+    for size in (629,623):
+        cuff=piece(size)
+        grain(cuff,(382,755),(9,17))
+        # Extend to cover the inside of the wrist when it turns palm up.
+        t=ramp((abs(shell.orig[cuff,0])-.576)/.029)
+        shell.v[cuff,0]+=np.sign(shell.v[cuff,0])*.012*t
+        for col,axis in ((1,1.418),(2,-.052)):
+            shell.v[cuff,col]=axis+(shell.v[cuff,col]-axis)*(1.-.15*t)
+    for size in (413,421):
+        sleeve=piece(size)
+        assert np.min(abs(shell.orig[sleeve,0]))>.16
+        grain(sleeve,(249,855),(32,16))
+        t=ramp((abs(shell.orig[sleeve,0])-.482)/.062)
+        for col,axis in ((1,1.417),(2,-.054)):
+            shell.v[sleeve,col]=axis+(shell.v[sleeve,col]-axis)*(1.-.28*t)
+
+    # There are two layers of dark wool. Tuck the inside one, including
+    # its matching basting, below the clavicle-weighted outer folds.
+    for part,rows in [(shell,piece(2470)),(trim,np.arange(trim.n))]:
+        x,y,z=part.orig[rows].T*1000.
+        side=ramp((abs(x)-106.)/115.)*ramp((y-1190.)/133.)
+        part.v[rows,0]*=1.-.19*side
+        part.v[rows,1]-=.040*side+.008*ramp((y-1360.)/62.)
+        part.v[rows,2]*=1.-.073*side
+    tail=piece(404)
+    assert shell.orig[tail,2].max()<-.10
+    x,y,z=shell.orig[tail].T*1000.
+    fall=ramp((1400.-y)/282.)
+    shell.v[tail,0]-=.021*fall
+    shell.v[tail,2]+=.048*fall
+    grain(tail,(238,726),(31,15))
+    # Stitch the loose end to the lower back. A single spine_03 binding
+    # was cantilevering all 36 cm of cloth out through thin air on a bow.
+    shell.refit_skin=np.concatenate((shell.refit_skin,tail))
+    for row,drop,height in zip(tail,fall,y):
+        lumbar=ramp((1260.-height)/155.)*.84
+        shell.bones[row]=[shell.bind.index('spine_03'),shell.bind.index('spine_02'),shell.bind.index('spine_01'),0]
+        shell.weights[row]=[1.-drop,drop*(1.-lumbar),drop*lumbar,0.]
+
 def design(f):
     face(f.actor)
     keeper_hair(f)
     expression(f)
     wrap(f)
     riding_hem(f)
+    keeper_layers(f.actor)

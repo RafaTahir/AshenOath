@@ -1,0 +1,253 @@
+{
+  "method": "Godot 4.6.3 kit_pose.gd samples the final animated bones and blend shapes in the mount frame. Blender 5.2.6 kit_motion.py overlaps the case and the visible stowed bow triangles with the moving body and cloak. This covers sampled poses only. The metal, leather and blade assembly comparisons in kit_clearance.py are separate. No claim about soft contacts between arrow vanes, wrist, string or straps.",
+  "rigid": {
+    "mounted_meshes": 6,
+    "inter_assembly_pairs": 13,
+    "overlaps": 0
+  },
+  "before": {
+    "case_samples": 26,
+    "bow_samples": 23,
+    "parts": [
+      "GroundedFit-0",
+      "GroundedFit-1",
+      "GroundedFit-2",
+      "GroundedFit-3",
+      "P01_MotionFittedAssembly-0",
+      "P01_MotionFittedAssembly-1",
+      "P01_MotionFittedAssembly-2",
+      "P01_MotionFittedAssembly-3",
+      "P01_MotionFittedAssembly-4",
+      "P01_MotionFittedAssembly-5",
+      "TravellingCloak-0",
+      "TravellingCloak-1",
+      "TravellingCloak-2",
+      "TravellingCloak-3",
+      "TravellingCloak-4",
+      "TravellingCloak-5"
+    ],
+    "poses": [
+      "aim",
+      "bow",
+      "evade",
+      "footing",
+      "heavy",
+      "high",
+      "hop",
+      "jog",
+      "knot",
+      "landing",
+      "lateral",
+      "light",
+      "pivot",
+      "planted",
+      "rake",
+      "rear",
+      "recover",
+      "relax",
+      "rest",
+      "return",
+      "reverse",
+      "sheathe",
+      "side",
+      "soft",
+      "sprint",
+      "sword"
+    ],
+    "bow_drawn_or_absent": [
+      "aim",
+      "bow",
+      "relax"
+    ],
+    "contacts": {
+      "lateral": [
+        {
+          "prop": "quiver",
+          "part": "TravellingCloak-0",
+          "bones": [
+            "spine_02"
+          ],
+          "intersections": 26
+        },
+        {
+          "prop": "quiver",
+          "part": "TravellingCloak-1",
+          "bones": [
+            "spine_02"
+          ],
+          "intersections": 7
+        },
+        {
+          "prop": "quiver",
+          "part": "TravellingCloak-2",
+          "bones": [
+            "spine_02"
+          ],
+          "intersections": 13
+        }
+      ],
+      "reverse": [
+        {
+          "prop": "bow",
+          "part": "P01_MotionFittedAssembly-2",
+          "bones": [
+            "calf_r",
+            "thigh_r"
+          ],
+          "intersections": 70
+        }
+      ]
+    }
+  },
+  "fitted_on_same_poses": {
+    "case_samples": 26,
+    "bow_samples": 23,
+    "parts": [
+      "GroundedFit-0",
+      "GroundedFit-1",
+      "GroundedFit-2",
+      "GroundedFit-3",
+      "P01_MotionFittedAssembly-0",
+      "P01_MotionFittedAssembly-1",
+      "P01_MotionFittedAssembly-2",
+      "P01_MotionFittedAssembly-3",
+      "P01_MotionFittedAssembly-4",
+      "P01_MotionFittedAssembly-5",
+      "TravellingCloak-0",
+      "TravellingCloak-1",
+      "TravellingCloak-2",
+      "TravellingCloak-3",
+      "TravellingCloak-4",
+      "TravellingCloak-5"
+    ],
+    "poses": [
+      "aim",
+      "bow",
+      "evade",
+      "footing",
+      "heavy",
+      "high",
+      "hop",
+      "jog",
+      "knot",
+      "landing",
+      "lateral",
+      "light",
+      "pivot",
+      "planted",
+      "rake",
+      "rear",
+      "recover",
+      "relax",
+      "rest",
+      "return",
+      "reverse",
+      "sheathe",
+      "side",
+      "soft",
+      "sprint",
+      "sword"
+    ],
+    "bow_drawn_or_absent": [
+      "aim",
+      "bow",
+      "relax"
+    ],
+    "contacts": {}
+  },
+  "fitted_in_greyfen": {
+    "case_samples": 26,
+    "bow_samples": 23,
+    "parts": [
+      "GroundedFit-0",
+      "GroundedFit-1",
+      "GroundedFit-2",
+      "GroundedFit-3",
+      "P01_MotionFittedAssembly-0",
+      "P01_MotionFittedAssembly-1",
+      "P01_MotionFittedAssembly-2",
+      "P01_MotionFittedAssembly-3",
+      "P01_MotionFittedAssembly-4",
+      "P01_MotionFittedAssembly-5",
+      "TravellingCloak-0",
+      "TravellingCloak-1",
+      "TravellingCloak-2",
+      "TravellingCloak-3",
+      "TravellingCloak-4",
+      "TravellingCloak-5"
+    ],
+    "poses": [
+      "aim",
+      "bow",
+      "evade",
+      "footing",
+      "heavy",
+      "high",
+      "hop",
+      "jog",
+      "knot",
+      "landing",
+      "lateral",
+      "light",
+      "pivot",
+      "planted",
+      "rake",
+      "rear",
+      "recover",
+      "relax",
+      "rest",
+      "return",
+      "reverse",
+      "sheathe",
+      "side",
+      "soft",
+      "sprint",
+      "sword"
+    ],
+    "bow_drawn_or_absent": [
+      "aim",
+      "bow",
+      "relax"
+    ],
+    "contacts": {}
+  },
+  "fitted_during_conversation": {
+    "case_samples": 13,
+    "bow_samples": 13,
+    "parts": [
+      "GroundedFit-0",
+      "GroundedFit-1",
+      "GroundedFit-2",
+      "GroundedFit-3",
+      "P01_MotionFittedAssembly-0",
+      "P01_MotionFittedAssembly-1",
+      "P01_MotionFittedAssembly-2",
+      "P01_MotionFittedAssembly-3",
+      "P01_MotionFittedAssembly-4",
+      "P01_MotionFittedAssembly-5",
+      "TravellingCloak-0",
+      "TravellingCloak-1",
+      "TravellingCloak-2",
+      "TravellingCloak-3",
+      "TravellingCloak-4",
+      "TravellingCloak-5"
+    ],
+    "poses": [
+      "blacksmith",
+      "bridge",
+      "dusk",
+      "forge",
+      "hand",
+      "keeper",
+      "room",
+      "shrine",
+      "smith_pair",
+      "west",
+      "westdoor",
+      "word",
+      "works"
+    ],
+    "bow_drawn_or_absent": [],
+    "contacts": {}
+  }
+}

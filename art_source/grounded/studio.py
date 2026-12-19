@@ -27,6 +27,7 @@ def write_json(path: Path, info: dict) -> None:
 def unpack(web: Path, work: Path, original: bool) -> None:
     from delivery_release import decoded_pck
     from compact_runtime_packs import parse_archive
+    from assemble_web_delivery import normalized
 
     manifest = (web / "release_manifest.json").read_bytes()
     release = json.loads(manifest)
@@ -44,7 +45,11 @@ def unpack(web: Path, work: Path, original: bool) -> None:
     for code, view in json.loads((ART / "viewpoints.json").read_bytes()).items():
         write_json(work / f"out/camera-{code}.json", view)
 
-    packs, inventory = {}, {}
+    # Transport hashes and decoded PCK hashes pin the delivered bytes.
+    # Per-resource RSCC blocks are recompressed by the lossless Web codec.
+    # Keep a separate inventory of complete Godot resources inside those blocks.
+    packs, inventory, resources = {}, {}, {}
+    fits = {} if original else json.loads((ART / "ownership.json").read_bytes())
     for spec in release["artifacts"]:
         name = spec["path"]
         if not name.endswith(".pck"):
@@ -61,17 +66,28 @@ def unpack(web: Path, work: Path, original: bool) -> None:
         (work / "native" / path.name).write_bytes(raw)
         for entry in parse_archive(raw).entries:
             inventory.setdefault(entry.path, []).append([path.stem, len(entry.payload), digest(entry.payload)])
+            if entry.path in fits:
+                body = normalized(entry.payload)
+                resources.setdefault(entry.path, []).append([path.stem, len(body), digest(body)])
 
     if "index.pck" not in packs:
         raise ValueError("No root pack")
     write_json(work / "inventory.json", inventory)
     if not original:
-        owners = json.loads((ART / "ownership.json").read_bytes())
-        failed = [key for key, meta in owners.items()
-                  if inventory.get(key) != [[meta["pack"], meta["bytes"], meta["sha256"]]]]
-        if failed:
-            raise ValueError(f"{len(failed)} ownership/content mismatches, first {failed[:4]}")
-        print(len(owners), "exclusive ownership and content matches")
+        write_json(work / "fits.json", resources)
+        for key, meta in fits.items():
+            source = (PROJECT / key).resolve(strict=True)
+            if not source.is_relative_to(PROJECT):
+                raise ValueError("Fit outside project: " + key)
+            data = source.read_bytes()
+            if len(data) != meta["bytes"] or digest(data) != meta["sha256"]:
+                raise ValueError("Source differs from ownership record: " + key)
+            # Exactly one owner, correct pack, byte length and SHA-256 of
+            # the entire decoded native resource (geometry, skin and materials).
+            body = normalized(data)
+            if resources.get(key) != [[meta["pack"], len(body), digest(body)]]:
+                raise ValueError("Wrong or duplicate owner, missing or changed fit: " + key)
+        print(len(fits), "exclusive ownership and decoded resource matches")
     write_json(work / "studio.json", dict(build=release["build_id"], manifest=digest(manifest),
                                            original=original, packs=packs))
     print(release["build_id"], len(packs), "packs,", len(inventory), "resource paths")

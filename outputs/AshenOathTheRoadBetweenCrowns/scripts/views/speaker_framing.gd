@@ -2,6 +2,12 @@ extends RefCounted
 
 const Life = preload("res://scripts/character_life_modifier.gd")
 
+const STANDARD_OFFSETS := [0.0, 30.0, -30.0, 60.0, -60.0, 90.0, -90.0, 180.0]
+const REPLY_OFFSETS := [0.0, 10.0, -10.0, 30.0, -30.0, 60.0, -60.0, 90.0, -90.0, 180.0]
+
+static func cut_offsets(mode: StringName) -> Array:
+	return REPLY_OFFSETS if mode == &"reply" else STANDARD_OFFSETS
+
 static func bounds(visual_owner: Node, actor: Node3D) -> AABB:
 	var combined := AABB()
 	var found := false
@@ -46,8 +52,12 @@ static func portrait(subject:Node3D, axis:Vector3, across:Vector3, player_speaks
 	if not is_finite(best):return {}
 	# Leave headroom and keep the mouth clear of the lower caption strip.
 	var focus:=eyes-Vector3.UP*.158
-	var angle:=axis if player_speaks else -axis
-	return {"focus":focus,"desired":focus+angle*1.58+across*.51+Vector3.UP*.225,"fov":37.5}
+	# The closer reverse shot leaves room between the listener and the
+	# lens. A long reverse shot at a workbench pushes the camera sideways,
+	# lining up the bowstring with Kael's eyes and the nock with his crown.
+	if player_speaks:
+		return {"focus":focus, "desired":focus + axis * 1.066 + across * .431 + Vector3.UP * .28, "fov":41.0}
+	return {"focus":focus, "desired":focus - axis * 1.58 + across * .51 + Vector3.UP * .225, "fov":37.5}
 
 static func close_up(subject:Node3D, axis:Vector3, across:Vector3, player_speaks:bool, frame:AABB) -> Dictionary:
 	var close:=portrait(subject,axis,across,player_speaks)
@@ -56,6 +66,42 @@ static func close_up(subject:Node3D, axis:Vector3, across:Vector3, player_speaks
 	var view_axis:=axis if player_speaks else -axis
 	var distance_to_face:=maxf(2.65,frame.size.y*1.5)
 	return {"focus":focus,"desired":focus+view_axis*distance_to_face+across*.90+Vector3.UP*.4,"fov":51.}
+
+## Excluding both bodies from the physics rays is necessary on a crowded
+## street. It also makes a stowed bow and a listener's head transparent to
+## those rays. Reserve the space above the shoulders when choosing a cut.
+static func sightlines(mode: StringName, actor: Node3D, player: Node3D, focus: Vector3, frame: AABB) -> Array[Vector3]:
+	var player_line := player.global_position + Vector3.UP * 1.30
+	var speaker := frame.position + frame.size * Vector3(.5, .82, .5)
+	if mode == &"pair":
+		var face := portrait(actor, Vector3.FORWARD, Vector3.RIGHT, false)
+		if not face.is_empty():
+			speaker = (face.focus as Vector3) + Vector3.UP * .158
+	if mode == &"talk" or mode == &"reply":
+		# The other participant can be outside the tight shot.
+		return [focus, focus + Vector3.UP * .158]
+	return [focus, player_line, speaker]
+
+static func clear_view(mode: StringName, candidate: Vector3, points: Array[Vector3], actor: Node3D, player: Node3D) -> bool:
+	if mode == &"action":
+		return true
+	if mode == &"pair":
+		if candidate.distance_to(points[0]) < 1.55:
+			return false
+	elif candidate.distance_to(points[0]) < 1.12:
+		return false
+	var listener := actor if mode == &"reply" else player
+	var top := listener.global_position + Vector3.UP * 1.64
+	var eyes := points[-1]
+	var near := Geometry3D.get_closest_point_to_segment(top, candidate, eyes)
+	var gap := near - top
+	var radius := .51 if listener == player else .34
+	if gap.y > .47 or gap.y < -.93:
+		return true
+	# On a very close exchange leave the eye line free without requiring
+	# the participants to step apart or moving the camera through the wall.
+	var separation := Vector2(eyes.x - top.x, eyes.z - top.z).length()
+	return Vector2(gap.x, gap.z).length() >= minf(radius, separation * .65)
 
 ## Project the live joints at a cut. Bind-pose bounds can include two scales
 ## on a skinned giant or splayed wings the animal is currently folding.
