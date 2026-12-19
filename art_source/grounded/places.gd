@@ -55,8 +55,9 @@ func photograph(viewer:SceneTree,zone:String) -> void:
 	if zone=="old_mill":
 		await _mill(viewer)
 	if zone=="burned_farmstead":
+		_pass(viewer,Vector3(-7.,.97,8.0),Vector3(-7.,.97,13.2))
 		var marks:={}
-		for spot in [Vector3(-6.,0,-5.8),Vector3(-8.,0,-5.),Vector3(7.,0,2.),Vector3(-7.2,0,7.8)]:
+		for spot in [Vector3(-6.,0,-5.8),Vector3(-8.,0,-5.),Vector3(7.,0,2.),Vector3(-7.2,0,7.8),Vector3(-8.48,0,8.42),Vector3(-3.65,0,8.)]:
 			marks[str(spot)]=_surface(viewer,spot)
 		viewer.note(["FARM",marks])
 

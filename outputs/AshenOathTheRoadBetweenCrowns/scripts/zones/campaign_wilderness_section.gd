@@ -268,7 +268,7 @@ func _make_mill_path(context: ZoneBuildContext, id: String, origin: Vector3, wid
 	path.position = origin
 	var material := context.make_world_material("wet_mud", Color(0.72, 0.68, 0.57)).duplicate() as StandardMaterial3D
 	material.vertex_color_use_as_albedo = true
-	path.material_override = material
+	path.material_override = preload("res://scripts/views/sheltered_ground.gd").cartway(context.zone_id,material) if id=="AshMillCartTrack" else material
 	path.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	context.add_node(path)
 

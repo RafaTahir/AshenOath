@@ -83,7 +83,7 @@ func shoot(id:String, role:String, entry:Dictionary) -> void:
 		if rendering=="original":
 			load("res://scripts/views/creature_contours.gd").new().dress(actor,entry.source)
 	if rendering != "original":
-		var fitter:Script=load(OS.get_environment("AO_PROJECT")+"/scripts/views/grounded_fit.gd")
+		var fitter:Script=load("res://scripts/views/grounded_fit.gd")
 		fitter.attach(actor,entry.source)
 	if human: wardrobe.attach(actor,role)
 	portrait_bounds=AABB()

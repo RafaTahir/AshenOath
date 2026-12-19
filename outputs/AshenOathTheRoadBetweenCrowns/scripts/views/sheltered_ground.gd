@@ -20,10 +20,17 @@ static func grain(material:StandardMaterial3D,profile:Dictionary,key:String,wet:
 	if material.roughness_texture!=null:
 		material.roughness=minf(1.,material.roughness+.095)
 
-static func district(zone:String,kind:String,material:StandardMaterial3D) -> Material:
+static func district(zone:String,kind:String,material:StandardMaterial3D,campaign_landscape:bool=false) -> Material:
+	if campaign_landscape and kind=="wet_mud" and zone in ["deep_wood","burned_farmstead","bandit_road"]:
+		return cartway(zone,material)
 	return bind(zone,material) if kind in ["forest_ground","wet_mud","cobblestone"] else material
 
-static func bind(zone:String,source:Material,track:bool=false) -> Material:
+# Only path surfaces are cut back. Ground, pools, timber, support and
+# encounter floors keep their original full extents.
+static func cartway(zone:String, source:Material) -> Material:
+	return bind(zone,source,true,2 if zone=="bandit_road" else 1)
+
+static func bind(zone:String,source:Material,track:bool=false,lane:int=0) -> Material:
 	var old:=source as StandardMaterial3D
 	if old==null or old.albedo_texture==null or zone not in SECTORS:
 		return source
@@ -40,6 +47,7 @@ static func bind(zone:String,source:Material,track:bool=false) -> Material:
 	var finish:=ShaderMaterial.new()
 	finish.shader=programs[key]
 	finish.resource_name=old.resource_name if old.resource_name!="" else "ShelteredGround"
+	if track:finish.set_shader_parameter("lane",lane)
 	finish.set_shader_parameter("cover",eaves)
 	finish.set_shader_parameter("earth",old.albedo_texture)
 	finish.set_shader_parameter("wash",old.albedo_color)
@@ -65,6 +73,9 @@ uniform float metres;
 uniform float damp;
 uniform bool project;
 uniform bool tint_mesh;
+#ifdef TRACK
+uniform int lane = 0;
+#endif
 #ifdef WITH_GRAIN
 uniform sampler2D relief:hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D mineral: filter_linear_mipmap_anisotropic, repeat_enable;
@@ -87,17 +98,41 @@ void fragment() {
 	vec3 mottling=mix(vec3(.855,.88,.86),vec3(1.09,1.057,1.045),smoothstep(.16,.68,second));
 	vec3 residue=surface*mottling*patina;
 #ifdef TRACK
-	// Lateral distance from the four knots baked in GreyfenFrontier.
-	float z=-site.z;
-	float centre=-2.5*clamp((z-23.)/8.,0.,1.)-2.5*clamp((z-31.)/9.,0.,1.)+3.*clamp((z-40.)/11.,0.,1.);
-	float stripe=abs(site.x-centre+.037*sin(z*1.55));
-	float churn=texture(earth,site.xz*.81+vec2(.67,1.24)).g;
-	float eddy=.043*sin(z*3.37)+.07*cos(site.x*5.93+z*2.36)+.26*(churn-.48);
-	float scar=smoothstep(.058,.241,abs(stripe-.79)+eddy*.51);
-	float edge=smoothstep(.67,1.52,stripe+eddy);
-	if(stripe+eddy>1.23 || z+eddy<17.14){discard;}
-	residue*=mix(vec3(.59,.54,.46),vec3(.89,.94,.79),scar)*(.58+churn*.83);
-	residue=mix(residue,vec3(.161,.156,.09),edge*.79);
+	if(lane == 0){
+		// Lateral distance from the four knots baked in GreyfenFrontier.
+		float z=-site.z;
+		float centre=-2.5*clamp((z-23.)/8.,0.,1.)-2.5*clamp((z-31.)/9.,0.,1.)+3.*clamp((z-40.)/11.,0.,1.);
+		float stripe=abs(site.x-centre+.037*sin(z*1.55));
+		float churn=texture(earth,site.xz*.81+vec2(.67,1.24)).g;
+		float eddy=.043*sin(z*3.37)+.07*cos(site.x*5.93+z*2.36)+.26*(churn-.48);
+		float scar=smoothstep(.058,.241,abs(stripe-.79)+eddy*.51);
+		float edge=smoothstep(.67,1.52,stripe+eddy);
+		if(stripe+eddy>1.23 || z+eddy<17.14){discard;}
+		residue*=mix(vec3(.59,.54,.46),vec3(.89,.94,.79),scar)*(.58+churn*.83);
+		residue=mix(residue,vec3(.161,.156,.09),edge*.79);
+	} else {
+		// Follow the surveyed road. Wheel centres meander together. The
+		// finer variation is sampled in metres from the existing mud map.
+		bool diagonal=lane==2;
+		float z=site.z;
+		float centre=diagonal ? -z*(7./16.5)+.18*sin(z*.19) : .095*sin(z*.59)+.066*sin(z*1.22);
+		float dirt=texture(earth,site.xz*.91+vec2(.127,.52)).g;
+		float grit_edge=.064*sin(z*4.6+site.x*3.9)+.42*(dirt-.47)+.22*(second-.45);
+		float side=abs(site.x-centre+.031*sin(z*2.13));
+		float shoulder=side+grit_edge;
+		float run_out=abs(z)-(diagonal ? 16.85 : 12.84);
+		float loss=max(0.,run_out)*(.96+.28*cos(site.x*6.1));
+		float edge=shoulder+loss;
+		float gauge=diagonal?1.17:.79;
+		float yoke=abs(side-gauge);
+		if(edge>1.44 || run_out+grit_edge>.67+.24*sin(site.x*8.) || (diagonal && site.y>.0435 && yoke+.38*grit_edge>.135)){discard;}
+		float wear=1.-smoothstep(.047,.196,yoke+grit_edge*.43);
+		float bank=smoothstep(.96,1.44,edge);
+		vec3 trail=diagonal ? vec3(.98,.995,.97) : vec3(.64,.55,.49);
+		residue*=trail*mix(.72,1.17,smoothstep(.23,.79,dirt*.65+second*.35));
+		residue*=mix(vec3(1.),diagonal?vec3(.88,.86,.83):vec3(.58,.54,.51),wear);
+		residue*=mix(vec3(1.),vec3(.73,.81,.64),bank);
+	}
 #endif
 	ALBEDO=residue*(vec3(1.)-under*vec3(.625,.574,.501));
 	EMISSION=embers*(1.-under);

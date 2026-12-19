@@ -1,0 +1,1108 @@
+{
+  "scope": "Isolated Godot 4.6.3 Compatibility art studies. Native prepared packs with the fitted overlay. No save progression, browser timing or player signoff.",
+  "basis": "0da9a5826823230be7099c6d1155dd3390dead7b",
+  "units": "Metres. Motion deltas are sampled skin positions from performance.gd. Frame sheets in review/. Segment tests sample support and high obstacles with tour.gd. Capsule sweeps are 1.74 m high with 0.324 m radius.",
+  "bodies": {
+    "C01": {
+      "name": "Anwen",
+      "area": "Greyfen",
+      "roles": 5,
+      "fit": "stridecoat-C01",
+      "motion": "motion5-C01",
+      "page": "company-care",
+      "row": 1,
+      "evidence": "Live regional actor",
+      "samples": 801,
+      "motion_deltas": {
+        "restored_delta": 0.139421765542193,
+        "run_delta": 0.340203038985794,
+        "walk_delta": 0.201871434017544
+      }
+    },
+    "C02": {
+      "name": "Rook",
+      "area": "Greyfen",
+      "roles": 9,
+      "fit": "brass-C02",
+      "motion": "motion5-C02",
+      "page": "company-workers",
+      "row": 2,
+      "evidence": "Live regional actor",
+      "samples": 1011,
+      "motion_deltas": {
+        "restored_delta": 0.207229382316524,
+        "run_delta": 0.554267630954784,
+        "walk_delta": 0.296294081416777
+      }
+    },
+    "C03": {
+      "name": "Mira",
+      "area": "Greyfen",
+      "roles": 8,
+      "fit": "brass-C03",
+      "motion": "motion-C03",
+      "page": "company-workers",
+      "row": 3,
+      "evidence": "Live regional actor",
+      "samples": 1069,
+      "motion_deltas": {
+        "restored_delta": 0.147279239945219,
+        "run_delta": 0.316307137310609,
+        "walk_delta": 0.148073654559636
+      }
+    },
+    "C04": {
+      "name": "Tor",
+      "area": "Greyfen",
+      "roles": 11,
+      "fit": "brass-C04",
+      "motion": "motion5-C04",
+      "page": "company-workers",
+      "row": 0,
+      "evidence": "Live regional actor",
+      "samples": 918,
+      "motion_deltas": {
+        "restored_delta": 0.129520066715046,
+        "run_delta": 0.318575598083152,
+        "walk_delta": 0.129365939720309
+      }
+    },
+    "C05": {
+      "name": "Elna",
+      "area": "Greyfen",
+      "roles": 8,
+      "fit": "brass-C05",
+      "motion": "motion2-C05",
+      "page": "company-workers",
+      "row": 4,
+      "evidence": "Live regional actor",
+      "samples": 1019,
+      "motion_deltas": {
+        "restored_delta": 0.148051279617239,
+        "run_delta": 0.304750111383681,
+        "walk_delta": 0.151754895553923
+      }
+    },
+    "C06": {
+      "name": "Toma",
+      "area": "Greyfen",
+      "roles": 9,
+      "fit": "brass-C06",
+      "motion": "motion-C06",
+      "page": "company-workers",
+      "row": 1,
+      "evidence": "Live regional actor",
+      "samples": 808,
+      "motion_deltas": {
+        "restored_delta": 0.166678038525443,
+        "run_delta": 0.351405457021869,
+        "walk_delta": 0.179208376715511
+      }
+    },
+    "C07": {
+      "name": "Senn",
+      "area": "Bandit Road",
+      "roles": 4,
+      "fit": "brass-C07",
+      "motion": "motion2-C07",
+      "page": "company-hearing",
+      "row": 0,
+      "evidence": "Live regional actor",
+      "samples": 957,
+      "motion_deltas": {
+        "restored_delta": 0.159956330919296,
+        "run_delta": 0.361153422502442,
+        "walk_delta": 0.18092155033256
+      }
+    },
+    "C08": {
+      "name": "Edric",
+      "area": "Record Hall",
+      "roles": 5,
+      "fit": "brass-C08",
+      "motion": "motion-C08",
+      "page": "company-hearing",
+      "row": 1,
+      "evidence": "Live regional actor",
+      "samples": 722,
+      "motion_deltas": {
+        "restored_delta": 0.135873260788587,
+        "run_delta": 0.302262702277724,
+        "walk_delta": 0.138751209615682
+      }
+    },
+    "C09": {
+      "name": "Vale",
+      "area": "Record Hall",
+      "roles": 5,
+      "fit": "brass-C09",
+      "motion": "motion-C09",
+      "page": "company-hearing",
+      "row": 2,
+      "evidence": "Live regional actor",
+      "samples": 1115,
+      "motion_deltas": {
+        "restored_delta": 0.136909900598195,
+        "run_delta": 0.283847105089555,
+        "walk_delta": 0.153850148055535
+      }
+    },
+    "C10": {
+      "name": "Merrow",
+      "area": "Vargan Court",
+      "roles": 7,
+      "fit": "brass-C10",
+      "motion": "motion-C10",
+      "page": "company-hearing",
+      "row": 3,
+      "evidence": "Live regional actor",
+      "samples": 787,
+      "motion_deltas": {
+        "restored_delta": 0.130379053309091,
+        "run_delta": 0.298916182744659,
+        "walk_delta": 0.133087621149181
+      }
+    },
+    "C11": {
+      "name": "Nessa",
+      "area": "Greyfen",
+      "roles": 4,
+      "fit": "brass-C11",
+      "motion": "motion2-C11",
+      "page": "company-care",
+      "row": 3,
+      "evidence": "Live regional actor",
+      "samples": 860,
+      "motion_deltas": {
+        "restored_delta": 0.146680715446817,
+        "run_delta": 0.3153728635567,
+        "walk_delta": 0.155557682290669
+      }
+    },
+    "C12": {
+      "name": "Nera",
+      "area": "Greyfen",
+      "roles": 5,
+      "fit": "brass-C12",
+      "motion": "motion-C12",
+      "page": "company-care",
+      "row": 2,
+      "evidence": "Live regional actor",
+      "samples": 1138,
+      "motion_deltas": {
+        "restored_delta": 0.135425145559717,
+        "run_delta": 0.303138367647942,
+        "walk_delta": 0.140919796310927
+      }
+    },
+    "M01": {
+      "name": "Ghoulkin",
+      "area": "Wychwood",
+      "roles": 4,
+      "fit": "brass-M01",
+      "motion": "motion-M01",
+      "page": "company-hunted",
+      "row": 0,
+      "evidence": "Live regional actor",
+      "samples": 583,
+      "motion_deltas": {
+        "restored_delta": 0.258384991040987,
+        "run_delta": 0.245649797619671,
+        "walk_delta": 0.232055952666167
+      }
+    },
+    "M02": {
+      "name": "Stalker",
+      "area": "Wychwood",
+      "roles": 3,
+      "fit": "brass-M02",
+      "motion": "motion-M02",
+      "page": "company-hunted",
+      "row": 1,
+      "evidence": "Prepared actor staged for this view",
+      "samples": 334,
+      "motion_deltas": {
+        "restored_delta": 0.421815507937479,
+        "run_delta": 1.28605679142553,
+        "walk_delta": 0.62376875717776
+      }
+    },
+    "M03": {
+      "name": "Bog Wretch",
+      "area": "Wychwood",
+      "roles": 2,
+      "fit": "brass-M03",
+      "motion": "motion-M03",
+      "page": "company-hunted",
+      "row": 2,
+      "evidence": "Prepared actor staged for this view",
+      "samples": 674,
+      "motion_deltas": {
+        "restored_delta": 0.257542853175043,
+        "run_delta": 0.196490633530646,
+        "walk_delta": 0.246962225536407
+      }
+    },
+    "M04": {
+      "name": "Gravebound Knight",
+      "area": "Undercroft",
+      "roles": 8,
+      "fit": "brass-M04",
+      "motion": "motion-M04",
+      "page": "company-giants",
+      "row": 0,
+      "evidence": "Live regional actor",
+      "samples": 327,
+      "motion_deltas": {
+        "restored_delta": 0.217679817761278,
+        "run_delta": 0.243456410676746,
+        "walk_delta": 0.260429948529487
+      }
+    },
+    "M05": {
+      "name": "Bell-Eater",
+      "area": "Undercroft",
+      "roles": 2,
+      "fit": "brass-M05",
+      "motion": "motion-M05",
+      "page": "company-giants",
+      "row": 1,
+      "evidence": "Prepared actor staged for this view",
+      "samples": 727,
+      "motion_deltas": {
+        "restored_delta": 0.201808364090922,
+        "run_delta": 0.275467375887299,
+        "walk_delta": 0.269232886885143
+      }
+    },
+    "M06": {
+      "name": "Rootbound Colossus",
+      "area": "Deep Wood",
+      "roles": 2,
+      "fit": "brass-M06",
+      "motion": "motion-M06",
+      "page": "company-giants",
+      "row": 2,
+      "evidence": "Prepared actor staged for this view",
+      "samples": 314,
+      "motion_deltas": {
+        "restored_delta": 0.145981100024227,
+        "run_delta": 0.113321921589502,
+        "walk_delta": 0.0966969863783504
+      }
+    },
+    "M07": {
+      "name": "Ashwing",
+      "area": "Old Mill",
+      "roles": 3,
+      "fit": "brass-M07",
+      "motion": "motion-M07",
+      "page": "company-giants",
+      "row": 3,
+      "evidence": "Prepared actor staged for this view",
+      "samples": 320,
+      "motion_deltas": {
+        "restored_delta": 0.612263052588836,
+        "run_delta": 1.15786509322138,
+        "walk_delta": 0.97972987176575
+      }
+    },
+    "M08": {
+      "name": "White Hart",
+      "area": "Hart Glade",
+      "roles": 3,
+      "fit": "brass-M08",
+      "motion": "motion-M08",
+      "page": "company-beyond",
+      "row": 0,
+      "evidence": "Live regional actor",
+      "samples": 397,
+      "motion_deltas": {
+        "restored_delta": 0.196196870534402,
+        "run_delta": 0.573341456872039,
+        "walk_delta": 0.192228499776904
+      }
+    },
+    "M09": {
+      "name": "Silt-Maw",
+      "area": "Old Mill",
+      "roles": 1,
+      "fit": "brass-M09",
+      "motion": "motion2-M09",
+      "page": "company-bank",
+      "row": 0,
+      "evidence": "Live regional actor",
+      "samples": 202,
+      "motion_deltas": {
+        "restored_delta": 0.308637059993844,
+        "run_delta": 0.196912413181975,
+        "walk_delta": 0.0610660412260498
+      }
+    },
+    "M10": {
+      "name": "Millback",
+      "area": "Old Mill",
+      "roles": 1,
+      "fit": "brass-M10",
+      "motion": "motion-M10",
+      "page": "company-bank",
+      "row": 1,
+      "evidence": "Live regional actor",
+      "samples": 195,
+      "motion_deltas": {
+        "restored_delta": 0.0549559152474618,
+        "run_delta": 0.0971205906560503,
+        "walk_delta": 0.0444076257923736
+      }
+    },
+    "M11": {
+      "name": "Glassmoth",
+      "area": "Wychwood",
+      "roles": 1,
+      "fit": "brass-M11",
+      "motion": "motion-M11",
+      "page": "company-beyond",
+      "row": 1,
+      "evidence": "Live regional actor",
+      "samples": 347,
+      "motion_deltas": {
+        "restored_delta": 0.0744550254505304,
+        "run_delta": 0.0492677627668828,
+        "walk_delta": 0.10849544638879
+      }
+    },
+    "M12": {
+      "name": "Knell Leech",
+      "area": "Undercroft",
+      "roles": 1,
+      "fit": "brass-M12",
+      "motion": "motion-M12",
+      "page": "company-bank",
+      "row": 2,
+      "evidence": "Live regional actor",
+      "samples": 197,
+      "motion_deltas": {
+        "restored_delta": 0.214280445964431,
+        "run_delta": 0.146330889638141,
+        "walk_delta": 0.0385792125231215
+      }
+    },
+    "M13": {
+      "name": "Hearthscale",
+      "area": "Burned Farmstead",
+      "roles": 3,
+      "fit": "emberhide-M13",
+      "motion": "motion4-M13",
+      "page": "company-beyond",
+      "row": 2,
+      "evidence": "Live regional actor",
+      "samples": 259,
+      "motion_deltas": {
+        "restored_delta": 0.0211797611193993,
+        "run_delta": 0.165639054704339,
+        "walk_delta": 0.0745143790199672
+      }
+    },
+    "M14": {
+      "name": "Gallows Weaver",
+      "area": "Deep Wood",
+      "roles": 1,
+      "fit": "brass-M14",
+      "motion": "motion-M14",
+      "page": "company-hidden",
+      "row": 0,
+      "evidence": "Live regional actor",
+      "samples": 293,
+      "motion_deltas": {
+        "restored_delta": 0.0769132732611546,
+        "run_delta": 0.197978448233324,
+        "walk_delta": 0.0771715169961242
+      }
+    },
+    "M15": {
+      "name": "Reed Choir",
+      "area": "Greyfen",
+      "roles": 1,
+      "fit": "brass-M15",
+      "motion": "motion-M15",
+      "page": "company-bank",
+      "row": 3,
+      "evidence": "Live regional actor",
+      "samples": 200,
+      "motion_deltas": {
+        "restored_delta": 0.010508817271603,
+        "run_delta": 0.102085482964215,
+        "walk_delta": 0.0437788250355148
+      }
+    },
+    "M16": {
+      "name": "Inkblind",
+      "area": "Record Hall",
+      "roles": 1,
+      "fit": "brass-M16",
+      "motion": "motion-M16",
+      "page": "company-hidden",
+      "row": 1,
+      "evidence": "Live regional actor",
+      "samples": 263,
+      "motion_deltas": {
+        "restored_delta": 0.0234378505548943,
+        "run_delta": 0.0596008818446886,
+        "walk_delta": 0.0235053208455445
+      }
+    },
+    "M17": {
+      "name": "Cairn Mother",
+      "area": "Hart Glade",
+      "roles": 1,
+      "fit": "brass-M17",
+      "motion": "motion-M17",
+      "page": "company-beyond",
+      "row": 3,
+      "evidence": "Live regional actor",
+      "samples": 261,
+      "motion_deltas": {
+        "restored_delta": 0.0162159997210879,
+        "run_delta": 0.0108695137110679,
+        "walk_delta": 0.0240650860637846
+      }
+    },
+    "M18": {
+      "name": "Shroud Swimmer",
+      "area": "Marsh Crossing",
+      "roles": 1,
+      "fit": "brass-M18",
+      "motion": "motion-M18",
+      "page": "company-hidden",
+      "row": 2,
+      "evidence": "Live regional actor",
+      "samples": 199,
+      "motion_deltas": {
+        "restored_delta": 0.10574501003116,
+        "run_delta": 0.0304868269569167,
+        "walk_delta": 0.0559205570538934
+      }
+    },
+    "M19": {
+      "name": "Raider",
+      "area": "Wychwood",
+      "roles": 2,
+      "fit": "brass-M19",
+      "motion": "motion-M19",
+      "page": "company-hunted",
+      "row": 3,
+      "evidence": "Prepared actor staged for this view",
+      "samples": 661,
+      "motion_deltas": {
+        "restored_delta": 0.268426874518497,
+        "run_delta": 0.273548994375644,
+        "walk_delta": 0.243154327375948
+      }
+    },
+    "M20": {
+      "name": "Brute",
+      "area": "Wychwood",
+      "roles": 4,
+      "fit": "brass-M20",
+      "motion": "motion-M20",
+      "page": "company-hunted",
+      "row": 4,
+      "evidence": "Prepared actor staged for this view",
+      "samples": 582,
+      "motion_deltas": {
+        "restored_delta": 0.261594967765137,
+        "run_delta": 0.223999808566541,
+        "walk_delta": 0.260585609239766
+      }
+    },
+    "P01": {
+      "name": "Kael",
+      "area": "Greyfen",
+      "roles": 4,
+      "fit": "stridecoat-P01",
+      "motion": "motion5-P01",
+      "page": "company-care",
+      "row": 0,
+      "evidence": "Live regional actor",
+      "samples": 1615,
+      "motion_deltas": {
+        "restored_delta": 0.124085947895855,
+        "run_delta": 0.291939153361001,
+        "walk_delta": 0.13673858447675
+      }
+    }
+  },
+  "routes": {
+    "bandit_road_marsh_crossing": {
+      "pass": "cartwright",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "bandit_road_vargan_approach": {
+      "pass": "cartwright",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "burned_farmstead_marsh_crossing": {
+      "pass": "seedward",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "burned_farmstead_old_mill": {
+      "pass": "seedward",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "deep_wood_greyfen": {
+      "pass": "cartwright",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "deep_wood_old_mill": {
+      "pass": "cartwright",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "deep_wood_wychwood": {
+      "pass": "cartwright",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "greyfen_deep_wood": {
+      "pass": "cartwright",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "greyfen_hart_glade": {
+      "pass": "cartwright",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "greyfen_vargan_approach": {
+      "pass": "cartwright",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "greyfen_wychwood": {
+      "pass": "cartwright",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "hart_glade_greyfen": {
+      "pass": "sundown",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "hart_glade_ruins": {
+      "pass": "sundown",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "hearthward_undercroft": {
+      "pass": "sundown",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "lantern_reach_old_mill": {
+      "pass": "sundown",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "marsh_crossing_bandit_road": {
+      "pass": "pilgrim",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "marsh_crossing_burned_farmstead": {
+      "pass": "pilgrim",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "old_mill_burned_farmstead": {
+      "pass": "cartwright",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "old_mill_deep_wood": {
+      "pass": "cartwright",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "old_mill_lantern_reach": {
+      "pass": "cartwright",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "record_hall_undercroft": {
+      "pass": "pilgrim",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "record_hall_vargan_court": {
+      "pass": "pilgrim",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "ruins_hart_glade": {
+      "pass": "sundown",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "undercroft_hearthward": {
+      "pass": "sundown",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "undercroft_record_hall": {
+      "pass": "sundown",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "vargan_approach_bandit_road": {
+      "pass": "pilgrim",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "vargan_approach_greyfen": {
+      "pass": "pilgrim",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "vargan_approach_vargan_court": {
+      "pass": "pilgrim",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "vargan_court_record_hall": {
+      "pass": "pilgrim",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "vargan_court_vargan_approach": {
+      "pass": "pilgrim",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "wychwood_deep_wood": {
+      "pass": "cartwright",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    },
+    "wychwood_greyfen": {
+      "pass": "cartwright",
+      "gap": [],
+      "max": 0.0,
+      "min": 0.0,
+      "obstacles": {},
+      "supported": 40
+    }
+  },
+  "district_review": {
+    "bandit_road": "cartwright",
+    "burned_farmstead": "seedward",
+    "deep_wood": "cartwright",
+    "greyfen": "cartwright",
+    "hart_glade": "sundown",
+    "hearthward": "sundown",
+    "lantern_reach": "sundown",
+    "marsh_crossing": "pilgrim",
+    "old_mill": "cartwright",
+    "record_hall": "pilgrim",
+    "ruins": "sundown",
+    "undercroft": "sundown",
+    "vargan_approach": "pilgrim",
+    "vargan_court": "pilgrim",
+    "wychwood": "cartwright"
+  },
+  "mill": {
+    "supervised": {
+      "shaft_turns": true,
+      "water": 1.0,
+      "reset_error": 0.0,
+      "study": "cartwright"
+    },
+    "closed": {
+      "shaft_turns": false,
+      "water": 0.0,
+      "reset_error": 0.0,
+      "study": "cartwright"
+    },
+    "restitution": {
+      "shaft_turns": true,
+      "water": 1.0,
+      "reset_error": 0.0,
+      "study": "cartwright"
+    }
+  },
+  "capsule_sweeps": [
+    {
+      "zone": "vargan_approach",
+      "start": [
+        -17.0,
+        1.14,
+        0.0
+      ],
+      "end": [
+        -1.0,
+        1.14,
+        0.0
+      ],
+      "travel_fraction": [
+        1.0,
+        1.0
+      ],
+      "expected_wall": false,
+      "study": "pilgrim"
+    },
+    {
+      "zone": "vargan_approach",
+      "start": [
+        -17.0,
+        1.14,
+        7.27
+      ],
+      "end": [
+        -1.0,
+        1.14,
+        7.27
+      ],
+      "travel_fraction": [
+        1.0,
+        1.0
+      ],
+      "expected_wall": false,
+      "study": "pilgrim"
+    },
+    {
+      "zone": "vargan_approach",
+      "start": [
+        -17.0,
+        1.14,
+        5.07
+      ],
+      "end": [
+        -1.0,
+        1.14,
+        5.07
+      ],
+      "travel_fraction": [
+        0.4453125,
+        0.44921875
+      ],
+      "expected_wall": true,
+      "study": "pilgrim"
+    },
+    {
+      "zone": "vargan_court",
+      "start": [
+        0.0,
+        1.03,
+        -10.4
+      ],
+      "end": [
+        0.0,
+        1.03,
+        -17.35
+      ],
+      "travel_fraction": [
+        1.0,
+        1.0
+      ],
+      "expected_wall": false,
+      "study": "pilgrim"
+    },
+    {
+      "zone": "vargan_court",
+      "start": [
+        -10.5,
+        0.93,
+        13.38
+      ],
+      "end": [
+        -10.5,
+        0.93,
+        17.32
+      ],
+      "travel_fraction": [
+        1.0,
+        1.0
+      ],
+      "expected_wall": false,
+      "study": "pilgrim"
+    },
+    {
+      "zone": "record_hall",
+      "start": [
+        6.0,
+        0.94,
+        -11.34
+      ],
+      "end": [
+        6.0,
+        0.94,
+        -18.14
+      ],
+      "travel_fraction": [
+        1.0,
+        1.0
+      ],
+      "expected_wall": false,
+      "study": "pilgrim"
+    },
+    {
+      "zone": "record_hall",
+      "start": [
+        -6.0,
+        0.94,
+        12.0
+      ],
+      "end": [
+        -6.0,
+        0.94,
+        18.12
+      ],
+      "travel_fraction": [
+        1.0,
+        1.0
+      ],
+      "expected_wall": false,
+      "study": "pilgrim"
+    },
+    {
+      "zone": "record_hall",
+      "start": [
+        -13.0,
+        1.0,
+        -14.0
+      ],
+      "end": [
+        -13.0,
+        1.0,
+        -18.4
+      ],
+      "travel_fraction": [
+        0.80859375,
+        0.814453125
+      ],
+      "expected_wall": true,
+      "study": "pilgrim"
+    },
+    {
+      "zone": "ruins",
+      "start": [
+        -20.0,
+        0.98,
+        5.0
+      ],
+      "end": [
+        -5.0,
+        0.98,
+        5.0
+      ],
+      "travel_fraction": [
+        1.0,
+        1.0
+      ],
+      "expected_wall": false,
+      "study": "sundown"
+    },
+    {
+      "zone": "ruins",
+      "start": [
+        0.0,
+        0.98,
+        10.0
+      ],
+      "end": [
+        0.0,
+        0.98,
+        -10.0
+      ],
+      "travel_fraction": [
+        1.0,
+        1.0
+      ],
+      "expected_wall": false,
+      "study": "sundown"
+    },
+    {
+      "zone": "ruins",
+      "start": [
+        2.9,
+        0.98,
+        5.0
+      ],
+      "end": [
+        2.9,
+        0.98,
+        10.0
+      ],
+      "travel_fraction": [
+        0.4140625,
+        0.41796875
+      ],
+      "expected_wall": true,
+      "study": "sundown"
+    },
+    {
+      "zone": "ruins",
+      "start": [
+        -5.0,
+        0.98,
+        -8.0
+      ],
+      "end": [
+        -5.0,
+        0.98,
+        -12.0
+      ],
+      "travel_fraction": [
+        0.5625,
+        0.56640625
+      ],
+      "expected_wall": true,
+      "study": "sundown"
+    },
+    {
+      "zone": "lantern_reach",
+      "start": [
+        2.55,
+        1.04,
+        -3.0
+      ],
+      "end": [
+        10.0,
+        1.04,
+        -3.0
+      ],
+      "travel_fraction": [
+        1.0,
+        1.0
+      ],
+      "expected_wall": false,
+      "study": "sundown"
+    },
+    {
+      "zone": "burned_farmstead",
+      "start": [
+        -7.0,
+        0.97,
+        8.0
+      ],
+      "end": [
+        -7.0,
+        0.97,
+        13.2
+      ],
+      "travel_fraction": [
+        1.0,
+        1.0
+      ],
+      "expected_wall": false,
+      "study": "seedward"
+    }
+  ],
+  "architecture": {
+    "start": {
+      "files_with_diagnostics": 346,
+      "diagnostics": 955
+    },
+    "current": {
+      "files_with_diagnostics": 333,
+      "diagnostics": 934
+    }
+  }
+}

@@ -66,7 +66,7 @@ static func _apply_surface_materials(context: ZoneBuildContext, node: MeshInstan
 			material.emission_energy_multiplier = 0.16
 		elif surface_id == "plaster":
 			material.cull_mode = BaseMaterial3D.CULL_DISABLED
-		node.set_surface_override_material(surface,preload("res://scripts/views/sheltered_ground.gd").district(context.zone_id,surface_id,material))
+		node.set_surface_override_material(surface,preload("res://scripts/views/sheltered_ground.gd").district(context.zone_id,surface_id,material,node.name==&"CampaignAuthoredLandscape"))
 
 static func burned_home(context: ZoneBuildContext, origin: Vector3, suffix: String) -> void:
 	var node := MeshInstance3D.new()

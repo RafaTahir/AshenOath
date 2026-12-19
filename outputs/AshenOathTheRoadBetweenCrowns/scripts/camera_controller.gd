@@ -354,9 +354,12 @@ func _update_view(delta: float) -> void:
 	# root so the renderer cannot place it beneath a bridge/terrain support plane.
 	desired.y = maxf(desired.y, followed_position.y + 0.55)
 	var natural_look = target_pos + Basis(Vector3.UP, yaw) * Vector3(0.31, -0.08, -look_ahead)
-	var focus = _environment_focus(combat_focus)
-	if focus.weight > 0.0 and not _manual_orbit and close_weight <= 0.0 and _bow_camera_weight <= 0.0:
-		natural_look = natural_look.lerp(focus.point, focus.weight)
+	if not _manual_orbit and close_weight <= 0.0 and _bow_camera_weight <= 0.0:
+		if combat_focus != null:
+			var centre := (target.global_position + combat_focus.global_position) * 0.5
+			natural_look = natural_look.lerp(centre + Vector3.UP * (subject_height * 0.5 if subject_height > 2.6 else 1.05), 0.58)
+		else:
+			natural_look = _guide_road(followed_position, natural_look, -orbit.z, desired.distance_to(target_pos))
 	natural_look = natural_look.lerp(desired - orbit.z * 5.0, close_weight)
 	natural_look = natural_look.lerp(desired - orbit.z * 30.0, _bow_camera_weight)
 	if _combat_subject_height(framing_subject) > 2.6:
@@ -1058,27 +1061,22 @@ func _refresh_enemy_cache() -> void:
 		if is_instance_valid(node) and node is Node3D:
 			_enemy_cache.append(node as Node3D)
 
-func _environment_focus(combat_focus: Node3D) -> Dictionary:
-	if combat_focus != null:
-		var subject_height := _combat_subject_height(combat_focus)
-		return {
-			"point": (target.global_position + combat_focus.global_position) * 0.5 + Vector3(0, subject_height * 0.5 if subject_height > 2.6 else 1.05, 0),
-			"weight": 0.58,
-		}
-	var player_pos = target.global_position
+func _guide_road(pos: Vector3, look: Vector3, ahead: Vector3, reach: float) -> Vector3:
+	# A landmark behind the shoulder must never steer a shortened camera.
+	if reach <= 1.8: return look
+	var point := Vector3(4.8, 1.2, -5.4)
+	var weight := 0.24
 	if current_zone_id == "greyfen":
-		var shrine = Vector3(4.8, 1.2, -5.4)
-		var shrine_distance = player_pos.distance_to(shrine)
-		if shrine_distance < 8.0:
-			return {"point": shrine, "weight": clamp(1.0 - shrine_distance / 8.0, 0.0, 1.0) * 0.32}
-		if player_pos.z < -7.0:
-			return {"point": Vector3(0.0, 1.45, -14.3), "weight": 0.24}
+		var away := pos.distance_to(point)
+		if away < 8.0: weight = (1.0 - away / 8.0) * 0.32
+		elif pos.z < -7.0: point = Vector3(0.0, 1.45, -14.3)
+		else: return look
 	elif current_zone_id == "wychwood":
-		if player_pos.z > 2.0:
-			return {"point": Vector3(0.0, 1.4, -5.5), "weight": 0.24}
-		if player_pos.z <= 2.0:
-			return {"point": Vector3(0.0, 1.25, -9.2), "weight": 0.28}
-	return {"point": Vector3.ZERO, "weight": 0.0}
+		point = Vector3(0.0, 1.4, -5.5) if pos.z > 2.0 else Vector3(0.0, 1.25, -9.2)
+		if pos.z <= 2.0: weight = 0.28
+	else: return look
+	var bearing := ahead.slide(Vector3.UP).normalized().dot((point - pos).slide(Vector3.UP).normalized())
+	return look.lerp(point, weight * smoothstep(0.58, 0.93, bearing) * smoothstep(1.8, 4.4, reach))
 
 func _combat_subject_height(combat_focus: Node3D) -> float:
 	return float(combat_focus.get_meta("camera_subject_height", 1.9)) if is_instance_valid(combat_focus) else 1.9

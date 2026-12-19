@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ashen Oath · The fitting book</title>
+<style>
+:root{color-scheme:dark;--paper:#ede3d2;--gold:#ecc384;--steel:#aebfb9;--edge:#43514e;--ground:#101818}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1920px;padding:clamp(15px,3vw,52px);background:var(--ground);color:var(--paper);font:16px/1.45 system-ui,sans-serif}
+a{color:var(--gold);text-underline-offset:4px}
+header,nav,.controls,footer,.line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{padding-bottom:14px;border-bottom:1px solid var(--edge)}
+header b,.strap{color:var(--gold);font:600 12px/1.35 system-ui;letter-spacing:.17em;text-transform:uppercase}
+header span,figcaption,#detail,footer{color:var(--steel);font-size:14px}
+nav{margin-block:20px 10px}
+button,select{appearance:none;background:transparent;border:1px solid var(--edge);border-radius:4px;padding:10px 15px;color:var(--paper);font:inherit;cursor:pointer;min-height:44px}
+button:hover,select:hover{border-color:var(--gold)}
+button[aria-pressed=true]{background:var(--gold);color:#22271f;border-color:var(--gold)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #8eceeb;outline-offset:4px}
+select{background:#1f2c2a;min-width:224px;max-width:100%;appearance:auto}
+.controls{gap:6px;justify-content:flex-start}
+h1{margin:4px 0 8px;font:normal clamp(28px,3.5vw,52px)/1.1 Georgia,serif;letter-spacing:-.02em}
+#detail{margin-bottom:16px;max-width:65ch}
+#position{font-variant-numeric:tabular-nums}
+#views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.6vw,26px);margin-block:12px 18px}
+figure{margin:0;min-width:0}
+figure>a{display:block;background:#1e2826;position:relative;isolation:isolate}
+figure img{display:block;width:100%;height:auto}
+figure img.contain{object-fit:contain;aspect-ratio:1360/880}
+figure>a.crop{aspect-ratio:480/270;overflow:hidden}
+.crop img{position:absolute;width:208.333333%;max-width:none;height:auto}
+figcaption{margin-bottom:8px;display:flex;justify-content:space-between;gap:10px}
+figcaption strong{font-weight:500;color:var(--paper)}
+#note{max-width:85ch;line-height:1.55}
+footer{margin-top:22px;padding-top:16px;border-top:1px solid var(--edge)}
+footer .controls{gap:18px}
+small{font-size:13px;color:var(--steel)}
+@media(max-width:790px){#views{grid-template-columns:1fr}select{min-width:120px;flex:1}nav>.controls:first-child{width:100%}button{padding:8px 10px;font-size:15px}header span{font-size:12px}}
+</style>
+<header><b>Ashen Oath &nbsp; / &nbsp; The fitting book</b><span>Godot 4.6.3 &nbsp; · &nbsp; Blender 5.2 &nbsp; · &nbsp; Internal art review</span></header>
+<nav aria-label="Comparison options">
+<div class="controls">
+<button id="prev" aria-label="Previous plate">←</button><select id="pick" aria-label="Select a person, creature or place"></select><button id="next" aria-label="Next plate">→</button>
+</div>
+<div class="controls" id="modes"></div>
+</nav>
+<main>
+<div class="line">
+<div><div class="strap" id="chapter"></div><h1 id="title" aria-live="polite"></h1></div>
+<span id="position" class="strap"></span></div>
+<div id="detail"></div>
+<div id="views"></div>
+<div id="note"></div>
+</main>
+<footer><div class="controls" id="assets"></div><small>Open either image for full size. Use ← and → to turn the page.</small></footer>
+<noscript>Enable JavaScript for the local catalogue or open the <a href="review/">review folder</a>.</noscript>
+<script>
+"use strict";
+const cast = [
+  {
+    "id": "C01",
+    "name": "Anwen",
+    "area": "Greyfen",
+    "group": "At the heart of Greyfen",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/characters/C01_Anwen.png",
+    "roles": 5,
+    "fit": "stridecoat-C01",
+    "motion": "motion5-C01",
+    "page": "company-care",
+    "row": 1,
+    "evidence": "Live regional actor",
+    "samples": 801
+  },
+  {
+    "id": "P01",
+    "name": "Kael",
+    "area": "Greyfen",
+    "group": "At the heart of Greyfen",
+    "source": null,
+    "roles": 4,
+    "fit": "stridecoat-P01",
+    "motion": "motion5-P01",
+    "page": "company-care",
+    "row": 0,
+    "evidence": "Live regional actor",
+    "samples": 1615
+  },
+  {
+    "id": "C12",
+    "name": "Nera",
+    "area": "Greyfen",
+    "group": "At the heart of Greyfen",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/characters/C12_Nera.png",
+    "roles": 5,
+    "fit": "brass-C12",
+    "motion": "motion-C12",
+    "page": "company-care",
+    "row": 2,
+    "evidence": "Live regional actor",
+    "samples": 1138
+  },
+  {
+    "id": "C11",
+    "name": "Nessa",
+    "area": "Greyfen",
+    "group": "At the heart of Greyfen",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/characters/C11_Nessa.png",
+    "roles": 4,
+    "fit": "brass-C11",
+    "motion": "motion2-C11",
+    "page": "company-care",
+    "row": 3,
+    "evidence": "Live regional actor",
+    "samples": 860
+  },
+  {
+    "id": "C04",
+    "name": "Tor",
+    "area": "Greyfen",
+    "group": "The village at work",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/characters/C04_Blacksmith_Tor.png",
+    "roles": 11,
+    "fit": "brass-C04",
+    "motion": "motion5-C04",
+    "page": "company-workers",
+    "row": 0,
+    "evidence": "Live regional actor",
+    "samples": 918
+  },
+  {
+    "id": "C06",
+    "name": "Toma",
+    "area": "Greyfen",
+    "group": "The village at work",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/characters/C06_Farmer_Toma.png",
+    "roles": 9,
+    "fit": "brass-C06",
+    "motion": "motion-C06",
+    "page": "company-workers",
+    "row": 1,
+    "evidence": "Live regional actor",
+    "samples": 808
+  },
+  {
+    "id": "C02",
+    "name": "Rook",
+    "area": "Greyfen",
+    "group": "The village at work",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/characters/C02_Rook.png",
+    "roles": 9,
+    "fit": "brass-C02",
+    "motion": "motion5-C02",
+    "page": "company-workers",
+    "row": 2,
+    "evidence": "Live regional actor",
+    "samples": 1011
+  },
+  {
+    "id": "C03",
+    "name": "Mira",
+    "area": "Greyfen",
+    "group": "The village at work",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/characters/C03_Mira_Fen.png",
+    "roles": 8,
+    "fit": "brass-C03",
+    "motion": "motion-C03",
+    "page": "company-workers",
+    "row": 3,
+    "evidence": "Live regional actor",
+    "samples": 1069
+  },
+  {
+    "id": "C05",
+    "name": "Elna",
+    "area": "Greyfen",
+    "group": "The village at work",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/characters/C05_Widow_Elna.png",
+    "roles": 8,
+    "fit": "brass-C05",
+    "motion": "motion2-C05",
+    "page": "company-workers",
+    "row": 4,
+    "evidence": "Live regional actor",
+    "samples": 1019
+  },
+  {
+    "id": "C07",
+    "name": "Senn",
+    "area": "Bandit Road",
+    "group": "Road and court",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/characters/C07_Captain_Senn.png",
+    "roles": 4,
+    "fit": "brass-C07",
+    "motion": "motion2-C07",
+    "page": "company-hearing",
+    "row": 0,
+    "evidence": "Live regional actor",
+    "samples": 957
+  },
+  {
+    "id": "C08",
+    "name": "Edric",
+    "area": "Record Hall",
+    "group": "Road and court",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/characters/C08_Lord_Edric_Vargan.png",
+    "roles": 5,
+    "fit": "brass-C08",
+    "motion": "motion-C08",
+    "page": "company-hearing",
+    "row": 1,
+    "evidence": "Live regional actor",
+    "samples": 722
+  },
+  {
+    "id": "C09",
+    "name": "Vale",
+    "area": "Record Hall",
+    "group": "Road and court",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/characters/C09_Record_Keeper_Vale.png",
+    "roles": 5,
+    "fit": "brass-C09",
+    "motion": "motion-C09",
+    "page": "company-hearing",
+    "row": 2,
+    "evidence": "Live regional actor",
+    "samples": 1115
+  },
+  {
+    "id": "C10",
+    "name": "Merrow",
+    "area": "Vargan Court",
+    "group": "Road and court",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/characters/C10_Steward_Merrow.png",
+    "roles": 7,
+    "fit": "brass-C10",
+    "motion": "motion-C10",
+    "page": "company-hearing",
+    "row": 3,
+    "evidence": "Live regional actor",
+    "samples": 787
+  },
+  {
+    "id": "M01",
+    "name": "Ghoulkin",
+    "area": "Wychwood",
+    "group": "Tracks through Wychwood",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/monsters/M01_Ghoulkin.png",
+    "roles": 4,
+    "fit": "brass-M01",
+    "motion": "motion-M01",
+    "page": "company-hunted",
+    "row": 0,
+    "evidence": "Live regional actor",
+    "samples": 583
+  },
+  {
+    "id": "M02",
+    "name": "Stalker",
+    "area": "Wychwood",
+    "group": "Tracks through Wychwood",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/monsters/M02_Wychwood_Stalker.png",
+    "roles": 3,
+    "fit": "brass-M02",
+    "motion": "motion-M02",
+    "page": "company-hunted",
+    "row": 1,
+    "evidence": "Prepared actor staged for this view",
+    "samples": 334
+  },
+  {
+    "id": "M03",
+    "name": "Bog Wretch",
+    "area": "Wychwood",
+    "group": "Tracks through Wychwood",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/monsters/M03_Bog_Wretch.png",
+    "roles": 2,
+    "fit": "brass-M03",
+    "motion": "motion-M03",
+    "page": "company-hunted",
+    "row": 2,
+    "evidence": "Prepared actor staged for this view",
+    "samples": 674
+  },
+  {
+    "id": "M19",
+    "name": "Raider",
+    "area": "Wychwood",
+    "group": "Tracks through Wychwood",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/monsters/M19_Wychwood_Raider.png",
+    "roles": 2,
+    "fit": "brass-M19",
+    "motion": "motion-M19",
+    "page": "company-hunted",
+    "row": 3,
+    "evidence": "Prepared actor staged for this view",
+    "samples": 661
+  },
+  {
+    "id": "M20",
+    "name": "Brute",
+    "area": "Wychwood",
+    "group": "Tracks through Wychwood",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/monsters/M20_Wychwood_Brute.png",
+    "roles": 4,
+    "fit": "brass-M20",
+    "motion": "motion-M20",
+    "page": "company-hunted",
+    "row": 4,
+    "evidence": "Prepared actor staged for this view",
+    "samples": 582
+  },
+  {
+    "id": "M04",
+    "name": "Gravebound Knight",
+    "area": "Undercroft",
+    "group": "The toll of the bell",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/monsters/M04_Gravebound_Knight.png",
+    "roles": 8,
+    "fit": "brass-M04",
+    "motion": "motion-M04",
+    "page": "company-giants",
+    "row": 0,
+    "evidence": "Live regional actor",
+    "samples": 327
+  },
+  {
+    "id": "M05",
+    "name": "Bell-Eater",
+    "area": "Undercroft",
+    "group": "The toll of the bell",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/monsters/M05_The_Bell_Eater.png",
+    "roles": 2,
+    "fit": "brass-M05",
+    "motion": "motion-M05",
+    "page": "company-giants",
+    "row": 1,
+    "evidence": "Prepared actor staged for this view",
+    "samples": 727
+  },
+  {
+    "id": "M06",
+    "name": "Rootbound Colossus",
+    "area": "Deep Wood",
+    "group": "The toll of the bell",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/monsters/M06_Rootbound_Colossus.png",
+    "roles": 2,
+    "fit": "brass-M06",
+    "motion": "motion-M06",
+    "page": "company-giants",
+    "row": 2,
+    "evidence": "Prepared actor staged for this view",
+    "samples": 314
+  },
+  {
+    "id": "M07",
+    "name": "Ashwing",
+    "area": "Old Mill",
+    "group": "The toll of the bell",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/monsters/M07_Ashwing_Carrion_Drake.png",
+    "roles": 3,
+    "fit": "brass-M07",
+    "motion": "motion-M07",
+    "page": "company-giants",
+    "row": 3,
+    "evidence": "Prepared actor staged for this view",
+    "samples": 320
+  },
+  {
+    "id": "M08",
+    "name": "White Hart",
+    "area": "Hart Glade",
+    "group": "Above the tree line",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/monsters/M08_White_Hart_Avatar.png",
+    "roles": 3,
+    "fit": "brass-M08",
+    "motion": "motion-M08",
+    "page": "company-beyond",
+    "row": 0,
+    "evidence": "Live regional actor",
+    "samples": 397
+  },
+  {
+    "id": "M11",
+    "name": "Glassmoth",
+    "area": "Wychwood",
+    "group": "Above the tree line",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/monsters/M11_Glassmoth.png",
+    "roles": 1,
+    "fit": "brass-M11",
+    "motion": "motion-M11",
+    "page": "company-beyond",
+    "row": 1,
+    "evidence": "Live regional actor",
+    "samples": 347
+  },
+  {
+    "id": "M13",
+    "name": "Hearthscale",
+    "area": "Burned Farmstead",
+    "group": "Above the tree line",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/monsters/M13_Hearthscale.png",
+    "roles": 3,
+    "fit": "emberhide-M13",
+    "motion": "motion4-M13",
+    "page": "company-beyond",
+    "row": 2,
+    "evidence": "Live regional actor",
+    "samples": 259
+  },
+  {
+    "id": "M17",
+    "name": "Cairn Mother",
+    "area": "Hart Glade",
+    "group": "Above the tree line",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/monsters/M17_Cairn_Mother.png",
+    "roles": 1,
+    "fit": "brass-M17",
+    "motion": "motion-M17",
+    "page": "company-beyond",
+    "row": 3,
+    "evidence": "Live regional actor",
+    "samples": 261
+  },
+  {
+    "id": "M09",
+    "name": "Silt-Maw",
+    "area": "Old Mill",
+    "group": "On the damp bank",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/monsters/M09_Silt_Maw.png",
+    "roles": 1,
+    "fit": "brass-M09",
+    "motion": "motion2-M09",
+    "page": "company-bank",
+    "row": 0,
+    "evidence": "Live regional actor",
+    "samples": 202
+  },
+  {
+    "id": "M10",
+    "name": "Millback",
+    "area": "Old Mill",
+    "group": "On the damp bank",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/monsters/M10_Millback.png",
+    "roles": 1,
+    "fit": "brass-M10",
+    "motion": "motion-M10",
+    "page": "company-bank",
+    "row": 1,
+    "evidence": "Live regional actor",
+    "samples": 195
+  },
+  {
+    "id": "M12",
+    "name": "Knell Leech",
+    "area": "Undercroft",
+    "group": "On the damp bank",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/monsters/M12_Knell_Leech.png",
+    "roles": 1,
+    "fit": "brass-M12",
+    "motion": "motion-M12",
+    "page": "company-bank",
+    "row": 2,
+    "evidence": "Live regional actor",
+    "samples": 197
+  },
+  {
+    "id": "M15",
+    "name": "Reed Choir",
+    "area": "Greyfen",
+    "group": "On the damp bank",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/monsters/M15_Reed_Choir.png",
+    "roles": 1,
+    "fit": "brass-M15",
+    "motion": "motion-M15",
+    "page": "company-bank",
+    "row": 3,
+    "evidence": "Live regional actor",
+    "samples": 200
+  },
+  {
+    "id": "M14",
+    "name": "Gallows Weaver",
+    "area": "Deep Wood",
+    "group": "Under stone and water",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/monsters/M14_Gallows_Weaver.png",
+    "roles": 1,
+    "fit": "brass-M14",
+    "motion": "motion-M14",
+    "page": "company-hidden",
+    "row": 0,
+    "evidence": "Live regional actor",
+    "samples": 293
+  },
+  {
+    "id": "M16",
+    "name": "Inkblind",
+    "area": "Record Hall",
+    "group": "Under stone and water",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/monsters/M16_Inkblind.png",
+    "roles": 1,
+    "fit": "brass-M16",
+    "motion": "motion-M16",
+    "page": "company-hidden",
+    "row": 1,
+    "evidence": "Live regional actor",
+    "samples": 263
+  },
+  {
+    "id": "M18",
+    "name": "Shroud Swimmer",
+    "area": "Marsh Crossing",
+    "group": "Under stone and water",
+    "source": "design_pack_v1/AshenOath_Asset_Pack/images/monsters/M18_Shroud_Swimmer.png",
+    "roles": 1,
+    "fit": "brass-M18",
+    "motion": "motion-M18",
+    "page": "company-hidden",
+    "row": 2,
+    "evidence": "Live regional actor",
+    "samples": 199
+  }
+]
+const places = [
+  {
+    "id": "L01",
+    "name": "Greyfen",
+    "group": "Greyfen",
+    "detail": "Timber, plaster and the crossing",
+    "note": "Look along the bridge towards the doorways, chimney tops and watch platform.",
+    "before": "land0-greyfen_in",
+    "after": "cartwright-greyfen_in",
+    "pair": "country-west"
+  },
+  {
+    "id": "L02",
+    "name": "Wychwood",
+    "group": "Wychwood",
+    "detail": "The first forest crossing",
+    "note": "The forks of the canopy meet the trunks above a broken path. The stream and bridge retain their travel route.",
+    "before": "land0-wychwood_in",
+    "after": "cartwright-wychwood_in",
+    "pair": "country-west"
+  },
+  {
+    "id": "L03",
+    "name": "Deep Wood",
+    "group": "Deep Woods",
+    "detail": "The memory clearing",
+    "note": "Follow the worn way between the roots and the returning road. The altar stays open for its encounter.",
+    "before": "land0-deep_wood_in",
+    "after": "cartwright-deep_wood_in",
+    "pair": "country-west"
+  },
+  {
+    "id": "L04",
+    "name": "Old Mill",
+    "group": "Deep Woods",
+    "detail": "Wheel, working floor and race",
+    "note": "The mill wheel, gears and sluice change with the operating state. The worker ramp reaches the raised floor.",
+    "before": "land0-old_mill_day",
+    "after": "cartwright-old_mill_day",
+    "pair": "country-west"
+  },
+  {
+    "id": "L05",
+    "name": "Burned Farmstead",
+    "group": "Deep Woods",
+    "detail": "Ash and the surviving orchard",
+    "note": "The approach runs past the working stock and the charred outer wall. The eastern combat lane stays open.",
+    "before": "land0-burned_farmstead_in",
+    "after": "seedward-burned_farmstead_in",
+    "pair": "country-mill"
+  },
+  {
+    "id": "L06",
+    "name": "Marsh Crossing",
+    "group": "Long Road",
+    "detail": "Drainage and the causeway",
+    "note": "Look along the plank road between the pools, reeds and bridge approaches.",
+    "before": "land0-marsh_crossing_in",
+    "after": "pilgrim-marsh_crossing_in",
+    "pair": "country-mill"
+  },
+  {
+    "id": "L07",
+    "name": "Bandit Road",
+    "group": "Long Road",
+    "detail": "Senn\u2019s checkpoint",
+    "note": "The worn wheel paths follow the diagonal line between both crossings.",
+    "before": "land0-bandit_road_in",
+    "after": "cartwright-bandit_road_in",
+    "pair": "country-mill"
+  },
+  {
+    "id": "L08",
+    "name": "Vargan Approach",
+    "group": "Castle Vargan",
+    "detail": "The fortified approach",
+    "note": "Masonry courses, tower crowns, the sally passage and the raised portcullis frame the court.",
+    "before": "land0-vargan_approach_in",
+    "after": "pilgrim-vargan_approach_in",
+    "pair": "country-mill"
+  },
+  {
+    "id": "L09",
+    "name": "Vargan Court",
+    "group": "Castle Vargan",
+    "detail": "Court and record vestibule",
+    "note": "The oak leaf travels independently of the roof. The threshold belongs to the original gate.",
+    "before": "land0-vargan_court_in",
+    "after": "pilgrim-vargan_court_in",
+    "pair": "country-court"
+  },
+  {
+    "id": "L10",
+    "name": "Record Hall",
+    "group": "Castle Vargan",
+    "detail": "An inhabited archive",
+    "note": "The working tables, shelving and lamps leave passages between the two entrances.",
+    "before": "land0-record_hall_in",
+    "after": "pilgrim-record_hall_in",
+    "pair": "country-court"
+  },
+  {
+    "id": "L11",
+    "name": "Undercroft",
+    "group": "Castle Vargan",
+    "detail": "The hearing chamber",
+    "note": "Look for the vault lighting and clear space around the hearing floor.",
+    "before": "land0-undercroft_in",
+    "after": "sundown-undercroft_in",
+    "pair": "country-court"
+  },
+  {
+    "id": "L12",
+    "name": "Hart Glade",
+    "group": "Hartlands",
+    "detail": "The witness trees",
+    "note": "The glade keeps the covenant space clear between roots and ancient stone.",
+    "before": "land0-hart_glade_in",
+    "after": "sundown-hart_glade_in",
+    "pair": "country-court"
+  },
+  {
+    "id": "L13",
+    "name": "Ruins",
+    "group": "Hartlands",
+    "detail": "The rooted passage",
+    "note": "Two open spans lead between the remaining piers. The fallen masonry still has substance.",
+    "before": "land0-ruins_in",
+    "after": "sundown-ruins_in",
+    "pair": "country-east"
+  },
+  {
+    "id": "L14",
+    "name": "Lantern Reach",
+    "group": "Community routes",
+    "detail": "The landing and its worktables",
+    "note": "The landing faces the Old Mill route. The tables and shelter sit outside the road.",
+    "before": "land0-lantern_reach_in",
+    "after": "sundown-lantern_reach_in",
+    "pair": "country-east"
+  },
+  {
+    "id": "L15",
+    "name": "Hearthward",
+    "group": "Community routes",
+    "detail": "Porch and meeting hall",
+    "note": "The porch frames the return to the undercroft. The camera follows the original arrival path.",
+    "before": "land0-hearthward_in",
+    "after": "sundown-hearthward_in",
+    "pair": "country-east"
+  }
+]
+const get = id => document.getElementById(id)
+const modes = {fit:'Before / after', art:'Illustration', motion:'Motion', scene:'In the world', places:'Locations'}
+const locationList = [...cast, ...places]
+let plate = cast[0]
+let lastLook = 'fit'
+let mode = lastLook
+function add(parent,tag,text){
+  const child = document.createElement(tag)
+  if (text) child.textContent = text
+  parent.append(child)
+  return child
+}
+for(const [key,name] of Object.entries(modes)){
+  const button=add(get('modes'),'button',name)
+  button.dataset.key=key
+  button.onclick=()=>{
+    if(key==='places' && mode!=='places') plate=places[0]
+    else if(key!=='places' && mode==='places') plate=cast[0]
+    mode=key
+    if(mode!=='places') lastLook=key
+    show()
+  }
+}
+let group
+for(const item of locationList){
+  if(group?.label!==item.group){
+    group=add(get('pick'),'optgroup')
+    group.label=item.group
+  }
+  add(group,'option',item.id+'   '+item.name).value=item.id
+}
+const png = name => 'review/'+name+'.png'
+function image(path,label,caption,clip){
+  const figure=add(get('views'),'figure')
+  const head=add(figure,'figcaption')
+  add(head,'strong',label)
+  add(head,'span',caption)
+  const view=add(figure,'a')
+  view.href=path
+  view.target='_blank'
+  view.rel='noopener'
+  const frame=add(view,'img')
+  frame.alt=plate.name+' · '+label
+  if(clip){
+    view.classList.add('crop')
+    frame.style.left=(-clip[0]*100/480)+'%'
+    frame.style.top=(-clip[1]*100/270)+'%'
+  } else if(mode==='art') frame.classList.add('contain')
+  frame.src=path
+}
+function link(label,path){
+  const a=add(get('assets'),'a',label)
+  a.href=path
+  a.target='_blank'
+  a.rel='noopener'
+}
+function show(){
+  const p=plate
+  const sites=mode==='places'
+  const records=sites?places:cast
+  get('pick').value=p.id
+  for(const btn of get('modes').children){
+    btn.setAttribute('aria-pressed',String(btn.dataset.key===mode))
+  }
+  get('title').textContent=p.name
+  get('chapter').textContent=p.id+'   /   '+p.group
+  get('position').textContent=String(records.indexOf(p)+1).padStart(2,'0')+'   /   '+records.length
+  get('detail').textContent=sites?p.detail:p.area+'   ·   '+p.evidence+'   ·   '+p.roles+' prepared '+(p.roles===1?'role':'roles')
+  get('views').replaceChildren()
+  get('assets').replaceChildren()
+  let note=''
+  if(sites){
+    image(png(p.before),'Earlier district','Baseline camera')
+    image(png(p.after),'Revised district','Integrated camera')
+    note=p.note+' These isolated views use the regional builders. The baseline includes the dependency repairs needed to open the scene. Ambient poses, light timing and framing can vary.'
+    link('Noon and evening',png(p.pair))
+  } else if(mode==='scene'){
+    const y=100+308*p.row
+    image(png(p.page),'Shoulder camera',p.area,[16,y])
+    image(png(p.page),p.id[0]==='M'?'Story action camera':'Conversation camera',p.name,[504,y])
+    note=p.evidence.includes('staged')?'The real prepared body was placed for the camera without advancing the story. The encounter itself was not played through.':'Both frames are from the active region. They use the game cameras with the HUD hidden.'
+    if (p.id==='P01') note+=' Kael shares the shoulder frame with Anwen as the speaker changes.'
+  } else if(mode==='motion'){
+    image(png(p.fit),'Fitted body','Neutral light')
+    image(png(p.motion),'Animation samples',p.samples.toLocaleString()+' skin samples')
+    note='The native animation driver poses a separate copy of the prepared actor. Samples include movement and restoration. The contact sheet shows selected moments, so it cannot establish that every transition is clear.'
+  } else {
+    if(mode==='art' && p.source) image('../'+p.source,'Illustrated design','Original asset pack')
+    else image(png('original-'+p.id),'Earlier body','0da9a58')
+    image(png(p.fit),'Fitted body','Godot · Neutral light')
+    note=mode==='art'?'The illustration guides age, silhouette, materials and mood. The fitted model retains the compatible source rig.':'The neutral study places front, three-quarter, profile and rear views alongside a moving pose. Open each sheet to compare the shapes at their native resolution.'
+    if(p.id==='P01') note='The supplied pack has no Kael plate. His previous body and the human cast set the design target.'
+  }
+  get('note').textContent=note
+  if(!sites){
+    link('Editable master','masters/'+p.id+'.blend')
+    link('Level camera sheet',png(p.page))
+    if(p.id==='C01') link('Staff and care',png('motion-staff3-C01'))
+    if(p.id==='P01') link('Shoulder kit',png('lanterns-rake'))
+  }
+  link('Production ledger','LEDGER.md')
+  link('Source inventory','baseline.json')
+  const hash='#'+mode+'/'+p.id
+  if(location.hash!==hash) location.replace(hash)
+}
+function openFromAddress(){
+  const [key,id]=location.hash.slice(1).split('/')
+  const item=locationList.find(r=>r.id===id)
+  if(item) plate=item
+  if(Object.hasOwn(modes,key)&&key!=='places') lastLook=key
+  mode=places.includes(plate)?'places':lastLook
+  show()
+}
+function turn(amount){
+  const records=mode==='places'?places:cast
+  plate=records[(records.indexOf(plate)+amount+records.length)%records.length]
+  show()
+}
+get('pick').onchange=()=>{
+  plate=locationList.find(r=>r.id===get('pick').value)
+  mode=places.includes(plate)?'places':lastLook
+  show()
+}
+get('prev').onclick=()=>turn(-1)
+get('next').onclick=()=>turn(1)
+window.addEventListener('hashchange',openFromAddress)
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='SELECT'||e.metaKey||e.altKey||e.ctrlKey)return
+  if(e.key==='ArrowRight') turn(1)
+  else if(e.key==='ArrowLeft') turn(-1)
+})
+openFromAddress()
+</script>
+</html>

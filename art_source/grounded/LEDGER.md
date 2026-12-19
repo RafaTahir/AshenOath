@@ -6,21 +6,23 @@ Source and rollback point `0da9a5826823230be7099c6d1155dd3390dead7b`. Work stays
 
 The working limits are below 180 MiB for every deployed file together and below 60 MiB for a new game with either material set. Count both manifests. The starting package is 178,138,757 bytes. Opening downloads are 59,266,966 and 62,037,093 bytes. Preserve the novel, all routes, character IDs, story poses and combat windows.
 
+[Open the local fitting book](compare.html) · [Editing and review](README.md) · [Study results](review/inspection.json) · [Web package identity](../../web/release_manifest.json)
+
 ## Milestones
 
 | Stage | Status | Evidence and work remaining |
 |---|---|---|
 | 0. Recover source | Mapped | All 5,407 shipped entries decoded. All 129 role mappings resolve to 33 distinct prepared bodies with identical decoded mesh resources in Git. See [inventory](baseline.json) and the comparison sheets. |
-| 1. Anwen | Revised twice and seen in play | [Before](review/original-C01.png) and [current fit](review/keeper3-C01.png). Pinning, lids, collar, wrap and supported staff. A faint colour seam persists on her throat. |
-| 2. Kael | Revised twice and seen in play | [Before](review/original-P01.png) and [current fit](review/keeper3-P01.png). Face, gambeson, travelling mantle and harness. Two alternate scenes retained. |
+| 1. Anwen | Revised twice and seen in play | [Before](review/original-C01.png) and [current fit](review/stridecoat-C01.png). Pinning, lids, collar, wrap and supported staff. A faint colour seam persists on her throat. |
+| 2. Kael | Revised twice and seen in play | [Before](review/original-P01.png) and [current fit](review/stridecoat-P01.png). Face, gambeson, travelling mantle and harness. Two alternate scenes retained. |
 | 3. Greyfen | Reviewed | [Bridge](review/handloom-bridge.png), [inside](review/handloom-room.png), [street](review/fern-greyfen_south.png). Follow camera and both benchmark actors in the active district. |
-| 4. Human cast | Fitted | Eleven other human designs. Named and alternative looks inherit the compatible skin, fittings and original animations. Close shots under review. |
-| 5. Creatures | Fitted | All twenty including M02. Neutral views and motion sheets for each. Gated actors use labelled stand-ins in the isolated district. |
+| 4. Human cast | Fitted | Eleven other human designs. Named and alternative looks inherit the compatible skin, fittings and original animations. See the eight paired camera sheets in 10a. |
+| 5. Creatures | Fitted | All twenty including M02. Neutral views and motion sheets for each. Gated actors use labelled, staged copies of their prepared bodies in the isolated district. |
 | 6. Movement | Implemented and sampled | Analogue steering, facing, stride, leg contact, actions and camera. [Lateral](review/stride-lateral.png), [aim](review/stride-aim.png), [heavy](review/stride-heavy.png). |
-| 7. Performance | Implemented and sampled | Motion samples for all 33. [Tor](review/motion-C04.png), [Rook](review/motion-C02.png). Wound and relationship triggers remain independent. |
-| 8. Places | Built and inspected | Six regions and both community routes. [Wood](review/fern-wychwood_clues.png), [orchard](review/grist2-burned_farmstead_orchard.png), [road](review/grist2-marsh_crossing_walk.png), [archives](review/crown2-record_hall_through.png), [grove](review/hazel-hart_glade_oath.png). Finishing ecology clearance. |
-| 9. Materials and atmosphere | Implemented | Surface, light, contact and environmental motion. [Firelight and smoke](review/hazel-arrival.png). Reviewing combat contacts. |
-| 10. Integration | In progress | Close-up, visual and resource checks, assembly, byte limits and Git. No publication yet. |
+| 7. Performance | Implemented and sampled | Motion samples for all 33. [Tor](review/motion5-C04.png), [Rook](review/motion5-C02.png). Wound and relationship triggers remain independent. |
+| 8. Places | Built and inspected | Six regions and both community routes. [Wood](review/fern-wychwood_clues.png), [orchard](review/grist2-burned_farmstead_orchard.png), [road](review/grist2-marsh_crossing_walk.png), [archives](review/crown2-record_hall_through.png), [grove](review/hazel-hart_glade_oath.png). Road and orchard clearance reviewed in 10b. |
+| 9. Materials and atmosphere | Implemented | Surface, light, contact and environmental motion. [Firelight and smoke](review/hazel-arrival.png). Steel strike, Oathfire and staff contacts reviewed. |
+| 10. Integration | Internally inspected | 33 bodies and 15 districts in 10a–c. The separate release commit records the packaged sizes and identity. User gameplay, iPhone and art signoff remain open. |
 
 ## Method
 
@@ -191,3 +193,21 @@ The shoulder and conversation or action cameras covered 33 canonical bodies in 6
 * [Damp banks](review/company-bank.png), [under stone and water](review/company-hidden.png)
 
 These are inspectable game-scale interpretations. Hands and hair still have simplified edges, some faces fall into roof shadow and foreground furniture can mask parts of the body. The source illustrations contain finer wrinkles, strands and fabric detail. Visual acceptance belongs to the player.
+
+### 10b. Approaches and camera sightlines
+
+Looking north from Wychwood, the camera used to turn 42.63 degrees towards a landmark behind Kael when the boom retracted. It is now within 2.76 degrees of the road in that view. The guide eases off as the camera closes in or the landmark moves behind. It yields to manual orbit and combat. Compare the [earlier angle](review/homeward-wychwood_deep_wood_approach.png) and [revised angle](review/cartwright-wychwood_deep_wood_approach.png).
+
+The early wheel tracks read like two bright painted lines against the dirt. Narrow breaks and worn shoulders vary along each stretch. Compare [Deep Wood before](review/homeward-deep_wood_altar.png) and [after](review/cartwright-deep_wood_altar.png), and [Bandit Road before](review/pilgrim-bandit_road_in.png) and [after](review/cartwright-bandit_road_in.png).
+
+At the farm the [fruit in the camera](review/homeward-burned_farmstead_old_mill.png) prompted a new canopy, branches and small round fruit on the original trunks. See the [mill approach](review/seedward-burned_farmstead_old_mill.png). The earlier [seed record](review/cartwright-burned_farmstead_in.png) also occupied the walking line. It [sits beside the work table](review/seedward-burned_farmstead_in.png) with a separate site for the living graft. Both points have support. DEP-S03 keeps its evidence and reward IDs.
+
+### 10c. Completed internal visual review
+
+Open the [local fitting book](compare.html) for the 33 paired body studies, 32 illustrations, moving poses, paired level cameras and 15 earlier and current districts. The original pack has no independent plate for Kael. The book and 33 editable Blender masters stay outside the Web package.
+
+* The [final study index](review/inspection.json) records 20,155 skin samples across the latest 33 motion studies. Earlier totals above refer to the earlier mesh revisions. The 129 prepared entries select these bodies and retain their variants. Individual NPC routine permutations were not all played.
+* The Quality tour covered the six regions, community areas, day and dusk or interior lighting. [West](review/country-west.png), [mill and road](review/country-mill.png), [court](review/country-court.png), [east](review/country-east.png). Supervised and restitution arrangements turned the mill shaft with water. The closed arrangement was dry and stopped.
+* The 14 primary and two community connections match the baseline. The 32 directional approaches had 1,280 supported probes, no gaps and no high obstructions. Ten capsule sweeps passed, four hit intended walls. The separate visual triangle pass found the orchard record above, four flat effect planes and the edge of Bram's model in the wider strip. The evidence body stays by the road. The final farm strip is clear.
+* These are samples with native transformed Web resources, not a continuous playthrough. The tour uses the normal district owner with the packs available before entry and bypasses plot gates. It cannot establish transition latency, campaign completion, FPS, peak memory, mobile behaviour or personal acceptance.
+* The whole-project architecture scan went from 955 diagnostics in 346 files on 0da9a58 to 934 in 333. No new file failed and the five previously flagged scripts in this change still above their old numeric limits did not regress. The global check remains red. Thresholds are unchanged.

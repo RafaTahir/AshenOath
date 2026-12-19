@@ -794,8 +794,8 @@
   "assets/grounded/windfall_stock.res": {
     "group": "workshop",
     "pack": "campaign",
-    "bytes": 48395,
-    "sha256": "9977794fc71ac60fe628ab0f679ecb842f515cba90bcde09c5256d4ece16d054"
+    "bytes": 126335,
+    "sha256": "0f46eff41c1efb21efb47ee233c64f151b2bd0e2665861f8d8e22de7124d9359"
   },
   "assets/grounded/witch_hazel.res": {
     "group": "witchwood",

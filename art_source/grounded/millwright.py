@@ -128,29 +128,64 @@ def cinders():
     h.bake('crofter_ruin')
 
 
+def cider_apple(y,spur,hang,skin):
+    # The stem ends in the recessed crown. Rounded cheeks light independently
+    # of the compressed calyx. A warm side and a green shoulder share one skin.
+    y.spike("timber",spur,hang,.006,.0029,"7e6643",4)
+    r=y.rand(.035,.051)
+    centre=hang-Y*r*.74
+    bands=[(.12,-.73),(.69,-.64),(1.,.12),(.75,.76),(.22,.67)]
+    order=[];light=[]
+    for radius,height in bands:
+        ring=[];ns=[]
+        for j in range(7):
+            a=j*tau/7
+            across=cos(a)*X+sin(a)*Z
+            ring.append(centre+(radius*across+height*Y)*r)
+            ns.append(norm(radius*across+height*Y))
+        order.append(ring)
+        light.append(ns)
+    for j in range(7):
+        k=(j+1)%7
+        for n in range(4):
+            corners=((n,j),(n,k),(n+1,k),(n+1,j))
+            normals=[light[u][a] for u,a in corners]
+            y.face('reed',[order[u][a] for u,a in corners],sum(normals),skin,
+                   [.83+.09*normal[0]+.126*normal[1] for normal in normals],normals=normals)
+    y.face('reed',order[0],-Y,'653a21')
+    y.face('reed',order[-1],Y,'806231')
+
+
 def cider():
-    # Two fire-scarred apple standards on the far shoulder of orchard work,
+    # Three fire-scarred apple standards on the far shoulder of orchard work,
     # with living suckers at the heel, and the fallen stump the quest names.
     y=Yard(1526)
     for i,(x,z) in enumerate([(-6.03,5.98),(-9.65,7.98),(-10.72,4.41)]):
         p=v(x,0,z)
         start=p+v(.073,.5,.02)
-        crotch=p+v(.19,1.24,-.087)
+        crotch=p+v(.103,1.61,-.064)
         bole(y,[p-Y*.12,start,crotch],[.25,.145,.126],'976e4b',7)
         y.pad(p+Y*.021,1.,1.28,.51,.52)
         for j in range(4):
             a=j*tau/4+i*.73
             out=v(cos(a),0,sin(a))
-            spur=crotch+out*.31+Y*.36
-            end=spur+out*.73+Y*y.rand(.35,.86)
-            bole(y,[crotch,spur,end],[.083,.068,.018],'745844' if i!=1 else '513a2e',5)
+            # Pollarded leaders turn up above the camera on the mill return.
+            spur=crotch+out*.23+Y*.42
+            knee=spur+out*.32+Y*y.rand(.49,.75)
+            end=knee+out*.47+Y*y.rand(.49,.78)
+            bole(y,[crotch,spur,knee,end],[.096,.078,.057,.023],'745844' if i!=1 else '513a2e',6)
             if i!=1 or j==1:
-                leaf_set(y,end,1.17,1.55,'929147',6)
-                for t in range(6):
-                    ang=t*1.047
-                    top=end+v(cos(ang),0,sin(ang))*.64+Y*.43
-                    y.spike('reed',top-Y*.116,top,.031,.061,'a86330',5)
-                    y.spike('reed',top,top+Y*.048,.061,.034,'bb6838',5)
+                leaf_set(y,end-Y*.07,.92,1.27,'9e9b58',6)
+                for t in range(3):
+                    ang=t*tau/3+a+y.rand(-.3,.3)
+                    radial=v(cos(ang),0,sin(ang))
+                    side=norm(np.cross(radial,Y))
+                    elbow=end+radial*.26+Y*.28
+                    tip=elbow+radial*y.rand(.25,.41)-Y*y.rand(.06,.17)
+                    bole(y,[end,elbow,tip],[.022,.014,.006],'796344',4)
+                    for sign in (-1,1):
+                        loc=tip+side*sign*.055-Y*y.rand(.052,.094)
+                        cider_apple(y,tip,loc,y.rng.choice(['b56638','a14631','b78348','ad5136','b59a50']))
         bank_fern(y,p+X*.23,.56)
     p=v(-8.9,0,4.91)
     bole(y,[p,p+Y*.19+X*.31,p+v(.84,.12,.03),p+v(1.21,.053,.28)],[.19,.154,.105,.018],'6e5442',6)
