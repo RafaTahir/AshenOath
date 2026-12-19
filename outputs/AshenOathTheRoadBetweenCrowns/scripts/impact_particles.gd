@@ -2,7 +2,7 @@ extends MultiMeshInstance3D
 
 const COUNT := 12
 static var shared_mesh: SphereMesh
-static var surface_meshes: Dictionary = {}
+const Finish=preload("res://scripts/views/strike_finish.gd")
 static var materials: Dictionary = {}
 var particles: Array[Dictionary] = []
 var remaining := 0.0
@@ -19,12 +19,12 @@ func restart(point: Vector3, normal: Vector3, travel: Vector3, surface: String, 
 	if multimesh == null:
 		multimesh = MultiMesh.new()
 		multimesh.transform_format = MultiMesh.TRANSFORM_3D
-		multimesh.mesh = _mesh_for_surface(surface)
+		multimesh.mesh = Finish.chip_mesh(surface,shared_mesh)
 		multimesh.instance_count = COUNT
 	else:
 		# Pooled bursts can be reused on another surface. Keep the same instance
 		# count and physics while making splinters, sparks and chips distinct.
-		multimesh.mesh = _mesh_for_surface(surface)
+		multimesh.mesh = Finish.chip_mesh(surface,shared_mesh)
 	var key := surface + str(reduce_flashes)
 	if not materials.has(key):
 		var material := StandardMaterial3D.new()
@@ -44,9 +44,21 @@ func restart(point: Vector3, normal: Vector3, travel: Vector3, surface: String, 
 	particles.clear()
 	if normal.length_squared() < 0.01: normal = -travel.normalized()
 	if normal.length_squared() < 0.01: normal = Vector3.UP
+	# Throw splinters and chips off the struck face. The old additive travel
+	# vector could carry an entire burst through the back of a thin surface.
+	normal=normal.normalized()
+	var edge:=normal.cross(Vector3.UP if absf(normal.y)<.94 else Vector3.RIGHT).normalized()
+	var incidence:=travel.normalized().slide(normal)
+	var grain:=fposmod(point.x*1.61+point.y*4.82+point.z*2.88,TAU)
+	var scale_out:=1.62 if surface=="metal" else 1.0
+	var transform_back:=global_basis.inverse()
 	for index in COUNT:
-		var velocity := normal * randf_range(0.3,1.0) + travel * randf_range(0.2,1.4) + Vector3(randf_range(-0.45,0.45),randf_range(0.2,0.9),randf_range(-0.45,0.45))
-		particles.append({"position":Vector3.ZERO,"velocity":velocity,"scale":randf_range(0.45,1.0)})
+		var phase:=grain+index*2.39996
+		var slant:=.5+.5*sin(phase*3.43)
+		var radial:=edge.rotated(normal,phase)
+		var velocity:Vector3=normal*(.43+.71*slant)+incidence*.72+radial*(1.11-.52*slant)
+		velocity+=.53*Vector3.UP.slide(normal)
+		particles.append({"position":Vector3.ZERO,"velocity":transform_back*(velocity*scale_out),"scale":.43+.57*slant})
 		multimesh.set_instance_transform(index, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.01),Vector3.ZERO))
 	visible = true
 	set_physics_process(true)
@@ -61,26 +73,11 @@ func _physics_process(delta: float) -> void:
 	if accumulator < 1.0 / 30.0: return
 	var step := accumulator
 	accumulator = 0.0
+	var gravity:=global_basis.inverse()*Vector3.DOWN*5.5
 	for index in particles.size():
 		var particle: Dictionary = particles[index]
-		particle.velocity.y -= 5.5 * step
+		particle.velocity += gravity * step
 		particle.position += particle.velocity * step
 		var size := float(particle.scale) * smoothstep(0.0, duration * 0.5, remaining)
 		var orientation := Basis(Quaternion(Vector3.UP,(particle.velocity as Vector3).normalized()))
-		multimesh.set_instance_transform(index,Transform3D(orientation.scaled(Vector3(0.55,1.4,0.55)*size),particle.position))
-
-static func _mesh_for_surface(surface: String) -> Mesh:
-	if surface == "flesh":
-		return shared_mesh
-	if surface_meshes.has(surface):
-		return surface_meshes[surface]
-	var chip := PrismMesh.new()
-	# Low-poly fragments share a mesh per surface and retain the existing
-	# 12-instance burst budget. Long axis follows the particle's actual velocity.
-	match surface:
-		"metal": chip.size = Vector3(0.007, 0.033, 0.006)
-		"wood": chip.size = Vector3(0.013, 0.029, 0.008)
-		"foliage": chip.size = Vector3(0.024, 0.017, 0.004)
-		_: chip.size = Vector3(0.019, 0.016, 0.014)
-	surface_meshes[surface] = chip
-	return chip
+		multimesh.set_instance_transform(index,Transform3D(orientation.scaled_local(Vector3(0.7,1.49,0.7)*size),particle.position))

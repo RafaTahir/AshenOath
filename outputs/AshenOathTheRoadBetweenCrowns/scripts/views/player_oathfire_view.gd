@@ -194,10 +194,13 @@ func _live_oathfire_hand_origin(socket: BoneAttachment3D, glow: MeshInstance3D, 
 func _update_beam_charge_visual() -> void:
 	if _actor.beam_charge_visual == null:
 		return
+	if not _actor.beam_charge_visual.visible:
+		for glow:MeshInstance3D in [_actor.beam_charge_visual,_actor.beam_left_hand_glow,_actor.beam_right_hand_glow]:
+			if glow!=null and glow.material_override is ShaderMaterial:
+				glow.material_override.set_shader_parameter("quiet",preload("res://scripts/combat_feedback.gd").reduce_flashes)
 	_actor.beam_charge_visual.visible = true
 	var ratio: float = _actor.beam_pending_ratio if _actor.beam_cast_state == "releasing" else clampf(_actor.beam_charge_time / 1.25, 0.0, 1.0)
-	var pulse: float = 1.0 + sin(Time.get_ticks_msec() * 0.018) * 0.07
-	_actor.beam_charge_visual.scale = Vector3.ONE * lerpf(0.08, 0.28, ratio) * pulse
+	_actor.beam_charge_visual.scale = Vector3.ONE * lerpf(0.08, 0.28, ratio)
 	_actor.beam_charge_visual.global_position = _actor.get_oathfire_origin()
 	if _actor.beam_left_hand_glow != null:
 		_actor.beam_left_hand_glow.visible = true

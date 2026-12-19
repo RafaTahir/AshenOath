@@ -1,6 +1,8 @@
 class_name CombatVfxCoordinator
 extends RefCounted
 
+const Finish=preload("res://scripts/views/strike_finish.gd")
+var _streams:Dictionary={}
 var _beam_effects: Array[WeakRef] = []
 var _contact_effects: Array[WeakRef] = []
 
@@ -40,7 +42,7 @@ func launch_arrow(parent: Node3D, origin: Vector3, direction: Vector3, distance:
 	arrow.look_at(origin + direction, Vector3.RIGHT if absf(direction.dot(Vector3.UP)) > 0.99 else Vector3.UP)
 	_add_arrow_mesh(arrow, str(shot.get("arrow_id", "standard_arrow")), float(shot.get("feather_wear",0.)))
 
-func _add_arrow_mesh(parent: Node3D, family: String = "standard_arrow", wear := 0.) -> void:
+func _add_arrow_mesh(parent: Node3D, family: String = "standard_arrow", wear: float = 0.) -> void:
 	var model: PackedScene = load("res://assets/characters/kael_arrow.glb")
 	if model == null: return
 	var visual := model.instantiate() as Node3D
@@ -76,7 +78,7 @@ func make_oathfire_beam(parent: Node3D, origin: Vector3, endpoint: Vector3, char
 	parent.add_child(effect)
 	_beam_effects.append(weakref(effect))
 	effect.global_position = origin.lerp(endpoint, 0.5)
-	effect.look_at(endpoint, Vector3.UP)
+	effect.look_at(endpoint, Vector3.RIGHT if absf(origin.direction_to(endpoint).y)>.99 else Vector3.UP)
 	var core := MeshInstance3D.new()
 	var core_mesh := CylinderMesh.new()
 	core_mesh.top_radius = 0.18 + charge_ratio * 0.10
@@ -86,7 +88,8 @@ func make_oathfire_beam(parent: Node3D, origin: Vector3, endpoint: Vector3, char
 	core.mesh = core_mesh
 	core.rotation_degrees.x = 90.0
 	core.name = "OathfireBeamCore"
-	var beam_material := _material(Color(0.18, 0.42, 0.50, 0.0), 0.0) if reduce_flashes else _material(Color(0.72, 0.96, 1.0, 0.96), 2.8)
+	core.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var beam_material:Material = Finish.still_stream() if reduce_flashes else Finish.stream(_streams,0)
 	core.material_override = beam_material
 	effect.add_child(core)
 	if rich_effect and not reduce_flashes:
@@ -99,27 +102,29 @@ func make_oathfire_beam(parent: Node3D, origin: Vector3, endpoint: Vector3, char
 		aura.mesh = aura_mesh
 		aura.rotation_degrees.x = 90.0
 		aura.name = "OathfireBeamAura"
-		aura.material_override = _material(Color(0.16, 0.66, 1.0, 0.30), 1.5)
+		aura.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		aura.material_override = Finish.stream(_streams,1)
 		effect.add_child(aura)
 		var inner := MeshInstance3D.new()
 		var inner_mesh := CylinderMesh.new()
 		inner_mesh.top_radius = 0.07 + charge_ratio * 0.04
 		inner_mesh.bottom_radius = 0.10 + charge_ratio * 0.05
-		inner_mesh.height = length * 1.01
+		inner_mesh.height = length
 		inner_mesh.radial_segments = 10
 		inner.mesh = inner_mesh
 		inner.rotation_degrees.x = 90.0
 		inner.name = "OathfireBeamHotCore"
-		inner.material_override = _material(Color(0.94, 1.0, 1.0, 1.0), 4.2)
+		inner.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		inner.material_override = Finish.stream(_streams,2)
 		effect.add_child(inner)
 	if reduce_flashes:
 		# A steady coloured volume communicates the same cast direction/range.
 		# It does not expand from a bright flash or contain a white-hot core.
 		effect.scale = Vector3.ONE
 		var steady_tween := effect.create_tween()
-		steady_tween.tween_property(beam_material, "albedo_color:a", 0.70, 0.14)
+		steady_tween.tween_property(beam_material, "shader_parameter/envelope", 0.70, 0.14)
 		steady_tween.tween_interval(0.16)
-		steady_tween.tween_property(beam_material, "albedo_color:a", 0.0, 0.24)
+		steady_tween.tween_property(beam_material, "shader_parameter/envelope", 0.0, 0.24)
 		steady_tween.tween_callback(effect.queue_free)
 		return
 	effect.scale = Vector3(0.04, 0.04, 0.08)
@@ -146,13 +151,3 @@ func _prune_effects() -> void:
 		var effect := _beam_effects[index].get_ref() as Node3D
 		if not is_instance_valid(effect) or effect.is_queued_for_deletion():
 			_beam_effects.remove_at(index)
-
-func _material(color: Color, energy: float) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.emission_enabled = energy > 0.0
-	material.emission = Color(color.r, color.g, color.b)
-	material.emission_energy_multiplier = energy
-	return material

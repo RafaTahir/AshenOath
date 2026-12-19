@@ -1,6 +1,9 @@
 extends RefCounted
 ## player animation view: scene-only responsibilities.
 
+const Finish:=preload("res://scripts/views/strike_finish.gd")
+var _trail_cache:Dictionary={}
+var _strip:ImmediateMesh
 var _actor: CharacterBody3D
 
 func _init(actor: CharacterBody3D) -> void:
@@ -220,6 +223,8 @@ func _animate_slash_arc(strike: float, strike_arc: float, recovery: float, heavy
 		_actor.slash_arc_primary.position = Vector3.ZERO
 		_actor.slash_arc_primary.rotation = Vector3.ZERO
 		_actor.slash_arc_primary.scale = Vector3.ONE
+		_actor.slash_arc_primary.material_override = Finish.trail_material(_trail_cache)
+		_actor.slash_arc_primary.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_actor.slash_arc_primary.mesh = _actor._build_blade_ribbon(old_base, old_tip, blade_base, blade_tip)
 	if _actor.slash_arc_secondary != null:
 		_actor.slash_arc_secondary.visible = false
@@ -229,27 +234,7 @@ func _animate_slash_arc(strike: float, strike_arc: float, recovery: float, heavy
 	_actor.visual_previous_blade_tip = blade_tip
 
 func _build_blade_ribbon(old_base: Vector3, old_tip: Vector3, blade_base: Vector3, blade_tip: Vector3) -> ImmediateMesh:
-	var ribbon: Variant = ImmediateMesh.new()
-	var width_axis: Variant = Vector3.RIGHT
-	var camera: Variant = _actor.get_viewport().get_camera_3d()
-	if camera != null:
-		width_axis = camera.global_transform.basis.x.normalized()
-	var width: Variant = width_axis * 0.012
-	# A full base-to-tip sweep renders the previous blade as a second floating
-	# sword. Keep the effect on the outer third of the measured blade instead:
-	# it still follows both authored base/tip transforms, but reads as a tapered
-	# contact arc rather than duplicate weapon geometry.
-	var old_inner: Variant = old_base.lerp(old_tip, 0.68)
-	var current_inner: Variant = blade_base.lerp(blade_tip, 0.68)
-	ribbon.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	# Build two thin screen-facing strips around the measured outer-blade sweep.
-	for side in [-1.0, 1.0]:
-		var offset: Vector3 = width * side
-		ribbon.surface_add_vertex(old_inner + offset)
-		ribbon.surface_add_vertex(old_tip + offset)
-		ribbon.surface_add_vertex(blade_tip + offset)
-		ribbon.surface_add_vertex(old_inner + offset)
-		ribbon.surface_add_vertex(blade_tip + offset)
-		ribbon.surface_add_vertex(current_inner + offset)
-	ribbon.surface_end()
-	return ribbon
+	var muted:=preload("res://scripts/combat_feedback.gd").reduce_flashes
+	var tint:=Color(1.,.81,.44,.37 if muted else .94)
+	_strip=Finish.blade_strip(_strip,tint,_actor.attack_anim_heavy,old_base,old_tip,blade_base,blade_tip,.68)
+	return _strip

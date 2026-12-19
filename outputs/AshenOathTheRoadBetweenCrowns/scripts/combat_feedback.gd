@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Finish=preload("res://scripts/views/strike_finish.gd")
 const AttackFootprint = preload("res://scripts/views/combat_attack_footprint_view.gd")
 
 static var _mesh_cache: Dictionary = {}
@@ -127,8 +128,7 @@ static func impact_burst(parent: Node3D, pos: Vector3, heavy: bool, color: Color
 		shard.visible = i < count
 		if i >= count:
 			continue
-		shard.position = Vector3(randf_range(-0.08, 0.08), randf_range(-0.04, 0.08), randf_range(-0.08, 0.08))
-		shard.rotation_degrees = Vector3(randf_range(-35, 35), float(i) * (360.0 / float(count)), randf_range(-45, 45))
+		Finish.sparks(shard,i,count,heavy)
 		shard.material_override = _emissive(color, 1.15 if heavy else 0.9)
 	var tween := _owned_feedback_tween(root)
 	tween.tween_property(root, "scale", Vector3.ONE * (1.7 if heavy else 1.25), 0.14)
@@ -139,17 +139,16 @@ static func ground_ring(parent: Node3D, pos: Vector3, color: Color, radius: floa
 	if parent == null:
 		return
 	var ring: MeshInstance3D = _acquire_ground_ring(parent)
-	ring.position = parent.to_local(Vector3(pos.x, 0.052, pos.z))
-	ring.scale = Vector3(radius, 0.014, radius)
-	ring.material_override = _mat(color, 0.84)
+	ring.global_transform = Finish.footing(parent, pos)
+	ring.scale = Vector3.ONE * radius
+	var dye := _steady_material(color).albedo_color if reduce_flashes else color
+	ring.material_override = Finish.wash(_material_cache, dye)
 	ring.visible = true
 	var tween := _owned_feedback_tween(ring)
 	if reduce_flashes:
-		ring.material_override = _steady_material(color)
 		tween.tween_interval(maxf(life, 0.30))
 	else:
-		tween.tween_property(ring, "scale", Vector3(radius * 1.6, 0.014, radius * 1.6), life)
-		tween.parallel().tween_property(ring, "position:y", ring.position.y + 0.01, life)
+		tween.tween_property(ring, "scale", Vector3.ONE * (radius * 1.6), life)
 	tween.tween_callback(func(): _release_ground_ring(ring))
 
 static func beam_endpoint(parent: Node3D, pos: Vector3, direction: Vector3, rich: bool = true) -> void:
@@ -188,10 +187,10 @@ static func block_flash(parent: Node3D, pos: Vector3, parry: bool, contact_overr
 	var generation := int(flash.get_meta("feedback_generation"))
 	flash.name = "ParryFlash" if parry else "BlockFlash"
 	flash.set_meta("visual_name", flash.name)
-	flash.mesh = _cached_box_mesh("parry_flash" if parry else "block_flash", Vector3(0.70 if parry else 0.52, 0.06, 0.08))
+	flash.mesh = Finish.fleck(_mesh_cache, "parry_flash" if parry else "block_flash", .032, .70 if parry else .52)
 	var flash_world_position := contact_override if contact_override.length_squared() > 0.0001 else pos + Vector3(0, 1.1, -0.42)
 	flash.position = parent.to_local(flash_world_position)
-	flash.rotation_degrees = Vector3(0, 0, 12 if parry else -8)
+	flash.rotation_degrees = Vector3(0, -90, 12 if parry else -8)
 	flash.material_override = _emissive(Color(0.75, 0.88, 1.0) if parry else Color(0.95, 0.68, 0.24), 1.35 if parry else 0.85)
 	var tween = _owned_feedback_tween(flash)
 	if reduce_flashes:
@@ -217,38 +216,15 @@ static func weapon_contact(parent: Node3D, base: Vector3, tip: Vector3, point: V
 	direction = direction.normalized()
 	var flash := _effect_mesh(root, "BladeContactArc")
 	flash.name = "BladeContactArc"
-	flash.mesh = _cached_box_mesh("blade_contact_heavy" if heavy else "blade_contact_normal", Vector3(0.07 if heavy else 0.045, 0.07 if heavy else 0.045, 0.64 if heavy else 0.42))
+	flash.mesh = Finish.fleck(_mesh_cache,"blade_heavy" if heavy else "blade_normal",.025 if heavy else .017,.64 if heavy else .42)
+	flash.scale=Vector3.ONE
+	flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	flash.material_override = _emissive(color, 1.65 if heavy else 1.15)
-	flash.look_at(root.global_position + direction, Vector3.UP)
+	flash.look_at(root.global_position + direction, Vector3.RIGHT if absf(direction.y)>.99 else Vector3.UP)
 	if has_sweep and not reduce_flashes:
 		var sweep := _effect_mesh(root, "BladeSweepRibbon")
 		sweep.name = "BladeSweepRibbon"
-		var sweep_mesh := sweep.mesh as ImmediateMesh
-		if sweep_mesh == null:
-			sweep_mesh = ImmediateMesh.new()
-		else:
-			sweep_mesh.clear_surfaces()
-		var camera := preload("res://scripts/core/scene_view_camera.gd").resolve(parent)
-		var width_axis := Vector3.UP
-		if camera != null:
-			width_axis = camera.global_transform.basis.x.normalized()
-		var width: Vector3 = width_axis * (0.040 if heavy else 0.026)
-		var old_base_local := root.to_local(previous_base)
-		var old_tip_local := root.to_local(previous_tip)
-		var new_base_local := root.to_local(base)
-		var new_tip_local := root.to_local(tip)
-		sweep_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-		for side in [-1.0, 1.0]:
-			var offset: Vector3 = width * side
-			sweep_mesh.surface_add_vertex(old_base_local + offset)
-			sweep_mesh.surface_add_vertex(old_tip_local + offset)
-			sweep_mesh.surface_add_vertex(new_tip_local + offset)
-			sweep_mesh.surface_add_vertex(old_base_local + offset)
-			sweep_mesh.surface_add_vertex(new_tip_local + offset)
-			sweep_mesh.surface_add_vertex(new_base_local + offset)
-		sweep_mesh.surface_end()
-		sweep.mesh = sweep_mesh
-		sweep.material_override = _emissive(color.lightened(0.12), 0.72 if heavy else 0.48)
+		Finish.sweep(sweep,_material_cache,color,heavy,previous_base,previous_tip,base,tip)
 	var ring := _effect_mesh(root, "ContactRing")
 	ring.name = "ContactRing"
 	ring.mesh = _cached_contact_ring_mesh(heavy)
@@ -258,7 +234,7 @@ static func weapon_contact(parent: Node3D, base: Vector3, tip: Vector3, point: V
 		flash.visible = false
 		tween.tween_interval(0.30)
 	else:
-		tween.tween_property(root, "scale", Vector3.ONE * (1.42 if heavy else 1.18), 0.12)
+		tween.tween_property(flash, "scale", Vector3(.09,.09,1.42 if heavy else 1.18), 0.12)
 	tween.tween_callback(func(): _release_transient(root, key, generation))
 
 static func warning_marker(parent: Node3D, target: Node3D) -> MeshInstance3D:
@@ -302,7 +278,7 @@ static func _acquire_impact_root(parent: Node3D, key: String) -> Node3D:
 		for i in range(count):
 			var shard := MeshInstance3D.new()
 			shard.name = "ImpactShard"
-			shard.mesh = _cached_box_mesh("impact_heavy" if key == "heavy" else "impact_normal", Vector3(0.055, 0.055, 0.30 if key == "heavy" else 0.22))
+			shard.mesh = Finish.fleck(_mesh_cache,"impact_"+key,.014,.225 if key=="heavy" else .18)
 			root.add_child(shard)
 	if root.get_parent() != parent:
 		var old_parent := root.get_parent()
@@ -334,7 +310,8 @@ static func _acquire_ground_ring(parent: Node3D) -> MeshInstance3D:
 		ring = MeshInstance3D.new()
 		ring.name = "CombatGroundRing"
 		ring.set_meta("visual_name", "CombatGroundRing")
-		ring.mesh = _cached_ground_ring_mesh()
+		ring.mesh = Finish.wake(_mesh_cache)
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if ring.get_parent() != parent:
 		var old_parent := ring.get_parent()
 		if old_parent != null:
@@ -400,27 +377,6 @@ static func _mat(color: Color, roughness: float) -> StandardMaterial3D:
 	material.roughness = roughness
 	_material_cache[key] = material
 	return material
-
-static func _cached_box_mesh(key: String, size: Vector3) -> BoxMesh:
-	var cached = _mesh_cache.get(key)
-	if cached is BoxMesh:
-		return cached as BoxMesh
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	_mesh_cache[key] = mesh
-	return mesh
-
-static func _cached_ground_ring_mesh() -> CylinderMesh:
-	var cached = _mesh_cache.get("ground_ring")
-	if cached is CylinderMesh:
-		return cached as CylinderMesh
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = 0.5
-	mesh.bottom_radius = 0.5
-	mesh.height = 0.018
-	mesh.radial_segments = 28
-	_mesh_cache["ground_ring"] = mesh
-	return mesh
 
 static func _cached_contact_ring_mesh(heavy: bool) -> CylinderMesh:
 	var key := "contact_ring_heavy" if heavy else "contact_ring_normal"

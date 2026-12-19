@@ -28,7 +28,8 @@ func _add_beam_charge_visual() -> void:
 	_actor.beam_charge_visual = MeshInstance3D.new()
 	_actor.beam_charge_visual.name = "OathfireChargeSphere"
 	_actor.beam_charge_visual.mesh = SphereMesh.new()
-	_actor.beam_charge_visual.material_override = _actor._beam_material(Color(0.35, 0.88, 1.0, 0.92))
+	_actor.beam_charge_visual.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_actor.beam_charge_visual.material_override=preload("res://scripts/views/strike_finish.gd").gather(false)
 	_actor.beam_charge_visual.visible = false
 	_actor.add_child(_actor.beam_charge_visual)
 	var skeleton: Skeleton3D = _actor._find_skeleton(_actor.visual_root)
@@ -62,7 +63,8 @@ func _make_oathfire_hand(node_name: String, skeleton: Skeleton3D, aliases: Array
 	mesh.radius = 0.10
 	mesh.height = 0.20
 	glow.mesh = mesh
-	glow.material_override = _actor._beam_material(Color(0.38, 0.82, 1.0, 0.58))
+	glow.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	glow.material_override=preload("res://scripts/views/strike_finish.gd").gather(true)
 	glow.visible = false
 	var socket_parent: Node3D = _actor.visual_root
 	if skeleton != null:
