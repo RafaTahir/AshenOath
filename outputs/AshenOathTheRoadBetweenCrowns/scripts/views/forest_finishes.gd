@@ -5,6 +5,27 @@ extends RefCounted
 static var _still:=false
 static var _winds:Array[WeakRef]=[]
 
+# The opening pack's two imported leaf atlases both contain cutouts. Detecting
+# alpha via CompressedTexture2D.get_image() stalls the entire WebGL command
+# queue while it copies up to 16 MiB back from the GPU. This is part of the
+# authored asset contract, independent of the graphics preset.
+const LEAF_ATLASES := {
+	"res://assets_external/environment/forest/Leaves.png": 2048,
+	"res://assets_external/environment/forest/Leaves_TwistedTree_C.png": 1024,
+}
+
+static func has_leaf_cutout(texture: Texture2D) -> bool:
+	if texture is CompressedTexture2D:
+		var side := int(LEAF_ATLASES.get(texture.resource_path, 0))
+		if side > 0 and texture.get_width() == side and texture.get_height() == side:
+			return true
+	# Keep the original inspection for unrecognised, generated or resized
+	# textures. has_alpha() can return false even for a retained RGBA import.
+	var image := texture.get_image()
+	if image != null and image.is_compressed():
+		image.decompress()
+	return image != null and image.detect_alpha() != Image.ALPHA_NONE
+
 static func motion(reduce_motion:bool) -> void:
 	_still=reduce_motion
 	for i in range(_winds.size()-1,-1,-1):

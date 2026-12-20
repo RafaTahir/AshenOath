@@ -1232,17 +1232,12 @@ func _environment_foliage_cutout(path: String, surface_name: String, source: Mat
 	var label := (surface_name + " " + material.resource_name).to_lower()
 	if not (label.contains("leaf") or label.contains("leaves")):
 		return source
+	if material.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR and material.cull_mode == BaseMaterial3D.CULL_DISABLED:
+		return source
 	var texture := material.albedo_texture
 	if not foliage_alpha_cache.has(texture):
-		# CompressedTexture2D can report has_alpha() false for an RGBA import.
-		# Inspect its retained image once, without changing the atlas or mips.
-		var image := texture.get_image()
-		if image != null and image.is_compressed():
-			image.decompress()
-		foliage_alpha_cache[texture] = image != null and image.detect_alpha() != Image.ALPHA_NONE
+		foliage_alpha_cache[texture] = preload("res://scripts/views/forest_finishes.gd").has_leaf_cutout(texture)
 	if not bool(foliage_alpha_cache[texture]):
-		return source
-	if material.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR and material.cull_mode == BaseMaterial3D.CULL_DISABLED:
 		return source
 	var key := "foliage_cutout:" + path + ":" + surface_name + ":" + str(source.get_instance_id())
 	if material_cache.has(key):
