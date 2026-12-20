@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="index.png" type="image/png">
   <title>Ashen Oath: The Road Between Crowns</title>
+  <link id="engine-root" rel="preload" href="index.pck?build=1343c491d2f117fb35ccdfde9c91e472f90df6734a5cd1543dab1c85e62d5e18" as="fetch" crossorigin="anonymous" fetchpriority="high">
+  <link id="engine-wasm" rel="preload" href="engine-br/d01a1fd3423fe12ab3186a2b/index.wasm" as="fetch" crossorigin="anonymous" type="application/wasm" fetchpriority="high">
   <link id="menu-art" rel="preload" href="menu-3b66c10201f9610195a3f48c.webp" as="fetch" crossorigin="anonymous">
   <style>
     :root { color-scheme: dark; --paper: #e7e0d0; --brass: #c6a66d; --line: #48534d; }
@@ -120,6 +123,7 @@
         return candidate;
       }
       const original = WebGL2RenderingContext.prototype.shaderSource;
+      window.__ashenOpeningShaderSource = original;
       WebGL2RenderingContext.prototype.shaderSource = function (shader, source) {
         // Godot 4.6 Compatibility's fixed-bound loops make ANGLE unroll the
         // entire PBR light body eight times, even for a single local light.
@@ -152,6 +156,7 @@
             }
           }
         }
+        window.__ashenOpeningPrograms?.source(this, shader, source);
         return Reflect.apply(original, this, [shader, source]);
       };
     })();
@@ -169,9 +174,9 @@
         if (total > 0) progressBar.value = Math.min(0.99, Math.max(0, current / total));
         else progressBar.removeAttribute('value');
       }
-      const SHELL_BUILD_ID = "web-stream-50d55ce3c169";
-      const RUNTIME_PACK_CONTRACT = "web-stream-50d55ce3c169";
-      const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-br/e2882906874f5fefaa7965a3/index","experimentalVK":false,"fileSizes":{"index.pck":15714416,"engine-br/e2882906874f5fefaa7965a3/index.wasm":36949836},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"index.pck"};
+      const SHELL_BUILD_ID = "web-stream-7e00d9104da6";
+      const RUNTIME_PACK_CONTRACT = "web-stream-7e00d9104da6";
+      const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-br/d01a1fd3423fe12ab3186a2b/index","experimentalVK":false,"fileSizes":{"index.pck":15725304,"engine-br/d01a1fd3423fe12ab3186a2b/index.wasm":36949836},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"index.pck"};
       let engine = null, engineBooted = false, started = false, failed = false;
       let startupResourceError = '';
       // One fetch supplies the first paint and the native menu texture.
@@ -405,6 +410,15 @@
       for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) {
         window.addEventListener(type, routeGameTouches, { capture: true, passive: false });
       }
+      // Godot Web also translates pointermove into a device-0 mouse motion.
+      // A canvas drag already routed through Touch Events must not switch
+      // the input router to mouse and cancel its own virtual stick.
+      window.addEventListener('pointermove', event => {
+        if (event.pointerType === 'touch' && event.target === canvas &&
+            window.__ashenOathTouchGameplay && gameTouches.size) {
+          event.stopImmediatePropagation();
+        }
+      }, { capture: true, passive: true });
       function cancelGameTouches() {
         if (gameTouchCallback && window.__ashenOathTouchGameplay && gameTouches.size) {
           const rect = canvas.getBoundingClientRect();
@@ -468,7 +482,7 @@
         filesystemReadyResolve(false);
         manifestAttempt?.controller.abort(new Error('Game startup stopped'));
         rootRequest?.abort(new Error('Game startup stopped'));
-        for (const operation of packOperations.values()) operation.controller.abort();
+        for (const operation of packOperations.values()) operation.controller.abort(new Error('Game startup stopped'));
         document.getElementById('error-message').textContent = message;
         errorPanel.hidden = false;
         loading.hidden = true;
@@ -513,12 +527,16 @@
         if (bootMetrics.menu_ready_ms) return;
         performance.mark('ashen-oath-menu-ready');
         setBootState('menu_ready', { menu_ready_ms: performance.now() });
+        scheduleBootWrites();
       });
       window.addEventListener('ashen-oath-journey-starting', watchStartup);
       window.addEventListener('ashen-oath-opening-reader-ready', finishStartupStage);
       window.addEventListener('ashen-oath-first-control', () => {
         finishStartupStage();
         if (!bootMetrics.first_control_ms) bootMetrics.first_control_ms = performance.now();
+        // Let input and the first gameplay frames run before disk traffic.
+        startingPackCache = undefined;
+        scheduleBootWrites(1000);
       });
       canvas.addEventListener('webglcontextlost', () => {
         showStartupError('The browser lost the game’s graphics connection. Reload to reopen Ashen Oath.');
@@ -660,71 +678,171 @@
           if (written !== count || offset !== input.byteLength) throw new Error('Incomplete asset transfer');
           return output.buffer;
         }
-        self.onmessage = async event => {
-          const { body, size, root, codec, blocks } = event.data;
+        // Root, actor and environment requests share one decoder. Fetches may
+        // overlap, but only one restoration uses the WASM scratch area at a time.
+        let decoding = Promise.resolve(), active = 0, bootReceived = false;
+        let districtInFlight = false;
+        const waiting = [], requests = new Map();
+        async function restore(body, root, codec, size, blocks) {
+          if (!api) {
+            const binary = await attachment(codec.decoder);
+            api = (await WebAssembly.instantiate(binary, {})).instance.exports;
+          }
+          if (!root && !basisSize) {
+            const spec = codec.basis;
+            const data = unpack(await attachment(spec), spec.decoded_bytes, false);
+            if (await hash(data) !== spec.decoded_sha256) throw new Error('Shared array identity mismatch');
+            new Uint8Array(api.memory.buffer, api.heap(), data.byteLength).set(new Uint8Array(data));
+            basisSize = data.byteLength;
+          }
+          return unpack(body, size, !root, blocks);
+        }
+        async function download(job, remote, signal) {
+          const response = await fetch(remote.url, { cache: 'force-cache', signal, priority: 'auto' });
+          if (!response.ok) throw new Error('Opening pack HTTP ' + response.status);
+          const size = remote.bytes;
+          if (!Number.isSafeInteger(size) || size < 16 || size > 64 * 1048576) throw new Error('Invalid opening transfer size');
+          let body;
+          if (response.body?.getReader) {
+            const reader = response.body.getReader();
+            const bytes = new Uint8Array(size);
+            let offset = 0, progress = 0;
+            try {
+              while (true) {
+                const part = await reader.read();
+                if (part.done) break;
+                if (offset + part.value.byteLength > size) throw new Error('Opening transfer exceeds its declared size');
+                bytes.set(part.value, offset);
+                offset += part.value.byteLength;
+                if (offset - progress >= 262144 || offset === size) {
+                  progress = offset;
+                  self.postMessage({ job, progress });
+                }
+              }
+            } finally { reader.releaseLock(); }
+            if (offset !== size) throw new Error('Incomplete opening transfer');
+            body = bytes.buffer;
+          } else body = await response.arrayBuffer();
+          if (body.byteLength !== size || await hash(body) !== remote.sha256) throw new Error('Opening transport identity mismatch');
+          return body;
+        }
+        async function run(task) {
+          const { job, remote, size, root, blocks, codec } = task;
+          const request = requests.get(job);
+          const { signal } = request;
           try {
-            if (!api) {
-              const binary = await attachment(codec.decoder);
-              api = (await WebAssembly.instantiate(binary, {})).instance.exports;
+            if (remote) {
+              self.postMessage({ job, progress: 0 });
+              task.body = await download(job, remote, signal);
             }
-            if (!root && !basisSize) {
-              const spec = codec.basis;
-              const data = unpack(await attachment(spec), spec.decoded_bytes, false);
-              if (await hash(data) !== spec.decoded_sha256) throw new Error('Shared array identity mismatch');
-              new Uint8Array(api.memory.buffer, api.heap(), data.byteLength).set(new Uint8Array(data));
-              basisSize = data.byteLength;
-            }
-            const result = unpack(body, size, !root, blocks);
-            self.postMessage({ result }, [result]);
+            const work = decoding.then(() => {
+              if (signal.aborted) throw signal.reason;
+              return restore(task.body, root, codec, size, blocks);
+            });
+            decoding = work.then(() => {}, () => {});
+            const result = await work;
+            task.body = null;
+            if (remote && (result.byteLength !== size || await hash(result) !== remote.nativeHash))
+              throw new Error('Opening pack identity mismatch');
+            if (!signal.aborted) self.postMessage({ job, result }, [result]);
           } catch (error) {
-            self.postMessage({ error: String(error) });
+            if (!signal.aborted) self.postMessage({ job, error: String(error) });
+            request.abort();
+          } finally {
+            requests.delete(job);
+            if (remote) {
+              if (remote.district) districtInFlight = false;
+              active--;
+              pump();
+            }
+          }
+        }
+        function pump() {
+          while (waiting.length) {
+            const { limit, yieldToEngine } = waiting[0].remote;
+            // Leave bandwidth for index.pck and the renderer on slow links.
+            // Once the root is in, overlap one actor stream with the large
+            // scenery archive. Use every available slot once it is through.
+            const slots = !bootReceived && yieldToEngine ? 1 : districtInFlight ? Math.min(limit, 2) : limit;
+            if (active >= slots) return;
+            const item = waiting.shift();
+            if (!requests.has(item.job)) continue;
+            active++;
+            if (item.remote.district) districtInFlight = true;
+            void run(item);
+          }
+        }
+        self.onmessage = ({ data }) => {
+          if (data.cancel) {
+            requests.get(data.job)?.abort();
+            requests.delete(data.job);
+            return;
+          }
+          requests.set(data.job, new AbortController());
+          if (data.remote) { waiting.push(data); pump(); }
+          else {
+            if (data.root) bootReceived = true;
+            void run(data);
+            pump();
           }
         };
       }
 
-      let delivery = null, assetWorker = null, workerUrl = '', idleTimer = 0;
-      const receipts = new Map();
-      let pendingAsset = Promise.resolve();
-      function retireWorker() {
+      let delivery = null, assetWorker = null, workerUrl = '', idleTimer = 0, nextJob = 0;
+      const receipts = new Map(), assetJobs = new Map();
+      function retireWorker(error = null) {
         window.clearTimeout(idleTimer);
         assetWorker?.terminate();
         assetWorker = null;
         if (workerUrl) URL.revokeObjectURL(workerUrl);
         workerUrl = '';
+        if (error) for (const task of [...assetJobs.values()]) task.finish({ error });
       }
-      function decodeAsset(body, size, root, signal, blocks) {
-        // Serialize actual work, even when the requesting scene is cancelled.
-        // A cancelled job cannot consume the following job's reply.
-        const task = pendingAsset.then(() => new Promise((resolve, reject) => {
+      function decodeAsset(body, size, root, signal, blocks, remote = null, progress = null) {
+        return new Promise((resolve, reject) => {
           if (signal.aborted) { reject(signal.reason); return; }
           window.clearTimeout(idleTimer);
           if (!assetWorker) {
             const source = '(' + deliveryWorker.toString() + ')()';
             workerUrl = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
-            assetWorker = new Worker(workerUrl);
+            const worker = assetWorker = new Worker(workerUrl);
+            worker.onerror = event => {
+              if (worker === assetWorker) retireWorker(event.message || 'Asset decoder could not start');
+            };
+            worker.onmessageerror = () => {
+              if (worker === assetWorker) retireWorker('Asset decoder message failed');
+            };
+            worker.onmessage = ({ data }) => {
+              if (worker !== assetWorker) return;
+              const task = assetJobs.get(data.job);
+              if (!task) return;
+              if (data.progress !== undefined) task.progress(data.progress);
+              else task.finish(data);
+            };
           }
-          const worker = assetWorker;
-          const timer = window.setTimeout(() => fail('Asset decoder timed out'), 45000);
-          function fail(message) {
-            window.clearTimeout(timer);
-            retireWorker();
-            reject(new Error(message));
-          }
-          worker.onerror = event => fail(event.message || 'Asset decoder could not start');
-          worker.onmessageerror = () => fail('Asset decoder message failed');
-          worker.onmessage = ({ data }) => {
-            if (data.error) return fail(data.error);
-            window.clearTimeout(timer);
-            worker.onmessage = worker.onerror = worker.onmessageerror = null;
-            idleTimer = window.setTimeout(retireWorker, 4500);
-            resolve(data.result);
+          const worker = assetWorker, job = ++nextJob;
+          const cancel = () => {
+            worker.postMessage({ job, cancel: true });
+            finish({ error: signal.reason || 'Pack operation cancelled' });
           };
+          // A network job already has the transfer watchdog in fetchPack.
+          const timer = remote ? 0 : window.setTimeout(() => {
+            if (worker === assetWorker) retireWorker('Asset decoder timed out');
+          }, 45000);
+          function finish(data) {
+            if (!assetJobs.delete(job)) return;
+            signal.removeEventListener('abort', cancel);
+            window.clearTimeout(timer);
+            if (!assetJobs.size && worker === assetWorker) idleTimer = window.setTimeout(retireWorker, 1200);
+            if (data.error) reject(new Error(String(data.error)));
+            else resolve(data.result);
+          }
+          signal.addEventListener('abort', cancel, { once: true });
+          assetJobs.set(job, { finish, progress });
           try {
-            worker.postMessage({ body, size, root, blocks, codec: delivery }, [body]);
-          } catch (error) { fail(error.message); }
-        }));
-        pendingAsset = task.then(() => {}, () => {});
-        return awaitWithAbort(task, signal);
+            worker.postMessage({ job, body, size, root, blocks, codec: delivery, remote }, body ? [body] : []);
+          } catch (error) { finish({ error }); }
+        });
       }
       function bindDelivery(desc, artifacts) {
         if (!desc) return null;
@@ -742,11 +860,20 @@
         };
         return { decoder: bind(desc.decoder), basis: bind(desc.basis), poster: bind(desc.poster) };
       }
-      async function restorePack(wire, receipt, signal, root = false) {
-        if (!receipt?.delivery) return wire;
+      function archiveKey(path, receipt) {
+        if (!delivery || receipt?.delivery !== 'AOZ1') return '';
+        const key = new URL(path);
+        key.searchParams.set('cache_aoz1', receipt.wire_sha256);
+        return key.href;
+      }
+      async function verifyTransport(wire, receipt, signal) {
         if (!delivery || receipt.delivery !== 'AOZ1' || wire.byteLength !== receipt.wire_bytes ||
             await awaitWithAbort(sha256Hex(wire), signal) !== receipt.wire_sha256)
           throw new ReleaseIdentityError('Pack transport identity mismatch');
+      }
+      async function restorePack(wire, receipt, signal, root = false) {
+        if (!receipt?.delivery) return wire;
+        await verifyTransport(wire, receipt, signal);
         const payload = await decodeAsset(wire, receipt.decoded_bytes, root, signal, receipt.blocks);
         if (root) {
           const poster = delivery.poster;
@@ -824,16 +951,21 @@
         return new Response(body, { headers: { 'Content-Length': String(size) } });
       }
       async function saveVerifiedPack(cache, url, payload, signal) {
+        if (signal.aborted) return false;
         const write = new AbortController();
+        let response;
         const cancel = () => write.abort(signal.reason);
         const timeout = window.setTimeout(() => write.abort(), 15000);
         signal.addEventListener('abort', cancel, { once: true });
-        if (signal.aborted) cancel();
         try {
-          await awaitWithAbort(cache.put(url, verifiedPackResponse(payload, write.signal)), write.signal);
+          response = verifiedPackResponse(payload, write.signal);
+          await awaitWithAbort(cache.put(url, response), write.signal);
           return true;
         } catch (_) {
-          write.abort();
+          // Quota failures may reject before a reader acquires the stream.
+          // Release an unclaimed body without signalling a second error.
+          // Only a real timeout/cancellation should abort an active reader.
+          if (response?.body && !response.body.locked) void response.body.cancel().catch(() => {});
           return false;
         } finally {
           window.clearTimeout(timeout);
@@ -979,21 +1111,134 @@
           rootRequest = null;
         }
       }
+      // Cache Storage can share a very slow disk with the browser's code
+      // cache. While a cold world is being constructed, MEMFS already owns
+      // these bytes. Keep weak handles only, then persist one mount at a time
+      // after the first interactive screen. Demand and Retry never wait.
+      const PACK_CACHE_NAME = 'ashenoath-runtime-packs-content-v2';
+      let startingPackCache, openingPackCache;
+      function openPackCache() {
+        // Several streaming slots can begin in one frame. Only coalesce the
+        // open itself. Each read, cancellation and hash check stays separate.
+        if (openingPackCache) return openingPackCache;
+        const pending = caches.open(PACK_CACHE_NAME);
+        openingPackCache = pending;
+        const forget = () => { if (openingPackCache === pending) openingPackCache = undefined; };
+        const limit = window.setTimeout(forget, 500);
+        const settled = () => { window.clearTimeout(limit); forget(); };
+        pending.then(settled, settled);
+        return pending;
+      }
+      async function existingPackCache() {
+        // CacheStorage.open creates the store on a miss. On a clean origin
+        // don't race that disk write against the initial IDBFS transaction.
+        if (typeof caches.has === 'function' && !await caches.has(PACK_CACHE_NAME)) return null;
+        return openPackCache();
+      }
+      function lookupPackCache(bootstrap, reload) {
+        // A retry must not inherit a rejected, missing or stalled store.
+        if (reload) return caches.open(PACK_CACHE_NAME);
+        if (!bootstrap) return openPackCache();
+        if (!startingPackCache) startingPackCache = existingPackCache();
+        return startingPackCache;
+      }
+      const pendingBootWrites = [];
+      let savingBootPacks = false;
+      let bootWriteTimer;
+      function scheduleBootWrites(delay = 3000) {
+        window.clearTimeout(bootWriteTimer);
+        if (!failed && pendingBootWrites.length) {
+          bootWriteTimer = window.setTimeout(drainBootWrites, delay);
+        }
+      }
+      async function drainBootWrites() {
+        if (savingBootPacks) return;
+        savingBootPacks = true;
+        let created;
+        try {
+          while (pendingBootWrites.length && !failed) {
+            // The menu can precede a selected journey. Pause between writes
+            // if the player started one, including a late Continue request.
+            if (!bootMetrics.first_control_ms && watchingStartup) {
+              scheduleBootWrites();
+              break;
+            }
+            const { cache, url, ref, signal, manifest } = pendingBootWrites.shift();
+            if (signal.aborted) continue;
+            if (!cache && !created) {
+              created = Promise.resolve().then(openPackCache).catch(() => null);
+            }
+            const store = cache || await optionalPackCache(created, signal).catch(() => null);
+            if (store && watchingStartup && !bootMetrics.first_control_ms) {
+              pendingBootWrites.unshift({ cache: store, url, ref, signal, manifest });
+              scheduleBootWrites();
+              break;
+            }
+            const bytes = ref.deref();
+            if (!store || !bytes || signal.aborted || failed) continue;
+            if (await saveVerifiedPack(store, url, bytes, signal)) {
+              await pruneOldPacks(store, manifest).catch(() => {});
+            }
+          }
+        } finally { savingBootPacks = false; }
+      }
+      function rememberPack(cache, url, payload, signal, manifest, opening) {
+        if (engine.supportsOwnedPackBuffers === true && typeof WeakRef === 'function' &&
+            !bootMetrics.first_control_ms && (opening || bootMetrics.menu_ready_ms)) {
+          pendingBootWrites.push({ cache, url, ref: new WeakRef(payload), signal, manifest });
+          if (bootMetrics.menu_ready_ms) scheduleBootWrites();
+          return;
+        }
+        if (!cache) return;
+        void saveVerifiedPack(cache, url, payload, signal).then(stored => {
+          if (stored) return pruneOldPacks(cache, manifest);
+        }).catch(() => {});
+      }
       // Fetch operations share only metadata/promises, never retained PCK bodies.
+      let checkedPackCache = false;
+      async function pruneOldPacks(cache, manifest) {
+        if (checkedPackCache) return;
+        checkedPackCache = true;
+        const live = new Set();
+        let count = 0;
+        for (const [id, pack] of Object.entries(manifest.packs)) {
+          if (!pack.url) continue;
+          const url = new URL(pack.url, location.href).href;
+          live.add(url);
+          const archive = archiveKey(url, receipts.get(id));
+          if (archive) live.add(archive);
+          count++;
+        }
+        const keys = await cache.keys();
+        let surplus = keys.length - Math.max(16, count);
+        for (const key of keys) {
+          if (surplus <= 0) break;
+          if (!live.has(key.url)) { await cache.delete(key); surplus--; }
+        }
+      }
       async function fetchPack(id, operation, expected) {
         const { controller } = operation;
         operation.lastProgressAt = visibleNow();
-        let waitingForFilesystem = false;
+        let waitingForFilesystem = false, waitingForSlot = false;
         let timeoutReason = '';
+        // The engine enters WASM synchronously. A delayed JS turn can run
+        // this timer before a completed network or worker task gets its turn.
+        // Charge only time when callbacks could actually make progress.
+        let lastCheck = operation.lastProgressAt;
         const timeout = window.setInterval(() => {
+          const now = visibleNow();
+          const blocked = Math.max(0, now - lastCheck - 2000);
+          lastCheck = now;
           if (document.hidden || controller.signal.aborted) return;
+          operation.lastProgressAt = Math.min(now, operation.lastProgressAt + blocked);
           // A verified pack can arrive ahead of a slowly downloading engine.
-          const lastProgress = Math.max(foregroundSince, operation.lastProgressAt, waitingForFilesystem ? startupProgressAt : 0);
-          if (visibleNow() - lastProgress < (waitingForFilesystem ? STARTUP_IDLE_MS : 30000)) return;
+          const waiting = waitingForFilesystem || waitingForSlot;
+          const lastProgress = Math.max(foregroundSince, operation.lastProgressAt, waiting ? startupProgressAt : 0);
+          if (now - lastProgress < (waiting ? STARTUP_IDLE_MS : 30000)) return;
           timeoutReason = waitingForFilesystem ? 'The game filesystem did not finish starting.' : 'The pack stopped making progress.';
           controller.abort(new Error(timeoutReason));
         }, 1000);
-        let packCache = null, packUrl = '';
+        let packCache = null, packUrl = '', failedCacheKey = '';
         try {
           const manifest = await awaitWithAbort(getPackManifest(), controller.signal);
           const pack = manifest?.packs?.[id];
@@ -1003,13 +1248,27 @@
           const url = new URL(pack.url, window.location.href);
           if (url.origin !== window.location.origin) throw new Error('External pack origin rejected');
           packUrl = url.href;
-          let response = null;
+          const receipt = receipts.get(id);
+          const archive = archiveKey(packUrl, receipt);
+          let response = null, compact = false;
+          const bootLookup = operation.bootstrap && !operation.reload && !operation.cacheOnly &&
+            !bootMetrics.first_control_ms && typeof WeakRef === 'function' && 'caches' in window;
           if ('caches' in window) {
             try {
               const stored = await optionalPackCache(
-                caches.open('ashenoath-runtime-packs-content-v2').then(async cache =>
-                  ({ cache, response: operation.reload ? null : await cache.match(packUrl) })), controller.signal);
-              if (stored) { packCache = stored.cache; response = stored.response; }
+                lookupPackCache(bootLookup, operation.reload).then(async cache => {
+                  if (!cache) return null;
+                  if (operation.reload) return { cache };
+                  const native = await cache.match(packUrl);
+                  if (native || !archive) return { cache, response: native };
+                  return { cache, compact: true, response: await cache.match(archive) };
+                }), controller.signal);
+              if (stored) {
+                packCache = stored.cache;
+                response = stored.response;
+                compact = Boolean(response && stored.compact);
+                failedCacheKey = compact ? archive : packUrl;
+              }
             } catch (_) { packCache = null; }
           }
           if (operation.cacheOnly && !packCache) {
@@ -1018,25 +1277,67 @@
             return skipped;
           }
           const fromCache = Boolean(response);
-          if (!response) response = await awaitWithAbort(fetch(packUrl, { cache: operation.reload ? 'reload' : 'force-cache', signal: controller.signal, priority: operation.cacheOnly ? 'low' : 'high' }), controller.signal);
-          if (!response.ok) throw new Error(`${id} pack HTTP ${response.status}`);
-          operation.lastProgressAt = visibleNow();
-          // Cache Storage holds verified, mountable GDPC bytes. Only HTTP
-          // responses go through the delivery filter, exactly once.
-          const receipt = receipts.get(id);
-          const size = fromCache ? pack.bytes : (receipt?.wire_bytes ?? pack.bytes);
-          const wire = await awaitWithAbort(readPackBody(response, id, operation, size), controller.signal);
-          operation.lastProgressAt = visibleNow();
-          const payload = fromCache ? wire : await restorePack(wire, receipt, controller.signal);
+          let payload, cacheWrite = null;
+          if (!fromCache && operation.bootstrap && !operation.reload && !operation.cacheOnly &&
+              delivery && receipt?.delivery === 'AOZ1' && typeof Worker === 'function') {
+            // Engine.start() blocks window callbacks until Godot returns. Let
+            // the decoder keep the bounded opening queue moving in that time.
+            const remote = {
+              url: packUrl, bytes: receipt.wire_bytes, sha256: receipt.wire_sha256,
+              nativeHash: pack.sha256, limit: touchBrowser ? 2 : 3,
+              yieldToEngine: !bootMetrics.filesystem_ready_ms, district: id === 'opening',
+            };
+            waitingForSlot = true;
+            payload = await decodeAsset(null, pack.bytes, false, controller.signal, receipt.blocks, remote, received => {
+              waitingForSlot = false;
+              operation.lastProgressAt = visibleNow();
+              if (watchingStartup) startupProgressAt = operation.lastProgressAt;
+              if (packOperations.get(id) === operation) {
+                window.__ashenOathPreloadedPacks[id] = { state: 'loading', received_bytes: received,
+                  total_bytes: remote.bytes, progress: received / remote.bytes * 0.9 };
+              }
+            });
+            // The worker verified both hashes before transferring ownership.
+          } else {
+            if (!response) response = await awaitWithAbort(fetch(packUrl, { cache: operation.reload ? 'reload' : 'force-cache', signal: controller.signal, priority: operation.cacheOnly ? 'low' : 'high' }), controller.signal);
+            if (!response.ok) throw new Error(`${id} pack HTTP ${response.status}`);
+            operation.lastProgressAt = visibleNow();
+            const native = fromCache && !compact;
+            const size = native ? pack.bytes : (receipt?.wire_bytes ?? pack.bytes);
+            let wire = await awaitWithAbort(readPackBody(response, id, operation, size), controller.signal);
+            operation.lastProgressAt = visibleNow();
+            // Offline/library fills have no in-memory consumer yet. Store the
+            // authenticated archive. A mount must still restore and verify the
+            // native digest, even if demand arrives during this write.
+            if (archive && !native && operation.cacheOnly) {
+              await verifyTransport(wire, receipt, controller.signal);
+              let stored = compact;
+              if (!stored && operation.cacheOnly) {
+                cacheWrite = saveVerifiedPack(packCache, archive, wire, controller.signal);
+                stored = await optionalPackCache(cacheWrite, controller.signal);
+                // Cache.put may still be pulling chunks after our optional
+                // timeout. Do not detach its buffer if this job was promoted.
+                if (!stored && !operation.cacheOnly) wire = wire.slice(0);
+              }
+              if (controller.signal.aborted || packOperations.get(id) !== operation) return null;
+              if (operation.cacheOnly) {
+                const cached = { state: stored ? 'cached' : 'cache_skipped', progress: stored ? 1 : 0,
+                  path: '', url: packUrl, version: pack.version, bytes: pack.bytes, sha256: pack.sha256 };
+                window.__ashenOathPreloadedPacks[id] = cached;
+                return cached;
+              }
+            }
+            payload = native ? wire : await restorePack(wire, receipt, controller.signal);
+            operation.lastProgressAt = visibleNow();
+            if (await awaitWithAbort(sha256Hex(payload), controller.signal) !== pack.sha256)
+              throw new Error(`${id} pack hash mismatch`);
+          }
           if (payload.byteLength !== pack.bytes) throw new Error(`${id} pack byte count mismatch`);
-          operation.lastProgressAt = visibleNow();
-          const digest = await awaitWithAbort(sha256Hex(payload), controller.signal);
-          if (digest !== pack.sha256) throw new Error(`${id} pack hash mismatch`);
+          const digest = pack.sha256;
           operation.lastProgressAt = visibleNow();
           const metadata = { state: 'verified', progress: 0.95, path: `/${id}-${digest.slice(0, 20)}.pck`, url: packUrl, version: pack.version, bytes: payload.byteLength, sha256: digest };
           if (controller.signal.aborted || packOperations.get(id) !== operation) return null;
           // Speculation owns HTTP-cache bytes, not a second in-memory game pack.
-          let cacheWrite = null;
           if (operation.cacheOnly) {
             if (!fromCache) {
               cacheWrite = saveVerifiedPack(packCache, packUrl, payload, controller.signal);
@@ -1077,28 +1378,18 @@
           // HTTP caches may evict large packs even with immutable URLs. Persist
           // only verified bytes; optional cache I/O must not gate readiness.
           // Keep large verified buffers out of concurrent Cache Storage writes on phones.
-          if (packCache && !fromCache && !cacheWrite && (!touchBrowser || pack.bytes < 32 * 1024 * 1024)) {
-            void saveVerifiedPack(packCache, packUrl, payload, controller.signal).then(async stored => {
-              if (!stored) return;
-              const live = new Set(Object.values(manifest.packs).filter(pack => pack.url)
-                .map(pack => new URL(pack.url, location.href).href));
-              const keys = await packCache.keys();
-              let surplus = keys.length - Math.max(16, live.size);
-              for (const key of keys) {
-                if (surplus <= 0) break;
-                if (!live.has(key.url)) { await packCache.delete(key); surplus -= 1; }
-              }
-            }).catch(() => {});
+          if ((packCache || bootLookup) && !fromCache && !cacheWrite && (!touchBrowser || pack.bytes < 32 * 1024 * 1024)) {
+            rememberPack(packCache, packUrl, payload, controller.signal, manifest, operation.bootstrap || bootLookup);
           }
           return detail;
         } catch (error) {
-          if (packCache && packUrl && !controller.signal.aborted && packOperations.get(id) === operation) {
-            void packCache.delete(packUrl).catch(() => {});
+          if (packCache && failedCacheKey && !controller.signal.aborted && packOperations.get(id) === operation) {
+            void packCache.delete(failedCacheKey).catch(() => {});
           }
           if (packOperations.get(id) === operation) {
             if (!controller.signal.aborted) console.error(`Runtime pack ${id} failed:`, error);
             const failure = timeoutReason || String(error);
-            window.__ashenOathPreloadedPacks[id] = { state: controller.signal.aborted && !timeoutReason ? 'cancelled' : 'failed', error: failure };
+            window.__ashenOathPreloadedPacks[id] = { state: controller.signal.aborted && !timeoutReason && !failed ? 'cancelled' : 'failed', error: failure };
             if (id === 'opening') {
               bootMetrics.opening_prefetch_state = 'failed';
               bootMetrics.opening_prefetch_error = failure;
@@ -1146,13 +1437,10 @@
       function mountOpeningPackAfterReady() {
         return packOperations.get('opening')?.promise || null;
       }
-      if (!touchBrowser) requestPack('opening', null, false, true);
-      let openingPrefetchQueue = [];
       let engineOwnsQueue = false;
       window.__ashenOathPrioritizePacks = ids => {
         const required = new Set(ids);
         engineOwnsQueue = true;
-        openingPrefetchQueue.length = 0;
         const currentBootWork = [];
         for (const [id, operation] of packOperations) {
           if (!operation.bootstrap) continue;
@@ -1165,32 +1453,59 @@
         }
         return JSON.stringify(currentBootWork);
       };
-      window.addEventListener('ashen-oath-menu-ready', () => {
-        // A saved-journey menu can be ready before any actor pack is needed.
-        if (!engineOwnsQueue) window.__ashenOathPrioritizePacks(['opening']);
-      });
-      void getPackManifest().then(manifest => {
-        if (engineOwnsQueue || touchBrowser) return;
-        const required = new Set();
-        const visit = id => {
-          if (required.has(id)) return;
-          required.add(id);
-          for (const dependency of manifest.packs?.[id]?.dependencies || []) visit(dependency);
+      // Never speculate about a saved mobile destination. Only the absence of
+      // Godot's database is an affirmative fresh start. Don't open a database
+      // here or touch any journey records. An unknown result admits only
+      // dependencies shared by New Game and every existing destination.
+      async function freshBrowser() {
+        try {
+          if (!window.indexedDB?.databases) return false;
+          const databases = await Promise.race([
+            // Browser startup can take seconds on a busy disk. This race
+            // never gates the engine, which can take over the queue at any time.
+            window.indexedDB.databases(), new Promise(resolve => window.setTimeout(resolve, 6000)),
+          ]);
+          return Array.isArray(databases) && !databases.some(db => db.name === '/userfs');
+        } catch (_) { return false; }
+      }
+      // The game always needs the player and common assets, even on a
+      // destination-first Continue. Compute that intersection from the verified
+      // manifest. No assumption about where the saved journey resumes.
+      function openingPlan(manifest) {
+        const closure = roots => {
+          const found = new Set();
+          const visit = id => {
+            if (found.has(id)) return;
+            found.add(id);
+            for (const dependency of manifest.packs?.[id]?.dependencies || []) visit(dependency);
+          };
+          if (Array.isArray(roots)) roots.forEach(visit);
+          return found;
         };
-        for (const id of manifest.startup_dependencies || ['opening', 'opening_materials']) visit(id);
-        openingPrefetchQueue = [...required].filter(id => id !== 'opening' && manifest.packs?.[id]?.url);
-        // The common opening download takes one slot. Hand the other active
-        // slots to Godot as soon as it can prioritize the selected journey.
-        const prefetch = async () => {
-          while (openingPrefetchQueue.length && !failed && !engineOwnsQueue) {
-            const id = openingPrefetchQueue.shift();
-            requestPack(id, null, false, true);
-            await packOperations.get(id)?.promise;
-          }
-        };
-        void prefetch();
-        void prefetch();
-      }).catch(recoverReleaseIdentity);
+        const opening = [...closure(manifest.startup_dependencies)].filter(id => manifest.packs?.[id]?.url);
+        const routes = Object.values(manifest.zone_dependencies || {}).map(closure);
+        const common = routes.length ? opening.filter(id => routes.every(route => route.has(id))) : [];
+        return { common, opening };
+      }
+      async function preparePacks(manifest, fresh) {
+        if (failed || engineOwnsQueue) return;
+        const { common, opening } = openingPlan(manifest);
+        const supported = delivery && typeof Worker === 'function' && opening.length &&
+          opening.every(id => receipts.get(id)?.delivery === 'AOZ1') &&
+          opening.reduce((n, id) => n + manifest.packs[id].bytes, 0) <= 64 * 1048576;
+        if (!supported) {
+          // Older manifests can still use the engine's own demand queue.
+          if (common.includes('opening')) requestPack('opening', null, false, true);
+          return;
+        }
+        // Start common work immediately, even while the database enumeration
+        // is in flight. The decoder keeps its two/three request limit.
+        for (const id of common) requestPack(id, null, false, true);
+        if (!await fresh || failed || engineOwnsQueue) return;
+        for (const id of opening) if (!common.includes(id)) requestPack(id, null, false, true);
+      }
+      const fresh = freshBrowser();
+      void getPackManifest().then(manifest => preparePacks(manifest, fresh)).catch(recoverReleaseIdentity);
       window.__ashenOathBeginOpeningPackMount = mountOpeningPackAfterReady;
       window.__ashenOathStart = async () => {
         if (started || failed) return;
@@ -1205,6 +1520,9 @@
             showStartupError('This browser needs WebGL 2 and WebAssembly to open Ashen Oath.', missing.join(', '));
             return;
           }
+          // Engine programs are local to the script. A returning user can
+          // overlap these too, without predicting a save or fetching a zone.
+          void window.__ashenOpeningPrograms?.begin(canvas, window.__ashenOpeningShaderSource);
           let wasmBytes = 0, rootBytes = 0;
           const total = GODOT_CONFIG.fileSizes[GODOT_CONFIG.mainPack] +
             GODOT_CONFIG.fileSizes[GODOT_CONFIG.executable + '.wasm'];
@@ -1250,6 +1568,7 @@
             bootMetrics.filesystem_ready_ms = performance.now();
             startupProgressAt = visibleNow();
             filesystemReadyResolve(true);
+            window.__ashenOpeningPrograms?.engine();
             await engine.start({ args: ['--main-pack', mainPack, ...GODOT_CONFIG.args] });
           } finally { restoreAudioConstructors(); }
           if (failed) return;
@@ -1268,7 +1587,7 @@
       };
     })();
   </script>
-  <script src="engine-br/e2882906874f5fefaa7965a3/index.js" onerror="window.__ashenOathBootstrapFailure('The game engine could not be downloaded. Check your connection and reload.')"></script>
+  <script src="engine-br/d01a1fd3423fe12ab3186a2b/index.js" onerror="window.__ashenOathBootstrapFailure('The game engine could not be downloaded. Check your connection and reload.')"></script>
   <script>window.__ashenOathStart();</script>
 </body>
 </html>
