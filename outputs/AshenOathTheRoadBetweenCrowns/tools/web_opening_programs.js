@@ -106,6 +106,25 @@
     clearTimeout(menuTimer);
     batch(target - metrics.submitted);
   }
+  function firstSteps() {
+    // Keep only unclaimed variants visible on Greyfen's first walk. Other
+    // destinations and incomplete matches drop the entire queue as usual.
+    if (stopped || !gl || queue.length || gl.isContextLost()) return clear();
+    const left = metrics.submitted - metrics.reused - metrics.failed;
+    if (left < 1 || left > 8) return clear();
+    const stages = new Set();
+    for (const [key, bucket] of submitted) {
+      if (!bucket.length) submitted.delete(key);
+      else for (const id of key.split('/')) stages.add(Number(id));
+    }
+    for (const [code, id] of sourceIds) {
+      if (!stages.has(id)) sourceIds.delete(code);
+    }
+    window.removeEventListener('ashen-oath-opening-progress', progress);
+    clearTimeout(menuTimer);
+    clearTimeout(timeout);
+    timeout = setTimeout(clear, 8000);
+  }
   function menu() {
     // No selected journey yet. Bound unused program lifetime on the
     // save picker. After expiry the renderer compiles any misses itself.
@@ -144,7 +163,7 @@
       canvas.addEventListener('webglcontextlost', clear, { once: true });
       window.addEventListener('pagehide', clear, { once: true });
       window.addEventListener('ashen-oath-first-control', () => {
-        requestAnimationFrame(() => requestAnimationFrame(clear));
+        requestAnimationFrame(() => requestAnimationFrame(firstSteps));
       }, { once: true });
       timeout = setTimeout(clear, 90000);
       if (window.__ashenOathBoot) window.__ashenOathBoot.programs = metrics;

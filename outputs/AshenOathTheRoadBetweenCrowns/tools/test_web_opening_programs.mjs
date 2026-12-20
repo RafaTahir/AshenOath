@@ -178,6 +178,37 @@ test('touch screens require successful reuse of boot programs before queuing sce
   }
 });
 
+test('first steps keep only a bounded set of exact links and release unused ones on timeout', async () => {
+  const { q, programs, gl, use, world, events } = await load();
+  const first = q.take(gl, use().p);
+  world.requestAnimationFrame = cb => cb();
+  let timeout;
+  world.setTimeout = (callback, ms) => { timeout = { callback, ms }; };
+  events['ashen-oath-first-control']();
+  assert.equal(timeout.ms, 8000);
+  assert.equal(q.take(gl, use('other', 'vert').p), undefined);
+  assert.equal(events['ashen-oath-opening-progress'], undefined);
+  timeout.callback();
+  assert.equal(programs.filter(p => p.deleted).length, 1);
+  assert.ok(!first.deleted);
+  assert.equal(world.__ashenOpeningPrograms, null);
+  const other = await load({ count: 141 });
+  other.q.restoreGreyfen();
+  other.world.requestAnimationFrame = cb => cb();
+  other.events['ashen-oath-first-control']();
+  assert.equal(other.world.__ashenOpeningPrograms, null, 'unmatched destination released');
+});
+
+test('the first turn can consume a matching program after the first frame', async () => {
+  const { q, gl, use, world, events } = await load();
+  world.requestAnimationFrame = cb => cb();
+  events['ashen-oath-first-control']();
+  const used = q.take(gl, use().p);
+  assert.ok(used);
+  events.pagehide();
+  assert.ok(!used.deleted);
+});
+
 test('constrained devices and unsupported contexts retain normal loading', async () => {
   for (const opts of [{ touch: true, cores: 2 }, { memory: 2 }, { available: false }]) {
     const { world, programs } = await load(opts);

@@ -4,6 +4,8 @@
 (() => {
   const shader = new WeakMap(), program = new WeakMap();
   const sources = [], links = [];
+  let afterControl = false;
+  addEventListener('ashen-oath-first-control', () => { afterControl = true; }, { once: true });
   const gl = WebGL2RenderingContext.prototype;
   function hook(name, inspect) {
     const original = gl[name];
@@ -27,7 +29,7 @@
   }
   hook('linkProgram', (_, p) => {
     const row = program.get(p);
-    links.push({ ...row, sources: row.sources.slice() });
+    links.push({ ...row, afterControl, sources: row.sources.slice() });
   });
   // Collect a clean starting sequence without any earlier queue.
   addEventListener('ashen-oath-boot', () => window.__ashenOpeningPrograms?.clear());

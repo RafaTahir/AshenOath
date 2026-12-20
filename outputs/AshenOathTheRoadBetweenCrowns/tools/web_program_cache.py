@@ -69,4 +69,4 @@ def enable_opening_programs(payload: bytes) -> bytes:
     return (source + HEADER + logic + END).encode()
 
 
-RECIPE_HASH = "9098fbe76f255c5cb5d283f2649e5a529dcd516bd50fd99af8cfadbce2b014d4"
+RECIPE_HASH = "1098615944f784e6c439b0df506698fbe71e328804d14cbcc78087833337e341"
