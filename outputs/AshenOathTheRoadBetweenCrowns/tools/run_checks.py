@@ -29,11 +29,13 @@ SUITES = (
     ("Phase 4: cast/input/HUD", "test_phase4_cast_input_and_hud.gd", r"PHASE 4 CAST INPUT AND HUD: PASS \((\d+) checks\)"),
     ("Phase 5: campaign replay", "test_phase5_campaign_replay_benchmark.gd", r"PHASE 5 CAMPAIGN REPLAY: PASS \((\d+) checks\)"),
 )
-UI_SOURCES = (
+HEADLESS_SOURCES = (
     "assets/ui/fonts/Spectral-Medium.ttf",
     "assets/icons/iron_trap.svg",
     "assets_external/ui/greyfen_menu_stylized.png",
     "assets/ui/story_chapters_atlas.png",
+    # The phase 3 boundary now places the same leafy stands as gameplay.
+    "assets_external/environment/forest/Leaves_TwistedTree_C.png",
 )
 
 
@@ -127,26 +129,26 @@ def prepare_class_index() -> Result:
 
 
 def import_ui(godot: str) -> Result:
-    """Compile only the real UI resources used by the headless suites, not the game."""
+    """Import just the textures and font that the headless scenes actually use."""
     started = time.perf_counter()
-    missing = [name for name in UI_SOURCES if not (PROJECT / name).is_file()]
+    missing = [name for name in HEADLESS_SOURCES if not (PROJECT / name).is_file()]
     if missing:
-        return Result("Headless UI imports", "FAIL", 0.0, "missing: " + ", ".join(missing))
+        return Result("Headless resource imports", "FAIL", 0.0, "missing: " + ", ".join(missing))
     stamp = PROJECT / ".godot/phase5-ui-imports.json"
-    hashes = {name: hashlib.sha256((PROJECT / name).read_bytes()).hexdigest() for name in UI_SOURCES}
+    hashes = {name: hashlib.sha256((PROJECT / name).read_bytes()).hexdigest() for name in HEADLESS_SOURCES}
     if stamp.is_file():
         try:
             cached = json.loads(stamp.read_text(encoding="utf-8"))
             files = cached["files"]
             if not isinstance(files, dict):
                 raise ValueError("invalid UI import cache")
-            safe = all(name in {source + ".import" for source in UI_SOURCES}
+            safe = all(name in {source + ".import" for source in HEADLESS_SOURCES}
                        or name.startswith(".godot/imported/") and ".." not in Path(name).parts for name in files)
             if cached["sources"] == hashes and cached["godot"] == godot and files and safe and all(
                 (PROJECT / name).is_file() and hashlib.sha256((PROJECT / name).read_bytes()).hexdigest() == digest
                 for name, digest in files.items()
             ):
-                return Result("Headless UI imports", "PASS", (time.perf_counter() - started) * 1000.0,
+                return Result("Headless resource imports", "PASS", (time.perf_counter() - started) * 1000.0,
                               "4 hash-validated resource imports reused")
         except (ValueError, KeyError, TypeError, OSError):
             pass
@@ -155,15 +157,15 @@ def import_ui(godot: str) -> Result:
         (scratch / "project.godot").write_text(
             'config_version=5\n[application]\nconfig/name="Ashen Oath headless UI imports"\n'
             '[rendering]\nrenderer/rendering_method="gl_compatibility"\n', encoding="utf-8")
-        for name in UI_SOURCES:
+        for name in HEADLESS_SOURCES:
             target = scratch / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(PROJECT / name, target)
-        result = command("Headless UI imports", [godot, "--headless", "--editor", "--path", str(scratch), "--import"],
+        result = command("Headless resource imports", [godot, "--headless", "--editor", "--path", str(scratch), "--import"],
                          "ui_import.log")
         if result.status == "PASS":
             compiled: dict[str, str] = {}
-            for name in UI_SOURCES:
+            for name in HEADLESS_SOURCES:
                 sidecar = scratch / (name + ".import")
                 if not sidecar.is_file():
                     return Result(result.name, "FAIL", result.elapsed_ms, "no importer result: " + name)
@@ -177,7 +179,7 @@ def import_ui(godot: str) -> Result:
                     compiled[".godot/imported/" + source.name] = hashlib.sha256(source.read_bytes()).hexdigest()
             stamp.write_text(json.dumps({"sources": hashes, "godot": godot, "files": compiled}, indent=2), encoding="utf-8")
         result.elapsed_ms = (time.perf_counter() - started) * 1000.0
-        result.detail = "4 original UI resources; no game/world import" if result.status == "PASS" else result.detail
+        result.detail = "4 UI resources and 1 boundary texture; no world import" if result.status == "PASS" else result.detail
         return result
 
 

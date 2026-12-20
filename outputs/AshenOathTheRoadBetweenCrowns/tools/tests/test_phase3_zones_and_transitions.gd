@@ -7,6 +7,7 @@ const Router = preload("res://scripts/zone_composition_router.gd")
 const Surface = preload("res://scripts/spatial_surface_contract.gd")
 const Bridge = preload("res://scripts/bridge_surface_contract.gd")
 const Facade = preload("res://scripts/zone_construction_host.gd")
+const ZoneOwner = preload("res://scripts/core/zone_owner.gd")
 const Opening = preload("res://scripts/systems/opening_startup_service.gd")
 const Lifecycle = preload("res://scripts/systems/zone_lifecycle_service.gd")
 const Seamless = preload("res://scripts/seamless_world_service.gd")
@@ -25,7 +26,8 @@ class Story extends RefCounted:
 class Settings extends RefCounted:
 	var settings: Dictionary = {"quality_preset": "balanced", "potato_mode": false}
 
-class Materials extends RefCounted:
+class Materials extends Node:
+	var material_cache: Dictionary = {}
 	func get_material(_id: String, _quality: String, color: Color, _wetness: float, _triplanar: bool) -> StandardMaterial3D:
 		var material: StandardMaterial3D = StandardMaterial3D.new()
 		material.albedo_color = color
@@ -54,6 +56,7 @@ class Host extends "res://scripts/systems/game_bindings.gd":
 		_state.story_state = Story.new()
 		_state.settings = Settings.new()
 		_state.world_materials = Materials.new()
+		add_child(_state.world_materials)
 		_state.asset_helper = Assets.new()
 		_state.scene_rng = RandomNumberGenerator.new()
 		_state.scene_rng.seed = 41021
@@ -84,10 +87,12 @@ class Host extends "res://scripts/systems/game_bindings.gd":
 	func validate_render(branch: Node) -> Dictionary:
 		var errors: Array[String] = []
 		for mesh: MeshInstance3D in branch.find_children("*", "MeshInstance3D", true, false):
-			if mesh.mesh == null:
-				errors.append("missing mesh")
-			elif mesh.material_override == null and mesh.mesh.surface_get_material(0) == null:
-				errors.append("missing material")
+			if mesh.mesh == null or mesh.mesh.get_surface_count() == 0:
+				errors.append("missing mesh on " + str(mesh.name))
+				continue
+			for surface: int in mesh.mesh.get_surface_count():
+				if mesh.get_active_material(surface) == null:
+					errors.append("missing material on %s surface %d" % [mesh.name, surface])
 		return {"ok": errors.is_empty(), "errors": errors}
 
 var failures: Array[String] = []
@@ -160,6 +165,7 @@ func _construction() -> void:
 	var host: Host = Host.new()
 	root.add_child(host)
 	host.setup()
+	_check(ZoneOwner.resolve(host) == host, "the session owns itself")
 	var source: Scope = Scope.for_root(host.zone_root)
 	var source_rng: int = source.rng.get_state()
 	var saves: Node = preload("res://scripts/save_manager.gd").new()
@@ -181,13 +187,15 @@ func _construction() -> void:
 		context.generation = 12
 		var facade: Node3D = context.construction_host()
 		_check(facade is Facade and context.scope is Scope, id + ": typed facade and scope")
+		_check(ZoneOwner.resolve(facade) == host, id + ": story views resolve the original session")
 		_check(context.run_step(_surface_contract), id + ": construction step completes")
 		var result: Dictionary = context.validate()
 		_check(bool(result.ok), id + ": ground/bounds/gate contract " + str(result.errors))
 		_check(context.cursor == 1 and context.step_result().next_step == 1, id + ": resumable cursor")
 		_check(context.scope.interaction_areas.size() == 2 and context.scope.interaction_area_cache.size() == 2, id + ": root-local registrations")
 		_check(source.interaction_areas.is_empty() and source.runtime_light_count == 0 and source.rng.get_state() == source_rng, id + ": active world is untouched")
-		_check(bool(host.validate_render(destination).ok), id + ": complete non-null materials")
+		var render: Dictionary = host.validate_render(destination)
+		_check(bool(render.ok), id + ": complete non-null materials " + str(render.errors))
 		context.set_story_flag("phase3_local", id)
 		_check(not host.story_state.flags.has("phase3_local") and context.scope.prepared_story_flags.phase3_local == id, id + ": preparation cannot change live story")
 		var actor: Node3D = Node3D.new()
