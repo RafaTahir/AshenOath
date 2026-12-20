@@ -225,3 +225,23 @@ The dialogue cut looks for the speaker's eyes and checks the space occupied by a
 Kael's case is narrower, with the arrow seats and carrying straps adjusted to match. He retains the full stock, length, draw and both scabbards. The earlier case crossed a cloak fold during a sidestep and the stowed bow reached the right leg in reverse. A further 15 mm of lateral separation and an adjusted carry angle cleared both on the original 26 sampled poses. A second set of 26 and 13 additional village poses were clear too, as were the 13 cross-assembly comparisons. See the [sampled intersections](review/equipment.json), [rear](review/keeperkit-rear.png), [side](review/keeperkit-side.png), [straps](review/keeperkit-rake.png), [drawn bow](review/keeperkit-aim.png) and [care area](review/townkit-keeper.png). The triangle checks exclude the moving arrows, ties and held weapons.
 
 The stowed bow was physically clear of the head but visually crossed Kael's hair and the string approached his eye in the [old reply angle](review/finalcast-greyfen_P01_portrait.png). The [closer reply](review/countershot-greyfen_P01_portrait.png) keeps the face readable with the weapons still present. A small change of angle is tried before a wide orbit when there is a wall or a listener in the way. The bow can still project behind the head. The three human level-camera pages above now include the revised carrying kit and dialogue cuts.
+
+### 10e. Release artifact review
+
+[Release record](review/release.json) for **web-stream-50d55ce3c169** assembled from source `50d55ce3c1699ea54d12e460b0610701426df335`. The package commit adds the exact Web output, its two project manifests and this offline record. Git delivery and personal acceptance are separate.
+
+| Bytes counted with the release manifest | Previous | Candidate |
+|---|---:|---:|
+| Whole Web directory | 178,138,757 (169.886 MiB) | 188,375,254 (179.649 MiB) |
+| Potato or Balanced opening | 59,266,966 (56.521 MiB) | 56,888,726 (54.253 MiB) |
+| Quality opening | 62,037,093 (59.163 MiB) | 59,658,853 (56.895 MiB) |
+
+There are 368,426 bytes of room under 180 MiB. The initial figures include the release manifest and the unique files required for a new game. They exclude later background streaming. At a sustained 20 Mbps the ideal transfer floors are 22.76 and 23.86 seconds for the bytes alone. No measured download or loading time is implied.
+
+The total change is +9.762 MiB. The opening PCK changed by -4.025 MiB, all actor packs together by +6.498 MiB, deferred joinery and masonry by +4.991 MiB and novel packs by +1.703 MiB. The release record breaks down the remaining files. The package sizes do not describe process memory.
+
+* Manifest SHA-256 `6c55a89407b4f23de0b5403d3af108b3b4565d752725522c01d78ce23a7507c3`.
+* The 72 Web files include 60 game packs. The decoded export compiled 866 game scripts. The resource comparison retained all 5,407 logical entries and accounted for 192 additions. It checked 202 fitted inputs and their pack owners. Repacked resources were compared using the decompressed native payload where necessary.
+* Both opening pack sets and the later content were loaded separately for dependency checks. The camera review then used the complete decoded packs in Godot 4.6.3 Compatibility, with no studio resource overlay. The output includes [the approach](review/released-arrival.png), [bridge](review/released-bridge.png), [Anwen](review/released-word.png) and [interior](review/released-room.png). The isolated Windows review retained the earlier graphics driver shader cache. No player profile or prior save was used.
+* The final isolated viewer logged 30.88 seconds for first draw and 61.20 seconds to menu readiness. A single private-memory sample was 1,619,419,136 bytes. These observations materially exceed the reference budgets in this native setup. The two times overlap. The sample is not a peak, and comparing it to the cold observation in 10d does not establish a speedup.
+* The original rollback source is recorded above. Its previous Web release was `web-stream-9045a6c5fcbf`. The package preserves the engine, story and background delivery model. Gameplay, iPhone, sustained performance and final visual acceptance remain open. The inherited architecture findings in 10c remain open as well.

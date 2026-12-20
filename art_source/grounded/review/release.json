@@ -1,0 +1,206 @@
+{
+  "scope": "Offline verification of the source and delivered Web artifacts. Isolated native Compatibility camera, no browser, device benchmark or player signoff.",
+  "release": {
+    "build_id": "web-stream-50d55ce3c169",
+    "source_commit": "50d55ce3c1699ea54d12e460b0610701426df335",
+    "previous_build": "web-stream-9045a6c5fcbf",
+    "directory_bytes": 188375254,
+    "initial_with_manifest": {
+      "balanced_potato": 56888726,
+      "quality": 59658853
+    },
+    "resources": 5599,
+    "release_manifest_sha256": "6c55a89407b4f23de0b5403d3af108b3b4565d752725522c01d78ce23a7507c3",
+    "root_sha256": "1576a22fd0d81316cab9526e2ddd741d85748b04cfd1e5a25763c162a9030f15",
+    "native_root_sha256": "72bba30243b9758e8485a50073b04876a5861836eee64e73478899d35e3e1f66"
+  },
+  "preceding_manifest_sha256": "353d4ab806d574e36c7c933af85a111b3d796418e6ddae404bd12371fb7a514d",
+  "limits_bytes_exclusive": {
+    "directory": 188743680,
+    "initial_with_manifest": 62914560
+  },
+  "previous_package_bytes": 178138757,
+  "stamp": {
+    "export_status": "pass",
+    "shipped_files": 72,
+    "scripts_compiled": 866,
+    "engine_unchanged": true,
+    "verified_resource_packs": 60,
+    "recorded_fits": 202,
+    "total_roles": 129,
+    "reviewed_compiler_inputs": 222,
+    "preceding_entries": 5407,
+    "additional_entries": 192,
+    "unchanged_paths_outside_reviewed_sources": 5105,
+    "moved_resources": [
+      ".godot/imported/Balcony_Cross_Straight.obj-f392560dc5b46db3a876f2c10052d1d7.mesh",
+      ".godot/imported/Door_1_Flat.obj-7486e6e11a034de47c62e5b12dd96652.mesh",
+      ".godot/imported/Prop_WoodenFence_Single.obj-fa7f1ae482cfefafe5f1f4306d70b6b3.mesh",
+      ".godot/imported/T_WoodTrim_BaseColor.png-1735e3af156d02f7fc1b17367a5e3c9a.ctex",
+      ".godot/imported/T_WoodTrim_Normal.png-224871569c3ecc1cce27c79446650451.ctex",
+      ".godot/imported/T_WoodTrim_Roughness.png-82672da15f2947fd1d113aa1339c6fc6.ctex",
+      ".godot/imported/Wall_Arch.obj-8bcc5e6172437629fd7f16807fd3b27a.mesh",
+      "assets_external/environment/village/Balcony_Cross_Straight.obj.import",
+      "assets_external/environment/village/Door_1_Flat.obj.import",
+      "assets_external/environment/village/Prop_WoodenFence_Single.obj.import",
+      "assets_external/environment/village/T_WoodTrim_BaseColor.png.import",
+      "assets_external/environment/village/T_WoodTrim_Normal.png.import",
+      "assets_external/environment/village/T_WoodTrim_Roughness.png.import",
+      "assets_external/environment/village/Wall_Arch.obj.import"
+    ],
+    "recompressed_outside_fits": [
+      "assets/characters/glassmoth_wing_windows.res"
+    ]
+  },
+  "resource_loads": [
+    {
+      "failures": [],
+      "label": "balanced_potato",
+      "mounts": 12,
+      "success": {
+        "AnimationLibrary": 9,
+        "ArrayMesh": 64,
+        "CompressedTexture2D": 55,
+        "GDScript": 1,
+        "ImageTexture": 13,
+        "MeshLibrary": 1,
+        "PackedScene": 16
+      },
+      "unique_resources": 159
+    },
+    {
+      "failures": [],
+      "label": "quality",
+      "mounts": 13,
+      "success": {
+        "AnimationLibrary": 9,
+        "ArrayMesh": 64,
+        "CompressedTexture2D": 55,
+        "GDScript": 1,
+        "ImageTexture": 27,
+        "MeshLibrary": 1,
+        "PackedScene": 16
+      },
+      "unique_resources": 173
+    },
+    {
+      "failures": [],
+      "label": "later",
+      "mounts": 50,
+      "success": {
+        "AnimationLibrary": 13,
+        "ArrayMesh": 158,
+        "CompressedTexture2D": 158,
+        "GDScript": 1,
+        "ImageTexture": 46,
+        "MeshLibrary": 1,
+        "PackedScene": 40
+      },
+      "unique_resources": 417
+    }
+  ],
+  "camera": {
+    "project": "Godot 4.6.3",
+    "angle": true,
+    "preset": "quality",
+    "frames": [
+      "released-arrival.png",
+      "released-beginning.png",
+      "released-blacksmith.png",
+      "released-bridge.png",
+      "released-dusk.png",
+      "released-forge.png",
+      "released-hand.png",
+      "released-keeper.png",
+      "released-room.png",
+      "released-shrine.png",
+      "released-smith_pair.png",
+      "released-west.png",
+      "released-westdoor.png",
+      "released-word.png",
+      "released-works.png"
+    ],
+    "profile": "isolated",
+    "shader_cache": "local ANGLE shader programs retained from the preceding isolated Windows review",
+    "overlay": false,
+    "native_observation": {
+      "conditions": "Verbose Windows ANGLE on Intel HD 620. All 60 packs available, 1280 x 720. Cached EGL programs, isolated art viewer, auto-requested start. Uncontrolled timings, several measures overlap. No Web, benchmark or device inference.",
+      "opening_metrics": {
+        "services_ms": 4003.139,
+        "resources_ms": 1848.784,
+        "building_ms": 6156.914,
+        "core_step_worst_ms": 600.191,
+        "loading_view_ready_ms": 17311,
+        "opening_first_draw_ms": 30881.067,
+        "first_view_ms": 31478.0,
+        "menu_ready_ms": 61198,
+        "new_game_ack_frame_ms": 47.762
+      },
+      "private_bytes_spot_sample": 1619419136,
+      "reference_compliance": "unestablished. Startup and memory observations materially exceed reference budgets."
+    }
+  },
+  "costs": {
+    "scope": "File groups on disk, counted once each. The opening PCK is one file in the opening, not the complete first download. Decoded bytes are the artifacts as defined by the export manifest, not process or GPU memory.",
+    "previous": {
+      "directory_bytes": {
+        "actors": 54297279,
+        "delivery_basis_and_decoder": 2006607,
+        "engine": 6348739,
+        "joinery_and_masonry": 17275320,
+        "main_pck": 5497153,
+        "novel": 29366484,
+        "opening_pck": 23284895,
+        "other_game_packs": 35507479,
+        "page_poster_and_manifests": 1784674,
+        "quality_materials": 2770127,
+        "total": 178138757
+      },
+      "manifest_decoded_artifact_bytes": 294056879
+    },
+    "candidate": {
+      "directory_bytes": {
+        "actors": 61110963,
+        "delivery_basis_and_decoder": 2088293,
+        "engine": 6348739,
+        "joinery_and_masonry": 22508338,
+        "main_pck": 5566488,
+        "novel": 31152011,
+        "opening_pck": 19064325,
+        "other_game_packs": 35974251,
+        "page_poster_and_manifests": 1791719,
+        "quality_materials": 2770127,
+        "total": 188375254
+      },
+      "manifest_decoded_artifact_bytes": 309885495
+    },
+    "directory_delta_bytes": {
+      "actors": 6813684,
+      "delivery_basis_and_decoder": 81686,
+      "engine": 0,
+      "joinery_and_masonry": 5233018,
+      "main_pck": 69335,
+      "novel": 1785527,
+      "opening_pck": -4220570,
+      "other_game_packs": 466772,
+      "page_poster_and_manifests": 7045,
+      "quality_materials": 0,
+      "total": 10236497
+    }
+  },
+  "compatibility": {
+    "baseline": "0da9a5826823230be7099c6d1155dd3390dead7b",
+    "roles_compared": 129,
+    "changed_role_fields": [
+      "compiled_sha256",
+      "stride_profile"
+    ],
+    "changed_paths_in_data_scenes_project_or_sector_manifest": [
+      "data/design_pack_ecology.json",
+      "data/environment_material_dependencies.json",
+      "data/grounded_stands.json",
+      "data/monster_material_profiles.json",
+      "data/prepared_actors.json"
+    ]
+  }
+}
