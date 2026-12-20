@@ -108,7 +108,8 @@ func _set_cemetery_sleeves(worn: bool) -> void:
 static func _off() -> Material:
 	if _hidden == null:
 		var no_draw := Shader.new()
-		no_draw.code = "shader_type spatial; render_mode unshaded, depth_draw_never; void fragment() { discard; }"
+		# A constant discard loses its fragment output on WebGL. Keep the covered surface invisible.
+		no_draw.code = "shader_type spatial; render_mode unshaded, depth_draw_never; uniform bool covered = true; void fragment() { if (covered) { discard; } }"
 		_hidden = ShaderMaterial.new()
 		_hidden.shader = no_draw
 	return _hidden

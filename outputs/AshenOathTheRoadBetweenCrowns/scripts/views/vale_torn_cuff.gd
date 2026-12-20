@@ -122,7 +122,8 @@ func _follow() -> void:
 static func _invisible() -> Material:
 	if _hidden == null:
 		var shader := Shader.new()
-		shader.code = "shader_type spatial; render_mode unshaded, depth_draw_never; void fragment() { discard; }"
+		# A constant discard loses its fragment output on WebGL. Keep the covered surface invisible.
+		shader.code = "shader_type spatial; render_mode unshaded, depth_draw_never; uniform bool covered = true; void fragment() { if (covered) { discard; } }"
 		_hidden = ShaderMaterial.new()
 		_hidden.shader = shader
 	return _hidden

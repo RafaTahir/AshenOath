@@ -115,7 +115,8 @@ static func _original_body(owner: Node3D) -> MeshInstance3D:
 static func _off() -> Material:
 	if _hidden_surface == null:
 		var shader := Shader.new()
-		shader.code = "shader_type spatial; render_mode unshaded, depth_draw_never; void fragment() { discard; }"
+		# A constant discard loses its fragment output on WebGL. Keep the covered surface invisible.
+		shader.code = "shader_type spatial; render_mode unshaded, depth_draw_never; uniform bool covered = true; void fragment() { if (covered) { discard; } }"
 		_hidden_surface = ShaderMaterial.new()
 		_hidden_surface.resource_name = HIDDEN_MATERIAL
 		_hidden_surface.shader = shader

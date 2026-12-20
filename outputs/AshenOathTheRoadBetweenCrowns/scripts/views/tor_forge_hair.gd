@@ -71,7 +71,8 @@ static func set_filings_visible(owner: Node3D, show_iron: bool) -> void:
 static func _hidden() -> Material:
 	if _hidden_metal==null:
 		var shader:=Shader.new()
-		shader.code="shader_type spatial; render_mode unshaded, depth_draw_never; void fragment() { discard; }"
+		# A constant discard loses its fragment output on WebGL. Keep the covered surface invisible.
+		shader.code="shader_type spatial; render_mode unshaded, depth_draw_never; uniform bool covered = true; void fragment() { if (covered) { discard; } }"
 		_hidden_metal=ShaderMaterial.new()
 		_hidden_metal.shader=shader
 	return _hidden_metal

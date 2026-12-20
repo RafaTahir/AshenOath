@@ -66,7 +66,8 @@ static func _dress_kael(kael: MeshInstance3D, player: Node3D) -> void:
 		if not inactive_dressing and not resting_pack: continue
 		if hidden==null:
 			var shader := Shader.new()
-			shader.code="shader_type spatial; render_mode unshaded,depth_draw_never; void fragment(){discard;}"
+			# A constant discard loses its fragment output on WebGL. Keep the covered surface invisible.
+			shader.code="shader_type spatial; render_mode unshaded, depth_draw_never; uniform bool covered = true; void fragment() { if (covered) { discard; } }"
 			var covered := ShaderMaterial.new()
 			covered.shader=shader
 			hidden=covered
