@@ -1,10 +1,13 @@
 extends "res://scripts/hud/hud_component.gd"
 ## Dialogue panel: explicit view operations; requests leave through typed signals.
 
-const StoryHistoryReader = preload("res://scripts/views/story_history_reader.gd")
-var _history_reader: StoryHistoryReader
+var _history_reader: RichTextLabel
 
-const ReplyComparison = preload("res://scripts/views/reply_comparison_reader.gd")
+var _reply_comparison: Script:
+	get:
+		if _reply_comparison == null:
+			_reply_comparison = load("res://scripts/views/reply_comparison_reader.gd")
+		return _reply_comparison
 
 func _build_ambient_subtitles() -> void:
 	_ambient_panel = PanelContainer.new()
@@ -362,7 +365,7 @@ func _render_dialogue_page(record_history: bool = true, announce_page: bool = tr
 		button.tooltip_text = PreparationPanel.decision_text(model) if committing else button.text
 		button.disabled = not bool(model.get("available", true)) or not bool(action.get("available", true))
 		if committing:
-			compare_rows.append(ReplyComparison.row(action, model, button.disabled))
+			compare_rows.append(_reply_comparison.row(action, model, button.disabled))
 		if not button.disabled and not found_first_enabled:
 			found_first_enabled = true
 			first_decision = model
@@ -604,7 +607,7 @@ const HISTORY_BACK_LABELS := {
 func show_text_history(back_target: String = "pause", scene_id: String = "", latest_passage: bool = false) -> void:
 	var box := _open_reading_menu("text_history", "Story History", back_target)
 	var page_range := _add_menu_text(box, "")
-	var reader := StoryHistoryReader.new()
+	var reader: RichTextLabel = load("res://scripts/views/story_history_reader.gd").new()
 	_history_reader = reader
 	box.add_child(reader)
 	var stop := _add_menu_button(box, "Open journal stop", reader.open_visit_stop, false, "history_visit_stop")
@@ -632,7 +635,7 @@ func _show_earlier_lines() -> void:
 	if dialogue_page_index <= 0 or dialogue_closing or not dialogue_layer.is_visible_in_tree(): return
 	var box := _open_reading_menu("earlier_lines", "Earlier lines", "dialogue")
 	_dialogue_reading_state["focus"] = "earlier_lines"
-	var reader := preload("res://scripts/views/conversation_readback.gd").new()
+	var reader: RichTextLabel = load("res://scripts/views/conversation_readback.gd").new()
 	box.add_child(reader)
 	_menu_back_button.text = "Back to Conversation"
 	reader.bind_reader(_menu_scroll, _menu_back_button, "earlier_lines_text", "Earlier lines")
@@ -645,7 +648,7 @@ func _show_reply_comparison(rows: Array[Dictionary]) -> void:
 		return
 	var box := _open_reading_menu("compare_replies", "Compare replies", "dialogue")
 	_dialogue_reading_state["focus"] = "compare_replies"
-	var reader := ReplyComparison.new()
+	var reader: RichTextLabel = _reply_comparison.new()
 	box.add_child(reader)
 	_menu_back_button.text = "Back to Conversation"
 	reader.configure(rows, _menu_scroll, _menu_back_button, dialogue_title.text if subtitle_speaker_names else "", dialogue_text.get_parsed_text())

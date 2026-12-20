@@ -43,7 +43,13 @@ static func install(game, director: Node, zone_id: String) -> void:
 		owner.refresh()
 
 var saga_site_view = preload("res://scripts/views/saga_site_view.gd").new(self)
-var saga_dialogue_view = preload("res://scripts/views/saga_dialogue_view.gd").new(self)
+# Staging and saved activity projection run on arrival. Conversation scripts
+# belong to the first exchange and stay with this sector for later replies.
+var saga_dialogue_view: RefCounted:
+	get:
+		if saga_dialogue_view == null:
+			saga_dialogue_view = load("res://scripts/views/saga_dialogue_view.gd").new(self)
+		return saga_dialogue_view
 var saga_work_view = preload("res://scripts/views/saga_work_view.gd").new(self)
 func queue_refresh() -> void: saga_site_view.queue_refresh()
 

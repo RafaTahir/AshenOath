@@ -2,7 +2,7 @@ extends "res://scripts/hud/hud_component.gd"
 const SeenScenes = preload("res://scripts/models/seen_scene_history.gd")
 const FieldPlate = preload("res://scripts/views/creature_field_plate.gd")
 var _crow_revisit: Script
-const GreyfenRevisit = preload("res://scripts/views/novel/greyfen_people_revisit.gd")
+var _greyfen_revisit: Script
 func set_operation_notice(message: String) -> void:
 	inventory_notice_label.text = message
 	inventory_notice_label.visible = _inventory_screen != "journal:atlas" or message != ""
@@ -146,7 +146,7 @@ func show_inventory(inventory: Variant, quests: Variant, story_state: Variant = 
 		inventory_text.hide()
 		if is_instance_valid(_world_atlas):
 			_journal_column.remove_child(_world_atlas); _world_atlas.queue_free()
-		_world_atlas = preload("res://scripts/world_atlas.gd").new()
+		_world_atlas = load("res://scripts/world_atlas.gd").new()
 		_world_atlas.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		_journal_column.add_child(_world_atlas)
 		_journal_column.move_child(_world_atlas,inventory_text.get_index()+1)
@@ -169,12 +169,14 @@ func show_inventory(inventory: Variant, quests: Variant, story_state: Variant = 
 			crow.tooltip_text = "Follow Sella and Oren from the wagon yard into Wychwood."
 			crow.accessibility_description = crow.tooltip_text
 			crow.pressed.connect(_crow_revisit.from_journal.bind(_game_owner, crow))
-		for id: String in GreyfenRevisit.MOMENTS:
-			if not GreyfenRevisit.earned(story_state,id): continue
-			var label: String = GreyfenRevisit.MOMENTS[id].button
+		if _greyfen_revisit == null:
+			_greyfen_revisit = load("res://scripts/views/novel/greyfen_people_revisit.gd")
+		for id: String in _greyfen_revisit.MOMENTS:
+			if not _greyfen_revisit.earned(story_state,id): continue
+			var label: String = _greyfen_revisit.MOMENTS[id].button
 			var revisit := _preparation_button(label, "revisit_"+id, craft_buttons)
 			revisit.accessibility_description = "Watch this moment again from your journey through Greyfen."
-			revisit.pressed.connect(GreyfenRevisit.from_journal.bind(_game_owner,revisit,id))
+			revisit.pressed.connect(_greyfen_revisit.from_journal.bind(_game_owner,revisit,id))
 	if _journal_section_id == "return" and not text_history.entries.is_empty():
 		var last_scene := SeenScenes.latest_cinematic(text_history.entries)
 		if not last_scene.is_empty():

@@ -6,7 +6,11 @@ const StewardVisit = preload("res://scripts/core/novel/vargan_steward_visit.gd")
 const Edition = preload("res://scripts/core/novel/novel_campaign.gd")
 const Direction = preload("res://scripts/views/novel/cinematic_direction.gd")
 const VisitHistory = preload("res://scripts/models/novel_visit_history.gd")
-const ResultPages = preload("res://scripts/views/novel/novel_result_pages.gd")
+var _result_pages: Script:
+	get:
+		if _result_pages == null:
+			_result_pages = load("res://scripts/views/novel/novel_result_pages.gd")
+		return _result_pages
 const Tableau = preload("res://scripts/builders/novel/tabletop.gd")
 const WestPost = preload("res://scripts/views/novel/west_post_ring.gd")
 const LAYER := "NovelScenes"
@@ -19,7 +23,6 @@ var turns: Dictionary = {}
 var pending: Dictionary = {}
 var menu: Dictionary = {}
 var generation := 0
-const ManualWork = preload("res://scripts/views/novel/field_work.gd")
 const Tenant = preload("res://scripts/views/novel/first_tenant_resident.gd")
 const FlourLodging = preload("res://scripts/models/flour_store_lodging.gd")
 const MillWageMarks = preload("res://scripts/views/novel/mill_wage_marks.gd")
@@ -72,7 +75,7 @@ const HelmSketchWork = preload("res://scripts/views/novel/helm_sketch_work.gd")
 const CoveredStepRehearsal = preload("res://scripts/views/novel/covered_step_rehearsal.gd")
 var pan_rehearsal: CoveredStepRehearsal
 var helm_sketch_work: HelmSketchWork
-var manual_work: ManualWork
+var manual_work: Node
 var elapsed := 0.0
 var work_start := Vector3.ZERO
 var refresh_queued := false
@@ -562,7 +565,7 @@ func activate(key: String, index: int, area: Node3D) -> void:
 			return
 	if alarm_count > 0 and area != alarm_area: _clear_alarm()
 	generation += 1
-	ResultPages.dismiss(self)
+	_result_pages.dismiss(self)
 	var source: WeakRef = weakref(area)
 	var scene_title := str(turns[key].scene.title)
 	if not Direction.play(self, key, index, "before", area, _activate_after.bind(key, index, source), scene_title):
@@ -600,7 +603,7 @@ func _activate_after(key: String, index: int, source: WeakRef) -> void:
 			if key == "hart_invitation":
 				preload("res://scripts/views/novel/hart_on_the_road.gd").bind_page(game, area, page, true)
 			if key == "two_pass":
-				preload("res://scripts/views/novel/cart_witness_prop.gd").prepare(page,area,index,game.hud)
+				load("res://scripts/views/novel/cart_witness_prop.gd").prepare(page,area,index,game.hud)
 				if index == 0: preload("res://scripts/views/novel/tor_at_the_wire.gd").bind_first(game, area, page)
 		game.get_tree().paused = true
 		game.audio.set_game_paused(true)
@@ -721,7 +724,7 @@ func _begin_work(key: String, index: int, area: Node3D, option: Dictionary) -> v
 	work_start = game.player.global_position
 	elapsed = 0.0
 	if beat.has("work_steps"):
-		manual_work = ManualWork.new()
+		manual_work = load("res://scripts/views/novel/field_work.gd").new()
 		add_child(manual_work)
 		manual_work.begin(self,area,beat)
 		return
@@ -828,7 +831,7 @@ func _finish() -> void:
 	if recorded:
 		words = str(option.get("result",beat.get("result","")))
 		if request.key == "bracken_brick" and int(request.index) == 0:
-			words = preload("res://scripts/views/novel/bracken_warm_brick.gd").result(game, request.area.get_ref(), words)
+			words = load("res://scripts/views/novel/bracken_warm_brick.gd").result(game, request.area.get_ref(), words)
 		Account.remember(state,turn.scene,beat,option,words)
 		var decision := preload("res://scripts/story_choice_presenter.gd").describe_novel_option(str(turn.scene.id), int(request.index), option)
 		if not decision.is_empty():
@@ -854,7 +857,7 @@ func _finish() -> void:
 	game.call_deferred("_persist_story_action")
 	refresh()
 	if request.key == "boots_and_supper" and int(request.index) == 0:
-		preload("res://scripts/views/novel/rook_boot_polish.gd").present(game, request.area.get_ref())
+		load("res://scripts/views/novel/rook_boot_polish.gd").present(game, request.area.get_ref())
 	if request.key == "mira_basin" and int(request.index) == 0 and is_instance_valid(game.audio):
 		var bowl := MiraWindowWash.settled_bowl(game)
 		if is_instance_valid(bowl): game.audio.play_cinematic_detail(bowl, "mira_bowl_set_down", bowl.global_position)
@@ -879,7 +882,7 @@ func _show_result(receipt: Dictionary, words: String) -> void:
 		var visit := _visit_entry(receipt.scene, int(receipt.step), game.story_state, game.quests, zone)
 		if not visit.is_empty() and visit.zone != zone:
 			prompt = str(visit.route_hint) + " · " + str(visit.action).trim_suffix(".") + "."
-	ResultPages.present(self, game.hud, words, prompt, receipt)
+	_result_pages.present(self, game.hud, words, prompt, receipt)
 
 func _result_is_current(receipt: Dictionary) -> bool:
 	return result_belongs_to_visit(receipt) and not get_tree().paused and game.input_router.is_gameplay_context() and Direction._safe(game) and not game.hud._gameplay_surface_blocked()

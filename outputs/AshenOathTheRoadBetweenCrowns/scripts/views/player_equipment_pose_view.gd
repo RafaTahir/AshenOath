@@ -23,7 +23,7 @@ func begin_companion_gesture(companion: Node3D, kind: String, duration: float) -
 		if kind == "feed" and is_instance_valid(companion.bread_share):
 			food_target = companion.bread_share.target
 		if kind == "pet" or food_target != null:
-			bracken_hand = preload("res://scripts/views/kael_offers_bracken_his_hand.gd").begin(_actor, companion, duration, food_target)
+			bracken_hand = load("res://scripts/views/kael_offers_bracken_his_hand.gd").begin(_actor, companion, duration, food_target)
 			if is_instance_valid(bracken_hand): return
 		if _actor.companion_hand_ik == null:
 			var rig: Skeleton3D = _actor.animation_driver.get_skeleton()

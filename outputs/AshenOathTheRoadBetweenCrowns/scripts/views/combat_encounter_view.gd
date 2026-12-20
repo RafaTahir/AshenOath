@@ -81,7 +81,7 @@ func _on_enemy_died(enemy: Variant) -> void:
 		if _actor.wychwood_pack_kills >= 5:
 			_actor.quests.complete_objective("main_road_of_crows", "fight_ghoulkin")
 			_actor.story_state.set_flag("wychwood_pack_cleared", true)
-			preload("res://scripts/views/kael_after_the_wychwood_brute.gd").begin(_actor._host)
+			load("res://scripts/views/kael_after_the_wychwood_brute.gd").begin(_actor._host)
 			_actor.audio.play_event("victory", 0.03)
 			_actor.audio.play_music_cue("victory_return_cue")
 			_actor.audio.set_music_state("return_report")

@@ -276,9 +276,9 @@ func speak(actor: Node3D, opening: String, reply: String, key: String) -> bool:
 	if controller.play_optional_exchange(actor, turns, "everyday:" + cooldown_key):
 		social_cooldowns[cooldown_key] = Time.get_ticks_msec() + 30000
 		if identity == "mira" and key == "favour:stems":
-			preload("res://scripts/views/mira_seed_case.gd").on_exchange(self, controller)
+			load("res://scripts/views/mira_seed_case.gd").on_exchange(self, controller)
 		elif identity == "nessa" and key == "favour:parcel":
-			preload("res://scripts/views/nessa_delivery_sleeve.gd").on_exchange(self, controller)
+			load("res://scripts/views/nessa_delivery_sleeve.gd").on_exchange(self, controller)
 		return true
 	return false
 
@@ -354,7 +354,7 @@ func activate(area: Node3D) -> void:
 	if id == "road_call":
 		preload("res://scripts/views/wychwood_pack_encounter.gd").answer(self, area)
 	elif id == "pale_stone":
-		preload("res://scripts/views/marsh_stone_inspection.gd").open(self)
+		load("res://scripts/views/marsh_stone_inspection.gd").open(self)
 	elif id == "surrender":
 		host.accept_ordinary_surrender(area.get_parent())
 		area.set_interaction_enabled(false)
@@ -511,7 +511,7 @@ func cancel_meal() -> void:
 		Presence.release(host.player, "work", get_instance_id())
 
 func reflect(action: Dictionary, area: Node3D) -> void:
-	preload("res://scripts/views/rest_journal.gd").open(self, area, action)
+	load("res://scripts/views/rest_journal.gd").open(self, area, action)
 
 func ensure_assets(action: Dictionary) -> bool:
 	if not OS.has_feature("web") or host.runtime_packs.is_ready("leisure"): return true

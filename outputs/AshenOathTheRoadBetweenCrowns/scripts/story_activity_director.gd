@@ -33,7 +33,11 @@ const REST_SECONDS := 4.0
 const REST_MINUTES := 30.0
 const RestTime = preload("res://scripts/models/rest_time_choice.gd")
 const FlourLodging = preload("res://scripts/models/flour_store_lodging.gd")
-const FlourRoom = preload("res://scripts/views/novel/flour_store_room.gd")
+var _flour_room: Script:
+	get:
+		if _flour_room == null:
+			_flour_room = load("res://scripts/views/novel/flour_store_room.gd")
+		return _flour_room
 const APPROACH_SIGNS := {
 	"bell_eater":{"zone":"cemetery", "position":Vector3(-5,0,7), "prompt":"Inspect the clapper scar beside the disturbed graves", "title":"A bell dragged across the graves", "observation":"The clapper has struck the stone three times along one arc. Burial thread runs from the disturbed earth toward the chapel. This is a physical trace, not Harl speaking from his grave.", "advice":"Watch the clapper lift. The existing mourning stones interrupt the wave; the return swing leaves time to act."},
 	"bog_wretch":{"zone":"wychwood", "position":Vector3(7.7,0,-2.2), "prompt":"Inspect the tracks at the water's edge", "title":"A territory along the water", "observation":"Deep prints turn along the wet edge rather than following the dry work trail. Displaced silt has caught on the screen. These marks describe a creature's movement, not proof that the whole forest is hostile.", "advice":"Keep firm ground at your back and watch the first committed approach. Moon Oil is optional preparation; the existing memory-core resolutions are unchanged."},
@@ -761,7 +765,7 @@ func _scene(id: String) -> void:
 		host._stage_dialogue_moment(scene_actor)
 		if community_scene or id == "soldiers_stand_down":
 			preload("res://scripts/story_performance.gd").begin(scene_actor, host.player, content, host.story_state)
-		if id == "soldiers_stand_down": preload("res://scripts/views/soldier_lowers_his_sword.gd").bind(host, scene_actor, content)
+		if id == "soldiers_stand_down": load("res://scripts/views/soldier_lowers_his_sword.gd").bind(host, scene_actor, content)
 	host.get_tree().paused = true
 	host.audio.set_game_paused(true)
 	host.hud.show_dialogue(host._prepare_dialogue_presence(content))
@@ -908,7 +912,7 @@ func _open_rest(id: String, shutter_action: Dictionary = {}) -> void:
 	var area := host.zone_root.find_child(id, true, false) as Node3D
 	if not is_rest_place(area): return
 	var lodging := id == FlourLodging.STATION
-	var can_look := lodging and FlourRoom.available(self, area)
+	var can_look: bool = lodging and _flour_room.available(self, area)
 	var reason := _rest_unavailable(area)
 	if reason != "":
 		# The shutters are field work. A locked clock or lack of a resting seat
@@ -916,7 +920,7 @@ func _open_rest(id: String, shutter_action: Dictionary = {}) -> void:
 		if lodging and (not shutter_action.is_empty() or can_look):
 			var visits: Array = []
 			if not shutter_action.is_empty(): visits.append(shutter_action)
-			if can_look: visits.append(FlourRoom.action(area))
+			if can_look: visits.append(_flour_room.action(area))
 			visits.append({"type":"close", "label":"Keep moving", "record_in_history":false})
 			_show_rest_choices(FlourLodging.ROOM, "The bed by the window is yours. " + reason, visits)
 		else:
@@ -944,7 +948,7 @@ func _open_rest(id: String, shutter_action: Dictionary = {}) -> void:
 		load("res://scripts/views/novel/community_conversation.gd").label_pinned_wait(host, actions)
 	var everyday: Node = preload("res://scripts/everyday_life.gd").current(host)
 	if everyday != null: words += "\n\n" + everyday.append_rest_actions(area, actions)
-	if can_look: actions.insert(1, FlourRoom.action(area))
+	if can_look: actions.insert(1, _flour_room.action(area))
 	if not shutter_action.is_empty(): actions.push_front(shutter_action)
 	_show_rest_choices(title, words, actions)
 
@@ -962,7 +966,7 @@ func _choose_rest(action: Dictionary) -> void:
 	if str(action.get("operation", "")) == "leave":
 		return
 	if action.get("operation") == "look_in_loft":
-		FlourRoom.look(self, area)
+		_flour_room.look(self, area)
 		return
 	var reason := _rest_unavailable(area)
 	if reason != "":
@@ -974,7 +978,7 @@ func _choose_rest(action: Dictionary) -> void:
 		if action.operation == "back_to_bench":
 			_open_rest(id)
 			return
-		var hours := preload("res://scripts/views/novel/community_conversation.gd").shift_text(host, zone, true)
+		var hours: String = load("res://scripts/views/novel/community_conversation.gd").shift_text(host, zone, true)
 		host.get_tree().paused = true
 		host.audio.set_game_paused(true)
 		host.hud.show_dialogue({"name":"Visiting hours", "pages":[{"speaker":"Hearthward", "speaker_id":"system", "text":hours, "read_only":true, "record_in_history":false}],
@@ -1175,7 +1179,7 @@ func _build_workers(root: Node3D) -> void:
 			continue
 		push_error("Required mill worker body is unavailable; refusing proxy anatomy")
 	_label(worker_group, "MILL WORKERS\nStay nearby to lead them to clean air", Vector3(0.35, 2.05, 0))
-	preload("res://scripts/views/mill_worker_braces_the_ladder.gd").install(root,worker_group,host.story_state)
+	load("res://scripts/views/mill_worker_braces_the_ladder.gd").install(root,worker_group,host.story_state)
 
 func _worker_motion(world_velocity: Vector3, delta: float = 0.016667) -> void:
 	if _flag("mill_workers_rescued"):

@@ -240,7 +240,9 @@ func _spawn_enemy(id: String, pos: Vector3, visual_role: String = "") -> Node:
 		if boss_controller.has_signal("resolved"):
 			boss_controller.connect("resolved", Callable(_host.coordinator, "_on_boss_resolved"))
 	_scope.active_enemies.append(enemy)
-	preload("res://scripts/story_encounter_director.gd").apply(_host, enemy)
+	if _encounters == null:
+		_encounters = load("res://scripts/story_encounter_director.gd")
+	_encounters.apply(_host, enemy)
 	_host._sync_camera_enemy_cache()
 	return enemy
 func _configure_npc_animation(mapped: Node3D, id: String) -> bool:
@@ -328,6 +330,7 @@ func _has_living_enemy(enemy_id: String) -> bool:
 			return true
 	return false
 var _ecology_sightings: Array = []
+var _encounters: Script
 var _ecology_loaded := false
 
 func pending_ecology_indices() -> Array[int]:
