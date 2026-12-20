@@ -1,6 +1,7 @@
 extends "res://scripts/hud/hud_component.gd"
 const SeenScenes = preload("res://scripts/models/seen_scene_history.gd")
 const FieldPlate = preload("res://scripts/views/creature_field_plate.gd")
+var _crow_revisit: Script
 const GreyfenRevisit = preload("res://scripts/views/novel/greyfen_people_revisit.gd")
 func set_operation_notice(message: String) -> void:
 	inventory_notice_label.text = message
@@ -160,12 +161,14 @@ func show_inventory(inventory: Variant, quests: Variant, story_state: Variant = 
 	elif not evidence:
 		inventory_text.text = reading
 	_add_preparation_heading("JOURNAL")
-	if _journal_section_id == "return" and is_instance_valid(_game_owner) and preload("res://scripts/views/novel/painted_crow_revisit.gd").available(story_state):
-		var crow := _preparation_button("Revisit The Painted Crow", "revisit_painted_crow", craft_buttons)
-		crow.tooltip_text = "Follow Sella and Oren from the wagon yard into Wychwood."
-		crow.accessibility_description = crow.tooltip_text
-		crow.pressed.connect(preload("res://scripts/views/novel/painted_crow_revisit.gd").from_journal.bind(_game_owner, crow))
 	if _journal_section_id == "return" and is_instance_valid(_game_owner):
+		if _crow_revisit == null:
+			_crow_revisit = load("res://scripts/views/novel/painted_crow_revisit.gd")
+		if _crow_revisit.available(story_state):
+			var crow := _preparation_button("Revisit The Painted Crow", "revisit_painted_crow", craft_buttons)
+			crow.tooltip_text = "Follow Sella and Oren from the wagon yard into Wychwood."
+			crow.accessibility_description = crow.tooltip_text
+			crow.pressed.connect(_crow_revisit.from_journal.bind(_game_owner, crow))
 		for id: String in GreyfenRevisit.MOMENTS:
 			if not GreyfenRevisit.earned(story_state,id): continue
 			var label: String = GreyfenRevisit.MOMENTS[id].button

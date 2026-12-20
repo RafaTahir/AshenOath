@@ -2,6 +2,8 @@ extends "res://scripts/systems/game_bindings.gd"
 ## Owns dialogue operations; configure() injects dependencies.
 signal dialogue_action_completed(action: Dictionary)
 
+var _performances := preload("res://scripts/views/dialogue_page_performance.gd").new()
+
 func _handle_dialogue_action(action: Dictionary) -> void:
 	if preload("res://scripts/views/workbench_actions.gd").respond(_host,action): return
 	const FourSilver = preload("res://scripts/views/novel/anwen_counts_the_silver.gd")
@@ -95,7 +97,7 @@ func _handle_dialogue_action(action: Dictionary) -> void:
 	_host.get_tree().paused = blocking
 	audio.set_game_paused(blocking)
 	if applied and not blocking and is_instance_valid(bog_site):
-		preload("res://scripts/views/bog_memory_aftermath.gd").present(_host, bog_site, action)
+		load("res://scripts/views/bog_memory_aftermath.gd").present(_host, bog_site, action)
 	elif applied and not blocking and is_instance_valid(senn_speaker):
 		preload("res://scripts/views/senn_signed_account.gd").present(_host, senn_speaker, action)
 
@@ -439,17 +441,9 @@ func _on_dialogue_page_changed(_speaker: String, _speaker_id: String, _page_inde
 			# participants remain undiscovered until their own page is reached.
 			story_state.record_evidence(encounter_id, encounter.get("entry", {}))
 			story_save_pending = true
-	if page.get("topic_id") == "anwen_orens_other_name":
-		preload("res://scripts/views/novel/anwen_remembers_trouble.gd").on_page(_host, dialogue_runtime_coordinator.get_focus_actor(), page)
-	if page.has("north_road_provisions"):
-		preload("res://scripts/views/novel/rook_hands_over_the_coil.gd").show_page(_host, dialogue_runtime_coordinator.get_focus_actor(), page)
-	if page.get("topic_id") == "rook_orens_wagon_sign":
-		preload("res://scripts/views/novel/rook_remembers_orens_wagon_sign.gd").show_page(_host, dialogue_runtime_coordinator.get_focus_actor(), page)
-	if _speaker_id == "mira" and str(page.get("text_id","")).begins_with("visit:two_root_beds:1:line:"):
-		preload("res://scripts/views/novel/mira_shows_the_upper_bed_roots.gd").show_page(_host, dialogue_runtime_coordinator.get_focus_actor(), page)
+	_performances.before_focus(_host, dialogue_runtime_coordinator.get_focus_actor(), _speaker_id, page)
 	dialogue_runtime_coordinator.refresh_page(player, camera_rig, page, settings)
-	if page.get("domestic_memory") == "harl_warmed_her_shoes":
-		preload("res://scripts/views/novel/elna_remembers_the_hearth.gd").show_greeting(_host, dialogue_runtime_coordinator.get_focus_actor(), page)
+	_performances.after_focus(_host, dialogue_runtime_coordinator.get_focus_actor(), page)
 	if audio != null:
 		audio.play_dialogue_page(page)
 	dialogue_runtime_coordinator.present_page(player, page, audio)
@@ -466,30 +460,7 @@ func _on_dialogue_topic_requested(context_id: String, topic_id: String, revision
 		hud.dialogue_topic_unavailable(context_id)
 		return
 	topic["topic_context_id"] = context_id
-	if topic_id=="nessa_oven_sleeve":
-		preload("res://scripts/views/novel/nessa_at_the_oven.gd").bind_pages(topic,_host)
-	if topic_id == "rook_repaired_boots":
-		preload("res://scripts/views/novel/rook_at_the_cart.gd").bind_pages(topic, _host)
-	elif topic_id == "rook_carters_sign":
-		preload("res://scripts/views/novel/rook_carters_sign.gd").bind_pages(topic, _host)
-		preload("res://scripts/views/novel/rook_hands_over_the_coil.gd").bind_topic(_host, dialogue_runtime_coordinator.get_focus_actor(), topic)
-	elif topic_id == "rook_brams_ledger":
-		preload("res://scripts/views/novel/rook_reaches_for_brams_ledger.gd").bind_pages(topic, _host)
-		preload("res://scripts/views/novel/brams_purse_at_the_shrine.gd").bind_pages(topic, _host)
-	elif topic_id == "toma_about_the_fold":
-		preload("res://scripts/views/novel/toma_at_the_latch.gd").bind_pages(topic, _host)
-	elif topic_id == "anwen_caught_thread":
-		preload("res://scripts/views/anwen_working_hands.gd").bind_pages(topic, _host)
-	elif topic_id == "merrow_told_rook":
-		preload("res://scripts/views/novel/merrow_at_the_warrant.gd").bind_memory(_host, dialogue_runtime_coordinator.get_focus_actor(), topic)
-	elif topic_id == "hart_still_hears":
-		preload("res://scripts/views/novel/hart_on_the_road.gd").bind_conversation(_host, dialogue_runtime_coordinator.get_focus_actor(), topic)
-	elif topic_id == "senn_began_the_account":
-		preload("res://scripts/views/novel/senn_began_the_account.gd").bind_pages(_host, dialogue_runtime_coordinator.get_focus_actor(), topic)
-	elif topic_id == "tor_two_turns":
-		preload("res://scripts/views/novel/tor_at_the_wire.gd").bind_topic(_host, dialogue_runtime_coordinator.get_focus_actor(), topic)
-	elif topic_id == "halvern_preserved_words":
-		preload("res://scripts/views/novel/halvern_remembers_the_yard.gd").bind_memory(_host, dialogue_runtime_coordinator.get_focus_actor(), topic)
+	_performances.bind_topic(_host, dialogue_runtime_coordinator.get_focus_actor(), topic_id, topic)
 	hud.show_dialogue_topic(topic)
 
 func _face_npc_toward_player(npc: Node3D) -> void:

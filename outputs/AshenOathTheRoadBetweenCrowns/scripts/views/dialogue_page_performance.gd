@@ -5,6 +5,55 @@ const PLAYER_SPEAKERS := ["player", "kael", "player_kael", "player_human"]
 
 const LOCAL_NAMES := {"anwen":"sister_anwen", "senn":"captain_senn", "tor":"blacksmith_tor", "elna":"widow_elna", "edric":"edric_campaign", "record_keeper_vale":"vargan_record_keeper", "vale":"vargan_record_keeper", "guard":"vargan_steward", "merrow":"vargan_steward"}
 
+# These pages belong to specific conversations. Retain their scripts after
+# first use, including any bound insert callbacks owned by a dialogue page.
+var _page_scripts: Dictionary[String, Script] = {}
+
+func _page_performance(path: String) -> Script:
+	if not _page_scripts.has(path):
+		_page_scripts[path] = load(path) as Script
+	return _page_scripts[path]
+
+func before_focus(host: Node, actor: Node3D, speaker_id: String, page: Dictionary) -> void:
+	if page.get("topic_id") == "anwen_orens_other_name":
+		_page_performance("res://scripts/views/novel/anwen_remembers_trouble.gd").on_page(host, actor, page)
+	if page.has("north_road_provisions"):
+		_page_performance("res://scripts/views/novel/rook_hands_over_the_coil.gd").show_page(host, actor, page)
+	if page.get("topic_id") == "rook_orens_wagon_sign":
+		_page_performance("res://scripts/views/novel/rook_remembers_orens_wagon_sign.gd").show_page(host, actor, page)
+	if speaker_id == "mira" and str(page.get("text_id","")).begins_with("visit:two_root_beds:1:line:"):
+		_page_performance("res://scripts/views/novel/mira_shows_the_upper_bed_roots.gd").show_page(host, actor, page)
+
+func after_focus(host: Node, actor: Node3D, page: Dictionary) -> void:
+	if page.get("domestic_memory") == "harl_warmed_her_shoes":
+		_page_performance("res://scripts/views/novel/elna_remembers_the_hearth.gd").show_greeting(host, actor, page)
+
+func bind_topic(host: Node, actor: Node3D, topic_id: String, topic: Dictionary) -> void:
+	if topic_id=="nessa_oven_sleeve":
+		_page_performance("res://scripts/views/novel/nessa_at_the_oven.gd").bind_pages(topic,host)
+	if topic_id == "rook_repaired_boots":
+		_page_performance("res://scripts/views/novel/rook_at_the_cart.gd").bind_pages(topic, host)
+	elif topic_id == "rook_carters_sign":
+		preload("res://scripts/views/novel/rook_carters_sign.gd").bind_pages(topic, host)
+		_page_performance("res://scripts/views/novel/rook_hands_over_the_coil.gd").bind_topic(host, actor, topic)
+	elif topic_id == "rook_brams_ledger":
+		preload("res://scripts/views/novel/rook_reaches_for_brams_ledger.gd").bind_pages(topic, host)
+		preload("res://scripts/views/novel/brams_purse_at_the_shrine.gd").bind_pages(topic, host)
+	elif topic_id == "toma_about_the_fold":
+		preload("res://scripts/views/novel/toma_at_the_latch.gd").bind_pages(topic, host)
+	elif topic_id == "anwen_caught_thread":
+		preload("res://scripts/views/anwen_working_hands.gd").bind_pages(topic, host)
+	elif topic_id == "merrow_told_rook":
+		preload("res://scripts/views/novel/merrow_at_the_warrant.gd").bind_memory(host, actor, topic)
+	elif topic_id == "hart_still_hears":
+		preload("res://scripts/views/novel/hart_on_the_road.gd").bind_conversation(host, actor, topic)
+	elif topic_id == "senn_began_the_account":
+		preload("res://scripts/views/novel/senn_began_the_account.gd").bind_pages(host, actor, topic)
+	elif topic_id == "tor_two_turns":
+		preload("res://scripts/views/novel/tor_at_the_wire.gd").bind_topic(host, actor, topic)
+	elif topic_id == "halvern_preserved_words":
+		preload("res://scripts/views/novel/halvern_remembers_the_yard.gd").bind_memory(host, actor, topic)
+
 static func visible_actor(page: Dictionary) -> Node3D:
 	var speaker_id := str(page.get("speaker_id", "")).to_lower()
 	if speaker_id in PLAYER_SPEAKERS or speaker_id in ["narrator", ""]:

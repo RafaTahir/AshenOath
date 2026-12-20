@@ -24,23 +24,24 @@ static func dress(owner: Node3D, wardrobe_role: String, role: String) -> void:
 			preload("res://scripts/views/toma_field_complexion.gd").attach(owner)
 			preload("res://scripts/views/toma_field_forelock.gd").attach(owner)
 			preload("res://scripts/views/toma_field_forelock.gd").attach(owner, "res://assets/characters/tomas_field_trousers.res", &"TomasFieldTrousers")
+		# Fit late-road and court pieces only when their wearers are dressed.
 		"senn", "captain_senn":
 			preload("res://scripts/views/senn_cut_oath_ribbon.gd").attach(owner)
-			preload("res://scripts/views/senn_mail_under_coat.gd").attach(owner)
+			load("res://scripts/views/senn_mail_under_coat.gd").attach(owner)
 			preload("res://scripts/views/senn_tower_eyes.gd").attach(owner)
 			preload("res://scripts/views/senn_shaving_nick.gd").attach(owner)
 		"edric", "lord_edric", "lord_edric_vargan", "edric_vargan", "edric_castle", "edric_campaign":
-			preload("res://scripts/edric_court_coat.gd").attach(owner)
+			load("res://scripts/edric_court_coat.gd").attach(owner)
 		"merrow", "steward_merrow", "vargan_steward":
-			preload("res://scripts/views/merrow_counting_cuffs.gd").attach(owner)
+			load("res://scripts/views/merrow_counting_cuffs.gd").attach(owner)
 			preload("res://scripts/views/merrows_worn_key.gd").attach(owner)
-			preload("res://scripts/views/merrow_flour_boots.gd").attach(owner)
+			load("res://scripts/views/merrow_flour_boots.gd").attach(owner)
 		"vale", "record_keeper_vale", "vargan_record_keeper":
-			preload("res://scripts/views/vale_close_coils.gd").attach(owner)
+			load("res://scripts/views/vale_close_coils.gd").attach(owner)
 			preload("res://scripts/views/vale_archive_ink.gd").attach(owner)
 			preload("res://scripts/views/vale_torn_cuff.gd").attach(owner)
-			preload("res://scripts/views/vales_reading_brow.gd").attach(owner)
-			preload("res://scripts/views/vales_three_pens.gd").attach(owner)
+			load("res://scripts/views/vales_reading_brow.gd").attach(owner)
+			load("res://scripts/views/vales_three_pens.gd").attach(owner)
 		"elna", "widow_elna":
 			preload("res://scripts/views/elna_linen_band.gd").attach(owner)
 			preload("res://scripts/views/elna_worked_hands.gd").attach(owner)

@@ -5,7 +5,7 @@ signal page_changed
 const History = preload("res://scripts/dialogue_history.gd")
 
 const CrowMoment = preload("res://scripts/models/painted_crow_moment.gd")
-const Revisit = preload("res://scripts/views/novel/painted_crow_revisit.gd")
+var _crow_revisit: Script
 const SeenScenes = preload("res://scripts/models/seen_scene_history.gd")
 
 var _watch: Button
@@ -110,9 +110,11 @@ func _offer_memories(candidates: Array) -> void:
 	if not is_instance_valid(_watch): return
 	_moments.clear()
 	_moment_picker.clear()
+	if not candidates.is_empty() and _crow_revisit == null:
+		_crow_revisit = load("res://scripts/views/novel/painted_crow_revisit.gd")
 	for item: Dictionary in candidates:
 		var key := str(item.key)
-		if not is_instance_valid(_game) or not Revisit.can_watch(_game.story_state,key): continue
+		if not is_instance_valid(_game) or not _crow_revisit.can_watch(_game.story_state,key): continue
 		_moments.append(item)
 		_moment_picker.add_item(str(CrowMoment.SHOTS[key][1]))
 	_watch.visible = not _moments.is_empty()
@@ -151,7 +153,7 @@ func watch_moment() -> void:
 	var index := _moment_picker.selected
 	if index<0 or index>=_moments.size(): return
 	var restore := _return_from_moment.bind(_generation,index,get_v_scroll_bar().value,_outer_scroll.scroll_vertical)
-	Revisit.from_history(_game,_watch,str(_moments[index].key),restore)
+	_crow_revisit.from_history(_game,_watch,str(_moments[index].key),restore)
 
 
 func _return_from_moment(generation: int, index: int, scroll: float, outer: int) -> void:
