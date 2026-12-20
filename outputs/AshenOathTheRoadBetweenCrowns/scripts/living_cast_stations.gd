@@ -40,24 +40,17 @@ static func ensure_region(host) -> void:
 			_add_rest_stool(host, identity, definition.rest)
 
 static func ensure_doorway_attention(zone_root: Node3D) -> void:
-	# The maintained house builder embeds the retained Door_1_Flat timber at
-	# this transform. Require its actual mesh vertex before naming a doorway;
-	# a house label or the unused old procedural doorway is not evidence.
-	var point := Vector3(0.514248, 1.286234, 0.029208) * Vector3(0.83,0.85,0.90) + Vector3(-0.42,0.35,-1.91)
+	const HouseShell = preload("res://scripts/views/greyfen_house_shell.gd")
 	for visual: MeshInstance3D in zone_root.find_children("AuthoredHouse", "MeshInstance3D", true, false):
 		var mesh := visual.mesh as ArrayMesh
-		if mesh == null: continue
-		var matched := false
-		for index in mesh.get_surface_count():
-			if mesh.surface_get_name(index) != "timber": continue
-			var vertices: PackedVector3Array = mesh.surface_get_arrays(index)[Mesh.ARRAY_VERTEX]
-			for vertex: Vector3 in vertices:
-				if vertex.distance_squared_to(point) <= 0.000001:
-					matched = true
-					break
-			if matched: break
-		if not matched: continue
-		var anchor := _marker(visual, "LifeAttention_Doorway", point)
+		var matched := (visual as HouseShell).has_timber_door() if visual is HouseShell else HouseShell.inspect(mesh)
+		if not matched:
+			var stale := visual.get_node_or_null("LifeAttention_Doorway") as Marker3D
+			if stale != null:
+				visual.remove_child(stale)
+				stale.queue_free()
+			continue
+		var anchor := _marker(visual, "LifeAttention_Doorway", HouseShell.DOOR_POINT)
 		anchor.set_meta("attention_anchor", "doorway")
 		anchor.set_meta("geometry_verified", true)
 		anchor.set_meta("geometry_source", mesh.resource_path)

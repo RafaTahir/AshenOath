@@ -50,7 +50,7 @@ func _make_village_house_dressed(pos: Vector3, yaw: float, node_name: String) ->
 	root.rotation_degrees.y = yaw
 	_scope.zone_root.add_child(root)
 	_host._make_house_collision(root)
-	var house_visual: Variant = MeshInstance3D.new()
+	var house_visual := preload("res://scripts/views/greyfen_house_shell.gd").new()
 	house_visual.name = "AuthoredHouse"
 	house_visual.mesh = authored_mesh
 	root.add_child(house_visual)
