@@ -11,9 +11,28 @@ func _initialize() -> void:
 	helper.name = "RuntimeAssetPolicyVerifier"
 	root.add_child(helper)
 	await process_frame
+	_verify_shared_tables()
 	await _verify_included_roles()
 	await _verify_diagnostic_fallback()
 	_finish()
+
+func _verify_shared_tables() -> void:
+	var first := AssetSpawnHelper.AssetDatabase.new()
+	var second := AssetSpawnHelper.AssetDatabase.new()
+	first.ensure_loaded(true)
+	second.ensure_loaded(true)
+	_check(is_same(first.manifest, second.manifest), "separate actor helpers parsed the curated manifest twice")
+	_check(is_same(first.visual_upgrade, second.visual_upgrade), "actor visual tables were copied")
+	_check(is_same(first.runtime_acceptance, second.runtime_acceptance), "actor policy records were copied")
+	var original := second.get_runtime_acceptance("player_human")
+	var detached := first.get_runtime_acceptance("player_human")
+	detached.clear()
+	_check(not original.is_empty() and second.get_runtime_acceptance("player_human") == original, "a caller changed a shared approval record")
+	first.reload()
+	_check(not is_same(first.runtime_acceptance, second.runtime_acceptance), "explicit reload failed to detach")
+	first.free()
+	_check(second.get_runtime_acceptance("player_human") == original, "releasing one actor invalidated another")
+	second.free()
 
 func _verify_included_roles() -> void:
 	for selection: Array in [["player_human", "characters"], ["ghoulkin_creature", "enemies"]]:

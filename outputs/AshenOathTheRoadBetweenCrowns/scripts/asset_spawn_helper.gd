@@ -646,8 +646,7 @@ func _ensure_database() -> void:
 	if database == null:
 		database = AssetDatabase.new()
 		add_child(database)
-		if database.has_method("reload"):
-			database.reload()
+		database.ensure_loaded()
 
 func _instantiate_resource(resource) -> Node3D:
 	if resource == null:

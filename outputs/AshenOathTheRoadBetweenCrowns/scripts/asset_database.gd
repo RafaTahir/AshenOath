@@ -11,6 +11,17 @@ var role_mapping = {}
 var visual_upgrade = {}
 var runtime_acceptance = {}
 
+# Player and enemy helpers have independent node lifetimes and material
+# caches. Their exported manifests, however, come from the same root pack.
+# Keep no strong reference after the last consumer leaves the tree.
+class Tables:
+	var assets: Dictionary
+	var visuals: Dictionary
+	var policy: Dictionary
+
+static var _web_tables: WeakRef
+var _tables: Tables
+
 # Runtime manifests use concise production role ids while gameplay and visual
 # manifests retain historical aliases. Keeping the alias table here makes the
 # acceptance decision identical for every lookup path.
@@ -48,13 +59,33 @@ const ACCEPTANCE_ROLE_ALIASES := {
 }
 
 func _ready() -> void:
+	ensure_loaded()
+
+func ensure_loaded(shared: bool = OS.has_feature("web")) -> void:
+	if _tables != null:
+		return
+	var existing: Tables = _web_tables.get_ref() if shared and _web_tables != null else null
+	if existing != null:
+		_use_tables(existing)
+		return
 	reload()
+	if shared and not manifest.is_empty() and not visual_upgrade.is_empty() and not runtime_acceptance.is_empty():
+		_web_tables = weakref(_tables)
 
 func reload() -> void:
-	manifest = _read_json(CURATED_RUNTIME_PATH)
+	# Explicit reloads and native editing always own their own snapshot.
+	var fresh := Tables.new()
+	fresh.assets = _read_json(CURATED_RUNTIME_PATH)
+	fresh.visuals = _read_json(VISUAL_UPGRADE_PATH)
+	fresh.policy = _read_json(RUNTIME_ACCEPTANCE_PATH)
+	_use_tables(fresh)
+
+func _use_tables(tables: Tables) -> void:
+	_tables = tables
+	manifest = tables.assets
 	role_mapping = manifest
-	visual_upgrade = _read_json(VISUAL_UPGRADE_PATH)
-	runtime_acceptance = _read_json(RUNTIME_ACCEPTANCE_PATH)
+	visual_upgrade = tables.visuals
+	runtime_acceptance = tables.policy
 
 func get_asset_for_role(role_name: String) -> Dictionary:
 	var roles = role_mapping.get("roles", {})
@@ -105,16 +136,21 @@ func _role_resource_exists(role_name: String, source: String) -> bool:
 	return ResourceLoader.exists(path) or FileAccess.file_exists(path)
 
 func get_visual_upgrade_roles() -> Dictionary:
-	return visual_upgrade.get("roles", {})
+	return visual_upgrade.get("roles", {}).duplicate(true)
 
 func get_runtime_acceptance(role_name: String) -> Dictionary:
+	return _acceptance_record(role_name).duplicate(true)
+
+func _acceptance_record(role_name: String) -> Dictionary:
 	var roles: Dictionary = runtime_acceptance.get("roles", {})
 	var canonical := str(ACCEPTANCE_ROLE_ALIASES.get(role_name.to_lower(), role_name.to_lower()))
 	var entry = roles.get(role_name, roles.get(canonical, {}))
-	return entry.duplicate(true) if typeof(entry) == TYPE_DICTIONARY else {}
+	return entry if typeof(entry) == TYPE_DICTIONARY else {}
 
 func get_runtime_policy(role_name: String, category: String = "") -> Dictionary:
-	var acceptance := get_runtime_acceptance(role_name)
+	return _policy_for(_acceptance_record(role_name), category)
+
+func _policy_for(acceptance: Dictionary, category: String) -> Dictionary:
 	var required := category in ["characters", "enemies"]
 	if acceptance.is_empty():
 		return {
@@ -171,7 +207,7 @@ func get_assets_by_category(category: String) -> Array:
 	for bucket_name in ["models", "characters", "enemies", "environment", "animations", "textures", "audio", "ui"]:
 		for asset in manifest.get(bucket_name, []):
 			if str(asset.get("category", "")) == category:
-				results.append(asset)
+				results.append(asset.duplicate(true))
 	return results
 
 func get_model_path(role_name: String) -> String:
@@ -203,10 +239,12 @@ func _placeholder_entry(role_name: String, group: String, existing: Dictionary) 
 	return result
 
 func _with_runtime_acceptance(role_name: String, entry: Dictionary) -> Dictionary:
-	var result = entry.duplicate(true)
-	var acceptance = get_runtime_acceptance(role_name)
+	# All callers already supply a detached role or placeholder. Read the
+	# catalog record once and only return newly constructed policy fields.
+	var result := entry
+	var acceptance := _acceptance_record(role_name)
 	var category := str(result.get("group", ""))
-	result["runtime_policy"] = get_runtime_policy(role_name, category)
+	result["runtime_policy"] = _policy_for(acceptance, category)
 	if not acceptance.is_empty():
 		result["runtime_acceptance_status"] = str(acceptance.get("status", "unknown"))
 		result["runtime_approved"] = bool(acceptance.get("approved", false))
