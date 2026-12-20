@@ -668,7 +668,8 @@
         }
         // Root, actor and environment requests share one decoder. Fetches may
         // overlap, but only one restoration uses the WASM scratch area at a time.
-        let decoding = Promise.resolve(), active = 0;
+        let decoding = Promise.resolve(), active = 0, bootReceived = false;
+        let districtInFlight = false;
         const waiting = [], requests = new Map();
         async function restore(body, root, codec, size, blocks) {
           if (!api) {
@@ -737,14 +738,25 @@
             request.abort();
           } finally {
             requests.delete(job);
-            if (remote) { active--; pump(); }
+            if (remote) {
+              if (remote.district) districtInFlight = false;
+              active--;
+              pump();
+            }
           }
         }
         function pump() {
-          while (waiting.length && active < waiting[0].remote.limit) {
+          while (waiting.length) {
+            const { limit, yieldToEngine } = waiting[0].remote;
+            // Leave bandwidth for index.pck and the renderer on slow links.
+            // Once the root is in, overlap one actor stream with the large
+            // scenery archive. Use every available slot once it is through.
+            const slots = !bootReceived && yieldToEngine ? 1 : districtInFlight ? Math.min(limit, 2) : limit;
+            if (active >= slots) return;
             const item = waiting.shift();
             if (!requests.has(item.job)) continue;
             active++;
+            if (item.remote.district) districtInFlight = true;
             void run(item);
           }
         }
@@ -756,7 +768,11 @@
           }
           requests.set(data.job, new AbortController());
           if (data.remote) { waiting.push(data); pump(); }
-          else void run(data);
+          else {
+            if (data.root) bootReceived = true;
+            void run(data);
+            pump();
+          }
         };
       }
 
@@ -1196,6 +1212,7 @@
             const remote = {
               url: packUrl, bytes: receipt.wire_bytes, sha256: receipt.wire_sha256,
               nativeHash: pack.sha256, limit: touchBrowser ? 2 : 3,
+              yieldToEngine: !bootMetrics.filesystem_ready_ms, district: id === 'opening',
             };
             waitingForSlot = true;
             payload = await decodeAsset(null, pack.bytes, false, controller.signal, receipt.blocks, remote, received => {

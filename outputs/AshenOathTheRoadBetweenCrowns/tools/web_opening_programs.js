@@ -90,6 +90,13 @@
     let target;
     switch (event.detail?.state) {
       case 'preparing': target = 91; break;
+      case 'downloading':
+        // On a slow connection progress can run for several seconds before
+        // service setup. Only spend already idle GPU time on the next batch.
+        if (!pending || !queue.length || gl.isContextLost() ||
+            !gl.getProgramParameter(pending, extension.COMPLETION_STATUS_KHR)) return;
+        target = metrics.submitted + 4;
+        break;
       case 'services': target = 101; break;
       case 'resources': target = 126; break;
       case 'building': target = metrics.submitted + queue.length; break;
@@ -111,13 +118,16 @@
       premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: 'default',
       failIfMajorPerformanceCaveat: false });
   }
-  function constrained() { return window.__ashenOathTouchBrowser || navigator.deviceMemory < 4; }
+  function constrained() {
+    return navigator.deviceMemory < 4 ||
+      (window.__ashenOathTouchBrowser && navigator.hardwareConcurrency <= 2);
+  }
 
   let rawSource;
   async function begin(canvas, submitSource) {
     if (stopped || gl || !submitSource) return;
     // These are the attributes of this Web export's Emscripten context.
-    // Preserve the engine's choice on constrained and touch devices.
+    // Preserve the engine's choice on constrained devices.
     if (constrained()) return clear();
     try {
       const bytes = Uint8Array.from(atob('ASHEN_PROGRAM_DATA'), c => c.charCodeAt(0));
@@ -140,8 +150,13 @@
       if (window.__ashenOathBoot) window.__ashenOathBoot.programs = metrics;
       window.addEventListener('ashen-oath-menu-ready', menu, { once: true });
       window.addEventListener('ashen-oath-opening-progress', progress);
-      batch(18);
-      if (gl) timer = setTimeout(advance, 450);
+      // On touch devices try just the boot programs. The body of the
+      // queue is admitted only after the real renderer has reused them.
+      if (window.__ashenOathTouchBrowser) batch(6);
+      else {
+        batch(18);
+        if (gl) timer = setTimeout(advance, 450);
+      }
     } catch (_) { clear(); }
   }
   globalThis.__ashenOpeningPrograms = {
@@ -156,6 +171,7 @@
     scene() {
       // Parsing the scene keeps the main thread occupied while these
       // programs link. Count work already submitted during the download.
+      if (window.__ashenOathTouchBrowser && (metrics.reused < 2 || metrics.failed)) return clear();
       batch(sceneBudget - metrics.submitted);
     },
     source(ctx, shader, text) {
@@ -182,6 +198,7 @@
       const key = compiled.get(pair[0]) + '/' + compiled.get(pair[1]);
       const hit = submitted.get(key)?.pop();
       if (!hit) return;
+      if (pending === hit) pending = null;
       if (!gl.getProgramParameter(hit, gl.LINK_STATUS)) {
         metrics.failed++;
         gl.deleteProgram(hit);

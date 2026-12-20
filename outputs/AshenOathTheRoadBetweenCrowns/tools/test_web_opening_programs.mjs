@@ -7,7 +7,7 @@ import { runInNewContext } from 'node:vm';
 const cache = readFileSync(new URL('./web_opening_programs.js', import.meta.url), 'utf8');
 const data = gzipSync(JSON.stringify([['frag', 'vert'], [[0], [1]], [[0, 1], [0, 1]]])).toString('base64');
 
-async function load({ available = true, valid = true, touch = false, count = 2 } = {}) {
+async function load({ available = true, valid = true, touch = false, count = 2, memory, cores } = {}) {
   const programs = [], shaders = [];
   const gl = {
     FRAGMENT_SHADER: 1, VERTEX_SHADER: 2, LINK_STATUS: 3,
@@ -30,7 +30,7 @@ async function load({ available = true, valid = true, touch = false, count = 2 }
     addEventListener(type, cb) { events[type] = cb; },
     removeEventListener(type, cb) { if (events[type] === cb) delete events[type]; } };
   const world = {
-    window, navigator: {}, DecompressionStream, Blob, Response, atob, setTimeout() {}, clearTimeout() {},
+    window, navigator: { deviceMemory: memory, hardwareConcurrency: cores }, DecompressionStream, Blob, Response, atob, setTimeout() {}, clearTimeout() {},
   };
   const seed = count === 2 ? data : gzipSync(JSON.stringify([
     ['frag', 'vert'], [[0], [1]], Array.from({ length: count }, () => [0, 1]),
@@ -133,8 +133,40 @@ test('a failed link is discarded and returned to the native compiler', async () 
   assert.ok(programs.every(p => p.deleted));
 });
 
+test('a slow download overlaps more work only when the driver reports completion', async () => {
+  const { q, programs, events, gl } = await load({ count: 134 });
+  q.engine();
+  q.scene();
+  const progress = state => events['ashen-oath-opening-progress']({ detail: { state } });
+  progress('preparing');
+  progress('downloading');
+  assert.equal(programs.length, 91);
+  gl.getProgramParameter = () => true;
+  progress('downloading');
+  assert.equal(programs.length, 95);
+  for (let i = 0; i < 15; i++) progress('downloading');
+  assert.equal(programs.length, 134);
+  progress('services');
+  assert.equal(programs.length, 134);
+  q.clear();
+});
+
+test('touch screens require successful reuse of boot programs before queuing scene work', async () => {
+  const opts = { touch: true, count: 134 };
+  for (const hits of [0, 1, 2]) {
+    const { q, gl, use, programs } = await load(opts);
+    assert.equal(programs.length, 6);
+    q.engine();
+    for (let i = 0; i < hits; i++) assert.ok(q.take(gl, use().p));
+    q.scene();
+    assert.equal(programs.length, hits >= 2 ? 89 : 6);
+    if (hits < 2) assert.equal(programs.filter(p => p.deleted).length, 6 - hits);
+    q.clear();
+  }
+});
+
 test('constrained devices and unsupported contexts retain normal loading', async () => {
-  for (const opts of [{ touch: true }, { available: false }]) {
+  for (const opts of [{ touch: true, cores: 2 }, { memory: 2 }, { available: false }]) {
     const { world, programs } = await load(opts);
     assert.equal(world.__ashenOpeningPrograms, null);
     assert.equal(programs.length, 0);

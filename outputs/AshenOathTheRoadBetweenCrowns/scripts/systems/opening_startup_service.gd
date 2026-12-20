@@ -253,9 +253,9 @@ func _on_startup_pack_ready(_pack_id: String) -> void:
 func _begin_opening_prewarm_if_ready(generation: int) -> void:
 	if not _opening_attempt_current(generation) or not startup_packs_waiting or runtime_packs == null:
 		return
-	# The common pack owns Greyfen scenery. Its preparation can overlap actor downloads.
-	if runtime_packs.is_ready("opening"):
-		_begin_opening_prewarm()
+	# The root owns the service scripts, HUD and definitions. Prepare these
+	# while the scenery streams. World setup waits for its pack below.
+	_begin_opening_prewarm()
 	if runtime_packs.startup_packs_ready():
 		startup_packs_waiting = false
 
@@ -288,14 +288,22 @@ func _prepare_opening_services(generation: int) -> void:
 	await _wait_for_opening_build_slot(generation)
 	if not _opening_attempt_current(generation):
 		return
-	_publish_web_opening_state("services", "Preparing the journey...")
+	var overlap: bool = startup_packs_waiting and not runtime_packs.is_ready("opening")
+	if not overlap:
+		_publish_web_opening_state("services", "Preparing the journey...")
 	await _host.get_tree().process_frame
 	if not _opening_attempt_current(generation):
 		return
 	var services_ready: bool = await runtime_services.prepare_gameplay_services(Callable(_host, "_opening_attempt_current").bind(generation))
+	# Keep displaying actual download progress until the scenery mount.
+	# The existing wait owner handles failure, Retry and invalidation.
+	while services_ready and _opening_attempt_current(generation) and startup_packs_waiting and not runtime_packs.is_ready("opening"):
+		await _host.get_tree().process_frame
 	if not _opening_attempt_current(generation):
 		return
 	if services_ready:
+		if overlap:
+			_publish_web_opening_state("services", "Preparing the journey...")
 		_ensure_gameplay_runtime()
 	if not services_ready or not gameplay_runtime_ready:
 		_opening_prepare_failed("%s Select Retry to try again." % runtime_services.preparation_error if runtime_services.preparation_error != "" else "Journey services could not be prepared. Select Retry to try again.")

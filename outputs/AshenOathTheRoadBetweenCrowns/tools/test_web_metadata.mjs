@@ -703,6 +703,31 @@ function transferWorker() {
     results: () => replies.filter(reply => reply.progress === undefined) };
 }
 
+test('a cold transfer gives the root priority and releases slots even when the district is cancelled', async () => {
+  const w = transferWorker();
+  for (const id of [1, 2, 3, 4]) w.start(id, { limit: 3, yieldToEngine: true, district: id === 1 });
+  assert.deepEqual(w.starts, [1]);
+  w.root(9);
+  await flush();
+  assert.deepEqual(w.starts, [1, 2]);
+  assert.deepEqual(w.results().map(r => r.job), [9]);
+  w.abort(1);
+  await flush();
+  assert.deepEqual(w.starts, [1, 2, 3, 4]);
+  for (const id of [2, 3, 4]) await w.finish(id);
+  assert.deepEqual(w.results().map(r => r.job), [9, 2, 3, 4]);
+});
+
+test('a replacement worker without a root message still drains the queue', async () => {
+  const w = transferWorker();
+  for (const id of [1, 2]) w.start(id, { yieldToEngine: true });
+  await w.finish(1);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(w.starts, [1, 2]);
+  await w.finish(2);
+  assert.deepEqual(w.results().map(r => r.job), [1, 2]);
+});
+
 test('a fresh phone has two opening transfers, never stalls root, and never revives cancelled work', async () => {
   const w = transferWorker();
   [1, 2, 3, 4].forEach(id => w.start(id));
