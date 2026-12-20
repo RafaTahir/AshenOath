@@ -1151,6 +1151,14 @@ func stop_voice() -> void:
 		else:
 			_retire_voice_player(retiring)
 
+# A long stereo sample is expanded to several full-length buffers at registration
+# on Web. Keep short cues on the browser's low-latency sample path, and mix
+# the original long, looping recordings incrementally through the same buses.
+static func _bind_loop(player: AudioStreamPlayer, stream: AudioStream) -> void:
+	if OS.has_feature("web") and stream != null and stream.get_length() >= 12.0:
+		player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
+	player.stream = stream
+
 func set_music_state(state_id: String) -> void:
 	if state_id.begins_with("boss_") or state_id=="ghoulkin_combat":stop_table_performance(nearby_performance_owner)
 	if state_id == "record_hall":
@@ -1178,7 +1186,7 @@ func set_music_state(state_id: String) -> void:
 	var incoming := AudioStreamPlayer.new()
 	incoming.name = "CampaignMusic_%s" % state_id
 	incoming.bus = music_bus_name if music_bus_name != "" else bus_name
-	incoming.stream = music[state_id]
+	_bind_loop(incoming, music[state_id])
 	incoming.volume_db = -52.0
 	incoming.add_to_group(MUSIC_GROUP)
 	add_child(incoming)
@@ -1288,7 +1296,7 @@ func _crossfade_ambient(zone_id: String, stream: AudioStream) -> void:
 	var incoming := AudioStreamPlayer.new()
 	incoming.name = "RegionAmbience_" + zone_id
 	incoming.bus = cue_bus_name if cue_bus_name != "" else bus_name
-	incoming.stream = stream
+	_bind_loop(incoming, stream)
 	incoming.volume_db = -52.0
 	add_child(incoming)
 	ambient_players.append(incoming)
