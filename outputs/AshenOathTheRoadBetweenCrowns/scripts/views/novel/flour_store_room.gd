@@ -12,7 +12,7 @@ static func action(area: Node3D) -> Dictionary:
 
 static func available(owner: Node, area: Node3D) -> bool:
 	if not is_instance_valid(owner) or not is_instance_valid(area) or not owner.is_rest_place(area) or area.get("interaction_id") != Lodging.STATION: return false
-	var game: Node = owner.host.coordinator if owner.host is ZoneConstructionApi else owner.host
+	var game: Node = preload("res://scripts/core/zone_owner.gd").resolve(owner.host)
 	if not is_instance_valid(game.player) or not game.player.can_control or game.player.transition_locked or game.player.health_component.dead: return false
 	if game.current_zone_id != "greyfen" or game.zone_transition_pending or game.zone_load_request_pending or game._journey_load_pending() or not game.pending_player_restore.is_empty(): return false
 	if game.story_action_in_progress or str(game.pending_ending) != "" or game._story_has_active_combat(): return false
@@ -22,7 +22,7 @@ static func available(owner: Node, area: Node3D) -> bool:
 
 static func look(owner: Node, area: Node3D) -> void:
 	if not available(owner, area): return
-	var game: Node = owner.host.coordinator if owner.host is ZoneConstructionApi else owner.host
+	var game: Node = preload("res://scripts/core/zone_owner.gd").resolve(owner.host)
 	if game.get_tree().paused or not game.input_router.is_gameplay_context() or game.hud._gameplay_surface_blocked(): return
 	var settled := Lodging.settled(game.story_state)
 	var words := "The spare blanket lies folded on the bed by the window. Flour dust clings to the sill."

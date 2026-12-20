@@ -54,7 +54,7 @@ static func open(regional: Node, area: Node3D) -> void:
 	if actor == null:
 		regional.host._resume_game()
 		return
-	var host: Node = regional.host.coordinator if regional.host is ZoneConstructionApi else regional.host
+	var host: Node = preload("res://scripts/core/zone_owner.gd").resolve(regional.host)
 	var pages: Array = []
 	for i in LINES.size():
 		var name_: String = LINES[i][0]

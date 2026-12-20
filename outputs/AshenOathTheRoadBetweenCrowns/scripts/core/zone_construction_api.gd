@@ -33,3 +33,6 @@ func _make_interaction_label(area: Node3D, text: String, pos: Vector3, font_size
 func _make_board_game_solidity(area: Node3D, size: Vector3) -> bool:
 	assert(false, "Construction hook requires a bound facade: _make_board_game_solidity")
 	return false
+
+func session_root() -> Node:
+	return coordinator

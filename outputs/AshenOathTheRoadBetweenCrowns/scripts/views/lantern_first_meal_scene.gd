@@ -49,7 +49,7 @@ static func release_work(motion: Dictionary) -> void:
 static func present(owner: Node, station: Node3D) -> bool:
 	if not is_instance_valid(owner) or not is_instance_valid(station): return false
 	var host: Node = owner.host
-	var game: Node = host.coordinator if host is ZoneConstructionApi else host
+	var game: Node = preload("res://scripts/core/zone_owner.gd").resolve(host)
 	if not is_instance_valid(game) or not is_instance_valid(game.zone_root) or not is_instance_valid(game.player): return false
 	if owner.get_parent() != game.zone_root or str(game.current_zone_id) != "lantern_reach" or not game.zone_root.is_ancestor_of(station): return false
 	if station.global_position.distance_squared_to(game.player.global_position) > 9.0 or not Meal.served(game.story_state): return false

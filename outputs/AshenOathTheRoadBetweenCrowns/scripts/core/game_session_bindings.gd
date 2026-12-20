@@ -1,4 +1,4 @@
-extends Node3D
+extends "res://scripts/core/session_node.gd"
 ## Shared session bindings; subsystem behavior remains with its injected owner.
 ## Compatibility bindings only: typed property aliases and explicit service calls.
 ## All behavior is owned by the injected systems. No scene traversal.

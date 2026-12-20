@@ -33,7 +33,7 @@ static func _release_escort(node: Node) -> void:
 		node.remove_meta("locomotion_owner")
 
 static func present(owner: Node, group: Node3D, bodies: Array[Node3D], destination: Vector3) -> void:
-	var game: Node = owner.host.coordinator if owner.host is ZoneConstructionApi else owner.host
+	var game: Node = preload("res://scripts/core/zone_owner.gd").resolve(owner.host)
 	if not is_instance_valid(game) or str(game.current_zone_id) != "old_mill" or not is_instance_valid(game.player): return
 	if not is_instance_valid(group) or group.get_parent() != game.zone_root or not group.is_visible_in_tree() or bodies.size() != 2: return
 	if not game.story_state.has_evidence("mill_worker_account") or group.position.distance_to(destination) > 0.25: return

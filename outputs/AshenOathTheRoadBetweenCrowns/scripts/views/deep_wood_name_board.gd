@@ -86,7 +86,7 @@ static func _inscribe(wood: Node3D, marks: Array[Transform3D]) -> void:
 
 static func present(owner: Node) -> bool:
 	var host: Node = owner.host
-	var game: Node = host.coordinator if host is ZoneConstructionApi else host
+	var game: Node = preload("res://scripts/core/zone_owner.gd").resolve(host)
 	if not is_instance_valid(game) or not is_instance_valid(game.zone_root) or str(game.current_zone_id) != "deep_wood" or owner.get_parent() != game.zone_root: return false
 	var form := Board.condition(game.story_state)
 	if form not in ["whole", "fragments"]: return false

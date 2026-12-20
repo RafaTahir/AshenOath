@@ -13,7 +13,7 @@ static func offer() -> Dictionary:
 	return {"id": FINISH, "label": Text.text("interaction_scenes.work_relief_return.greeting", "The household shares have been delivered.")}
 
 static func at_ledger(owner: Node, host: Node, content: Dictionary, id: String) -> void:
-	var game: Node = host.coordinator if host is ZoneConstructionApi else host
+	var game: Node = preload("res://scripts/core/zone_owner.gd").resolve(host)
 	var ledger := game.zone_root.get_node_or_null(LEDGER) as Node3D if is_instance_valid(game.zone_root) else null
 	var returning := id == FINISH
 	if returning and is_instance_valid(ledger):

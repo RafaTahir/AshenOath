@@ -88,7 +88,7 @@ static func current(host: Node) -> Node:
 	return host.zone_root.get_node_or_null("StoryActivities/" + LAYER)
 
 static func install(director: Node) -> void:
-	var host: Node = director.host.coordinator if director.host is ZoneConstructionApi else director.host
+	var host: Node = preload("res://scripts/core/zone_owner.gd").resolve(director.host)
 	if director.get_parent() != host.zone_root: return
 	if host.story_state.get_flag("novel_edition", 0) != 1:
 		if is_instance_valid(host.player) and is_instance_valid(host.player.visual_root):

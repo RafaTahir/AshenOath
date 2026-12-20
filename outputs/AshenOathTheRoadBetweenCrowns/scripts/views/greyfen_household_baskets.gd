@@ -85,7 +85,7 @@ static func _project_book(ledger: Node3D, complete: bool) -> void:
 
 static func present_doorstep(owner: Node, id: String, first_handoff := false) -> bool:
 	if not DOORS.has(id) or not is_instance_valid(owner.host): return false
-	var game: Node = owner.host.coordinator if owner.host is ZoneConstructionApi else owner.host
+	var game: Node = preload("res://scripts/core/zone_owner.gd").resolve(owner.host)
 	if not is_instance_valid(game) or str(game.current_zone_id) != "greyfen" or not is_instance_valid(game.zone_root) or game.zone_root.get_node_or_null("StoryActivities") != owner: return false
 	var model := Relief.describe(game.story_state)
 	var west := id == Relief.WEST

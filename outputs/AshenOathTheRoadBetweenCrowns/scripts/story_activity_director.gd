@@ -1107,7 +1107,7 @@ func _physics_process(delta: float) -> void:
 		escort_speed = 0.0
 		_worker_motion(Vector3.ZERO, delta)
 		return
-	var live: Node = host.coordinator if host is ZoneConstructionApi else host
+	var live: Node = preload("res://scripts/core/zone_owner.gd").resolve(host)
 	if not is_instance_valid(live) or get_parent() != live.zone_root: return
 	var was_waiting := escort_waiting_for_player
 	var player_distance: float = worker_group.global_position.distance_to(host.player.global_position)
@@ -1191,7 +1191,7 @@ func _worker_motion(world_velocity: Vector3, delta: float = 0.016667) -> void:
 			driver.set_locomotion_motion(world_velocity, true)
 
 func _refresh_carried_bundle() -> void:
-	var game: Node = host.coordinator if host is ZoneConstructionApi else host
+	var game: Node = preload("res://scripts/core/zone_owner.gd").resolve(host)
 	if not is_instance_valid(game) or game.zone_root != get_parent() or not is_instance_valid(game.player): return
 	var carried := _flag("cart_sack_carried") or _flag("community_route_load_carried") or _flag("open_road_load_carried")
 	preload("res://scripts/views/greyfen_relief_carriers.gd").sync(game.player, game.story_state, carried)

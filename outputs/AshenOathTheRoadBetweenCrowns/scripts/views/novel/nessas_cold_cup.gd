@@ -56,7 +56,7 @@ static func open(regional: Node, area: Node3D) -> void:
 	if actor == null:
 		regional.host._resume_game()
 		return
-	var host: Node = regional.host.coordinator if regional.host is ZoneConstructionApi else regional.host
+	var host: Node = preload("res://scripts/core/zone_owner.gd").resolve(regional.host)
 	var binding := {"actor":weakref(actor), "game":weakref(host)}
 	var page := {"speaker":"Nessa", "speaker_id":"saga_nessa", "speaker_actor_id":actor.get_instance_id(),
 		"text":LINE,"text_id":"nessa.cold_cup.offer","beat":"offer"}

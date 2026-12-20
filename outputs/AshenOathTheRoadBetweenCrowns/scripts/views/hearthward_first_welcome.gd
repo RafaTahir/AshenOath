@@ -16,7 +16,7 @@ static func is_welcome(action: Dictionary) -> bool:
 static func present(owner: Node, station: Node3D, revisit := false) -> bool:
 	if not is_instance_valid(owner) or not is_instance_valid(station) or station.is_queued_for_deletion(): return false
 	var host: Node = owner.host
-	var game: Node = host.coordinator if host is ZoneConstructionApi else host
+	var game: Node = preload("res://scripts/core/zone_owner.gd").resolve(host)
 	if not is_instance_valid(game) or not is_instance_valid(game.zone_root) or not is_instance_valid(game.player) or not is_instance_valid(game.hud): return false
 	if str(game.current_zone_id) != "hearthward" or owner.get_parent() != game.zone_root or game.zone_root.get_node_or_null(STATION) != station: return false
 	if station.get("interaction_id") != "community:aftermath:" + Room.QUEST or not is_welcome(station.get_meta("community_action", {})): return false

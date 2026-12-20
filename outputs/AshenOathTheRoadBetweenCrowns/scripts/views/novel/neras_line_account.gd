@@ -23,5 +23,5 @@ static func bind_page(activities: Node, id: String, pages: Array, index: int, sh
 		if activities.CastProfile.same_person(str(page.get("speaker_id", "")), "nera"):
 			page["speaker_actor_id"] = nera.get_instance_id()
 	var host: Node = activities.host
-	pages[index]["nera_lift_line"] = weakref(host.coordinator if host is ZoneConstructionApi else host)
+	pages[index]["nera_lift_line"] = weakref(preload("res://scripts/core/zone_owner.gd").resolve(host))
 	if show_sleeve: pages[index]["nera_mended_sleeve"] = true

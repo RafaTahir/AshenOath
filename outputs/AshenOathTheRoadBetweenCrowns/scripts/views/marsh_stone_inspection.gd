@@ -3,7 +3,7 @@ extends RefCounted
 const Director = preload("res://scripts/views/novel/cinematic_direction.gd")
 
 static func open(service: Node) -> void:
-	var game: Node = service.host.coordinator if service.host is ZoneConstructionApi else service.host
+	var game: Node = preload("res://scripts/core/zone_owner.gd").resolve(service.host)
 	if game.current_zone_id != "marsh_crossing" or not is_instance_valid(game.zone_root): return
 	var stone := game.zone_root.get_node_or_null("PaleMooringStone") as StaticBody3D
 	if not is_instance_valid(stone) or not is_instance_valid(game.player): return

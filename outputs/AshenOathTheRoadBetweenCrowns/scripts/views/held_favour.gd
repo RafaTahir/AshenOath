@@ -20,7 +20,7 @@ static func after_favour(service: Node, controller: Node, id: String, asset: Str
 	var exchange: Dictionary = controller.social_scene
 	var actors: Array = exchange.get("actors", [])
 	if actors.size() != 1: return
-	var game: Node = service.host.coordinator if service.host is ZoneConstructionApi else service.host
+	var game: Node = preload("res://scripts/core/zone_owner.gd").resolve(service.host)
 	for favour: Dictionary in service.content.get("favours", []):
 		if favour.id != id or favour.asset != asset or favour.zone != game.current_zone_id: continue
 		if not Cast.same_person(str(actors[0].entry.id), str(favour.actor)) or not _earned(game, id): return

@@ -22,8 +22,7 @@ func _owns_published_zone() -> bool:
 	var owner: Node = _activities.host
 	if owner.neighbor_building:
 		return false
-	if owner is ZoneConstructionApi and not is_instance_valid(owner.coordinator): return false
-	var game: Node = owner.coordinator if owner is ZoneConstructionApi else owner
+	var game: Node = preload("res://scripts/core/zone_owner.gd").resolve(owner)
 	if not is_instance_valid(game):
 		return false
 	if not is_instance_valid(game.zone_root): return false

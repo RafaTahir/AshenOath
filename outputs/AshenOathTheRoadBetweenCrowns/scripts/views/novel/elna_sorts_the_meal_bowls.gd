@@ -39,7 +39,7 @@ static func available(game, person: Node3D) -> bool:
 
 static func present(owner: Node, keeper: Node3D = null) -> bool:
 	var host: Node = owner.host
-	var game: Node = host.coordinator if host is ZoneConstructionApi else host
+	var game: Node = preload("res://scripts/core/zone_owner.gd").resolve(host)
 	if not is_instance_valid(game.zone_root) or owner.get_parent() != game.zone_root: return false
 	var elna := keeper if keeper != null else Cast.resident(game.zone_root, ROLE)
 	if not available(game, elna): return false
