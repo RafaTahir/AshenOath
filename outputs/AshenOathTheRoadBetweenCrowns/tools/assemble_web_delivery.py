@@ -218,7 +218,7 @@ def assemble(
             raise ValueError("Use the grounded overlay on an existing lossless release only")
         added = set(git(
             "diff", "--relative", "--no-renames", "--diff-filter=A", "--name-only",
-            prior_source, source, "--", "scripts", "assets", "assets_external", "shaders", "data",
+            prior_source, source, "--", "scripts", "assets", "assets_external", "shaders", "data", "scenes",
         ).splitlines())
         delta = GroundedDelta(
             PROJECT, staging / "compiler", grounded_godot.resolve(strict=True),

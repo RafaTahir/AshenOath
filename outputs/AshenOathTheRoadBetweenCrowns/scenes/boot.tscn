@@ -1,0 +1,19 @@
+[gd_scene load_steps=2 format=3]
+
+[sub_resource type="GDScript" id="BrowserEntry"]
+script/source = "extends Node
+
+# Let the Web engine return to the browser before parsing the game's
+# dependency tree. A single signal can run inside the initial iteration.
+func _ready() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var result := get_tree().change_scene_to_file(\"res://scenes/main.tscn\")
+	if result != OK:
+		push_error(\"Unable to open Ashen Oath: \" + error_string(result))
+		if OS.has_feature(\"web\"):
+			JavaScriptBridge.eval(\"window.__ashenOathBootstrapFailure?.('The game scene could not load. Reload to try again.')\", true)
+"
+
+[node name="BrowserEntry" type="Node"]
+script = SubResource("BrowserEntry")

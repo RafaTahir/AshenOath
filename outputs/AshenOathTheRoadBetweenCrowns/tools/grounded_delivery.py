@@ -10,6 +10,7 @@ import hashlib
 import json
 import re
 import shutil
+import struct
 import subprocess
 from collections import defaultdict
 from dataclasses import replace
@@ -65,11 +66,59 @@ def _copy(project, folder, paths):
         shutil.copyfile(source, folder / rel)
 
 
+WEB_SCENE = "scenes/boot.tscn"
+WEB_SETTING = "application/run/main_scene.web"
+
+
+def _settings(payload):
+    # Compare opaque Godot variants, including the complete input map.
+    if payload[:4] != b"ECFG":
+        raise ValueError("Invalid Godot project configuration")
+    count, = struct.unpack_from("<I", payload, 4)
+    offset = 8
+    result = {}
+    for _ in range(count):
+        length, = struct.unpack_from("<I", payload, offset)
+        offset += 4
+        key = payload[offset:offset + length].decode()
+        offset += length
+        length, = struct.unpack_from("<I", payload, offset)
+        offset += 4
+        result[key] = payload[offset:offset + length]
+        offset += length
+    if offset != len(payload) or len(result) != count:
+        raise ValueError("Malformed Godot project settings")
+    return result
+
+
+def _check_web_entry(original, candidate):
+    before, after = _settings(original), _settings(candidate)
+    before.pop(WEB_SETTING, None)
+    target = ("res://" + WEB_SCENE).encode()
+    scene = struct.pack("<II", 4, len(target)) + target + b"\0" * (-len(target) % 4)
+    if after.pop(WEB_SETTING, None) != scene or before != after:
+        raise ValueError("Web startup must preserve every other project setting")
+
+
+def _compiled_entry(package):
+    from compact_runtime_packs import parse_archive
+
+    files = {e.path: e.payload for e in parse_archive(package.read_bytes()).entries}
+    remap = WEB_SCENE + ".remap"
+    match = re.search(r'^path="res://(\.godot/exported/\d+/export-[a-f0-9]+-boot\.scn)"$', files[remap].decode(), re.M)
+    if not match or match[1] not in files:
+        raise ValueError("Missing compiled Web startup scene or remap")
+    return {k: files[k] for k in ("project.binary", remap, match[1])}
+
+
 def export_scripts(project, commit_files, godot, work):
     """Use Godot's tokenizer. Importing the whole game is unnecessary here."""
     with TemporaryDirectory(prefix="source-", dir=work) as temp:
         folder = Path(temp)
-        _copy(project, folder, commit_files)
+        sources = set(commit_files)
+        if WEB_SCENE in sources:
+            sources.update({"project.godot", "assets/icons/icon.svg", "scenes/main.tscn"})
+        _copy(project, folder, sources)
         names = ", ".join(json.dumps("res://" + f) for f in sorted(commit_files))
         (folder / "export_presets.cfg").write_bytes(PRESET_CFG.format(files=names).encode())
         pack = work / "changed.pck"
@@ -150,13 +199,20 @@ class GroundedDelta:
         assets = {p for p in changes if p.startswith(("assets/", "assets_external/")) and p.endswith((".scn", ".res"))}
         data = {p for p in changes if p.startswith("data/") and p.endswith(".json")}
         shaders = {p for p in changes if p.startswith("shaders/") and p.endswith((".gdshaderinc", ".gdshader"))}
-        invalid = set(changes) - (scripts | assets | data | shaders)
+        startup = {WEB_SCENE} if WEB_SCENE in changes else set()
+        invalid = set(changes) - (scripts | assets | data | shaders | startup)
+        if startup:
+            invalid.discard("project.godot")  # Checked against the prior binary below.
         if invalid:
             raise ValueError("Require a fresh native export for " + str(sorted(invalid)))
         for rel in data:
             json.loads((project / rel).read_bytes())
-        if scripts:
-            package = export_scripts(project, scripts | shaders, godot, work)
+        if scripts or startup:
+            package = export_scripts(project, scripts | shaders | startup, godot, work)
+            if startup:
+                for name, payload in _compiled_entry(package).items():
+                    new = WEB_SCENE in additions and name != "project.binary"
+                    self.add(name, "base", payload, new)
             compiled = script_reader(package, scripts)
             for source in sorted(scripts):
                 for name in (source + "c", source + ".remap"):
@@ -184,7 +240,7 @@ class GroundedDelta:
         self.insert[owner][path] = data
         if not path.startswith(".godot/") and not path.endswith((".gdc", ".gd.remap")):
             contents = self.runtime["packs"][owner]["contents"]
-            public = "res://" + path.removesuffix(".import")
+            public = "res://" + path.removesuffix(".import").removesuffix(".remap")
             if public not in contents:
                 contents.append(public)
 
@@ -208,6 +264,8 @@ class GroundedDelta:
                     raise ValueError("New path already present in " + key + ": " + name)
                 if self.owner[name] not in (None, key):
                     raise ValueError(f"Resource {name} must remain in {key}")
+                if name == "project.binary":
+                    _check_web_entry(entry.payload, self.replace[name])
                 entry = entry.with_payload(self.replace[name])
                 self.seen.add(name)
                 if name.endswith((".gdc", ".gd.remap")):
