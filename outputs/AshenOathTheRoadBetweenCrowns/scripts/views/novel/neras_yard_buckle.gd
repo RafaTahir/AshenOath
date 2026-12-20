@@ -284,5 +284,4 @@ func retire() -> void:
 	set_process(false)
 	if is_instance_valid(bearer): bearer.retire()
 	if is_instance_valid(kit): kit.hide()
-	if is_inside_tree(): queue_free()
-	else: free()
+	queue_free()

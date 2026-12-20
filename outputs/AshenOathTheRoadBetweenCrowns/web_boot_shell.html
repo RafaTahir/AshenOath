@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="index.png" type="image/png">
   <title>$GODOT_PROJECT_NAME</title>
   <link id="menu-art" rel="preload" href="menu-background.png" as="fetch" crossorigin="anonymous">
   <style>
@@ -468,7 +469,7 @@
         filesystemReadyResolve(false);
         manifestAttempt?.controller.abort(new Error('Game startup stopped'));
         rootRequest?.abort(new Error('Game startup stopped'));
-        for (const operation of packOperations.values()) operation.controller.abort();
+        for (const operation of packOperations.values()) operation.controller.abort(new Error('Game startup stopped'));
         document.getElementById('error-message').textContent = message;
         errorPanel.hidden = false;
         loading.hidden = true;
@@ -985,8 +986,16 @@
         operation.lastProgressAt = visibleNow();
         let waitingForFilesystem = false;
         let timeoutReason = '';
+        // The engine enters WASM synchronously. A delayed JS turn can run
+        // this timer before a completed network or worker task gets its turn.
+        // Charge only time when callbacks could actually make progress.
+        let lastCheck = operation.lastProgressAt;
         const timeout = window.setInterval(() => {
+          const now = visibleNow();
+          const blocked = Math.max(0, now - lastCheck - 2000);
+          lastCheck = now;
           if (document.hidden || controller.signal.aborted) return;
+          operation.lastProgressAt = Math.min(now, operation.lastProgressAt + blocked);
           // A verified pack can arrive ahead of a slowly downloading engine.
           const lastProgress = Math.max(foregroundSince, operation.lastProgressAt, waitingForFilesystem ? startupProgressAt : 0);
           if (visibleNow() - lastProgress < (waitingForFilesystem ? STARTUP_IDLE_MS : 30000)) return;
@@ -1098,7 +1107,7 @@
           if (packOperations.get(id) === operation) {
             if (!controller.signal.aborted) console.error(`Runtime pack ${id} failed:`, error);
             const failure = timeoutReason || String(error);
-            window.__ashenOathPreloadedPacks[id] = { state: controller.signal.aborted && !timeoutReason ? 'cancelled' : 'failed', error: failure };
+            window.__ashenOathPreloadedPacks[id] = { state: controller.signal.aborted && !timeoutReason && !failed ? 'cancelled' : 'failed', error: failure };
             if (id === 'opening') {
               bootMetrics.opening_prefetch_state = 'failed';
               bootMetrics.opening_prefetch_error = failure;

@@ -65,5 +65,4 @@ func _process_modification() -> void:
 func retire() -> void:
 	active=false
 	update_contact=Callable()
-	if get_parent()==null: free()
-	else: queue_free()
+	queue_free()

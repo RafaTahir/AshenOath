@@ -45,7 +45,7 @@ window.caches = { open: async () => cache };
 const context = vm.createContext({
   window, location: window.location, crypto: webcrypto, caches: window.caches, bootMetrics: {},
   SHELL_BUILD_ID: 'test', AbortController, ReadableStream, Response, URL, TextDecoder, performance, console,
-  failed: false, rootPackReceipt: null, watchingStartup: false, startupProgressAt: 0,
+  failed: false, touchBrowser: false, rootPackReceipt: null, watchingStartup: false, startupProgressAt: 0,
   visibleNow: () => performance.now(), foregroundSince: 0, STARTUP_IDLE_MS: 120000,
   document: { hidden: false }, CustomEvent: class {},
   ReleaseIdentityError: class extends Error {},

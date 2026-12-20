@@ -116,7 +116,7 @@ func _place() -> void:
 
 func start(stage: Node3D, reduced: bool) -> bool:
 	if not is_instance_valid(actor) or not is_instance_valid(rig) or not _free_hand() or not Presence.claim(actor,"work",get_instance_id()):
-		free()
+		queue_free()
 		return false
 	rig.add_child(self)
 	actor.set_meta("cast_work_cancel", retire)

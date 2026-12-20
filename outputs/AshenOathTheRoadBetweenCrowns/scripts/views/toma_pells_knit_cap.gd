@@ -111,7 +111,9 @@ func _wear(knit: ArrayMesh) -> void:
 func _retire() -> void:
 	_closed()
 	if is_instance_valid(cap): cap.free()
-	free()
+	# Release the named socket immediately so a same-frame restore can refit it.
+	if get_parent() != null: get_parent().remove_child(self)
+	queue_free()
 
 func _page(_name: String, speaker: String, index: int, _total: int) -> void:
 	if active:

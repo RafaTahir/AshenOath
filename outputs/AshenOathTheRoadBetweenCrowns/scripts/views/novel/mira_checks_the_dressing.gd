@@ -293,5 +293,4 @@ class Arm extends SkeletonModifier3D:
 	func retire() -> void:
 		update = Callable()
 		active = false
-		if get_parent() == null: free()
-		else: queue_free()
+		queue_free()

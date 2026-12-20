@@ -110,8 +110,8 @@ function harness(options = {}) {
   };
   if (options.cache) window.caches = options.cache;
   const context = vm.createContext({
-    AbortController, Response, URL, TextDecoder, Uint8Array, crypto, window, location: window.location,
-    caches: options.cache,
+    AbortController, ReadableStream, Response, URL, TextDecoder, Uint8Array, crypto, window, location: window.location,
+    caches: options.cache, touchBrowser: false, startupBytes: 0,
     SHELL_BUILD_ID: 'metadata-fixture', failed: false, bootMetrics: {}, startupDeadline: 0,
     rootRequest: null, rootPackReceipt: null, ReleaseIdentityError: class extends Error {},
     visibleNow: () => clock.now, foregroundSince: 0, startupProgressAt: 0, watchingStartup: false, STARTUP_IDLE_MS: 120000,
@@ -450,7 +450,24 @@ test('an already-aborted consumer rejects promptly and still handles late underl
   await flush();
 });
 
-test('the unchanged 90-second pack deadline cancels a stalled transfer and explicit Retry works', async () => {
+test('a delayed timer during synchronous engine startup lets a completed transfer run', async () => {
+  const transfer = deferred();
+  const h = harness({ route: (request, next) => request.path.startsWith('/packs/') ? transfer.promise : next() });
+  h.request('campaign');
+  await flush();
+  // No JS turns during engine.start(). Its first queued timer runs before fetch resolves.
+  const interval = [...h.clock.timers.values()].find(timer => timer.interval);
+  h.clock.now += 35000;
+  interval.at = h.clock.now + interval.interval;
+  interval.callback();
+  assert.equal(h.state('campaign').state, 'loading');
+  transfer.resolve({ ok: true, arrayBuffer: async () => h.data.bodies.get('campaign').buffer });
+  await h.api.operation('campaign').promise;
+  assert.equal(h.state('campaign').state, 'preloaded');
+  assert.equal(h.copied.length, 1);
+});
+
+test('thirty responsive seconds without progress fail a stalled transfer and explicit Retry works', async () => {
   const transfer = deferred();
   const h = harness({ route: (request, next) => request.path.startsWith('/packs/') ? transfer.promise : next() });
   h.request('campaign');
@@ -458,11 +475,12 @@ test('the unchanged 90-second pack deadline cancels a stalled transfer and expli
   const transferSignal = h.requests.find(request => request.path.startsWith('/packs/')).signal;
   // A real Fetch rejects when aborted. Keep that behavior while its headers stall.
   transferSignal.addEventListener('abort', () => transfer.reject(transferSignal.reason), { once: true });
-  await h.clock.advance(89999);
+  await h.clock.advance(29999);
   assert.equal(h.state('campaign').state, 'loading');
   await h.clock.advance(1);
   assert.equal(transferSignal.aborted, true);
-  assert.equal(h.state('campaign').state, 'cancelled');
+  assert.equal(h.state('campaign').state, 'failed');
+  assert.match(h.state('campaign').error, /stopped making progress/);
   h.setRoute(null);
   h.request('campaign');
   await flush();
@@ -475,8 +493,11 @@ test('the pack deadline also bounds waiting for the engine filesystem', async ()
   h.request('campaign');
   await flush();
   assert.equal(h.state('campaign').state, 'verified');
-  await h.clock.advance(90000);
-  assert.equal(h.state('campaign').state, 'cancelled');
+  await h.clock.advance(119999);
+  assert.equal(h.state('campaign').state, 'verified');
+  await h.clock.advance(1);
+  assert.equal(h.state('campaign').state, 'failed');
+  assert.match(h.state('campaign').error, /filesystem/);
   h.api.filesystemReady();
   await flush();
   assert.equal(h.copied.length, 0);

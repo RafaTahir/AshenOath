@@ -174,5 +174,4 @@ func retire() -> void:
 	if retired: return
 	retired = true
 	active = false
-	if is_inside_tree(): queue_free()
-	else: free()
+	queue_free()
