@@ -27,7 +27,8 @@ async function load({ available = true, valid = true, touch = false, count = 2 }
   };
   const events = {};
   const window = { __ashenOathBoot: {}, __ashenOathTouchBrowser: touch,
-    addEventListener(type, cb) { events[type] = cb; } };
+    addEventListener(type, cb) { events[type] = cb; },
+    removeEventListener(type, cb) { if (events[type] === cb) delete events[type]; } };
   const world = {
     window, navigator: {}, DecompressionStream, Blob, Response, atob, setTimeout() {}, clearTimeout() {},
   };
@@ -84,20 +85,44 @@ test('other contexts, different text, transform feedback, relink and uncompiled 
 
 test('GL work is split across startup boundaries and cancellation discards unused programs', async () => {
   const { q, programs, events } = await load({ count: 134 });
-  assert.equal(programs.length, 12);
+  assert.equal(programs.length, 18);
   q.engine();
   q.scene();
-  assert.equal(programs.length, 84);
-  events['ashen-oath-ui-ready']();
+  q.scene();
+  assert.equal(programs.length, 89);
+  const advance = state => events['ashen-oath-opening-progress']({ detail: { state } });
+  advance('preparing');
+  assert.equal(programs.length, 91);
+  advance('services');
+  advance('services');
+  assert.equal(programs.length, 101);
+  advance('resources');
+  assert.equal(programs.length, 126);
+  advance('building');
   assert.equal(programs.length, 134);
   events.pagehide();
   assert.ok(programs.every(p => p.deleted));
+  assert.equal(events['ashen-oath-opening-progress'], undefined);
   const other = await load({ count: 134 });
   other.q.scene();
-  other.q.clear();
-  other.events['ashen-oath-ui-ready']();
-  assert.equal(other.programs.length, 84);
+  const progress = other.events['ashen-oath-opening-progress'];
+  progress({ detail: { state: 'failed' } });
+  progress({ detail: { state: 'building' } });
+  assert.equal(other.programs.length, 89);
   assert.ok(other.programs.every(p => p.deleted));
+});
+
+test('menu without a selection stops advancing and can release without a world request', async () => {
+  const { q, programs, events, world } = await load({ count: 134 });
+  q.engine();
+  q.scene();
+  let onIdle;
+  world.setTimeout = callback => { onIdle = callback; };
+  events['ashen-oath-menu-ready']();
+  assert.equal(programs.length, 89);
+  onIdle();
+  assert.equal(world.__ashenOpeningPrograms, null);
+  assert.ok(programs.every(p => p.deleted));
 });
 
 test('a failed link is discarded and returned to the native compiler', async () => {

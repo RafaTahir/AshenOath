@@ -1367,10 +1367,6 @@
       // Godot's database is an affirmative fresh start. Don't open a database
       // here or touch any journey records. An unknown result admits only
       // dependencies shared by New Game and every existing destination.
-      let freshOpening = false, graphicsAvailable = false;
-      function startOpeningPrograms() {
-        void window.__ashenOpeningPrograms?.begin(canvas, window.__ashenOpeningShaderSource);
-      }
       async function freshBrowser() {
         try {
           if (!window.indexedDB?.databases) return false;
@@ -1416,8 +1412,6 @@
         // is in flight. The decoder keeps its two/three request limit.
         for (const id of common) requestPack(id, null, false, true);
         if (!await fresh || failed || engineOwnsQueue) return;
-        freshOpening = true;
-        if (graphicsAvailable) startOpeningPrograms();
         for (const id of opening) if (!common.includes(id)) requestPack(id, null, false, true);
       }
       const fresh = freshBrowser();
@@ -1436,8 +1430,9 @@
             showStartupError('This browser needs WebGL 2 and WebAssembly to open Ashen Oath.', missing.join(', '));
             return;
           }
-          graphicsAvailable = true;
-          if (freshOpening) startOpeningPrograms();
+          // Engine programs are local to the script. A returning user can
+          // overlap these too, without predicting a save or fetching a zone.
+          void window.__ashenOpeningPrograms?.begin(canvas, window.__ashenOpeningShaderSource);
           let wasmBytes = 0, rootBytes = 0;
           const total = GODOT_CONFIG.fileSizes[GODOT_CONFIG.mainPack] +
             GODOT_CONFIG.fileSizes[GODOT_CONFIG.executable + '.wasm'];

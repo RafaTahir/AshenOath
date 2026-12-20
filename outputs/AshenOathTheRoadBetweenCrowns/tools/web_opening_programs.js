@@ -4,7 +4,8 @@
 (() => {
   if (typeof window === 'undefined' || typeof DecompressionStream !== 'function') return;
   let gl, extension, queue, timer, timeout, pending;
-  let sourceIds, codes;
+  let sourceIds, codes, lines, recipes, menuTimer;
+  const sceneBudget = 89;
   const submitted = new Map();
   const source = new WeakMap();
   const compiled = new WeakMap();
@@ -16,12 +17,15 @@
     if (stopped) return;
     stopped = true;
     clearTimeout(timeout);
+    clearTimeout(menuTimer);
+    window.removeEventListener('ashen-oath-opening-progress', progress);
+    window.removeEventListener('ashen-oath-menu-ready', menu);
     clearTimeout(timer);
     if (gl && !gl.isContextLost()) {
       for (const bucket of submitted.values()) for (const p of bucket) gl.deleteProgram(p);
     }
     submitted.clear();
-    queue = sourceIds = codes = pending = extension = gl = rawSource = null;
+    queue = sourceIds = codes = lines = recipes = pending = extension = gl = rawSource = null;
     globalThis.__ashenOpeningPrograms = null;
   }
   function batch(limit) {
@@ -34,6 +38,11 @@
       shader = gl.createShader(type);
       if (!shader) throw Error('Shader unavailable');
       shaders.set(id, shader);
+      if (codes[id] === undefined) {
+        const code = recipes[id].map(i => lines[i]).join('\n');
+        codes[id] = code;
+        sourceIds.set(code, id);
+      }
       rawSource.call(gl, shader, codes[id]);
       gl.compileShader(shader);
       return shader;
@@ -57,6 +66,7 @@
         pending = p;
         metrics.submitted++;
       }
+      if (!queue.length) lines = recipes = codes = null;
       gl.flush();
     } catch (_) { clear(); }
     finally {
@@ -68,8 +78,31 @@
   // previous group reports completion without a synchronous status request.
   function advance() {
     if (!gl || !queue.length || !pending || gl.isContextLost()) return;
-    if (gl.getProgramParameter(pending, extension.COMPLETION_STATUS_KHR)) batch(4);
-    if (gl && queue.length) timer = setTimeout(advance, 350);
+    const room = sceneBudget - metrics.submitted;
+    if (room > 0 && gl.getProgramParameter(pending, extension.COMPLETION_STATUS_KHR)) batch(Math.min(room, 4));
+    if (gl && queue.length && metrics.submitted < sceneBudget) timer = setTimeout(advance, 350);
+  }
+  // The driver serializes some uploads behind pending links. Pace work
+  // against actual boot phases so neither the last UI shaders nor the
+  // first textures have to wait for one large block of links.
+  function progress(event) {
+    if (stopped || !gl) return;
+    let target;
+    switch (event.detail?.state) {
+      case 'preparing': target = 91; break;
+      case 'services': target = 101; break;
+      case 'resources': target = 126; break;
+      case 'building': target = metrics.submitted + queue.length; break;
+      case 'failed': return clear();
+      default: return;
+    }
+    clearTimeout(menuTimer);
+    batch(target - metrics.submitted);
+  }
+  function menu() {
+    // No selected journey yet. Bound unused program lifetime on the
+    // save picker. After expiry the renderer compiles any misses itself.
+    if (!stopped) menuTimer = setTimeout(clear, 20000);
   }
   // Use a single WebGL 2 context for the shell, Godot feature probes, and
   // rendering. Disposing scratch contexts can serialize GPU and script work.
@@ -89,15 +122,15 @@
     try {
       const bytes = Uint8Array.from(atob('ASHEN_PROGRAM_DATA'), c => c.charCodeAt(0));
       const decoded = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-      const [lines, recipes, pairs] = await new Response(decoded).json();
+      const seed = await new Response(decoded).json();
       if (stopped || window.__ashenOathBoot?.filesystem_ready_ms) return clear();
       gl = context(canvas);
       extension = gl?.getExtension('KHR_parallel_shader_compile');
       if (!extension || gl.isContextLost()) return clear();
       rawSource = submitSource;
-      codes = recipes.map(indices => indices.map(i => lines[i]).join('\n'));
-      sourceIds = new Map(codes.map((code, i) => [code, i]));
-      queue = pairs;
+      [lines, recipes, queue] = seed;
+      codes = [];
+      sourceIds = new Map();
       canvas.addEventListener('webglcontextlost', clear, { once: true });
       window.addEventListener('pagehide', clear, { once: true });
       window.addEventListener('ashen-oath-first-control', () => {
@@ -105,7 +138,9 @@
       }, { once: true });
       timeout = setTimeout(clear, 90000);
       if (window.__ashenOathBoot) window.__ashenOathBoot.programs = metrics;
-      batch(12);
+      window.addEventListener('ashen-oath-menu-ready', menu, { once: true });
+      window.addEventListener('ashen-oath-opening-progress', progress);
+      batch(18);
       if (gl) timer = setTimeout(advance, 450);
     } catch (_) { clear(); }
   }
@@ -119,16 +154,9 @@
     },
     engine() { clearTimeout(timer); pending = null; },
     scene() {
-      // Cover the common lighting and first-play passes while Godot parses
-      // the game scene. Let the previous download work count toward the cap.
-      // Do not submit a new batch during geometry uploads / GPU readbacks.
-      batch(Math.max(0, 84 - metrics.submitted));
-      // Avoid making the last two menu programs wait behind the entire
-      // depth pass. After the UI has drawn, overlap its remaining shaders
-      // with the service setup and the start of resource loading.
-      window.addEventListener('ashen-oath-ui-ready', () => {
-        if (gl && !stopped) batch(queue.length);
-      }, { once: true });
+      // Parsing the scene keeps the main thread occupied while these
+      // programs link. Count work already submitted during the download.
+      batch(sceneBudget - metrics.submitted);
     },
     source(ctx, shader, text) {
       if (ctx !== gl) return;
