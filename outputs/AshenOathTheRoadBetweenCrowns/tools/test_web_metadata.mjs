@@ -192,7 +192,8 @@ function harness(options = {}) {
       manifest: getPackManifest, wait: awaitWithAbort,
       operation: id => packOperations.get(id),
       bootstrap: id => requestPack(id, null, false, true),
-      drainBootWrites,
+      drainBootWrites, scheduleBootWrites, bootMetrics,
+      loading: state => { watchingStartup = state; },
       metadataSignal: () => manifestAttempt?.controller.signal,
       filesystemReady: () => filesystemReadyResolve(true),
       shutdown: () => showStartupError('Fixture shutdown'),
@@ -319,9 +320,40 @@ test('unavailable persistent cache does not prevent HTTP-cached pack loading', a
   assert.equal(h.count('/packs/campaign.pck'), 1);
 });
 
+test('an immediate Continue defers both bootstrap and selected packs past first input', async () => {
+  const writes = [];
+  const h = harness({ ownedBuffers: true, cache: { open: async () => ({
+    match: async () => undefined, keys: async () => [],
+    put: async url => { writes.push(url); },
+  }) } });
+  h.api.bootstrap('campaign');
+  await h.api.operation('campaign').promise;
+  h.api.bootMetrics.menu_ready_ms = 1;
+  h.api.scheduleBootWrites();
+  h.api.loading(true);
+  h.request('opening_materials');
+  await h.api.operation('opening_materials').promise;
+  await h.clock.advance(6500);
+  assert.equal(h.copied.length, 2);
+  assert.equal(writes.length, 0);
+  h.api.loading(false);
+  h.api.bootMetrics.first_control_ms = 6500;
+  h.api.scheduleBootWrites(1000);
+  await h.clock.advance(999);
+  assert.equal(writes.length, 0);
+  await h.clock.advance(1);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(writes.length, 2);
+  assert.equal(h.copied.length, 2);
+});
+
 test('cache quota failures do not invalidate a verified mounted pack', async () => {
+  let body;
   const h = harness({ cache: { open: async () => ({
-    match: async () => undefined, put: async () => { throw new Error('Quota exceeded'); },
+    match: async () => undefined, put: async (_url, response) => {
+      body = response.body;
+      throw new Error('Quota exceeded');
+    },
     delete: async () => true,
   }) } });
   h.request('campaign');
@@ -330,6 +362,7 @@ test('cache quota failures do not invalidate a verified mounted pack', async () 
   assert.equal(h.state('campaign').state, 'preloaded');
   assert.equal(h.copied.length, 1);
   assert.equal(h.errors.length, 0);
+  assert.equal((await body.getReader().read()).done, true);
 });
 
 test('verified packs enter the initialized filesystem before project startup finishes', async () => {

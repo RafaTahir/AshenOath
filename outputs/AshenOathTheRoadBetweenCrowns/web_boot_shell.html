@@ -526,14 +526,15 @@
         if (bootMetrics.menu_ready_ms) return;
         performance.mark('ashen-oath-menu-ready');
         setBootState('menu_ready', { menu_ready_ms: performance.now() });
-        window.setTimeout(drainBootWrites, 1500);
+        scheduleBootWrites();
       });
       window.addEventListener('ashen-oath-journey-starting', watchStartup);
       window.addEventListener('ashen-oath-opening-reader-ready', finishStartupStage);
       window.addEventListener('ashen-oath-first-control', () => {
         finishStartupStage();
         if (!bootMetrics.first_control_ms) bootMetrics.first_control_ms = performance.now();
-        window.setTimeout(drainBootWrites, 0);
+        // Let input and the first gameplay frames run before disk traffic.
+        scheduleBootWrites(1000);
       });
       canvas.addEventListener('webglcontextlost', () => {
         showStartupError('The browser lost the game’s graphics connection. Reload to reopen Ashen Oath.');
@@ -948,16 +949,21 @@
         return new Response(body, { headers: { 'Content-Length': String(size) } });
       }
       async function saveVerifiedPack(cache, url, payload, signal) {
+        if (signal.aborted) return false;
         const write = new AbortController();
+        let response;
         const cancel = () => write.abort(signal.reason);
         const timeout = window.setTimeout(() => write.abort(), 15000);
         signal.addEventListener('abort', cancel, { once: true });
-        if (signal.aborted) cancel();
         try {
-          await awaitWithAbort(cache.put(url, verifiedPackResponse(payload, write.signal)), write.signal);
+          response = verifiedPackResponse(payload, write.signal);
+          await awaitWithAbort(cache.put(url, response), write.signal);
           return true;
         } catch (_) {
-          write.abort();
+          // Quota failures may reject before a reader acquires the stream.
+          // Release an unclaimed body without signalling a second error.
+          // Only a real timeout/cancellation should abort an active reader.
+          if (response?.body && !response.body.locked) void response.body.cancel().catch(() => {});
           return false;
         } finally {
           window.clearTimeout(timeout);
@@ -1109,11 +1115,24 @@
       // after the first interactive screen. Demand and Retry never wait.
       const pendingBootWrites = [];
       let savingBootPacks = false;
+      let bootWriteTimer;
+      function scheduleBootWrites(delay = 3000) {
+        window.clearTimeout(bootWriteTimer);
+        if (!failed && pendingBootWrites.length) {
+          bootWriteTimer = window.setTimeout(drainBootWrites, delay);
+        }
+      }
       async function drainBootWrites() {
         if (savingBootPacks) return;
         savingBootPacks = true;
         try {
           while (pendingBootWrites.length && !failed) {
+            // The menu can precede a selected journey. Pause between writes
+            // if the player started one, including a late Continue request.
+            if (!bootMetrics.first_control_ms && watchingStartup) {
+              scheduleBootWrites();
+              break;
+            }
             const { cache, url, ref, signal, manifest } = pendingBootWrites.shift();
             const bytes = ref.deref();
             if (!bytes || signal.aborted) continue;
@@ -1124,9 +1143,10 @@
         } finally { savingBootPacks = false; }
       }
       function rememberPack(cache, url, payload, signal, manifest, opening) {
-        if (opening && engine.supportsOwnedPackBuffers === true && typeof WeakRef === 'function' &&
-            !bootMetrics.first_control_ms && !bootMetrics.menu_ready_ms) {
+        if (engine.supportsOwnedPackBuffers === true && typeof WeakRef === 'function' &&
+            !bootMetrics.first_control_ms && (opening || bootMetrics.menu_ready_ms)) {
           pendingBootWrites.push({ cache, url, ref: new WeakRef(payload), signal, manifest });
+          if (bootMetrics.menu_ready_ms) scheduleBootWrites();
           return;
         }
         void saveVerifiedPack(cache, url, payload, signal).then(stored => {
