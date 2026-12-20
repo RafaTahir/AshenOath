@@ -133,6 +133,19 @@ test('a failed link is discarded and returned to the native compiler', async () 
   assert.ok(programs.every(p => p.deleted));
 });
 
+test('a confirmed return to Greyfen covers the rest of the queue exactly once', async () => {
+  const { q, programs } = await load({ count: 134 });
+  q.engine();
+  q.scene();
+  assert.equal(programs.length, 89);
+  q.restoreGreyfen();
+  q.restoreGreyfen();
+  assert.equal(programs.length, 134);
+  q.clear();
+  q.restoreGreyfen();
+  assert.ok(programs.every(p => p.deleted));
+});
+
 test('a slow download overlaps more work only when the driver reports completion', async () => {
   const { q, programs, events, gl } = await load({ count: 134 });
   q.engine();

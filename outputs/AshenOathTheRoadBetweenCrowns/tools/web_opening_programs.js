@@ -168,6 +168,13 @@
       return canvas ? !!context(canvas) : undefined;
     },
     engine() { clearTimeout(timer); pending = null; },
+    restoreGreyfen() {
+      // Continue does not pass through New Game's progress events. The
+      // journey owner has now validated a save and chosen this destination.
+      if (stopped || !gl) return;
+      clearTimeout(menuTimer);
+      batch(queue.length);
+    },
     scene() {
       // Parsing the scene keeps the main thread occupied while these
       // programs link. Count work already submitted during the download.

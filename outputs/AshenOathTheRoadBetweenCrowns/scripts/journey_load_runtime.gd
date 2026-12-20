@@ -57,6 +57,7 @@ func request(game, prepared: Dictionary) -> void:
 	if game.runtime_packs == null:
 		cancel(game, "The destination's content is unavailable. Your current session remains in place.")
 		return
+	var awaiting_packs := false
 	if OS.has_feature("web"):
 		game.runtime_packs.quality_preset = str(game.settings.settings.get("quality_preset", "balanced"))
 		game.runtime_packs.prioritize_zone(target, encounter_packs)
@@ -67,28 +68,22 @@ func request(game, prepared: Dictionary) -> void:
 			if not queued:
 				cancel(game, "The destination could not be downloaded. Your current session remains in place; select the journey to retry.")
 				return
-			var wait := PackWait.new(PackWait.clock_msec(), game.runtime_packs, game.runtime_packs.required_zone_packs(target, encounter_packs))
-			while true:
-				await game.get_tree().process_frame
-				if not _is_current(game, generation):
-					return
-				if game.runtime_packs.zone_packs_ready(target, encounter_packs):
-					break
-				game.hud.update_journey_load_progress(target, game.runtime_packs.zone_pack_progress(target, encounter_packs))
-				if not game.runtime_packs.zone_pack_failures(target, encounter_packs).is_empty():
-					cancel(game, "The destination download stopped. Your current session remains in place; select the journey to retry.")
-					return
-				if wait.stalled(PackWait.clock_msec()): break
-			if not game.runtime_packs.zone_packs_ready(target, encounter_packs):
-				cancel(game, "The destination took too long to prepare. Your current session remains in place; select the journey to retry.")
-				return
+			awaiting_packs = true
+		if not game.game_started and target == "greyfen":
+			# The selected save confirms the destination. Finish matching
+			# links during the downloads, without accessing any save in JS.
+			JavaScriptBridge.eval("window.__ashenOpeningPrograms?.restoreGreyfen();", false)
 	if not _is_current(game, generation):
 		return
-	for pack: String in game.runtime_packs.required_zone_packs(target, encounter_packs): game.world_transition.pack_mounted(pack, _transition_epoch)
-	game.hud.update_journey_load_progress(target, -1.0, "Preparing the recorded journey...")
+	if awaiting_packs:
+		game.hud.update_journey_load_progress(target, game.runtime_packs.zone_pack_progress(target, encounter_packs))
+	else:
+		game.hud.update_journey_load_progress(target, -1.0, "Preparing the recorded journey...")
 	await game.get_tree().process_frame
 	if not _is_current(game, generation):
 		return
+	# Service scripts and the HUD belong to the root pack. Configure the
+	# world and accept the save only after its dependencies have mounted.
 	var services_ready: bool = await game.runtime_services.prepare_gameplay_services(func(): return _is_current(game, generation))
 	if not _is_current(game, generation):
 		return
@@ -96,6 +91,25 @@ func request(game, prepared: Dictionary) -> void:
 		var detail: String = game.runtime_services.preparation_error
 		cancel(game, (detail if detail != "" else "Journey services could not be prepared.") + " Select the saved journey to retry.")
 		return
+	if awaiting_packs:
+		var wait := PackWait.new(PackWait.clock_msec(), game.runtime_packs, game.runtime_packs.required_zone_packs(target, encounter_packs))
+		while true:
+			await game.get_tree().process_frame
+			if not _is_current(game, generation):
+				return
+			if game.runtime_packs.zone_packs_ready(target, encounter_packs):
+				break
+			game.hud.update_journey_load_progress(target, game.runtime_packs.zone_pack_progress(target, encounter_packs))
+			if not game.runtime_packs.zone_pack_failures(target, encounter_packs).is_empty():
+				cancel(game, "The destination download stopped. Your current session remains in place; select the journey to retry.")
+				return
+			if wait.stalled(PackWait.clock_msec()): break
+		if not game.runtime_packs.zone_packs_ready(target, encounter_packs):
+			cancel(game, "The destination took too long to prepare. Your current session remains in place; select the journey to retry.")
+			return
+	if not _is_current(game, generation):
+		return
+	for pack: String in game.runtime_packs.required_zone_packs(target, encounter_packs): game.world_transition.pack_mounted(pack, _transition_epoch)
 	game._ensure_gameplay_runtime()
 	if not game.gameplay_runtime_ready:
 		var detail: String = game.runtime_services.preparation_error
