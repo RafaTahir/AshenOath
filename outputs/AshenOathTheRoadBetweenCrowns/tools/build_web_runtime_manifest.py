@@ -21,7 +21,7 @@ from urllib.parse import urlsplit
 from deployment_policy import POLICY, check_budget, check_file_size, size_summary
 from runtime_pack_artifacts import copy_runtime_pack_artifacts, copy_shell_assets
 from runtime_pack_validation import require_valid_pack_graph
-from web_engine_owned_buffers import enable_owned_pack_buffers
+from web_engine_owned_buffers import enable_owned_pack_buffers, enable_packed_resource_probes
 from delivery_release import WebDecoder, resource_identity
 
 
@@ -231,6 +231,7 @@ def prepare_engine_transport(export_dir: Path, encoding: str = "gzip", root_size
     text, count = re.subn(r'<script src="index\.js"', '<script src="' + stem + '.js"', text, count=1)
     if count != 1:
         raise ValueError("Export engine script entry is missing")
+    text = text.replace('href="index.wasm"', 'href="' + stem + '.wasm"')
     html.write_text(text, encoding="utf-8")
     return {"executable": stem, "script": stem + ".js", "wasm": stem + ".wasm", "script_encoding": encoding}
 
@@ -299,7 +300,7 @@ def compress_engine_script(path: Path) -> None:
     payload = path.read_bytes()
     if payload.startswith(b"\x1f\x8b"):
         payload = gzip.decompress(payload)
-    payload = enable_owned_pack_buffers(payload)
+    payload = enable_packed_resource_probes(enable_owned_pack_buffers(payload))
     # Keep unchanged engine URLs/cache identity stable across story-only builds.
     packed = gzip.compress(payload, compresslevel=9, mtime=0)
     if gzip.decompress(packed) != payload:

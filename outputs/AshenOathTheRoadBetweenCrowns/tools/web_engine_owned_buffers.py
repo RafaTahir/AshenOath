@@ -52,3 +52,33 @@ def enable_owned_pack_buffers(payload: bytes) -> bytes:
     # start() still clears every preload record before callMain as stock does.
     source = _apply_boundary(source, MAIN_PACK_MARKER, MAIN_PACK_REPLACEMENTS)
     return source.encode("utf-8")
+
+
+# Godot checks for a loose override while resolving each resource in a PCK.
+# FileAccess still probes the real filesystem. If its first directory doesn't
+# exist, Emscripten's MEMFS.lookup would create and throw an ENOENT at every
+# probe (including its full wasm stack). Return that exact syscall result.
+# Check the live root every time. Never cache misses or intercept user files,
+# actual directories, symlinks, other mounts, permissions or creations.
+_PACK_ROOT = "var SYSCALLS={DEFAULT_POLLMASK:5,"
+_PACK_PROBE = r"""missingPackPath(path){
+ if(path[0]!=="/"&&FS.cwd()!=="/")return false;
+ var dir=/^\/*(scripts|assets|assets_external|data|shaders|\.godot)\/[^/]/.exec(path);
+ var root=FS.root;
+ return !!(dir&&root?.mount.type===MEMFS&&root.node_ops.lookup===MEMFS.node_ops.lookup&&
+   !FS.mayLookup(root)&&!Object.prototype.hasOwnProperty.call(root.contents,dir[1]));
+},"""
+_STAT = "return SYSCALLS.writeStat(buf,FS.stat(path))"
+_OPEN = "return FS.open(path,flags,mode).fd"
+PACK_PATH_REPLACEMENTS = (
+    (_PACK_ROOT, _PACK_ROOT + _PACK_PROBE),
+    (_STAT, "if(SYSCALLS.missingPackPath(path))return-44;" + _STAT),
+    (_OPEN, "if(!(flags&64)&&SYSCALLS.missingPackPath(path))return-44;" + _OPEN),
+)
+
+
+def enable_packed_resource_probes(payload: bytes) -> bytes:
+    source = payload.decode("utf-8")
+    if source.count("lookup(parent,name){throw new FS.ErrnoError(44)}") != 1:
+        raise ValueError("Unknown MEMFS lookup contract")
+    return _apply_boundary(source, "missingPackPath(path){", PACK_PATH_REPLACEMENTS).encode("utf-8")

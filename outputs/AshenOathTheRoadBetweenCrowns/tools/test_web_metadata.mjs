@@ -564,3 +564,73 @@ test('global bootstrap shutdown aborts shared metadata and blocks new pack reque
   assert.equal(h.copied.length, 0);
   assert.equal(h.clock.timers.size, 0);
 });
+
+function transferWorker() {
+  const replies = [], inflight = new Map(), starts = [];
+  const bytes = new Uint8Array(25), header = new DataView(bytes.buffer);
+  for (const [offset, value] of [[0, 0x315a4f41], [4, 1], [12, 1], [16, 1]]) header.setUint32(offset, value, true);
+  bytes[24] = 91;
+  const spec = { bytes: 25, sha256: digest(bytes), decoded_bytes: 1, decoded_sha256: digest([91]) };
+  const codec = { decoder: { ...spec, href: 'decoder' }, basis: { ...spec, href: 'basis' } };
+  const self = { postMessage: reply => replies.push(reply) };
+  const response = () => ({ ok: true, arrayBuffer: async () => bytes.slice().buffer });
+  const fetch = async (key, { signal }) => {
+    if (key === 'decoder' || key === 'basis') return response();
+    starts.push(key);
+    const request = deferred();
+    inflight.set(key, request);
+    signal.addEventListener('abort', () => request.reject(signal.reason), { once: true });
+    await request.promise;
+    return response();
+  };
+  const memory = { buffer: new ArrayBuffer(65536) };
+  // Exercise the real bounds checks and worker queue. Only the codec's
+  // one-byte block operation stands in for native decompression here.
+  const api = { memory, heap: () => 32, restore: (out, size, input) => {
+    const view = new Uint8Array(memory.buffer);
+    view[out] = view[input + 24];
+    return 1;
+  } };
+  const worker = sourceBetween('      function deliveryWorker() {', '      let delivery = null');
+  vm.runInNewContext(worker + '\ndeliveryWorker();', {
+    self, AbortController, fetch,
+    crypto: { subtle: { digest: async (_, body) => digestBuffer(body) } },
+    WebAssembly: { instantiate: async () => ({ instance: { exports: api } }) },
+  });
+  const send = data => self.onmessage({ data });
+  const start = (job, changes = {}) => send({ job, codec, size: 1, root: false, blocks: [1],
+    remote: { url: job, limit: 2, bytes: spec.bytes, sha256: spec.sha256,
+      nativeHash: spec.decoded_sha256, ...changes } });
+  const finish = async job => { inflight.get(job).resolve(); await flush(); };
+  return { starts, start, finish, abort: job => send({ job, cancel: true }),
+    root: job => send({ job, codec, size: 1, root: true, body: bytes.slice().buffer }),
+    results: () => replies.filter(reply => reply.progress === undefined) };
+}
+
+test('a fresh phone has two opening transfers, never stalls root, and never revives cancelled work', async () => {
+  const w = transferWorker();
+  [1, 2, 3, 4].forEach(id => w.start(id));
+  assert.deepEqual(w.starts, [1, 2]);
+  w.abort(3);
+  w.root(5);
+  await flush();
+  assert.deepEqual(w.results().map(r => r.job), [5]);
+  w.abort(1);
+  await flush();
+  assert.deepEqual(w.starts, [1, 2, 4]);
+  await w.finish(4);
+  await w.finish(2);
+  assert.deepEqual(w.results().map(r => [r.job, new Uint8Array(r.result)[0]]), [[5, 91], [4, 91], [2, 91]]);
+});
+
+test('the worker rejects corrupt wire or native identity independently and the next job succeeds', async () => {
+  const w = transferWorker();
+  w.start(1, { sha256: '0'.repeat(64) });
+  w.start(2, { nativeHash: '0'.repeat(64) });
+  w.start(3);
+  for (const job of [1, 2, 3]) await w.finish(job);
+  const [wire, native, success] = w.results();
+  assert.match(wire.error, /transport identity mismatch/);
+  assert.match(native.error, /pack identity mismatch/);
+  assert.equal(new Uint8Array(success.result)[0], 91);
+});

@@ -10,13 +10,26 @@ import unittest
 
 from web_engine_owned_buffers import (
     BUFFER_REPLACEMENTS, MAIN_PACK_MARKER, MAIN_PACK_REPLACEMENTS, MARKER,
-    REPLACEMENTS, enable_owned_pack_buffers,
+    PACK_PATH_REPLACEMENTS, REPLACEMENTS, enable_owned_pack_buffers, enable_packed_resource_probes,
 )
 
 ROOT = Path(__file__).resolve().parents[3]
 WEB = Path(os.environ.get("ASHENOATH_TEST_WEB_ROOT", ROOT / "web"))
 RELEASE = json.loads((WEB / "release_manifest.json").read_text())
-STOCK = gzip.decompress((WEB / RELEASE["engine"]["script"]).read_bytes())
+
+
+def engine_source():
+    payload = (WEB / RELEASE["engine"]["script"]).read_bytes()
+    if RELEASE["engine"].get("script_encoding") == "br":
+        import brotli
+        return brotli.decompress(payload)
+    return gzip.decompress(payload)
+
+
+STOCK = engine_source()
+if b"missingPackPath(path){" in STOCK:
+    for original, replacement in reversed(PACK_PATH_REPLACEMENTS):
+        STOCK = STOCK.replace(replacement.encode(), original.encode(), 1)
 if MARKER.encode() in STOCK:
     for original, replacement in reversed(REPLACEMENTS):
         STOCK = STOCK.replace(replacement.encode(), original.encode(), 1)
@@ -65,9 +78,45 @@ class OwnedPackBuffers(unittest.TestCase):
             script.write_bytes(STOCK)
             compress_engine_script(script)
             first = script.read_bytes()
-            self.assertEqual(gzip.decompress(first), enable_owned_pack_buffers(STOCK))
+            self.assertEqual(gzip.decompress(first), enable_packed_resource_probes(enable_owned_pack_buffers(STOCK)))
             compress_engine_script(script)
             self.assertEqual(script.read_bytes(), first)
+
+
+    def test_pack_probe_is_limited_to_currently_absent_directories(self):
+        patched = enable_packed_resource_probes(STOCK)
+        self.assertEqual(patched, enable_packed_resource_probes(patched))
+        with self.assertRaises(ValueError):
+            enable_packed_resource_probes(patched.replace(b"if(SYSCALLS.missingPackPath(path))", b""))
+        with self.assertRaises(ValueError):
+            enable_packed_resource_probes(STOCK.replace(b"lookup(parent,name){throw new FS.ErrnoError(44)}", b""))
+        script = r"""
+const fs = require('fs'), assert = require('assert/strict');
+const text = fs.readFileSync(0,'utf8');
+const code = text.slice(text.indexOf('var SYSCALLS='),text.indexOf('calculateAt(dirfd,path,allowEmpty){'));
+const MEMFS = { node_ops: { lookup(){} } };
+const root = { mount: { type: MEMFS }, node_ops: MEMFS.node_ops, contents: Object.create(null) };
+const FS = { root, mayLookup: () => 0, cwd: () => '/' };
+const miss = eval(code + "};SYSCALLS.missingPackPath.bind(SYSCALLS)");
+for (const directory of ['scripts','assets','assets_external','data','shaders','.godot']) {
+  assert(miss(directory+'/path'));
+  assert(miss('/'+directory+'/path'));
+  // The same path can become real or point into another mount later.
+  root.contents[directory] = {mode: 16895};
+  assert(!miss('/'+directory+'/path'));
+  delete root.contents[directory];
+}
+for(const path of ['/userfs/game.save','userfs/scripts/example','/index.pck','/scripts','/assets2/id','/data/']) assert(!miss(path));
+FS.cwd=()=>'/userfs';
+assert(!miss('scripts/example'));
+FS.mayLookup=()=>2;
+assert(!miss('/scripts/example'));
+FS.mayLookup=()=>0;
+root.mount.type={};
+assert(!miss('/scripts/example'));
+"""
+        result = subprocess.run(["node", "-e", script], input=patched, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
 
     def test_real_glue_parses_and_transfers_only_when_explicit(self):
         script = r"""
