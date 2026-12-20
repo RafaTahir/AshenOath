@@ -22,6 +22,7 @@ from deployment_policy import POLICY, check_budget, check_file_size, size_summar
 from runtime_pack_artifacts import copy_runtime_pack_artifacts, copy_shell_assets
 from runtime_pack_validation import require_valid_pack_graph
 from web_engine_owned_buffers import enable_owned_pack_buffers, enable_packed_resource_probes
+from web_program_cache import enable_opening_programs
 from delivery_release import WebDecoder, resource_identity
 
 
@@ -232,6 +233,19 @@ def prepare_engine_transport(export_dir: Path, encoding: str = "gzip", root_size
     if count != 1:
         raise ValueError("Export engine script entry is missing")
     text = text.replace('href="index.wasm"', 'href="' + stem + '.wasm"')
+    # Start the authenticated root transfer before synchronous WebGL setup.
+    # The browser sees the AOZ1 stream after HTTP gzip decoding. Match exactly
+    # the URL readBootPack uses, including that stream's digest, not the .gz.
+    root = export_dir / "index.pck"
+    if root.is_file() and 'id="engine-wasm"' in text:
+        wire = root.read_bytes()
+        if wire.startswith(b"\x1f\x8b"):
+            wire = gzip.decompress(wire)
+        if wire.startswith(b"AOZ1"):
+            root_url = f"index.pck?build={hashlib.sha256(wire).hexdigest()}"
+            text = re.sub(r' *<link id="engine-root"[^>]*>\n?', "", text)
+            tag = f'<link id="engine-root" rel="preload" href="{root_url}" as="fetch" crossorigin="anonymous" fetchpriority="high">'
+            text = text.replace('<link id="engine-wasm"', tag + '\n  <link id="engine-wasm"', 1)
     html.write_text(text, encoding="utf-8")
     return {"executable": stem, "script": stem + ".js", "wasm": stem + ".wasm", "script_encoding": encoding}
 
@@ -300,7 +314,7 @@ def compress_engine_script(path: Path) -> None:
     payload = path.read_bytes()
     if payload.startswith(b"\x1f\x8b"):
         payload = gzip.decompress(payload)
-    payload = enable_packed_resource_probes(enable_owned_pack_buffers(payload))
+    payload = enable_opening_programs(enable_packed_resource_probes(enable_owned_pack_buffers(payload)))
     # Keep unchanged engine URLs/cache identity stable across story-only builds.
     packed = gzip.compress(payload, compresslevel=9, mtime=0)
     if gzip.decompress(packed) != payload:

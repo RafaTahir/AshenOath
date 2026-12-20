@@ -152,7 +152,7 @@ function harness(options = {}) {
     startEngine: Engine => {
       Object.assign(context, { Engine, GODOT_CONFIG: {
         executable: 'engine', mainPack: 'index.pck', fileSizes: { 'index.pck': data.root.byteLength, 'engine.wasm': 128 }, args: [],
-      }, started: false,
+      }, started: false, graphicsAvailable: false, freshOpening: false,
         engineBooted: false, startupResourceError: '', performance: { now: () => clock.now, mark() {} },
         captureEngineAudioContext: () => () => {}, updateLoading() {}, mountOpeningPackAfterReady() {}, recoverReleaseIdentity() {} });
       vm.runInContext(startupSource, context);

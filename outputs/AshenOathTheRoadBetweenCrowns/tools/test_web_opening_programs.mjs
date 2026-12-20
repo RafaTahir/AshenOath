@@ -1,0 +1,117 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+import { runInNewContext } from 'node:vm';
+
+const cache = readFileSync(new URL('./web_opening_programs.js', import.meta.url), 'utf8');
+const data = gzipSync(JSON.stringify([['frag', 'vert'], [[0], [1]], [[0, 1], [0, 1]]])).toString('base64');
+
+async function load({ available = true, valid = true, touch = false, count = 2 } = {}) {
+  const programs = [], shaders = [];
+  const gl = {
+    FRAGMENT_SHADER: 1, VERTEX_SHADER: 2, LINK_STATUS: 3,
+    isContextLost() { return false; },
+    getExtension(name) { return available && name === 'KHR_parallel_shader_compile' ? {} : null; },
+    createShader(type) { const s = { type }; shaders.push(s); return s; },
+    shaderSource(s, text) { s.text = text; },
+    compileShader(s) { s.compiled = true; },
+    createProgram() { const p = { attached: [] }; programs.push(p); return p; },
+    attachShader(p, s) { p.attached.push(s); },
+    linkProgram(p) { p.linked = p.attached.map(s => s.text); },
+    detachShader(p, s) { p.attached.splice(p.attached.indexOf(s), 1); },
+    deleteShader(s) { s.deleted = true; },
+    deleteProgram(p) { p.deleted = true; },
+    getProgramParameter(p, key) { return key === this.LINK_STATUS && valid; },
+    flush() {},
+  };
+  const events = {};
+  const window = { __ashenOathBoot: {}, __ashenOathTouchBrowser: touch,
+    addEventListener(type, cb) { events[type] = cb; } };
+  const world = {
+    window, navigator: {}, DecompressionStream, Blob, Response, atob, setTimeout() {}, clearTimeout() {},
+  };
+  const seed = count === 2 ? data : gzipSync(JSON.stringify([
+    ['frag', 'vert'], [[0], [1]], Array.from({ length: count }, () => [0, 1]),
+  ])).toString('base64');
+  runInNewContext(cache.replace('ASHEN_PROGRAM_DATA', seed), world);
+  const q = world.__ashenOpeningPrograms;
+  await q.begin({ getContext: () => gl, addEventListener() {} }, gl.shaderSource);
+  function use(f = 'frag', v = 'vert', ready = true) {
+    const p = {}, a = {}, b = {};
+    q.source(gl, a, f);
+    q.source(gl, b, v);
+    q.compiled(a);
+    if (ready) q.compiled(b);
+    q.attach(p, a);
+    q.attach(p, b);
+    return { p, a, b };
+  }
+  return { q, programs, shaders, use, gl, world, events };
+}
+
+test('exact pairs transfer one executable at a time, with the engine shaders attached', async () => {
+  const { q, programs, shaders, use, gl } = await load();
+  assert.ok(shaders.every(s => s.deleted && s.compiled));
+  assert.equal(shaders.length, 2);
+  const { p, a, b } = use();
+  const first = q.take(gl, p);
+  assert.deepEqual(first.linked, ['frag', 'vert']);
+  assert.deepEqual(first.attached, [a, b]);
+  assert.equal(q.take(gl, p), undefined);
+  const second = q.take(gl, use().p);
+  assert.ok(second && second !== first);
+  assert.equal(q.take(gl, use().p), undefined);
+  q.clear();
+  assert.ok(programs.every(p => !p.deleted));
+});
+
+test('other contexts, different text, transform feedback, relink and uncompiled shaders miss', async () => {
+  const { q, programs, use, gl } = await load();
+  assert.equal(q.take({}, use().p), undefined);
+  assert.equal(q.take(gl, use('frag ').p), undefined);
+  assert.equal(q.take(gl, use('vert', 'frag').p), undefined);
+  assert.equal(q.take(gl, use('frag', 'vert', false).p), undefined);
+  const { p, a } = use();
+  q.source(gl, a, 'changed');
+  assert.equal(q.take(gl, p), undefined);
+  const other = use();
+  q.exclude(other.p);
+  assert.equal(q.take(gl, other.p), undefined);
+  q.clear();
+  assert.ok(programs.every(p => p.deleted));
+});
+
+test('GL work is split across startup boundaries and cancellation discards unused programs', async () => {
+  const { q, programs, events } = await load({ count: 134 });
+  assert.equal(programs.length, 12);
+  q.engine();
+  q.scene();
+  assert.equal(programs.length, 84);
+  events['ashen-oath-ui-ready']();
+  assert.equal(programs.length, 134);
+  events.pagehide();
+  assert.ok(programs.every(p => p.deleted));
+  const other = await load({ count: 134 });
+  other.q.scene();
+  other.q.clear();
+  other.events['ashen-oath-ui-ready']();
+  assert.equal(other.programs.length, 84);
+  assert.ok(other.programs.every(p => p.deleted));
+});
+
+test('a failed link is discarded and returned to the native compiler', async () => {
+  const { q, programs, use, gl } = await load({ valid: false });
+  assert.equal(q.take(gl, use().p), undefined);
+  assert.equal(programs.filter(p => p.deleted).length, 1);
+  q.clear();
+  assert.ok(programs.every(p => p.deleted));
+});
+
+test('constrained devices and unsupported contexts retain normal loading', async () => {
+  for (const opts of [{ touch: true }, { available: false }]) {
+    const { world, programs } = await load(opts);
+    assert.equal(world.__ashenOpeningPrograms, null);
+    assert.equal(programs.length, 0);
+  }
+});

@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 import unittest
 
+from web_program_cache import enable_opening_programs
 from web_engine_owned_buffers import (
     BUFFER_REPLACEMENTS, MAIN_PACK_MARKER, MAIN_PACK_REPLACEMENTS, MARKER,
     PACK_PATH_REPLACEMENTS, REPLACEMENTS, enable_owned_pack_buffers, enable_packed_resource_probes,
@@ -78,10 +79,25 @@ class OwnedPackBuffers(unittest.TestCase):
             script.write_bytes(STOCK)
             compress_engine_script(script)
             first = script.read_bytes()
-            self.assertEqual(gzip.decompress(first), enable_packed_resource_probes(enable_owned_pack_buffers(STOCK)))
+            self.assertEqual(gzip.decompress(first), enable_opening_programs(enable_packed_resource_probes(enable_owned_pack_buffers(STOCK))))
             compress_engine_script(script)
             self.assertEqual(script.read_bytes(), first)
 
+
+    def test_opening_links_are_version_locked_and_refreshable(self):
+        first = enable_opening_programs(STOCK)
+        self.assertEqual(first, enable_opening_programs(first))
+        self.assertEqual(first.count(b"var prepared=globalThis.__ashenOpeningPrograms"), 1)
+        self.assertEqual(first.count(b"GLctx.linkProgram(program)"), 1)
+        self.assertNotIn(b"ASHEN_PROGRAM_DATA", first)
+        for mutation in (
+            STOCK.replace(b"GLctx.linkProgram(", b"other(", 1),
+            STOCK + b"GLctx.bindAttribLocation(",
+            first.replace(b"?.compiled(GL.shaders[shader])", b"", 1),
+            first[:-1],
+        ):
+            with self.assertRaises(ValueError):
+                enable_opening_programs(mutation)
 
     def test_pack_probe_is_limited_to_currently_absent_directories(self):
         patched = enable_packed_resource_probes(STOCK)

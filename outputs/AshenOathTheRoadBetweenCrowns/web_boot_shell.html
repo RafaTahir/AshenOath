@@ -122,6 +122,7 @@
         return candidate;
       }
       const original = WebGL2RenderingContext.prototype.shaderSource;
+      window.__ashenOpeningShaderSource = original;
       WebGL2RenderingContext.prototype.shaderSource = function (shader, source) {
         // Godot 4.6 Compatibility's fixed-bound loops make ANGLE unroll the
         // entire PBR light body eight times, even for a single local light.
@@ -154,6 +155,7 @@
             }
           }
         }
+        window.__ashenOpeningPrograms?.source(this, shader, source);
         return Reflect.apply(original, this, [shader, source]);
       };
     })();
@@ -1339,12 +1341,17 @@
       // Godot's database is an affirmative fresh start. Don't open a database
       // here or touch any journey records. Slow/unsupported enumeration falls
       // back to the original demand path on touch devices.
-      let freshOpening = false;
+      let freshOpening = false, graphicsAvailable = false;
+      function startOpeningPrograms() {
+        void window.__ashenOpeningPrograms?.begin(canvas, window.__ashenOpeningShaderSource);
+      }
       async function freshBrowser() {
         try {
           if (!window.indexedDB?.databases) return false;
           const databases = await Promise.race([
-            window.indexedDB.databases(), new Promise(resolve => window.setTimeout(resolve, 600)),
+            // Browser startup can take seconds on a busy disk. This race
+            // never gates the engine, which can take over the queue at any time.
+            window.indexedDB.databases(), new Promise(resolve => window.setTimeout(resolve, 6000)),
           ]);
           return Array.isArray(databases) && !databases.some(db => db.name === '/userfs');
         } catch (_) { return false; }
@@ -1369,6 +1376,7 @@
             packs.every(id => receipts.get(id)?.delivery === 'AOZ1') &&
             packs.reduce((n, id) => n + manifest.packs[id].bytes, 0) <= 64 * 1048576) {
           freshOpening = true;
+          if (graphicsAvailable) startOpeningPrograms();
           // Only the declared common actors and their dependencies. Selection
           // still belongs to the engine, including quality-specific materials.
           for (const id of packs) requestPack(id, null, false, true);
@@ -1402,6 +1410,8 @@
             showStartupError('This browser needs WebGL 2 and WebAssembly to open Ashen Oath.', missing.join(', '));
             return;
           }
+          graphicsAvailable = true;
+          if (freshOpening) startOpeningPrograms();
           let wasmBytes = 0, rootBytes = 0;
           const total = GODOT_CONFIG.fileSizes[GODOT_CONFIG.mainPack] +
             GODOT_CONFIG.fileSizes[GODOT_CONFIG.executable + '.wasm'];
@@ -1447,6 +1457,7 @@
             bootMetrics.filesystem_ready_ms = performance.now();
             startupProgressAt = visibleNow();
             filesystemReadyResolve(true);
+            window.__ashenOpeningPrograms?.engine();
             await engine.start({ args: ['--main-pack', mainPack, ...GODOT_CONFIG.args] });
           } finally { restoreAudioConstructors(); }
           if (failed) return;
