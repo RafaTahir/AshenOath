@@ -517,12 +517,14 @@
         if (bootMetrics.menu_ready_ms) return;
         performance.mark('ashen-oath-menu-ready');
         setBootState('menu_ready', { menu_ready_ms: performance.now() });
+        window.setTimeout(drainBootWrites, 1500);
       });
       window.addEventListener('ashen-oath-journey-starting', watchStartup);
       window.addEventListener('ashen-oath-opening-reader-ready', finishStartupStage);
       window.addEventListener('ashen-oath-first-control', () => {
         finishStartupStage();
         if (!bootMetrics.first_control_ms) bootMetrics.first_control_ms = performance.now();
+        window.setTimeout(drainBootWrites, 0);
       });
       canvas.addEventListener('webglcontextlost', () => {
         showStartupError('The browser lost the game’s graphics connection. Reload to reopen Ashen Oath.');
@@ -1076,6 +1078,36 @@
           rootRequest = null;
         }
       }
+      // Cache Storage can share a very slow disk with the browser's code
+      // cache. While a cold world is being constructed, MEMFS already owns
+      // these bytes. Keep weak handles only, then persist one mount at a time
+      // after the first interactive screen. Demand and Retry never wait.
+      const pendingBootWrites = [];
+      let savingBootPacks = false;
+      async function drainBootWrites() {
+        if (savingBootPacks) return;
+        savingBootPacks = true;
+        try {
+          while (pendingBootWrites.length && !failed) {
+            const { cache, url, ref, signal, manifest } = pendingBootWrites.shift();
+            const bytes = ref.deref();
+            if (!bytes || signal.aborted) continue;
+            if (await saveVerifiedPack(cache, url, bytes, signal)) {
+              await pruneOldPacks(cache, manifest).catch(() => {});
+            }
+          }
+        } finally { savingBootPacks = false; }
+      }
+      function rememberPack(cache, url, payload, signal, manifest, opening) {
+        if (opening && engine.supportsOwnedPackBuffers === true && typeof WeakRef === 'function' &&
+            !bootMetrics.first_control_ms && !bootMetrics.menu_ready_ms) {
+          pendingBootWrites.push({ cache, url, ref: new WeakRef(payload), signal, manifest });
+          return;
+        }
+        void saveVerifiedPack(cache, url, payload, signal).then(stored => {
+          if (stored) return pruneOldPacks(cache, manifest);
+        }).catch(() => {});
+      }
       // Fetch operations share only metadata/promises, never retained PCK bodies.
       let checkedPackCache = false;
       async function pruneOldPacks(cache, manifest) {
@@ -1257,10 +1289,7 @@
           // only verified bytes; optional cache I/O must not gate readiness.
           // Keep large verified buffers out of concurrent Cache Storage writes on phones.
           if (packCache && !fromCache && !cacheWrite && (!touchBrowser || pack.bytes < 32 * 1024 * 1024)) {
-            void saveVerifiedPack(packCache, packUrl, payload, controller.signal).then(async stored => {
-              if (!stored) return;
-              await pruneOldPacks(packCache, manifest);
-            }).catch(() => {});
+            rememberPack(packCache, packUrl, payload, controller.signal, manifest, operation.bootstrap);
           }
           return detail;
         } catch (error) {
@@ -1318,13 +1347,10 @@
       function mountOpeningPackAfterReady() {
         return packOperations.get('opening')?.promise || null;
       }
-      if (!touchBrowser) requestPack('opening', null, false, true);
-      let openingPrefetchQueue = [];
       let engineOwnsQueue = false;
       window.__ashenOathPrioritizePacks = ids => {
         const required = new Set(ids);
         engineOwnsQueue = true;
-        openingPrefetchQueue.length = 0;
         const currentBootWork = [];
         for (const [id, operation] of packOperations) {
           if (!operation.bootstrap) continue;
@@ -1339,8 +1365,8 @@
       };
       // Never speculate about a saved mobile destination. Only the absence of
       // Godot's database is an affirmative fresh start. Don't open a database
-      // here or touch any journey records. Slow/unsupported enumeration falls
-      // back to the original demand path on touch devices.
+      // here or touch any journey records. An unknown result admits only
+      // dependencies shared by New Game and every existing destination.
       let freshOpening = false, graphicsAvailable = false;
       function startOpeningPrograms() {
         void window.__ashenOpeningPrograms?.begin(canvas, window.__ashenOpeningShaderSource);
@@ -1356,46 +1382,46 @@
           return Array.isArray(databases) && !databases.some(db => db.name === '/userfs');
         } catch (_) { return false; }
       }
-      const fresh = freshBrowser();
-      window.addEventListener('ashen-oath-menu-ready', () => {
-        // A saved-journey menu can be ready before any actor pack is needed.
-        if (!engineOwnsQueue && !freshOpening) window.__ashenOathPrioritizePacks(['opening']);
-      });
-      void getPackManifest().then(async manifest => {
-        const empty = await fresh;
-        if (engineOwnsQueue || failed) return;
-        const required = new Set();
-        const visit = id => {
-          if (required.has(id)) return;
-          required.add(id);
-          for (const dependency of manifest.packs?.[id]?.dependencies || []) visit(dependency);
+      // The game always needs the player and common assets, even on a
+      // destination-first Continue. Compute that intersection from the verified
+      // manifest. No assumption about where the saved journey resumes.
+      function openingPlan(manifest) {
+        const closure = roots => {
+          const found = new Set();
+          const visit = id => {
+            if (found.has(id)) return;
+            found.add(id);
+            for (const dependency of manifest.packs?.[id]?.dependencies || []) visit(dependency);
+          };
+          if (Array.isArray(roots)) roots.forEach(visit);
+          return found;
         };
-        for (const id of manifest.startup_dependencies || ['opening', 'opening_materials']) visit(id);
-        const packs = [...required].filter(id => manifest.packs?.[id]?.url);
-        if (empty && delivery && typeof Worker === 'function' &&
-            packs.every(id => receipts.get(id)?.delivery === 'AOZ1') &&
-            packs.reduce((n, id) => n + manifest.packs[id].bytes, 0) <= 64 * 1048576) {
-          freshOpening = true;
-          if (graphicsAvailable) startOpeningPrograms();
-          // Only the declared common actors and their dependencies. Selection
-          // still belongs to the engine, including quality-specific materials.
-          for (const id of packs) requestPack(id, null, false, true);
+        const opening = [...closure(manifest.startup_dependencies)].filter(id => manifest.packs?.[id]?.url);
+        const routes = Object.values(manifest.zone_dependencies || {}).map(closure);
+        const common = routes.length ? opening.filter(id => routes.every(route => route.has(id))) : [];
+        return { common, opening };
+      }
+      async function preparePacks(manifest, fresh) {
+        if (failed || engineOwnsQueue) return;
+        const { common, opening } = openingPlan(manifest);
+        const supported = delivery && typeof Worker === 'function' && opening.length &&
+          opening.every(id => receipts.get(id)?.delivery === 'AOZ1') &&
+          opening.reduce((n, id) => n + manifest.packs[id].bytes, 0) <= 64 * 1048576;
+        if (!supported) {
+          // Older manifests can still use the engine's own demand queue.
+          if (common.includes('opening')) requestPack('opening', null, false, true);
           return;
         }
-        if (touchBrowser) return;
-        openingPrefetchQueue = packs.filter(id => id !== 'opening');
-        // The common opening download takes one slot. Hand the other active
-        // slots to Godot as soon as it can prioritize the selected journey.
-        const prefetch = async () => {
-          while (openingPrefetchQueue.length && !failed && !engineOwnsQueue) {
-            const id = openingPrefetchQueue.shift();
-            requestPack(id, null, false, true);
-            await packOperations.get(id)?.promise;
-          }
-        };
-        void prefetch();
-        void prefetch();
-      }).catch(recoverReleaseIdentity);
+        // Start common work immediately, even while the database enumeration
+        // is in flight. The decoder keeps its two/three request limit.
+        for (const id of common) requestPack(id, null, false, true);
+        if (!await fresh || failed || engineOwnsQueue) return;
+        freshOpening = true;
+        if (graphicsAvailable) startOpeningPrograms();
+        for (const id of opening) if (!common.includes(id)) requestPack(id, null, false, true);
+      }
+      const fresh = freshBrowser();
+      void getPackManifest().then(manifest => preparePacks(manifest, fresh)).catch(recoverReleaseIdentity);
       window.__ashenOathBeginOpeningPackMount = mountOpeningPackAfterReady;
       window.__ashenOathStart = async () => {
         if (started || failed) return;

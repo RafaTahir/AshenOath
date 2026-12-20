@@ -66,6 +66,65 @@ class Clock {
   }
 }
 
+function openingHarness(manifest) {
+  const started = [], receipts = new Map(), preloaded = {};
+  for (const id of Object.keys(manifest.packs)) receipts.set(id, { delivery: 'AOZ1' });
+  const priorities = sourceBetween('      let engineOwnsQueue = false;', '      const fresh = freshBrowser();');
+  const context = vm.createContext({
+    window: { __ashenOathPreloadedPacks: preloaded }, Worker: class {},
+    packOperations: new Map(), delivery: {}, failed: false, receipts,
+    requestPack(id) { started.push(id); },
+  });
+  vm.runInContext(priorities + '\nglobalThis.begin = fresh => preparePacks(data, fresh);', context);
+  context.data = manifest;
+  return { started, begin: context.begin, priority: context.window.__ashenOathPrioritizePacks };
+}
+
+function destinations() {
+  const asset = (...dependencies) => ({ url: '/content', bytes: 42, dependencies });
+  return {
+    packs: { base: {}, opening: asset('base'), player: asset('rig'), rig: asset(),
+      villager: asset('rig'), woodland: asset('rig'), court: asset('rig') },
+    startup_dependencies: ['base', 'opening', 'villager', 'player'],
+    zone_dependencies: { greyfen: ['opening', 'player', 'villager'],
+      wychwood: ['opening', 'player', 'woodland'], castle: ['opening', 'player', 'court'] },
+  };
+}
+
+test('only the intersection including transitive dependencies starts before save selection', async () => {
+  const h = openingHarness(destinations());
+  const db = deferred();
+  const job = h.begin(db.promise);
+  assert.deepEqual(h.started, ['opening', 'rig', 'player']);
+  db.resolve(false);
+  await job;
+  assert.deepEqual(h.started, ['opening', 'rig', 'player']);
+});
+
+test('a fresh browser adds exactly the opening cast, without fetching other regions', async () => {
+  const h = openingHarness(destinations());
+  await h.begin(true);
+  assert.deepEqual(h.started, ['opening', 'rig', 'player', 'villager']);
+});
+
+test('a late database check cannot take over the selected journey', async () => {
+  const h = openingHarness(destinations());
+  const db = deferred();
+  const job = h.begin(db.promise);
+  h.priority(['opening', 'rig', 'player', 'court']);
+  db.resolve(true);
+  await job;
+  assert.deepEqual(h.started, ['opening', 'rig', 'player']);
+});
+
+test('missing or incomplete route declarations never imply an opening cast', async () => {
+  for (const routes of [undefined, {}, { elsewhere: [] }, { elsewhere: null }]) {
+    const h = openingHarness({ ...destinations(), zone_dependencies: routes });
+    await h.begin(false);
+    assert.deepEqual(h.started, []);
+  }
+});
+
 function fixture(change = () => {}) {
   const bodies = new Map(['campaign', 'opening_materials'].map(id => [id, new TextEncoder().encode(`GDPCfixture:${id}`)]));
   const manifest = {
@@ -132,6 +191,8 @@ function harness(options = {}) {
     globalThis.api = {
       manifest: getPackManifest, wait: awaitWithAbort,
       operation: id => packOperations.get(id),
+      bootstrap: id => requestPack(id, null, false, true),
+      drainBootWrites,
       metadataSignal: () => manifestAttempt?.controller.signal,
       filesystemReady: () => filesystemReadyResolve(true),
       shutdown: () => showStartupError('Fixture shutdown'),
@@ -160,6 +221,36 @@ function harness(options = {}) {
     },
   };
 }
+
+test('owned startup buffers reach the engine before cache I/O and persist serially', async () => {
+  const writes = [];
+  const h = harness({ ownedBuffers: true, cache: { open: async () => ({
+    match: async () => undefined, keys: async () => [],
+    put: (url, body) => {
+      const completion = deferred();
+      writes.push({ url, body, completion });
+      return completion.promise;
+    },
+  }) } });
+  for (const id of ['campaign', 'opening_materials']) {
+    assert.ok(h.api.bootstrap(id));
+    assert.equal((await h.api.operation(id).promise).state, 'preloaded');
+  }
+  assert.equal(h.copied.length, 2);
+  assert.equal(writes.length, 0);
+  // The real engine holds the original ArrayBuffer in MEMFS.
+  const draining = h.api.drainBootWrites();
+  await h.api.drainBootWrites();
+  assert.equal(writes.length, 1);
+  assert.equal(digest(await writes[0].body.arrayBuffer()), h.data.manifest.packs.campaign.sha256);
+  writes[0].completion.resolve();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(writes.length, 2);
+  assert.equal(digest(await writes[1].body.arrayBuffer()), h.data.manifest.packs.opening_materials.sha256);
+  writes[1].completion.resolve();
+  await draining;
+  assert.equal(h.copied.length, 2);
+});
 
 test('new packs persist verified bytes without waiting for optional cache I/O', async () => {
   let writes = 0;

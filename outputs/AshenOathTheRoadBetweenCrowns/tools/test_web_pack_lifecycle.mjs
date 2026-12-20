@@ -7,11 +7,10 @@ import vm from 'node:vm';
 
 const shell = readFileSync(new URL('../web_boot_shell.html', import.meta.url), 'utf8');
 const packStart = shell.indexOf('      async function sha256Hex(');
-const priorityStart = shell.indexOf('      let openingPrefetchQueue = [];');
-const packOperations = shell.slice(packStart,
-  shell.indexOf("      if (!touchBrowser) requestPack('opening', null, false, true);", packStart));
+const priorityStart = shell.indexOf('      let engineOwnsQueue = false;');
+const packOperations = shell.slice(packStart, priorityStart);
 const priorities = shell.slice(priorityStart,
-  shell.indexOf("      window.addEventListener('ashen-oath-menu-ready'", priorityStart));
+  shell.indexOf('      const fresh = freshBrowser();', priorityStart));
 assert(packOperations && priorities);
 
 const origin = 'https://ashenoath.invalid';
