@@ -223,6 +223,87 @@ function harness(options = {}) {
   };
 }
 
+test('a fresh boot probes once and creates its cache after the opening mounts', async () => {
+  const names = [], writes = [];
+  let probes = 0;
+  const h = harness({ ownedBuffers: true, cache: {
+    has: async () => { probes++; return false; },
+    open: async name => {
+      names.push(name);
+      return {
+        keys: async () => [],
+        put: async (url, response) => { writes.push(digest(await response.arrayBuffer())); },
+      };
+    },
+  } });
+  const ids = ['campaign', 'opening_materials'];
+  for (const id of ids) h.api.bootstrap(id);
+  await Promise.all(ids.map(id => h.api.operation(id).promise));
+  assert.equal(probes, 1);
+  assert.equal(h.copied.length, 2);
+  assert.deepEqual(names, []);
+  await h.api.drainBootWrites();
+  assert.deepEqual(names, ['ashenoath-runtime-packs-content-v2']);
+  assert.deepEqual(writes.sort(), ids.map(id => h.data.manifest.packs[id].sha256).sort());
+});
+
+test('an existing boot cache opens once and returns individually verified packs', async () => {
+  const data = fixture();
+  let opens = 0;
+  const h = harness({ data, ownedBuffers: true, cache: {
+    has: async () => true,
+    open: async () => {
+      opens++;
+      return { match: async url => new Response(data.bodies.get(new URL(url).pathname.split('/').pop().split('.')[0])) };
+    },
+  } });
+  const ids = ['campaign', 'opening_materials'];
+  for (const id of ids) h.api.bootstrap(id);
+  await Promise.all(ids.map(id => h.api.operation(id).promise));
+  assert.equal(opens, 1);
+  assert.equal(h.copied.length, 2);
+  assert.equal(h.requests.filter(r => r.path.startsWith('/packs/')).length, 0);
+  for (const id of ids) assert.equal(h.state(id).state, 'preloaded');
+});
+
+test('concurrent background downloads share one open without sharing cancellation', async () => {
+  const store = deferred();
+  let opens = 0;
+  const h = harness({ cache: { open: () => { opens++; return store.promise; } } });
+  h.request('campaign');
+  h.request('opening_materials');
+  const a = h.api.operation('campaign').promise, b = h.api.operation('opening_materials').promise;
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(opens, 1);
+  h.cancel('campaign');
+  store.resolve({ match: async () => undefined, put: async () => {}, keys: async () => [] });
+  await Promise.all([a, b]);
+  assert.equal(h.copied.length, 1);
+  assert.equal(h.state('opening_materials').state, 'preloaded');
+});
+
+test('one stalled cache open cannot poison later streaming slots', async () => {
+  let opens = 0;
+  const stuck = deferred();
+  const h = harness({ cache: { open: async () => {
+    opens++;
+    if (opens === 1) return stuck.promise;
+    return { match: async () => undefined, put: async () => {}, keys: async () => [] };
+  } } });
+  h.request('campaign');
+  const first = h.api.operation('campaign').promise;
+  await new Promise(resolve => setImmediate(resolve));
+  await h.clock.advance(501);
+  await first;
+  h.request('opening_materials');
+  await h.api.operation('opening_materials').promise;
+  assert.equal(opens, 2);
+  assert.equal(h.copied.length, 2);
+  stuck.reject(new Error('first cache was not available'));
+  await flush();
+  assert.equal(h.errors.length, 0);
+});
+
 test('owned startup buffers reach the engine before cache I/O and persist serially', async () => {
   const writes = [];
   const h = harness({ ownedBuffers: true, cache: { open: async () => ({

@@ -534,6 +534,7 @@
         finishStartupStage();
         if (!bootMetrics.first_control_ms) bootMetrics.first_control_ms = performance.now();
         // Let input and the first gameplay frames run before disk traffic.
+        startingPackCache = undefined;
         scheduleBootWrites(1000);
       });
       canvas.addEventListener('webglcontextlost', () => {
@@ -1113,6 +1114,33 @@
       // cache. While a cold world is being constructed, MEMFS already owns
       // these bytes. Keep weak handles only, then persist one mount at a time
       // after the first interactive screen. Demand and Retry never wait.
+      const PACK_CACHE_NAME = 'ashenoath-runtime-packs-content-v2';
+      let startingPackCache, openingPackCache;
+      function openPackCache() {
+        // Several streaming slots can begin in one frame. Only coalesce the
+        // open itself. Each read, cancellation and hash check stays separate.
+        if (openingPackCache) return openingPackCache;
+        const pending = caches.open(PACK_CACHE_NAME);
+        openingPackCache = pending;
+        const forget = () => { if (openingPackCache === pending) openingPackCache = undefined; };
+        const limit = window.setTimeout(forget, 500);
+        const settled = () => { window.clearTimeout(limit); forget(); };
+        pending.then(settled, settled);
+        return pending;
+      }
+      async function existingPackCache() {
+        // CacheStorage.open creates the store on a miss. On a clean origin
+        // don't race that disk write against the initial IDBFS transaction.
+        if (typeof caches.has === 'function' && !await caches.has(PACK_CACHE_NAME)) return null;
+        return openPackCache();
+      }
+      function lookupPackCache(bootstrap, reload) {
+        // A retry must not inherit a rejected, missing or stalled store.
+        if (reload) return caches.open(PACK_CACHE_NAME);
+        if (!bootstrap) return openPackCache();
+        if (!startingPackCache) startingPackCache = existingPackCache();
+        return startingPackCache;
+      }
       const pendingBootWrites = [];
       let savingBootPacks = false;
       let bootWriteTimer;
@@ -1125,6 +1153,7 @@
       async function drainBootWrites() {
         if (savingBootPacks) return;
         savingBootPacks = true;
+        let created;
         try {
           while (pendingBootWrites.length && !failed) {
             // The menu can precede a selected journey. Pause between writes
@@ -1134,10 +1163,20 @@
               break;
             }
             const { cache, url, ref, signal, manifest } = pendingBootWrites.shift();
+            if (signal.aborted) continue;
+            if (!cache && !created) {
+              created = Promise.resolve().then(openPackCache).catch(() => null);
+            }
+            const store = cache || await optionalPackCache(created, signal).catch(() => null);
+            if (store && watchingStartup && !bootMetrics.first_control_ms) {
+              pendingBootWrites.unshift({ cache: store, url, ref, signal, manifest });
+              scheduleBootWrites();
+              break;
+            }
             const bytes = ref.deref();
-            if (!bytes || signal.aborted) continue;
-            if (await saveVerifiedPack(cache, url, bytes, signal)) {
-              await pruneOldPacks(cache, manifest).catch(() => {});
+            if (!store || !bytes || signal.aborted || failed) continue;
+            if (await saveVerifiedPack(store, url, bytes, signal)) {
+              await pruneOldPacks(store, manifest).catch(() => {});
             }
           }
         } finally { savingBootPacks = false; }
@@ -1149,6 +1188,7 @@
           if (bootMetrics.menu_ready_ms) scheduleBootWrites();
           return;
         }
+        if (!cache) return;
         void saveVerifiedPack(cache, url, payload, signal).then(stored => {
           if (stored) return pruneOldPacks(cache, manifest);
         }).catch(() => {});
@@ -1210,10 +1250,13 @@
           const receipt = receipts.get(id);
           const archive = archiveKey(packUrl, receipt);
           let response = null, compact = false;
+          const bootLookup = operation.bootstrap && !operation.reload && !operation.cacheOnly &&
+            !bootMetrics.first_control_ms && typeof WeakRef === 'function' && 'caches' in window;
           if ('caches' in window) {
             try {
               const stored = await optionalPackCache(
-                caches.open('ashenoath-runtime-packs-content-v2').then(async cache => {
+                lookupPackCache(bootLookup, operation.reload).then(async cache => {
+                  if (!cache) return null;
                   if (operation.reload) return { cache };
                   const native = await cache.match(packUrl);
                   if (native || !archive) return { cache, response: native };
@@ -1334,8 +1377,8 @@
           // HTTP caches may evict large packs even with immutable URLs. Persist
           // only verified bytes; optional cache I/O must not gate readiness.
           // Keep large verified buffers out of concurrent Cache Storage writes on phones.
-          if (packCache && !fromCache && !cacheWrite && (!touchBrowser || pack.bytes < 32 * 1024 * 1024)) {
-            rememberPack(packCache, packUrl, payload, controller.signal, manifest, operation.bootstrap);
+          if ((packCache || bootLookup) && !fromCache && !cacheWrite && (!touchBrowser || pack.bytes < 32 * 1024 * 1024)) {
+            rememberPack(packCache, packUrl, payload, controller.signal, manifest, operation.bootstrap || bootLookup);
           }
           return detail;
         } catch (error) {
