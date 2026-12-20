@@ -62,7 +62,7 @@ def enable_owned_pack_buffers(payload: bytes) -> bytes:
 # actual directories, symlinks, other mounts, permissions or creations.
 _PACK_ROOT = "var SYSCALLS={DEFAULT_POLLMASK:5,"
 _PACK_PROBE = r"""missingPackPath(path){
- if(path[0]!=="/"&&FS.cwd()!=="/")return false;
+ if((path[0]!=="/"&&FS.cwd()!=="/")||path.includes("/.."))return false;
  var dir=/^\/*(scripts|assets|assets_external|data|shaders|\.godot)\/[^/]/.exec(path);
  var root=FS.root;
  return !!(dir&&root?.mount.type===MEMFS&&root.node_ops.lookup===MEMFS.node_ops.lookup&&
@@ -82,3 +82,21 @@ def enable_packed_resource_probes(payload: bytes) -> bytes:
     if source.count("lookup(parent,name){throw new FS.ErrnoError(44)}") != 1:
         raise ValueError("Unknown MEMFS lookup contract")
     return _apply_boundary(source, "missingPackPath(path){", PACK_PATH_REPLACEMENTS).encode("utf-8")
+
+
+# Emscripten rounds growth up to 20%. After loading a region this can
+# leave tens of MiB that cannot be returned to the browser. Bound only
+# speculative growth. Large requests, alignment, retries and the original
+# 2 GiB address-space limit remain under Emscripten's control.
+_GROW = "var overGrownHeapSize=oldSize*(1+.2/cutDown);"
+_BOUNDED_GROW = "var overGrownHeapSize=oldSize+Math.min(oldSize*.2,16777216)/cutDown;"
+_HEAP_END = "var newSize=Math.min(maxHeapSize,alignMemory(Math.max(requestedSize,overGrownHeapSize),65536));"
+
+
+def limit_heap_slack(payload: bytes) -> bytes:
+    source = payload.decode("utf-8")
+    retry = "for(var cutDown=1;cutDown<=4;cutDown*=2){"
+    tail = "overGrownHeapSize=Math.min(overGrownHeapSize,requestedSize+100663296);" + _HEAP_END
+    return _apply_boundary(
+        source, _BOUNDED_GROW, ((retry + _GROW + tail, retry + _BOUNDED_GROW + tail),)
+    ).encode("utf-8")

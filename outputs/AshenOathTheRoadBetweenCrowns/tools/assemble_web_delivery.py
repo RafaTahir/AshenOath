@@ -93,7 +93,7 @@ def scripts(overlay, files):
 
 def compress_engine(original, stage, release, cache, root_bytes):
     import brotli
-    from web_engine_owned_buffers import enable_packed_resource_probes
+    from web_engine_owned_buffers import enable_packed_resource_probes, limit_heap_slack
     from web_program_cache import enable_opening_programs
 
     engine = release["engine"]
@@ -104,7 +104,7 @@ def compress_engine(original, stage, release, cache, root_bytes):
         if suffix in (".js", ".wasm"):
             raw = http_body(data, engine.get("script_encoding", "gzip"))
             if suffix == ".js":
-                raw = enable_opening_programs(enable_packed_resource_probes(raw))
+                raw = enable_opening_programs(limit_heap_slack(enable_packed_resource_probes(raw)))
             path = cache / (digest(raw) + ".br")
             if not path.exists():
                 path.write_bytes(brotli.compress(raw, quality=11, lgwin=24))

@@ -4,10 +4,12 @@ The primary device for acceptance is the iPhone 12 mini running Chrome. Safari o
 
 ## Startup and downloads
 
-- The prior Balanced manifest listed 151,108,784 transfer bytes for Greyfen. The new opening pack excludes the Painted Crow artwork and separate late Greyfen performances. The same geometry, materials, actors and narrative work are still delivered. The manifest reports the exact candidate bytes.
+- The shell starts the engine, the root pack and content required by every possible destination together. It queues the rest of Greyfen early only when the browser confirms there is no existing save database. Otherwise Godot chooses the destination and preset. The loading page remains in charge until the menu is usable.
+- The opening worker checks transport and decoded hashes. After control, background-only mobile downloads may keep the smaller verified transport in Cache Storage. A later mount still requires verification of the decoded pack. Foreground requests can take over an in-flight transfer.
 - New Game starts with Kael in Greyfen. The optional journal reader has its own artwork download and can close while it loads. Deferred scenes and earned rereads request their pack on entry and validate that the original scene or actor still owns the request before presenting it.
-- After first control, the mobile pack manager fills the verified browser cache in the background, including on cellular. Foreground requests can promote the same transfer or preempt a different background pack. Cache storage is opportunistic. Storage denial or eviction leaves normal on-demand loading and saves independent. A browser-suspended tab resumes when visible again.
-- The 40 MB and approximately 32-second goals remain open. Early environment and actors still account for much of the total. The next reduction requires separating spawn-reachable geometry and actors from the rest of Greyfen, with complete collider, navigation and material dependencies for every active area.
+- After first control, the phone continues downloading the remaining game, including on cellular. Storage denial or eviction leaves on-demand downloads and saves independent. A browser-suspended tab resumes when visible again.
+- When parallel WebGL linking is available, the renderer can reuse exact opening shader pairs on the same context. Phones try a small group first and proceed only on a match. A mismatch, unsupported extension or constrained device uses normal Godot compilation. Long audio loops stream from the original local recordings.
+- Count the complete Web directory and the cold opening including the release manifest. They must stay below 180 MiB and 60 MiB respectively on every preset. The 15-second goal is measured from navigation through first control. Record the following frame and successful movement separately. Network throughput alone can put the goal out of reach. Divide the required bytes by 2,500,000 for the ideal transfer time at 20 Mbps.
 
 ## Touch and HUD
 
