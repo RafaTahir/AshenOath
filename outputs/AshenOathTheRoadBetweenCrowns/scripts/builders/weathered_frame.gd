@@ -31,13 +31,14 @@ static func place(parent:Node3D, library:Node, quality:String, id:String, where:
 
 static func batch(parent: Node3D, library: Node, quality: String, id: String, transforms: Array[Transform3D], tint: Dictionary = {}, limit: float = 0.0) -> void:
 	if transforms.is_empty():return
-	var source:=load(DIR+id+".res") as ArrayMesh
-	if source==null:
-		push_error("Missing prepared stand "+id)
+	# Different worlds can hold different seasonal finishes at the same time.
+	# Read a private mesh directly from the mounted pack. Duplicating an
+	# uploaded ArrayMesh synchronously reads every surface back from WebGL.
+	# External textures still share the loader's dependency cache.
+	var mesh := ResourceLoader.load(DIR + id + ".res", "ArrayMesh", ResourceLoader.CACHE_MODE_IGNORE) as ArrayMesh
+	if mesh == null:
+		push_error("Missing prepared stand " + id)
 		return
-	# Keep the cached source immutable. The activated and prepared worlds can
-	# have different seasons or quality settings during a transition.
-	var mesh:=source.duplicate(false) as ArrayMesh
 	for i in mesh.get_surface_count():
 		mesh.surface_set_material(i,_material(library,quality,mesh.surface_get_name(i),tint))
 	var stand:=MultiMesh.new()

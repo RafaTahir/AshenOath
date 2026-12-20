@@ -188,6 +188,10 @@ static func valley(ground:MeshInstance3D,mesh:ArrayMesh,context:ZoneBuildContext
 static func has_authored_color(mesh: Mesh, surface_index: int, material: Material) -> bool:
 	if not material is StandardMaterial3D or not (material as StandardMaterial3D).vertex_color_use_as_albedo:
 		return false
+	# A colourless array cannot supply painted albedo. Checking its format
+	# avoids reading the geometry back just to discover the empty channel.
+	if mesh is ArrayMesh and ((mesh as ArrayMesh).surface_get_format(surface_index) & Mesh.ARRAY_FORMAT_COLOR) == 0:
+		return false
 	var arrays: Variant = mesh.surface_get_arrays(surface_index)
 	if not arrays[Mesh.ARRAY_COLOR] is PackedColorArray:
 		return false

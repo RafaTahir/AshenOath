@@ -793,7 +793,16 @@ func _load_forest_tree_mesh(path: String) -> ArrayMesh:
 	if imported == null or imported.get_surface_count() < 2:
 		push_error("Required prepared forest tree mesh is missing or invalid: " + prepared_path)
 		return null
-	var mesh := imported.duplicate(false) as ArrayMesh
+	# The certified shared source must stay untouched. In the Web export the
+	# pack is already in memory, while duplicate() round-trips through WebGL.
+	var mesh: ArrayMesh
+	if OS.has_feature("web"):
+		mesh = ResourceLoader.load(prepared_path, "ArrayMesh", ResourceLoader.CACHE_MODE_IGNORE) as ArrayMesh
+		if mesh == null or not _valid_forest_resource(prepared_path, mesh):
+			push_error("Required private forest tree failed validation: " + prepared_path)
+			return null
+	else:
+		mesh = imported.duplicate(false) as ArrayMesh
 	for index in mesh.get_surface_count():
 		mesh.surface_set_material(index, _forest_tree_material(mesh.surface_get_name(index)))
 	mesh_cache[key] = mesh
