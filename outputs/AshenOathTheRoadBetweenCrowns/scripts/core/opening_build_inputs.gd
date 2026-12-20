@@ -19,3 +19,19 @@ static func actor_roles(game: Node) -> Array[String]:
 	for actor_id in game.OPENING_NAMED_ACTOR_IDS:
 		named_roles.append(game._role_for_interactable(actor_id))
 	return named_roles
+
+static func request_environment(helper: Node) -> String:
+	helper.begin_resource_attempt()
+	helper.set_zone_scope("greyfen")
+	if helper.request_resource_paths(scene_paths()) != OK:
+		return "Greyfen's authored scene could not be prepared. %s Select Retry to try again." % helper.resource_prewarm_error
+	if helper.request_environment_resources(["opening"]) != OK:
+		return "Greyfen's environment could not be prepared. %s Select Retry to try again." % helper.resource_prewarm_error
+	return ""
+
+static func request_characters(game: Node, prop_paths: Array) -> String:
+	if game.asset_helper.request_resource_paths(prop_paths) != OK:
+		return "Greyfen's opening props could not be prepared. Select New Game to retry."
+	if game.asset_helper.request_role_resources(actor_roles(game)) != OK:
+		return "Greyfen's opening characters could not be prepared. Select New Game to retry."
+	return ""

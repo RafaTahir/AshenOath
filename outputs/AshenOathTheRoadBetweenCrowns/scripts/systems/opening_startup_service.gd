@@ -310,15 +310,9 @@ func _prepare_opening_services(generation: int) -> void:
 		return
 	_publish_web_opening_state("resources", "Preparing characters and materials...")
 	world_materials.begin_prewarm_attempt()
-	asset_helper.begin_resource_attempt()
-	asset_helper.set_zone_scope("greyfen")
-	var scene_status: Error = asset_helper.request_resource_paths(OpeningBuildInputs.scene_paths())
-	if scene_status != OK:
-		_opening_prepare_failed("Greyfen's authored scene could not be prepared. %s Select Retry to try again." % asset_helper.resource_prewarm_error)
-		return
-	var environment_status: Error = asset_helper.request_environment_resources(["opening"])
-	if environment_status != OK:
-		_opening_prepare_failed("Greyfen's environment could not be prepared. %s Select Retry to try again." % asset_helper.resource_prewarm_error)
+	var issue := OpeningBuildInputs.request_environment(asset_helper)
+	if not issue.is_empty():
+		_opening_prepare_failed(issue)
 		return
 	# Actor bodies and quality-specific materials belong to other packs. The
 	# download owner handles Retry and invalidates this generation on failure.
@@ -331,13 +325,9 @@ func _prepare_opening_services(generation: int) -> void:
 			world_transition.pack_mounted(pack, generation)
 	if DisplayServer.get_name().to_lower() != "headless":
 		world_materials.prewarm_surfaces(world_materials.PBR_SURFACE_IDS, str(settings.settings.get("quality_preset", "balanced")))
-		var props_status: Error = asset_helper.request_resource_paths(CharacterPresentation.OPENING_OCCUPATION_PROP_PATHS)
-		if props_status != OK:
-			_opening_prepare_failed("Greyfen's opening props could not be prepared. Select New Game to retry.")
-			return
-		var actors_status: Error = asset_helper.request_role_resources(OpeningBuildInputs.actor_roles(_host))
-		if actors_status != OK:
-			_opening_prepare_failed("Greyfen's opening characters could not be prepared. Select New Game to retry.")
+		issue = OpeningBuildInputs.request_characters(_host, CharacterPresentation.OPENING_OCCUPATION_PROP_PATHS)
+		if not issue.is_empty():
+			_opening_prepare_failed(issue)
 			return
 		# Resolve the same variant-safe resources the crowd will actually spawn.
 		# Raw authored bodies remain requested only for roles without a prepared recipe.

@@ -1,6 +1,7 @@
 extends Node
 signal perception_cue(position: Vector3, radius: float, danger: bool)
 
+const Playback = preload("res://scripts/core/audio_playback_profile.gd")
 const PreparedAudioCatalog = preload("res://scripts/prepared_audio_catalog.gd")
 var prepared_audio = PreparedAudioCatalog.new()
 # Disabled only by the deterministic offline bank builder and equivalence test.
@@ -612,7 +613,7 @@ func play_nearby_speech(speaker: String, text: String, actor: Node3D, scene: Str
 	nearby_voice_player.pitch_scale = 1.0
 	nearby_voice_player.bus = voice_bus_name if voice_bus_name != "" else bus_name
 	nearby_voice_player.stream = stream
-	nearby_voice_player.volume_db = _volume_for("voice") - 3.0
+	nearby_voice_player.volume_db = Playback.event_db("voice") - 3.0
 	nearby_voice_player.unit_size = 3.0
 	nearby_voice_player.max_distance = 11.0
 	nearby_voice_player.global_position = actor.global_position + Vector3.UP * 1.5
@@ -824,7 +825,7 @@ func _play_event_internal(event_name: String, pitch_variation: float, volume_sca
 	player.stream = _event_stream(event_name)
 	if player.stream == null:
 		return
-	player.volume_db = _volume_for(event_name) + linear_to_db(clampf(volume_scale, 0.05, 1.0)) + randf_range(-1.2, 0.8)
+	player.volume_db = Playback.event_db(event_name) + linear_to_db(clampf(volume_scale, 0.05, 1.0)) + randf_range(-1.2, 0.8)
 	player.pitch_scale = 1.0 + randf_range(-pitch_variation, pitch_variation)
 	player.play()
 	_track_cue(player)
@@ -864,7 +865,7 @@ func play_spatial_event(event_name: String, source_position: Vector3, listener_p
 	player.global_position = source_position
 	player.stream = stream
 	# Keep Kael-relative range/gain while the real camera listener supplies pan.
-	player.volume_db = _volume_for(event_name) + linear_to_db(attenuation)
+	player.volume_db = Playback.event_db(event_name) + linear_to_db(attenuation)
 	player.pitch_scale = 1.0 + randf_range(-pitch_variation, pitch_variation)
 	player.play()
 	_track_cue(player)
@@ -882,7 +883,7 @@ func play_cinematic_detail(stage: Node3D, event_name: String, source_position: V
 	var detail := AudioStreamPlayer3D.new()
 	detail.bus = cue_bus_name
 	detail.stream = stream
-	detail.volume_db = _volume_for(event_name)
+	detail.volume_db = Playback.event_db(event_name)
 	detail.unit_size = 3.5
 	detail.max_db = 0.0
 	detail.max_distance = max_distance
@@ -1037,7 +1038,7 @@ func _play_voice_now(voice_id: String) -> void:
 	voice_player.bus = voice_bus_name if voice_bus_name != "" else bus_name
 	voice_player.stream = voices[voice_id]
 	voice_player.set_meta("voice_id", voice_id)
-	voice_player.volume_db = _volume_for("voice")
+	voice_player.volume_db = Playback.event_db("voice")
 	voice_player.play()
 	_sync_voice_pause()
 
@@ -1151,14 +1152,6 @@ func stop_voice() -> void:
 		else:
 			_retire_voice_player(retiring)
 
-# A long stereo sample is expanded to several full-length buffers at registration
-# on Web. Keep short cues on the browser's low-latency sample path, and mix
-# the original long, looping recordings incrementally through the same buses.
-static func _bind_loop(player: AudioStreamPlayer, stream: AudioStream) -> void:
-	if OS.has_feature("web") and stream != null and stream.get_length() >= 12.0:
-		player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
-	player.stream = stream
-
 func set_music_state(state_id: String) -> void:
 	if state_id.begins_with("boss_") or state_id=="ghoulkin_combat":stop_table_performance(nearby_performance_owner)
 	if state_id == "record_hall":
@@ -1183,11 +1176,8 @@ func set_music_state(state_id: String) -> void:
 	music_state = state_id
 	music_transition_generation += 1
 	var previous := music_player
-	var incoming := AudioStreamPlayer.new()
-	incoming.name = "CampaignMusic_%s" % state_id
-	incoming.bus = music_bus_name if music_bus_name != "" else bus_name
-	_bind_loop(incoming, music[state_id])
-	incoming.volume_db = -52.0
+	var incoming := Playback.make_loop("CampaignMusic_%s" % state_id,
+		music_bus_name if music_bus_name != "" else bus_name, music[state_id])
 	incoming.add_to_group(MUSIC_GROUP)
 	add_child(incoming)
 	incoming.play()
@@ -1196,7 +1186,7 @@ func set_music_state(state_id: String) -> void:
 	var generation := music_transition_generation
 	music_transition_tween = create_tween()
 	music_transition_tween.set_parallel(true)
-	music_transition_tween.tween_property(incoming, "volume_db", _music_volume_for(state_id), 0.85)
+	music_transition_tween.tween_property(incoming, "volume_db", Playback.music_db(state_id), 0.85)
 	if previous != null and is_instance_valid(previous):
 		music_transition_tween.tween_property(previous, "volume_db", -52.0, 0.72)
 		music_transition_tween.chain().tween_callback(func():
@@ -1293,11 +1283,8 @@ func _crossfade_ambient(zone_id: String, stream: AudioStream) -> void:
 			_release_player(old)
 			old.queue_free()
 			ambient_players.erase(old)
-	var incoming := AudioStreamPlayer.new()
-	incoming.name = "RegionAmbience_" + zone_id
-	incoming.bus = cue_bus_name if cue_bus_name != "" else bus_name
-	_bind_loop(incoming, stream)
-	incoming.volume_db = -52.0
+	var incoming := Playback.make_loop("RegionAmbience_" + zone_id,
+		cue_bus_name if cue_bus_name != "" else bus_name, stream)
 	add_child(incoming)
 	ambient_players.append(incoming)
 	ambient_player = incoming
@@ -1667,56 +1654,6 @@ func _build_ambient_stream(zone_id: String) -> AudioStreamWAV:
 	if zone_id == "hart_glade":
 		return _ambient_mix([52.0, 78.0, 117.0], 3.4, 0.024, 0.003)
 	return _ambient_mix([70.0], 2.2, 0.030, 0.0)
-
-func _volume_for(event_name: String) -> float:
-	if event_name == "voice":
-		return -5.0
-	if event_name.begins_with("step"):
-		return -19.0
-	if event_name == "ui":
-		return -12.0
-	if event_name == "menu_hover":
-		return -24.0
-	if event_name == "menu_click":
-		return -17.0
-	if event_name == "boss":
-		return -7.0
-	if event_name in ["shrine_hum", "shrine_candle", "cloth_wind", "village_crow", "village_life", "forest_breath", "stone_room"]:
-		return -21.0
-	if event_name in ["river_current", "forge_hammer", "portal_ash"]:
-		return -19.5
-	if event_name in ["record_page", "mira_bowl_set_down"]:
-		return -21.0
-	if event_name == "shrine_bell":
-		return -18.0
-	if event_name in ["portal_ready", "portal_travel", "portal_error"]:
-		return -15.5
-	if event_name in ["wychwood_tension", "wychwood_drop", "tracks_found", "return_report", "victory_return_cue"]:
-		return -13.0
-	if event_name == "ghoulkin_idle":
-		return -16.0
-	if event_name in ["enemy_windup", "death", "victory", "heavy_hit"]:
-		return -10.5
-	return -9.0
-
-func _music_volume_for(state_id: String) -> float:
-	if state_id.begins_with("boss_"):
-		return -12.5
-	if state_id == "ghoulkin_combat":
-		return -11.0
-	if state_id == "shrine_anwen":
-		return -17.0
-	if state_id == "wychwood_tension":
-		return -14.0
-	if state_id == "return_report":
-		return -15.0
-	if state_id == "main_menu":
-		return -18.0
-	if state_id in ["record_hall", "undercroft"]:
-		return -18.0
-	if state_id in ["assembly", "hart_glade"]:
-		return -15.5
-	return -16.0
 
 func _speak_voice_id(voice_id: String) -> bool:
 	if not voice_texts.has(voice_id):
