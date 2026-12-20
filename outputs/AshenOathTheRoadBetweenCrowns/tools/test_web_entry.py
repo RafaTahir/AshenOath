@@ -1,8 +1,11 @@
 """Verify the isolated Web startup overlay cannot rewrite unrelated settings."""
 import struct
+import tempfile
 import unittest
+from pathlib import Path
 
-from grounded_delivery import WEB_SCENE, WEB_SETTING, _check_web_entry, _settings
+from compact_runtime_packs import PckArchive, PckEntry
+from grounded_delivery import GroundedDelta, WEB_SCENE, WEB_SETTING, _check_web_entry, _settings
 
 
 def encode(text):
@@ -37,6 +40,21 @@ class WebEntryTests(unittest.TestCase):
             changed[key] = encode("res://other")
             with self.subTest(key=key), self.assertRaises(ValueError):
                 _check_web_entry(self.before, config(**changed))
+
+    def test_only_root_settings_change(self):
+        project = Path(__file__).resolve().parents[1]
+        runtime = {"packs": {"base": {}, "joinery": {}, "actor_c01": {}}}
+        with tempfile.TemporaryDirectory(dir=project.parents[2]) as tmp:
+            delta = GroundedDelta(project, Path(tmp), None, [], set(), runtime, None)
+            delta.add("project.binary", "base", config(**self.after), False)
+            child = PckEntry("project.binary", b"", b"separate export", b"")
+            other = PckArchive(b"", (child,))
+            self.assertEqual(delta.apply("actor_c01", other), other)
+            self.assertNotIn("project.binary", delta.seen)
+            base = PckArchive(b"", (child.with_payload(self.before),))
+            self.assertEqual(delta.apply("base", base).entries[0].payload, config(**self.after))
+            self.assertEqual(delta.apply("actor_c01", other), other)
+            delta.finish(Path(tmp))
 
     def test_missing_or_truncated(self):
         with self.assertRaises(ValueError):

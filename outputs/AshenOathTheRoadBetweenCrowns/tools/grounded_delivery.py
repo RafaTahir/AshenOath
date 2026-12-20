@@ -259,7 +259,10 @@ class GroundedDelta:
             name = entry.path
             if key == "opening" and name in self.transferred:
                 continue
-            if name in self.owner:
+            # A Godot partial export can carry its own project.binary.
+            # Only index.pck owns the boot settings. Preserve all satellite
+            # copies byte for byte, regardless of which pack we process first.
+            if name in self.owner and (name != "project.binary" or key == "base"):
                 if name not in self.replace:
                     raise ValueError("New path already present in " + key + ": " + name)
                 if self.owner[name] not in (None, key):
