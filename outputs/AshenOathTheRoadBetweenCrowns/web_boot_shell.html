@@ -828,11 +828,20 @@
         };
         return { decoder: bind(desc.decoder), basis: bind(desc.basis), poster: bind(desc.poster) };
       }
-      async function restorePack(wire, receipt, signal, root = false) {
-        if (!receipt?.delivery) return wire;
+      function archiveKey(path, receipt) {
+        if (!delivery || receipt?.delivery !== 'AOZ1') return '';
+        const key = new URL(path);
+        key.searchParams.set('cache_aoz1', receipt.wire_sha256);
+        return key.href;
+      }
+      async function verifyTransport(wire, receipt, signal) {
         if (!delivery || receipt.delivery !== 'AOZ1' || wire.byteLength !== receipt.wire_bytes ||
             await awaitWithAbort(sha256Hex(wire), signal) !== receipt.wire_sha256)
           throw new ReleaseIdentityError('Pack transport identity mismatch');
+      }
+      async function restorePack(wire, receipt, signal, root = false) {
+        if (!receipt?.delivery) return wire;
+        await verifyTransport(wire, receipt, signal);
         const payload = await decodeAsset(wire, receipt.decoded_bytes, root, signal, receipt.blocks);
         if (root) {
           const poster = delivery.poster;
@@ -1066,6 +1075,27 @@
         }
       }
       // Fetch operations share only metadata/promises, never retained PCK bodies.
+      let checkedPackCache = false;
+      async function pruneOldPacks(cache, manifest) {
+        if (checkedPackCache) return;
+        checkedPackCache = true;
+        const live = new Set();
+        let count = 0;
+        for (const [id, pack] of Object.entries(manifest.packs)) {
+          if (!pack.url) continue;
+          const url = new URL(pack.url, location.href).href;
+          live.add(url);
+          const archive = archiveKey(url, receipts.get(id));
+          if (archive) live.add(archive);
+          count++;
+        }
+        const keys = await cache.keys();
+        let surplus = keys.length - Math.max(16, count);
+        for (const key of keys) {
+          if (surplus <= 0) break;
+          if (!live.has(key.url)) { await cache.delete(key); surplus--; }
+        }
+      }
       async function fetchPack(id, operation, expected) {
         const { controller } = operation;
         operation.lastProgressAt = visibleNow();
@@ -1088,7 +1118,7 @@
           timeoutReason = waitingForFilesystem ? 'The game filesystem did not finish starting.' : 'The pack stopped making progress.';
           controller.abort(new Error(timeoutReason));
         }, 1000);
-        let packCache = null, packUrl = '';
+        let packCache = null, packUrl = '', failedCacheKey = '';
         try {
           const manifest = await awaitWithAbort(getPackManifest(), controller.signal);
           const pack = manifest?.packs?.[id];
@@ -1098,13 +1128,24 @@
           const url = new URL(pack.url, window.location.href);
           if (url.origin !== window.location.origin) throw new Error('External pack origin rejected');
           packUrl = url.href;
-          let response = null;
+          const receipt = receipts.get(id);
+          const archive = archiveKey(packUrl, receipt);
+          let response = null, compact = false;
           if ('caches' in window) {
             try {
               const stored = await optionalPackCache(
-                caches.open('ashenoath-runtime-packs-content-v2').then(async cache =>
-                  ({ cache, response: operation.reload ? null : await cache.match(packUrl) })), controller.signal);
-              if (stored) { packCache = stored.cache; response = stored.response; }
+                caches.open('ashenoath-runtime-packs-content-v2').then(async cache => {
+                  if (operation.reload) return { cache };
+                  const native = await cache.match(packUrl);
+                  if (native || !archive) return { cache, response: native };
+                  return { cache, compact: true, response: await cache.match(archive) };
+                }), controller.signal);
+              if (stored) {
+                packCache = stored.cache;
+                response = stored.response;
+                compact = Boolean(response && stored.compact);
+                failedCacheKey = compact ? archive : packUrl;
+              }
             } catch (_) { packCache = null; }
           }
           if (operation.cacheOnly && !packCache) {
@@ -1113,8 +1154,7 @@
             return skipped;
           }
           const fromCache = Boolean(response);
-          const receipt = receipts.get(id);
-          let payload;
+          let payload, cacheWrite = null;
           if (!fromCache && operation.bootstrap && !operation.reload && !operation.cacheOnly &&
               delivery && receipt?.delivery === 'AOZ1' && typeof Worker === 'function') {
             // Engine.start() blocks window callbacks until Godot returns. Let
@@ -1138,12 +1178,32 @@
             if (!response) response = await awaitWithAbort(fetch(packUrl, { cache: operation.reload ? 'reload' : 'force-cache', signal: controller.signal, priority: operation.cacheOnly ? 'low' : 'high' }), controller.signal);
             if (!response.ok) throw new Error(`${id} pack HTTP ${response.status}`);
             operation.lastProgressAt = visibleNow();
-            // Cache Storage holds verified, mountable GDPC bytes. Only HTTP
-            // responses go through the delivery filter, exactly once.
-            const size = fromCache ? pack.bytes : (receipt?.wire_bytes ?? pack.bytes);
-            const wire = await awaitWithAbort(readPackBody(response, id, operation, size), controller.signal);
+            const native = fromCache && !compact;
+            const size = native ? pack.bytes : (receipt?.wire_bytes ?? pack.bytes);
+            let wire = await awaitWithAbort(readPackBody(response, id, operation, size), controller.signal);
             operation.lastProgressAt = visibleNow();
-            payload = fromCache ? wire : await restorePack(wire, receipt, controller.signal);
+            // Offline/library fills have no in-memory consumer yet. Store the
+            // authenticated archive. A mount must still restore and verify the
+            // native digest, even if demand arrives during this write.
+            if (archive && !native && operation.cacheOnly) {
+              await verifyTransport(wire, receipt, controller.signal);
+              let stored = compact;
+              if (!stored && operation.cacheOnly) {
+                cacheWrite = saveVerifiedPack(packCache, archive, wire, controller.signal);
+                stored = await optionalPackCache(cacheWrite, controller.signal);
+                // Cache.put may still be pulling chunks after our optional
+                // timeout. Do not detach its buffer if this job was promoted.
+                if (!stored && !operation.cacheOnly) wire = wire.slice(0);
+              }
+              if (controller.signal.aborted || packOperations.get(id) !== operation) return null;
+              if (operation.cacheOnly) {
+                const cached = { state: stored ? 'cached' : 'cache_skipped', progress: stored ? 1 : 0,
+                  path: '', url: packUrl, version: pack.version, bytes: pack.bytes, sha256: pack.sha256 };
+                window.__ashenOathPreloadedPacks[id] = cached;
+                return cached;
+              }
+            }
+            payload = native ? wire : await restorePack(wire, receipt, controller.signal);
             operation.lastProgressAt = visibleNow();
             if (await awaitWithAbort(sha256Hex(payload), controller.signal) !== pack.sha256)
               throw new Error(`${id} pack hash mismatch`);
@@ -1154,7 +1214,6 @@
           const metadata = { state: 'verified', progress: 0.95, path: `/${id}-${digest.slice(0, 20)}.pck`, url: packUrl, version: pack.version, bytes: payload.byteLength, sha256: digest };
           if (controller.signal.aborted || packOperations.get(id) !== operation) return null;
           // Speculation owns HTTP-cache bytes, not a second in-memory game pack.
-          let cacheWrite = null;
           if (operation.cacheOnly) {
             if (!fromCache) {
               cacheWrite = saveVerifiedPack(packCache, packUrl, payload, controller.signal);
@@ -1198,20 +1257,13 @@
           if (packCache && !fromCache && !cacheWrite && (!touchBrowser || pack.bytes < 32 * 1024 * 1024)) {
             void saveVerifiedPack(packCache, packUrl, payload, controller.signal).then(async stored => {
               if (!stored) return;
-              const live = new Set(Object.values(manifest.packs).filter(pack => pack.url)
-                .map(pack => new URL(pack.url, location.href).href));
-              const keys = await packCache.keys();
-              let surplus = keys.length - Math.max(16, live.size);
-              for (const key of keys) {
-                if (surplus <= 0) break;
-                if (!live.has(key.url)) { await packCache.delete(key); surplus -= 1; }
-              }
+              await pruneOldPacks(packCache, manifest);
             }).catch(() => {});
           }
           return detail;
         } catch (error) {
-          if (packCache && packUrl && !controller.signal.aborted && packOperations.get(id) === operation) {
-            void packCache.delete(packUrl).catch(() => {});
+          if (packCache && failedCacheKey && !controller.signal.aborted && packOperations.get(id) === operation) {
+            void packCache.delete(failedCacheKey).catch(() => {});
           }
           if (packOperations.get(id) === operation) {
             if (!controller.signal.aborted) console.error(`Runtime pack ${id} failed:`, error);

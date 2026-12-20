@@ -137,9 +137,14 @@ function harness(options = {}) {
       shutdown: () => showStartupError('Fixture shutdown'),
     };
   `, context, { filename: 'web_boot_shell.html:metadata' });
+  if (options.decode) {
+    context.mockDecoder = options.decode;
+    vm.runInContext('decodeAsset = mockDecoder', context);
+  }
   if (options.filesystemReady !== false) context.api.filesystemReady();
   return {
     data, clock, requests, copied, errors, api: context.api,
+    fill: id => window.__ashenOathRequestPack(id, null, 0, '', true),
     request: id => window.__ashenOathRequestPack(id), cancel: id => window.__ashenOathCancelPack(id),
     state: id => window.__ashenOathPreloadedPacks[id],
     setRoute: replacement => { route = replacement; },
@@ -633,4 +638,83 @@ test('the worker rejects corrupt wire or native identity independently and the n
   assert.match(wire.error, /transport identity mismatch/);
   assert.match(native.error, /pack identity mismatch/);
   assert.equal(new Uint8Array(success.result)[0], 91);
+});
+
+function libraryCache(write = null) {
+  const wire = encode('AOZ1:compressed');
+  const data = fixture((_, release) => {
+    Object.assign(release.artifacts[0], { delivery: 'AOZ1', wire_bytes: wire.length, wire_sha256: digest(wire) });
+    const helper = { path: 'helper.bin', bytes: 1, sha256: digest([1]) };
+    release.artifacts.push(helper);
+    release.delivery = { format: 'AOZ1', decoder: helper, basis: helper, poster: helper };
+  });
+  let stored, key, restores = 0;
+  const cache = {
+    put: async (url, response) => {
+      assert.equal(new URL(url).searchParams.get('cache_aoz1'), digest(wire));
+      key = url;
+      stored = await response.arrayBuffer();
+      if (write) await write.promise;
+    },
+    match: async url => (stored && url === key) ? new Response(stored) : undefined,
+    delete: async url => { if (key === url) stored = null; },
+  };
+  const h = harness({ data, cache: { open: async () => cache },
+    decode: async bytes => {
+      restores++;
+      assert.equal(digest(bytes), digest(wire));
+      return data.bodies.get('campaign').buffer;
+    },
+    route: (req, next) => req.path === '/packs/campaign.pck' ? new Response(wire) : next(),
+  });
+  return { h, wire, stored: () => stored, restores: () => restores };
+}
+
+test('a library fill stores only the authenticated archive and demand restores without redownloading', async () => {
+  const c = libraryCache(), h = c.h;
+  h.fill('campaign');
+  await h.api.operation('campaign').promise;
+  assert.equal(h.state('campaign').state, 'cached');
+  assert.equal(digest(c.stored()), digest(c.wire));
+  assert.equal(h.copied.length, 0);
+  assert.equal(c.restores(), 0);
+  h.request('campaign');
+  await h.api.operation('campaign').promise;
+  assert.equal(h.state('campaign').state, 'preloaded');
+  assert.equal(h.count('/packs/campaign.pck'), 1);
+  assert.equal(c.restores(), 1);
+  assert.equal(digest(h.copied[0].bytes), h.data.manifest.packs.campaign.sha256);
+});
+
+test('a road can promote a library download while the archive write is in flight', async () => {
+  const pending = deferred(), c = libraryCache(pending), h = c.h;
+  h.fill('campaign');
+  const job = h.api.operation('campaign');
+  for (let i = 0; i < 8 && !c.stored(); i++) await flush();
+  assert.ok(c.stored());
+  h.request('campaign');
+  assert.equal(h.api.operation('campaign'), job);
+  await h.clock.advance(501);
+  await job.promise;
+  pending.resolve();
+  await flush();
+  assert.equal(h.state('campaign').state, 'preloaded');
+  assert.equal(h.copied.length, 1);
+  assert.equal(h.count('/packs/campaign.pck'), 1);
+});
+
+test('a bad archive is evicted before decode and retry obtains fresh network bytes', async () => {
+  const c = libraryCache(), h = c.h;
+  h.fill('campaign');
+  await h.api.operation('campaign').promise;
+  new Uint8Array(c.stored())[0] ^= 1;
+  h.request('campaign');
+  await h.api.operation('campaign').promise;
+  assert.equal(h.state('campaign').state, 'failed');
+  assert.equal(c.restores(), 0);
+  assert.equal(c.stored(), null);
+  h.request('campaign');
+  await h.api.operation('campaign').promise;
+  assert.equal(h.state('campaign').state, 'preloaded');
+  assert.equal(h.count('/packs/campaign.pck'), 2);
 });
