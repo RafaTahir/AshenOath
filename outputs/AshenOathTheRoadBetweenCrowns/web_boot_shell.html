@@ -409,6 +409,15 @@
       for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) {
         window.addEventListener(type, routeGameTouches, { capture: true, passive: false });
       }
+      // Godot Web also translates pointermove into a device-0 mouse motion.
+      // A canvas drag already routed through Touch Events must not switch
+      // the input router to mouse and cancel its own virtual stick.
+      window.addEventListener('pointermove', event => {
+        if (event.pointerType === 'touch' && event.target === canvas &&
+            window.__ashenOathTouchGameplay && gameTouches.size) {
+          event.stopImmediatePropagation();
+        }
+      }, { capture: true, passive: true });
       function cancelGameTouches() {
         if (gameTouchCallback && window.__ashenOathTouchGameplay && gameTouches.size) {
           const rect = canvas.getBoundingClientRect();

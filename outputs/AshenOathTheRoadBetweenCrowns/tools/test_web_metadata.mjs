@@ -385,6 +385,65 @@ test('failed engine initialization never copies verified packs into an unavailab
   assert.equal(h.request('campaign'), false);
 });
 
+function touchBridge() {
+  const listeners = new Map();
+  const canvas = { getBoundingClientRect: () => ({ left: 8, top: 4, width: 812, height: 375 }) };
+  const window = { addEventListener(type, handler) { listeners.set(type, handler); } };
+  vm.runInNewContext(sourceBetween('      const gameTouches = new Map();', '      let startupDeadline ='),
+    { window, canvas, document: { addEventListener() {} } });
+  const calls = [];
+  window.__ashenOathBindTouch((...args) => calls.push(args));
+  function send(type, pointerType = 'touch', identifier = 17, y = 280, target = canvas) {
+    let stopped = false;
+    listeners.get(type)({
+      type, target, pointerType, changedTouches: [{ identifier, clientX: 152, clientY: y }],
+      stopImmediatePropagation() { stopped = true; },
+    });
+    return stopped;
+  }
+  return { window, send, calls };
+}
+
+test('a gameplay drag reaches the stick without the duplicate Web mouse motion', () => {
+  const { window, send, calls } = touchBridge();
+  assert.equal(send('touchstart'), false, 'menu belongs to Godot');
+  assert.equal(send('pointermove'), false);
+  window.__ashenOathTouchGameplay = true;
+  assert.equal(send('pointermove'), false, 'no active finger');
+  assert.equal(send('touchstart'), true);
+  assert.equal(send('pointermove'), true);
+  assert.equal(send('touchmove', 'touch', 17, 160), true);
+  assert.deepEqual(calls, [
+    ['start', 17, 144, 276, 0, 0, 812, 375],
+    ['move', 17, 144, 156, 0, -120, 812, 375],
+  ]);
+  for (const pointer of ['mouse', 'pen']) assert.equal(send('pointermove', pointer), false);
+  assert.equal(send('pointermove', 'touch', 17, 160, {}), false, 'non-canvas surface');
+  assert.equal(send('touchend'), true);
+  assert.equal(send('pointermove'), false);
+});
+
+test('multi-touch, cancellation and menu handoff release duplicate-motion protection', () => {
+  const { window, send, calls } = touchBridge();
+  window.__ashenOathTouchGameplay = true;
+  send('touchstart');
+  send('touchstart', 'touch', 21);
+  send('touchcancel');
+  assert.equal(send('pointermove'), true, 'second contact still held');
+  send('pagehide');
+  assert.equal(send('pointermove'), false);
+  assert.deepEqual(calls.map(a => a.slice(0, 2)), [['start', 17], ['start', 21], ['cancel', 17], ['cancel', 21]]);
+  send('touchstart');
+  window.__ashenOathTouchGameplay = false;
+  assert.equal(send('pointermove'), false, 'dialogue controls restored');
+  send('touchend');
+  window.__ashenOathTouchGameplay = true;
+  assert.equal(send('pointermove'), false);
+  send('touchstart');
+  window.__ashenOathBindTouch(null);
+  assert.equal(send('pointermove'), false, 'shutdown');
+});
+
 test('the complete source shell scripts parse', () => {
   const scripts = [...shell.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)];
   assert.ok(scripts.length > 0);
