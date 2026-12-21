@@ -2,7 +2,7 @@ extends Node
 
 const Cup = preload("res://scripts/views/edric_holds_his_cup.gd")
 const Cast = preload("res://scripts/story_cast_profile.gd")
-const TAG := &"edrics_answer"
+const TAG := preload("res://scripts/models/novel_dialogue_page.gd").EDRIC_ADMISSION_TAG
 const SCENE := "edric_campaign"
 var actor: Node3D
 var host: Node

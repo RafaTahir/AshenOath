@@ -1,4 +1,6 @@
 extends "res://scripts/systems/game_bindings.gd"
+
+const DialoguePage = preload("res://scripts/views/dialogue_page_performance.gd")
 ## Owns interaction operations; configure() injects dependencies.
 const SellaInTheBracken = preload("res://scripts/views/novel/sella_in_the_bracken.gd")
 const PellWindow = preload("res://scripts/views/novel/pell_at_the_fold_window.gd")
@@ -111,14 +113,14 @@ func _handle_interaction(area) -> void:
 				option["available"] = false
 				option["unavailable_reason"] = _systems["dialogue"]._dialogue_action_unavailable_reason(option)
 		if area.interaction_id == "captain_senn" and current_zone_id == "bandit_road":
-			preload("res://scripts/views/novel/senn_at_the_west_post.gd").bind_pages(_host, area, dialogue_data)
-			preload("res://scripts/views/novel/senn_began_the_account.gd").bind_pages(_host, area, dialogue_data)
+			dialogue_runtime_coordinator.pages.performance(DialoguePage.SENN_WATCH).bind_pages(_host, area, dialogue_data)
+			dialogue_runtime_coordinator.pages.performance(DialoguePage.SENN_ACCOUNT).bind_pages(_host, area, dialogue_data)
 		if area.interaction_id == "edric_campaign" and current_zone_id == "record_hall":
-			preload("res://scripts/views/novel/edrics_admission.gd").bind_pages(_host, area, dialogue_data)
+			dialogue_runtime_coordinator.pages.performance(DialoguePage.EDRIC_ADMISSION).bind_pages(_host, area, dialogue_data)
 		if area.interaction_id == "white_hart" and current_zone_id == "hart_glade":
-			preload("res://scripts/views/novel/hart_on_the_road.gd").bind_conversation(_host, area, dialogue_data)
+			dialogue_runtime_coordinator.pages.performance(DialoguePage.HART_ROAD).bind_conversation(_host, area, dialogue_data)
 		if area.interaction_id == "halvern" and current_zone_id == "undercroft":
-			preload("res://scripts/views/novel/halvern_remembers_the_yard.gd").bind_pages(_host, area, dialogue_data)
+			dialogue_runtime_coordinator.pages.performance(DialoguePage.HALVERN_YARD).bind_pages(_host, area, dialogue_data)
 		_stage_dialogue_moment(area)
 		var topic_context_id: String = dialogue_runtime_coordinator.bind_topic_context(str(area.interaction_id), current_zone_id)
 		if not topic_context_id.is_empty():

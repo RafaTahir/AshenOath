@@ -4,7 +4,7 @@ extends "res://scripts/views/mira_hand_fit.gd"
 ## travel with him when Kael later asks at his usual place on the lane.
 const Cast = preload("res://scripts/story_cast_profile.gd")
 const Layout = preload("res://scripts/hud_layout_policy.gd")
-const TOPIC := "rook_brams_ledger"
+const TOPIC := preload("res://scripts/models/novel_dialogue_page.gd").ROOK_LEDGER_TOPIC
 const TAG := &"bram_ledger_reaction"
 const DISPLAY := &"RookStopsBeforeTheLedger"
 const LEAF := ^"AnwenCareTable/BramsReturnedThings/LedgerLeaf"

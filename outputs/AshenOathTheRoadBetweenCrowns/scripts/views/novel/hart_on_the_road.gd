@@ -3,7 +3,7 @@ extends Node
 const Rain = preload("res://scripts/views/white_hart_rain.gd")
 const Bow = preload("res://scripts/views/hart_hears_the_glade.gd")
 const Frame = preload("res://scripts/views/dialogue_detail_frame.gd")
-const TAG := &"hart_on_the_road"
+const TAG := preload("res://scripts/models/novel_dialogue_page.gd").HART_ROAD_TAG
 const TOPIC := "hart_still_hears"
 const BEAT := "hart.recollects"
 const LENGTH := 3.2

@@ -3,6 +3,24 @@ extends RefCounted
 const Visit = preload("res://scripts/models/novel_visit_history.gd")
 const History = preload("res://scripts/dialogue_history.gd")
 
+# Routing keys belong to the page data. Matching a page should not have to
+# construct or compile every actor's performance in order to read its tag.
+const YARD_BUCKLE_TOPIC := "nera_yard_buckle"
+const NESSA_CUP_TOPIC := "nessas_cold_cup"
+const ROOK_WOODS_TAG := &"rook_looks_to_wychwood"
+const ROOK_LEDGER_TOPIC := "rook_brams_ledger"
+const ANWEN_REPORT_TAG := &"anwen_hears_the_report"
+const ANWEN_FREIGHT_TAG := &"anwens_freight_bill"
+const ELNA_EYELINE_SCENE := "widow_elna"
+const NERA_RECOGNITION_TAG := &"nera_recognition"
+const SENN_ACCOUNT_TAG := &"senn_at_the_bowl"
+const SENN_WATCH_TAG := &"senn_at_the_west_post"
+const EDRIC_ADMISSION_TAG := &"edrics_answer"
+const HALVERN_YARD_TAG := &"halvern_in_the_yard"
+const MERROW_WARRANT_TAG := &"merrow_at_the_warrant"
+const HART_ROAD_TAG := &"hart_on_the_road"
+const TOR_WIRE_LESSON_TAG := &"tor_wire_lesson"
+
 ## A station can describe something, quote somebody off screen, or address
 ## Kael directly. Only the actor the interaction actually reached can perform.
 static func build(scene: Dictionary, index: int, beat: Dictionary, interaction_id: String) -> Dictionary:

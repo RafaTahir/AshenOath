@@ -504,7 +504,8 @@ test('failed engine initialization never copies verified packs into an unavailab
 
 function touchBridge() {
   const listeners = new Map();
-  const canvas = { getBoundingClientRect: () => ({ left: 8, top: 4, width: 812, height: 375 }) };
+  const rect = { left: 8, top: 4, width: 812, height: 375 };
+  const canvas = { getBoundingClientRect: () => ({ ...rect }) };
   const window = { addEventListener(type, handler) { listeners.set(type, handler); } };
   vm.runInNewContext(sourceBetween('      const gameTouches = new Map();', '      let startupDeadline ='),
     { window, canvas, document: { addEventListener() {} } });
@@ -518,7 +519,7 @@ function touchBridge() {
     });
     return stopped;
   }
-  return { window, send, calls };
+  return { window, send, calls, rect };
 }
 
 test('a gameplay drag reaches the stick without the duplicate Web mouse motion', () => {
@@ -559,6 +560,25 @@ test('multi-touch, cancellation and menu handoff release duplicate-motion protec
   send('touchstart');
   window.__ashenOathBindTouch(null);
   assert.equal(send('pointermove'), false, 'shutdown');
+});
+
+test('losing focus or rotating through a hidden canvas cancels each finger just once', () => {
+  for (const hidden of [true, false]) {
+    const { window, send, calls, rect } = touchBridge();
+    window.__ashenOathTouchGameplay = true;
+    send('touchstart');
+    send('touchstart', 'touch', 22);
+    if (hidden) rect.width = 0;
+    send(hidden ? 'touchend' : 'blur');
+    send('pagehide');
+    assert.deepEqual(calls.slice(2), [
+      ['cancel', 17, 144, 276, 0, 0, 812, 375],
+      ['cancel', 22, 144, 276, 0, 0, 812, 375],
+    ]);
+    rect.width = 812;
+    assert.equal(send('pointermove'), false);
+    assert.equal(send('touchstart'), true);
+  }
 });
 
 test('the complete source shell scripts parse', () => {

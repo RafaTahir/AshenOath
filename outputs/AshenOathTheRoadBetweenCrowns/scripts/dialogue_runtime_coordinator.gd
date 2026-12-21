@@ -4,29 +4,14 @@ extends RefCounted
 const StoryPerformance = preload("res://scripts/story_performance.gd")
 const DialoguePage = preload("res://scripts/views/dialogue_page_performance.gd")
 const MiraHands = preload("res://scripts/views/mira_salve_hands.gd")
-const YardBuckle = preload("res://scripts/views/novel/neras_yard_buckle.gd")
-const NessaCup = preload("res://scripts/views/novel/nessas_cold_cup.gd")
 const NessaHands = preload("res://scripts/views/nessa_short_measure.gd")
-const RookSign = preload("res://scripts/views/novel/rook_carters_sign.gd")
-const RookWoods = preload("res://scripts/views/novel/rook_looks_to_wychwood.gd")
-const RookLedger = preload("res://scripts/views/novel/rook_reaches_for_brams_ledger.gd")
 const TomaBracken = preload("res://scripts/views/novel/toma_greets_bracken.gd")
 const TomaLatch = preload("res://scripts/views/novel/toma_at_the_latch.gd")
-const AnwenReport = preload("res://scripts/views/novel/anwen_hears_the_report.gd")
-const AnwenFreight = preload("res://scripts/views/novel/anwen_shows_the_freight_bill.gd")
 const AnwenThread = preload("res://scripts/views/novel/anwen_caught_thread.gd")
-const ElnaEyeline = preload("res://scripts/views/novel/elna_meets_kaels_eyes.gd")
-const NeraLine = preload("res://scripts/views/novel/nera_steadies_her_line.gd")
-const NeraRecognition = preload("res://scripts/views/novel/nera_recognizes_kael.gd")
-const SennAccount = preload("res://scripts/views/novel/senn_began_the_account.gd")
-const SennWatch = preload("res://scripts/views/novel/senn_at_the_west_post.gd")
-const EdricAdmission = preload("res://scripts/views/novel/edrics_admission.gd")
-const HalvernYard = preload("res://scripts/views/novel/halvern_remembers_the_yard.gd")
-const MerrowWarrant = preload("res://scripts/views/novel/merrow_at_the_warrant.gd")
-const HartRoad = preload("res://scripts/views/novel/hart_on_the_road.gd")
-const TorWireLesson = preload("res://scripts/views/novel/tor_at_the_wire.gd")
+const PageKeys = preload("res://scripts/models/novel_dialogue_page.gd")
 const PLAYER_SPEAKERS = DialoguePage.PLAYER_SPEAKERS
 
+var pages := DialoguePage.new()
 var _focus_actor: WeakRef
 var _locked_actor: WeakRef
 var _topic_generation: int = 0
@@ -36,27 +21,27 @@ var _camera: WeakRef
 var _page_actor: WeakRef
 var _supporting_actors: Array[WeakRef] = []
 var _salve: MiraHands
-var _yard_buckle: YardBuckle
-var _cold_cup: NessaCup
+var _yard_buckle: Node
+var _cold_cup: Node
 var _shortfall: NessaHands
-var _carters_sign: RookSign
-var _ledger_reaction: RookLedger
+var _carters_sign: Node
+var _ledger_reaction: Node
 var _toma_greeting: TomaBracken
 var _fold_gesture: TomaLatch
-var _report_reaction: AnwenReport
-var _woods_look: RookWoods
-var _freight_bill: AnwenFreight
+var _report_reaction: Node
+var _woods_look: Node
+var _freight_bill: Node
 var _keeper_hand: AnwenThread
-var _hearth_eyeline: ElnaEyeline
-var _recognition: NeraRecognition
-var _nera_line: NeraLine
-var _senn_account: SennAccount
-var _senn_watch: SennWatch
-var _edric_admission: EdricAdmission
-var _halvern_yard: HalvernYard
-var _tor_wire: TorWireLesson
-var _hart_road: HartRoad
-var _merrow_warrant: MerrowWarrant
+var _hearth_eyeline: Node
+var _recognition: Node
+var _nera_line: Node
+var _senn_account: Node
+var _senn_watch: Node
+var _edric_admission: Node
+var _halvern_yard: Node
+var _tor_wire: Node
+var _hart_road: Node
+var _merrow_warrant: Node
 
 func get_focus_actor() -> Node3D:
 	return _focus_actor.get_ref() as Node3D if _focus_actor != null else null
@@ -154,15 +139,15 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 	if leaving_hands and framing not in ["authored_close", "authored_two_shot"]:
 		framing = "authored_two_shot"
 	if page.get("topic_id") == "rook_carters_sign" and actor == get_focus_actor() and _topic_context.get("zone_id") == "greyfen" and _topic_context.get("actor_id") == "rook":
-		_carters_sign = RookSign.apply_page(actor, settings, page, _carters_sign)
+		_carters_sign = pages.performance(DialoguePage.ROOK_SIGN).apply_page(actor, settings, page, _carters_sign)
 	else:
 		_release_carters_sign()
-	if page.get("topic_id") == RookLedger.TOPIC and actor == get_focus_actor() and _topic_context.get("zone_id") == "greyfen" and _topic_context.get("actor_id") == "rook":
-		_ledger_reaction = RookLedger.apply_page(actor, settings, page, _ledger_reaction)
+	if page.get("topic_id") == PageKeys.ROOK_LEDGER_TOPIC and actor == get_focus_actor() and _topic_context.get("zone_id") == "greyfen" and _topic_context.get("actor_id") == "rook":
+		_ledger_reaction = pages.performance(DialoguePage.ROOK_LEDGER).apply_page(actor, settings, page, _ledger_reaction)
 	else:
 		_release_ledger_reaction()
-	if page.has(RookWoods.TAG) and actor == get_focus_actor() and _topic_context.get("actor_id") == "rook":
-		_woods_look = RookWoods.for_page(page,actor,settings,_woods_look)
+	if page.has(PageKeys.ROOK_WOODS_TAG) and actor == get_focus_actor() and _topic_context.get("actor_id") == "rook":
+		_woods_look = pages.performance(DialoguePage.ROOK_WOODS).for_page(page,actor,settings,_woods_look)
 		if is_instance_valid(_woods_look): framing = "authored_close"
 	else:
 		_release_woods_look()
@@ -175,22 +160,22 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 		_fold_gesture = TomaLatch.apply_page(actor, settings, page, _fold_gesture)
 	else:
 		_release_fold_gesture()
-	if page.has(YardBuckle.TOPIC) and actor == get_focus_actor():
-		_yard_buckle = YardBuckle.for_page(actor,page,settings,_yard_buckle)
+	if page.has(PageKeys.YARD_BUCKLE_TOPIC) and actor == get_focus_actor():
+		_yard_buckle = pages.performance(DialoguePage.YARD_BUCKLE).for_page(actor,page,settings,_yard_buckle)
 	else:
 		_release_yard_buckle()
-	if page.has(NessaCup.TOPIC) and actor == get_focus_actor():
-		_cold_cup = NessaCup.for_page(actor, page, settings, _cold_cup)
+	if page.has(PageKeys.NESSA_CUP_TOPIC) and actor == get_focus_actor():
+		_cold_cup = pages.performance(DialoguePage.NESSA_CUP).for_page(actor, page, settings, _cold_cup)
 		if is_instance_valid(_cold_cup): framing = "authored_close"
 	else:
 		_release_cold_cup()
-	if page.has(AnwenFreight.TAG) and actor == get_focus_actor():
-		_freight_bill = AnwenFreight.for_page(page, actor, settings, _freight_bill)
+	if page.has(PageKeys.ANWEN_FREIGHT_TAG) and actor == get_focus_actor():
+		_freight_bill = pages.performance(DialoguePage.ANWEN_FREIGHT).for_page(page, actor, settings, _freight_bill)
 		if is_instance_valid(_freight_bill): framing = "authored_close"
 	else:
 		_release_freight_bill()
-	if page.has(AnwenReport.TAG) and actor == get_focus_actor():
-		_report_reaction = AnwenReport.for_page(page, actor, player, settings, _report_reaction)
+	if page.has(PageKeys.ANWEN_REPORT_TAG) and actor == get_focus_actor():
+		_report_reaction = pages.performance(DialoguePage.ANWEN_REPORT).for_page(page, actor, player, settings, _report_reaction)
 		if is_instance_valid(_report_reaction): framing = "authored_close"
 	else:
 		_release_report_reaction()
@@ -212,41 +197,41 @@ func refresh_page(player: Node3D, camera_rig: Node, page: Dictionary = {}, setti
 			framing = "authored_close"
 		else:
 			count.free()
-	if page.get("scene_id") == ElnaEyeline.SCENE:
-		_hearth_eyeline = ElnaEyeline.for_page(page, _topic_context, get_focus_actor(), speaker, player, settings)
+	if page.get("scene_id") == PageKeys.ELNA_EYELINE_SCENE:
+		_hearth_eyeline = pages.performance(DialoguePage.ELNA_EYELINE).for_page(page, _topic_context, get_focus_actor(), speaker, player, settings)
 		if is_instance_valid(_hearth_eyeline): framing = "authored_close"
-	if page.has(NeraRecognition.TAG) and actor == get_focus_actor():
+	if page.has(PageKeys.NERA_RECOGNITION_TAG) and actor == get_focus_actor():
 		page.erase("dialogue_insert")
-		_recognition = NeraRecognition.for_page(page, actor, player, settings)
+		_recognition = pages.performance(DialoguePage.NERA_RECOGNITION).for_page(page, actor, player, settings)
 		if is_instance_valid(_recognition): framing = "authored_close"
 	if page.has("nera_lift_line") and actor == get_focus_actor() and actor == speaker:
 		var host := (page.nera_lift_line as WeakRef).get_ref() as Node
 		if is_instance_valid(host) and is_instance_valid(host.zone_root) and host.zone_root.is_ancestor_of(actor):
-			_nera_line = NeraLine.begin(actor, settings)
+			_nera_line = pages.performance(DialoguePage.NERA_LINE).begin(actor, settings)
 			if is_instance_valid(_nera_line):
-				page["dialogue_insert"] = _nera_line.compose.bind(host, bool(page.get("nera_mended_sleeve",false)))
+				page["dialogue_insert"] = Callable(_nera_line, "compose").bind(host, bool(page.get("nera_mended_sleeve",false)))
 				framing = "authored_close"
-	if page.has(SennWatch.TAG) and actor == get_focus_actor():
-		_senn_watch = SennWatch.for_page(page, actor, player, settings, _senn_watch)
+	if page.has(PageKeys.SENN_WATCH_TAG) and actor == get_focus_actor():
+		_senn_watch = pages.performance(DialoguePage.SENN_WATCH).for_page(page, actor, player, settings, _senn_watch)
 		if is_instance_valid(_senn_watch): framing = "authored_close"
 	else:
 		_release_senn_watch()
-	if page.has(SennAccount.TAG) and actor == get_focus_actor():
-		_senn_account = SennAccount.for_page(page, actor, settings)
-	if page.has(EdricAdmission.TAG) and actor == get_focus_actor():
-		_edric_admission = EdricAdmission.for_page(page, actor, settings, _edric_admission)
+	if page.has(PageKeys.SENN_ACCOUNT_TAG) and actor == get_focus_actor():
+		_senn_account = pages.performance(DialoguePage.SENN_ACCOUNT).for_page(page, actor, settings)
+	if page.has(PageKeys.EDRIC_ADMISSION_TAG) and actor == get_focus_actor():
+		_edric_admission = pages.performance(DialoguePage.EDRIC_ADMISSION).for_page(page, actor, settings, _edric_admission)
 	else:
 		_release_edric_admission()
-	if page.has(TorWireLesson.TAG) and actor == get_focus_actor():
-		_tor_wire = TorWireLesson.for_page(page, actor, settings, _tor_wire)
+	if page.has(PageKeys.TOR_WIRE_LESSON_TAG) and actor == get_focus_actor():
+		_tor_wire = pages.performance(DialoguePage.TOR_WIRE_LESSON).for_page(page, actor, settings, _tor_wire)
 	else:
 		_release_tor_wire()
-	if page.has(MerrowWarrant.TAG) and actor == get_focus_actor():
-		_merrow_warrant = MerrowWarrant.for_page(page, actor, settings)
-	if page.has(HartRoad.TAG) and actor == get_focus_actor():
-		_hart_road = HartRoad.for_page(page, actor, settings)
-	if page.has(HalvernYard.TAG) and actor == get_focus_actor():
-		_halvern_yard = HalvernYard.for_page(page, actor, settings)
+	if page.has(PageKeys.MERROW_WARRANT_TAG) and actor == get_focus_actor():
+		_merrow_warrant = pages.performance(DialoguePage.MERROW_WARRANT).for_page(page, actor, settings)
+	if page.has(PageKeys.HART_ROAD_TAG) and actor == get_focus_actor():
+		_hart_road = pages.performance(DialoguePage.HART_ROAD).for_page(page, actor, settings)
+	if page.has(PageKeys.HALVERN_YARD_TAG) and actor == get_focus_actor():
+		_halvern_yard = pages.performance(DialoguePage.HALVERN_YARD).for_page(page, actor, settings)
 	var insert: Callable = page.get("dialogue_insert", Callable())
 	if insert.is_valid() and is_instance_valid(camera_rig) and camera_rig.has_method("frame_dialogue_insert") and camera_rig.frame_dialogue_insert(actor, insert): return
 	if camera_rig != null and camera_rig.has_method("frame_dialogue_beat"):

@@ -95,7 +95,7 @@ func set_weapon_mode(mode: String) -> void:
 	# Preserve movement, camera ownership and prompt taps across a loadout change.
 	_look_tap = ""
 	for index: Variant in action_touches.keys():
-		if action_touches[index] in ["fire_bow", "oathfire_beam", "block"]:
+		if action_touches[index] in ["fire_bow", "aim_bow", "oathfire_beam", "block"]:
 			_cancel_touch(int(index))
 	for action: String in ["block", "aim_bow", "oathfire_beam"]:
 		input_router.cancel_virtual_action(StringName(action))
@@ -107,8 +107,10 @@ func set_combat_controls(enabled: bool) -> void:
 		_combat_controls = enabled
 		if not enabled:
 			for index: Variant in action_touches.keys():
-				if action_touches[index] in ["block", "dodge"]:
+				if action_touches[index] in ["block", "dodge", "aim_bow"]:
 					_cancel_touch(int(index))
+			if input_router != null:
+				input_router.cancel_virtual_action(&"aim_bow")
 		_update_layout()
 
 func set_charge_cancel_callback(callback: Callable) -> void:
@@ -528,7 +530,13 @@ func _end_touch(index: int, position: Vector2, cancelled: bool = false) -> void:
 
 func _update_move(position: Vector2) -> void:
 	var travel: float = maxf(float(_layout.get("move_travel", 44.0)), 1.0)
-	move_value = ((position - move_origin) / travel).limit_length(1.0)
+	# Keep a floating stick within one radius of the thumb. A long drag
+	# should take the same distance to stop or reverse as a short one.
+	var offset := position - move_origin
+	if not bool(_touch_options.get("touch_fixed_stick", false)) and offset.length_squared() > travel * travel:
+		offset = offset.limit_length(travel)
+		move_origin = position - offset
+	move_value = (offset / travel).limit_length(1.0)
 	var magnitude := move_value.length()
 	move_value = move_value.normalized() * ((magnitude - 0.08) / 0.92) if magnitude > 0.08 else Vector2.ZERO
 	input_router.set_virtual_axes(move_value, Vector2.ZERO)

@@ -12,7 +12,7 @@ from web_program_cache import enable_opening_programs
 from web_engine_owned_buffers import (
     BUFFER_REPLACEMENTS, MAIN_PACK_MARKER, MAIN_PACK_REPLACEMENTS, MARKER,
     PACK_PATH_REPLACEMENTS, REPLACEMENTS, enable_owned_pack_buffers, enable_packed_resource_probes,
-    _BOUNDED_GROW, _GROW, limit_heap_slack, SAVE_REPLACEMENTS, overlap_save_open,
+    _BOUNDED_GROW, _GROW, _PREVIOUS_GROW, limit_heap_slack, SAVE_REPLACEMENTS, overlap_save_open,
 )
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -29,6 +29,7 @@ def engine_source():
 
 
 STOCK = engine_source().replace(_BOUNDED_GROW.encode(), _GROW.encode(), 1)
+STOCK = STOCK.replace(_PREVIOUS_GROW.encode(), _GROW.encode(), 1)
 if b"const discovery=Module['ashenSaveDiscovery']" in STOCK:
     for original, replacement in reversed(SAVE_REPLACEMENTS):
         STOCK = STOCK.replace(replacement.encode(), original.encode(), 1)
@@ -203,6 +204,8 @@ async function check(mode) {
     def test_heap_slack_keeps_request_alignment_retry_and_limit(self):
         tuned = limit_heap_slack(STOCK)
         self.assertEqual(tuned, limit_heap_slack(tuned))
+        previous = STOCK.replace(_GROW.encode(), _PREVIOUS_GROW.encode(), 1)
+        self.assertEqual(tuned, limit_heap_slack(previous))
         self.assertEqual(STOCK, tuned.replace(_BOUNDED_GROW.encode(), _GROW.encode()))
         for src in (STOCK, tuned):
             with self.assertRaises(ValueError):
@@ -220,15 +223,15 @@ const alignMemory=(v,n)=>Math.ceil(v/n)*n;
 let calls=[], allow=1;
 function growMemory(n) { calls.push(n); return calls.length>=allow; }
 assert(resize(HEAPU8.length+1));
-assert.deepEqual(calls,[alignMemory(32*mb*1.2,65536)]);
+assert.deepEqual(calls,[36*mb]);
 HEAPU8.length=160*mb; calls=[]; allow=3;
 assert(resize(160*mb+1));
-assert.deepEqual(calls,[176*mb,168*mb,164*mb]);
+assert.deepEqual(calls,[164*mb,162*mb,161*mb]);
 calls=[]; allow=1;
 assert(resize(220*mb+1)); // A real allocation is never limited to the spare capacity.
 assert.deepEqual(calls,[220*mb+65536]);
-HEAPU8.length=2040*mb; calls=[];
-assert(resize(2041*mb));
+HEAPU8.length=2044*mb; calls=[];
+assert(resize(2045*mb));
 assert(!resize(limit+1));
 assert.deepEqual(calls,[limit]);
 """

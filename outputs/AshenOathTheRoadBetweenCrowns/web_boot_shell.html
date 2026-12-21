@@ -369,6 +369,7 @@
       // regular pointer stream for menu, dialogue and activity controls.
       const gameTouches = new Map();
       let gameTouchCallback = null;
+      let lastTouchBounds = null;
       window.__ashenOathTouchGameplay = false;
       window.__ashenOathBindTouch = callback => {
         gameTouchCallback = callback;
@@ -381,7 +382,13 @@
         const phase = start ? 'start' : move ? 'move' : event.type === 'touchend' ? 'end' : 'cancel';
         if (start && (!window.__ashenOathTouchGameplay || event.target !== canvas)) return;
         const rect = canvas.getBoundingClientRect();
-        if (rect.width <= 0 || rect.height <= 0) return;
+        if (rect.width <= 0 || rect.height <= 0) {
+          // A rotation can hide the canvas before the last touch event.
+          // End contact in the old coordinate space, never as a tap.
+          cancelGameTouches();
+          return;
+        }
+        lastTouchBounds = rect;
         let consumed = false;
         for (let i = 0; i < event.changedTouches.length; i++) {
           const touch = event.changedTouches[i];
@@ -420,13 +427,14 @@
       }, { capture: true, passive: true });
       function cancelGameTouches() {
         if (gameTouchCallback && window.__ashenOathTouchGameplay && gameTouches.size) {
-          const rect = canvas.getBoundingClientRect();
+          const rect = lastTouchBounds;
           for (const [id, [x, y]] of gameTouches) {
             gameTouchCallback('cancel', id, x - rect.left, y - rect.top, 0, 0, rect.width, rect.height);
           }
         }
         gameTouches.clear();
       }
+      window.addEventListener('blur', cancelGameTouches);
       window.addEventListener('pagehide', cancelGameTouches);
       document.addEventListener('visibilitychange', () => { if (document.hidden) cancelGameTouches(); });
       let startupDeadline = window.setTimeout(checkStartupDeadline, STARTUP_IDLE_MS);

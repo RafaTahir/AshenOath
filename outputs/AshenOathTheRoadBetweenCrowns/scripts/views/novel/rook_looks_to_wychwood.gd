@@ -2,7 +2,7 @@ extends SkeletonModifier3D
 
 const Cast = preload("res://scripts/story_cast_profile.gd")
 const Frame = preload("res://scripts/views/dialogue_detail_frame.gd")
-const TAG := &"rook_looks_to_wychwood"
+const TAG := preload("res://scripts/models/novel_dialogue_page.gd").ROOK_WOODS_TAG
 
 var host: Node
 var person: Node3D

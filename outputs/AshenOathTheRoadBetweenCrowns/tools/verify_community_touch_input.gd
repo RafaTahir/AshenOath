@@ -4,6 +4,7 @@ extends SceneTree
 const Touch = preload("res://scripts/mobile_touch_controls.gd")
 const Router = preload("res://scripts/input_router.gd")
 const Adapter = preload("res://tools/community_touch_input.gd")
+const MenuLayout = preload("res://scripts/views/menu_layout_view.gd")
 const Menu = preload("res://scripts/hud/menu_panel.gd")
 const Dialogue = preload("res://scripts/hud/dialogue_panel.gd")
 const PresentationState = preload("res://scripts/hud/hud_state.gd")
@@ -15,6 +16,7 @@ class FakeHud extends CanvasLayer:
 	var inventory_layer := Control.new()
 	var loading_layer := Control.new()
 	var loading_armed := false
+	var hud_input = preload("res://scripts/hud/hud_input.gd").new()
 	var style
 	var menu
 	func _style_button(button: Button) -> void: style._style_button(button)
@@ -68,6 +70,8 @@ func _run() -> void:
 			original_style=true
 	var style=load(style_path).new()
 	var presentation := PresentationState.new()
+	hud.hud_input.configure(hud,presentation)
+	hud.add_child(hud.hud_input)
 	style.configure(hud,presentation)
 	hud.add_child(style)
 	hud.style=style
@@ -75,6 +79,9 @@ func _run() -> void:
 	menu.configure(hud,presentation)
 	hud.add_child(menu)
 	hud.menu=menu
+	var layout := MenuLayout.new()
+	layout.configure(hud,presentation)
+	hud.add_child(layout)
 	var dialogue := Dialogue.new()
 	dialogue.configure(hud,presentation)
 	hud.add_child(dialogue)
@@ -85,7 +92,7 @@ func _run() -> void:
 	var adapter := Adapter.new()
 	adapter.owner=self
 	for surface: String in ["menu","dialogue"]:
-		await _exercise_scroll(surface,hud,presentation,menu,dialogue,adapter)
+		await _exercise_scroll(surface,hud,presentation,layout,dialogue,adapter)
 		if not failures.is_empty():
 			await _done(adapter,[control,hud,router],previous_emulation,previous_touch_emulation)
 			return
@@ -107,6 +114,8 @@ func _run() -> void:
 	_check(consumer.received.x< -1.0,"Screen look drag reaches the regular look consumer")
 	await adapter.action("interact")
 	_check(requests.size()==1 and requests[0].action=="interact" and requests[0].target_instance_id==hud.get_instance_id(),"Screen Use release retains the selected interaction target")
+	control.set_combat_controls(true)
+	await _frames(2)
 	adapter.hold_action("block",true)
 	_sample_hold("guard_queued",router,control,adapter)
 	for index in range(3):
@@ -119,6 +128,14 @@ func _run() -> void:
 	_check(not router.is_action_pressed("block"),"Releasing Guard clears the actual router hold")
 	control.set_weapon_mode("bow") # Fixture UI layout only; no game/player exists.
 	await _frames(3)
+	_check(not control.action_centers.has("aim_bow"),"Quiet bow layout has no extra Aim button")
+	adapter.hold_action("fire_bow",true)
+	await _input_tick()
+	_check(router.is_action_pressed("fire_bow"),"Quiet layout supports drawing the bow directly")
+	adapter.hold_action("fire_bow",false)
+	await _input_tick()
+	control.apply_settings({"touch_controls":"on", "touch_show_controls":true, "touch_guide_seen":true})
+	await _frames(2)
 	adapter.move(Vector2.UP,true)
 	await adapter.aim(true)
 	adapter.hold_action("fire_bow",true)
@@ -127,8 +144,15 @@ func _run() -> void:
 	adapter.hold_action("fire_bow",false)
 	await _input_tick()
 	_check(router.is_action_pressed("aim_bow") and not router.is_action_pressed("fire_bow"),"Loose releases Draw while Aim remains held")
-	# An actual More button request presents a fixture-only visible menu. Its
-	# screen selection changes the input context just as the live HUD does.
+	# Follow the live Pause > Quick Actions path with screen contacts.
+	var quick := Button.new()
+	quick.text="Quick Actions"
+	quick.set_meta("navigation_key","quick_actions")
+	quick.position=Vector2(360,100)
+	quick.size=Vector2(240,65)
+	quick.action_mode=BaseButton.ACTION_MODE_BUTTON_RELEASE
+	hud.menu_layer.add_child(quick)
+	quick.hide()
 	var remedy := Button.new()
 	remedy.text="Use remedy"
 	remedy.set_meta("navigation_key","touch:use_potion")
@@ -136,21 +160,28 @@ func _run() -> void:
 	remedy.size=Vector2(240,80)
 	remedy.action_mode=BaseButton.ACTION_MODE_BUTTON_RELEASE
 	hud.menu_layer.add_child(remedy)
+	remedy.hide()
+	quick.pressed.connect(func():
+		clicked.append("Quick Actions")
+		quick.hide()
+		remedy.show()
+	)
 	remedy.pressed.connect(func():
 		clicked.append("Use remedy")
 		hud.menu_layer.hide()
 		router.set_gameplay_context()
 	)
 	router.gameplay_action_requested.connect(func(request: Dictionary):
-		if request.action=="touch_more":
+		if request.action=="pause":
+			quick.show()
 			_check(not router.is_action_pressed("aim_bow") and not router.is_action_pressed("fire_bow") and router.movement_vector().is_zero_approx(),"More opens after all gameplay contacts release")
 			hud.menu_layer.show()
 			router.set_ui_context("menu")
 	)
 	var aim_policy := str(router.describe_action("aim_bow").mode)
-	var aim_presses_before_more := int(adapter.action_evidence.aim_bow.pressed)
+	var aim_presses_before_more := int(adapter.action_evidence.get("aim_bow",{}).get("pressed",0))
 	await adapter.more("use_potion")
-	_check(clicked.count("Use remedy")==1 and int(adapter.menu_evidence.get("use_potion",0))==1,"More action uses its actual visible screen button exactly once")
+	_check(clicked.count("Quick Actions")==1 and clicked.count("Use remedy")==1 and int(adapter.menu_evidence.get("use_potion",0))==1,"More action uses its actual visible screen button exactly once")
 	_check(router.is_action_pressed("aim_bow") and not router.is_action_pressed("fire_bow") and router.movement_vector().is_zero_approx(),"More reacquires Aim with a fresh contact without resuming Draw or movement")
 	_check(int(adapter.menu_reacquisitions.get("aim_bow",0))==1 and int(adapter.action_evidence.aim_bow.pressed)==aim_presses_before_more+(2 if aim_policy=="toggle" else 1),"Reacquisition records fresh physical Aim input under the live policy")
 	await adapter.stop()

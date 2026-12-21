@@ -2,7 +2,7 @@ extends Node
 
 ## Elna takes a moment after Harl's story, then looks directly at her listener.
 ## Her existing face driver owns the eyes, head, blink and the speaking jaw.
-const SCENE := "widow_elna"
+const SCENE := preload("res://scripts/models/novel_dialogue_page.gd").ELNA_EYELINE_SCENE
 const LINE := "You can know that and still hear what I ask next."
 
 var talk: Node

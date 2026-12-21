@@ -305,12 +305,12 @@ func refresh() -> void:
 	if zone == "record_hall":
 		KitchenWater.project(self)
 		KitchenChest.project(self)
-		preload("res://scripts/builders/novel/vale_copy_place.gd").project(self)
+		load("res://scripts/builders/novel/vale_copy_place.gd").project(self)
 	if zone == "old_mill":
 		SouthYardBench.project(self)
 		MillWageMarks.project(self)
 	if zone == "vargan_court": NorthDrainClearance.project(self)
-	if zone == "bandit_road": preload("res://scripts/builders/novel/levy_outward_cart.gd").project(self)
+	if zone == "bandit_road": load("res://scripts/builders/novel/levy_outward_cart.gd").project(self)
 
 static func resolve_beat(base: Dictionary, state: Node, quests: Node, scene_id: String = "", sector: String = "", source_zone: Node3D = null) -> Dictionary:
 	if scene_id == "brush_and_button" and base.get("object") == "linen" and sector == "wychwood" and source_zone != null:
@@ -599,12 +599,12 @@ func _activate_after(key: String, index: int, source: WeakRef) -> void:
 			game._stage_dialogue_moment(area)
 			preload("res://scripts/story_performance.gd").begin(area,game.player,content,game.story_state)
 			if key == "counterpart" and index == 1:
-				preload("res://scripts/views/novel/merrow_at_the_warrant.gd").bind_page(game, area, page)
+				load("res://scripts/views/novel/merrow_at_the_warrant.gd").bind_page(game, area, page)
 			if key == "hart_invitation":
-				preload("res://scripts/views/novel/hart_on_the_road.gd").bind_page(game, area, page, true)
+				load("res://scripts/views/novel/hart_on_the_road.gd").bind_page(game, area, page, true)
 			if key == "two_pass":
 				load("res://scripts/views/novel/cart_witness_prop.gd").prepare(page,area,index,game.hud)
-				if index == 0: preload("res://scripts/views/novel/tor_at_the_wire.gd").bind_first(game, area, page)
+				if index == 0: load("res://scripts/views/novel/tor_at_the_wire.gd").bind_first(game, area, page)
 		game.get_tree().paused = true
 		game.audio.set_game_paused(true)
 		game.hud.show_dialogue(content)
@@ -695,7 +695,7 @@ func _strike(key: String, index: int, area: Node3D) -> void:
 		_show_alarm_count()
 		return
 	alarm_area = area
-	preload("res://scripts/builders/novel/household_alarm_pan.gd").strike(self, area)
+	load("res://scripts/builders/novel/household_alarm_pan.gd").strike(self, area)
 	alarm_count += 1
 	alarm_silence = 0.0
 	if alarm_count < 6:

@@ -3,7 +3,7 @@ extends SkeletonModifier3D
 const IK = preload("res://scripts/views/character_arm_ik.gd")
 const Cast = preload("res://scripts/story_cast_profile.gd")
 const Frame = preload("res://scripts/views/dialogue_detail_frame.gd")
-const TAG := &"anwens_freight_bill"
+const TAG := preload("res://scripts/models/novel_dialogue_page.gd").ANWEN_FREIGHT_TAG
 const ART := "res://assets/characters/anwens_freight_bill.res"
 const ROAD := "main_road_of_crows"
 const ADDED := "sister_anwen.freight_addition"

@@ -6,7 +6,7 @@ const Pinch = preload("res://scripts/views/novel/neras_closed_sleeve_fit.gd")
 const LampHand = preload("res://scripts/views/novel/kael_holds_the_yard_lamp.gd")
 const Frame = preload("res://scripts/views/dialogue_detail_frame.gd")
 const ART := "res://assets/narrative_props/greyfen/neras_buckle_work.tscn"
-const TOPIC := "nera_yard_buckle"
+const TOPIC := preload("res://scripts/models/novel_dialogue_page.gd").YARD_BUCKLE_TOPIC
 const LABEL := "Hold the lamp for Nera"
 const LINES := [
 	["Nera","I need two sound hands. You’re down to half of one."],

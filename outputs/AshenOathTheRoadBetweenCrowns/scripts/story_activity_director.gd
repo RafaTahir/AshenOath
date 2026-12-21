@@ -129,7 +129,7 @@ static func personal_scenes(game, actor_id: String) -> Array[Dictionary]:
 
 static func add_personal_invitation(game, area: Node3D, content: Dictionary) -> void:
 	if area.get("interaction_id") == "sister_anwen":
-		preload("res://scripts/views/novel/anwen_counts_the_silver.gd").invite(game, area, content)
+		load("res://scripts/views/novel/anwen_counts_the_silver.gd").invite(game, area, content)
 	var novel: Node = preload("res://scripts/views/novel/novel_scenes.gd").current(game)
 	if novel != null: novel.invitations(area,content)
 	elif area.get("interaction_id") == "sister_anwen":
@@ -271,7 +271,7 @@ static func handle(game, area) -> void:
 		var observed: bool = game.story_state.evidence.has(str(area.interaction_id))
 		game.audio.set_game_paused(true)
 		game.get_tree().paused = true
-		game.hud.show_dialogue({"name":sighting.title, "pages":[{"speaker":"Kael's field notes", "speaker_id":"narrator", "text":str(sighting.observation) + "\n\n" + str(sighting.connection) if observed else "Keep a little distance and watch it work. There is no account to write yet."}], "actions":preload("res://scripts/views/gallows_weaver_working_strand.gd").field_note_actions(area, observed)})
+		game.hud.show_dialogue({"name":sighting.title, "pages":[{"speaker":"Kael's field notes", "speaker_id":"narrator", "text":str(sighting.observation) + "\n\n" + str(sighting.connection) if observed else "Keep a little distance and watch it work. There is no account to write yet."}], "actions":load("res://scripts/views/gallows_weaver_working_strand.gd").field_note_actions(area, observed)})
 		return
 	if str(area.interaction_id).begins_with("greyfen_detail:"):
 		var details: Node = preload("res://scripts/greyfen_village_details.gd").current(game)

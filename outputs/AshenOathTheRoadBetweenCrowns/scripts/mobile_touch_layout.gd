@@ -44,6 +44,10 @@ static func build(canvas_size: Vector2, display: Dictionary = {}, weapon_mode: S
 			_add_button(actions, reserved, safe, mirrored, "dodge", "DODGE", lower, nav_radius * unit)
 			if weapon_mode != "bow":
 				_add_button(actions, reserved, safe, mirrored, "block", "GUARD", upper, nav_radius * unit)
+			elif bool(options.get("touch_show_controls", false)) and upper.y - nav_center.y >= (2.0 * nav_radius + 8.0) * unit:
+				# Optional independent sighting uses the sword guard slot.
+				# The quiet HUD keeps its single drag-to-draw action.
+				_add_button(actions, reserved, safe, mirrored, "aim_bow", "AIM", upper, nav_radius * unit)
 		if bool(options.get("touch_pin_jump", false)):
 			_add_button(actions, reserved, safe, mirrored, "jump", "JUMP", primary - Vector2(spacing * unit, 0.0), nav_radius * unit)
 		move_region = Rect2(safe.position, Vector2(move_width, safe.size.y))

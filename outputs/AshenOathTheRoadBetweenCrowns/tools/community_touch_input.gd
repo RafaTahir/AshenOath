@@ -145,7 +145,24 @@ func more(id: String) -> void:
 	for action_id: String in ["aim_bow","block"]:
 		if action_contacts.has(action_id): reacquire.append(action_id)
 	await stop()
-	await action("touch_more")
+	var panel = controls()
+	if panel != null and panel.action_centers.has("touch_more"):
+		await action("touch_more")
+	else:
+		await action("pause")
+		if not owner.failures.is_empty(): return
+		var quick: Button = null
+		var stop_at := Time.get_ticks_msec()+10000
+		while quick==null and Time.get_ticks_msec()<stop_at:
+			for choice: Button in owner.root.find_children("*","Button",true,false):
+				if choice.is_visible_in_tree() and not choice.disabled and str(choice.get_meta("navigation_key",""))=="quick_actions":
+					quick=choice
+					break
+			if quick==null: await owner._frames(1)
+		if quick==null:
+			owner._fail("Pause menu has no enabled Quick Actions button")
+			return
+		await button(quick)
 	if not owner.failures.is_empty(): return
 	var target: Button
 	var deadline := Time.get_ticks_msec()+10000

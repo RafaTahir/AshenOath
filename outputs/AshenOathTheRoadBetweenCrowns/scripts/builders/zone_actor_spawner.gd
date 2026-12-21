@@ -121,7 +121,7 @@ func _make_named_interactable(id: String, type: String, prompt: String, pos: Vec
 		if id == "blacksmith_tor" and _scope.zone_id == "greyfen":
 			preload("res://scripts/views/tor_forge_apron.gd").hang_wedges(area)
 		if id == "halvern" and _scope.zone_id == "undercroft":
-			preload("res://scripts/views/halvern_unhelmed.gd").install(area)
+			load("res://scripts/views/halvern_unhelmed.gd").install(area)
 	if _scope.zone_id == "assembly" and id in ["witness_-7", "witness_-3", "witness_3"]:
 		for witness_mesh in area.find_children("*", "MeshInstance3D", true, false):
 			witness_mesh.visibility_range_end = maxf(witness_mesh.visibility_range_end, 32.0)
@@ -367,11 +367,11 @@ func _build_design_pack_ecology(only_index: int = -1) -> void:
 		_host.write_construction_tag(area, "design_ecology", sighting)
 		area.rotation_degrees.y = float(sighting.get("yaw", 0))
 		if sighting.role == "millback":
-			preload("res://scripts/views/millback_wheel_wear.gd").dress(area)
+			load("res://scripts/views/millback_wheel_wear.gd").dress(area)
 		elif sighting.role == "shroud_swimmer":
-			preload("res://scripts/views/shroud_swimmer_fins.gd").dress(area)
+			load("res://scripts/views/shroud_swimmer_fins.gd").dress(area)
 		elif sighting.role == "glassmoth":
-			preload("res://scripts/views/glassmoth_wing_windows.gd").dress(area)
+			load("res://scripts/views/glassmoth_wing_windows.gd").dress(area)
 		for child: Node in area.get_children():
 			if child is Node3D and child.has_meta("character_animation_family"):
 				child.position.y += float(p[1])

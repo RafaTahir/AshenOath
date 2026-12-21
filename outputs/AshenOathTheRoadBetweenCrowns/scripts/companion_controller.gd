@@ -574,7 +574,7 @@ func _care_velocity(delta: float) -> Vector3:
 		var facing: Vector3 = player.global_position - global_position
 		rotation.y = atan2(-facing.x, -facing.z)
 		if care_kind == "feed":
-			bread_share = preload("res://scripts/views/bracken_takes_the_crust.gd").begin(self)
+			bread_share = load("res://scripts/views/bracken_takes_the_crust.gd").begin(self)
 		if care_pose != null:
 			if care_kind == "pet" and JawHollow.marker(self) != null:
 				care_pose.welcome_hand(self, care_duration)

@@ -4,7 +4,7 @@ extends SkeletonModifier3D
 ## driver still owns her pupils, brow, speech, head and spontaneous blinks.
 const Cast = preload("res://scripts/story_cast_profile.gd")
 const Frame = preload("res://scripts/views/dialogue_detail_frame.gd")
-const TAG := &"anwen_hears_the_report"
+const TAG := preload("res://scripts/models/novel_dialogue_page.gd").ANWEN_REPORT_TAG
 const REPORT := "report_decision"
 const ROAD := "main_road_of_crows"
 const PASSAGE := [

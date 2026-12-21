@@ -5,7 +5,7 @@ const Scar = preload("res://scripts/views/nera_lower_lip_scar.gd")
 const Cuff = preload("res://scripts/views/novel/kaels_eastern_crossing_wrist.gd")
 const DetailFrame = preload("res://scripts/views/dialogue_detail_frame.gd")
 const PumpHands = preload("res://scripts/views/novel/nera_wringing_her_hands.gd")
-const TAG := &"nera_recognition"
+const TAG := preload("res://scripts/models/novel_dialogue_page.gd").NERA_RECOGNITION_TAG
 const RECOLLECTION := [
 	"Kael: When did you recognize me?",
 	"Nera: At the wheel. You took the bar in your right hand. Your sleeve pulled back.",

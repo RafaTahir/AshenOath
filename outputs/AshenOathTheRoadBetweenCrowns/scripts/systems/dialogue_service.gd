@@ -2,7 +2,9 @@ extends "res://scripts/systems/game_bindings.gd"
 ## Owns dialogue operations; configure() injects dependencies.
 signal dialogue_action_completed(action: Dictionary)
 
-var _performances := preload("res://scripts/views/dialogue_page_performance.gd").new()
+const DialoguePage = preload("res://scripts/views/dialogue_page_performance.gd")
+var _performances: DialoguePage:
+	get: return dialogue_runtime_coordinator.pages
 
 func _handle_dialogue_action(action: Dictionary) -> void:
 	if preload("res://scripts/views/workbench_actions.gd").respond(_host,action): return
@@ -401,7 +403,7 @@ func _prepare_dialogue_presence(content: Dictionary) -> Dictionary:
 			page.erase("speaker_actor_id")
 			if id == "system": page["speaker_id"] = "narrator"
 			continue
-		var actor := preload("res://scripts/views/dialogue_page_performance.gd").resolve_actor(zone_root, player, page, id, known_speakers)
+		var actor := DialoguePage.resolve_actor(zone_root, player, page, id, known_speakers)
 		if is_instance_valid(actor):
 			page["speaker_actor_id"] = actor.get_instance_id()
 		else:
@@ -411,11 +413,11 @@ func _prepare_dialogue_presence(content: Dictionary) -> Dictionary:
 			page.erase("speaker_actor_id")
 	preload("res://scripts/core/novel/road_account.gd").finish_report(story_state, result)
 	if result.get("scene_id") == "sister_anwen":
-		preload("res://scripts/views/novel/anwen_shows_the_freight_bill.gd").bind_account(_host, dialogue_runtime_coordinator.get_focus_actor(), result)
+		_performances.performance(DialoguePage.ANWEN_FREIGHT).bind_account(_host, dialogue_runtime_coordinator.get_focus_actor(), result)
 	if result.get("scene_id") == "farmer_toma":
 		preload("res://scripts/views/novel/toma_greets_bracken.gd").bind_greeting(_host, dialogue_runtime_coordinator.get_focus_actor(), result)
 	if result.get("scene_id") == "report_decision":
-		preload("res://scripts/views/novel/anwen_hears_the_report.gd").bind_report(_host, dialogue_runtime_coordinator.get_focus_actor(), result)
+		_performances.performance(DialoguePage.ANWEN_REPORT).bind_report(_host, dialogue_runtime_coordinator.get_focus_actor(), result)
 	return result
 
 func _stage_dialogue_moment(area) -> void:

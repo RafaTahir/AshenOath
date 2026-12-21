@@ -3,7 +3,7 @@ extends Node
 const Office = preload("res://scripts/core/novel/vargan_steward_visit.gd")
 const Key = preload("res://scripts/views/merrows_worn_key.gd")
 const Frame = preload("res://scripts/views/dialogue_detail_frame.gd")
-const TAG := &"merrow_at_the_warrant"
+const TAG := preload("res://scripts/models/novel_dialogue_page.gd").MERROW_WARRANT_TAG
 const TOPIC := "merrow_told_rook"
 
 var host: Node

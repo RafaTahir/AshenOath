@@ -3,7 +3,7 @@ extends Node
 const Figure = preload("res://scripts/views/halvern_unhelmed.gd")
 const Touch = preload("res://scripts/views/halvern_touches_his_neck.gd")
 const Frame = preload("res://scripts/views/dialogue_detail_frame.gd")
-const TAG := &"halvern_in_the_yard"
+const TAG := preload("res://scripts/models/novel_dialogue_page.gd").HALVERN_YARD_TAG
 var game: Node
 var actor: Node3D
 var talk: Node

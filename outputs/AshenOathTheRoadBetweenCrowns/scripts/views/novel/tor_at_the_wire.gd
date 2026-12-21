@@ -4,7 +4,7 @@ const TorWire = preload("res://scripts/views/tor_weighs_the_wire.gd")
 const KaelHand = preload("res://scripts/views/kael_draws_the_wire.gd")
 const Cast = preload("res://scripts/views/novel/field_cast.gd")
 const Frame = preload("res://scripts/views/dialogue_detail_frame.gd")
-const TAG := &"tor_wire_lesson"
+const TAG := preload("res://scripts/models/novel_dialogue_page.gd").TOR_WIRE_LESSON_TAG
 const TOPIC := "tor_two_turns"
 const EVIDENCE := "novel:two_pass"
 

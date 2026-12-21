@@ -89,7 +89,8 @@ def enable_packed_resource_probes(payload: bytes) -> bytes:
 # speculative growth. Large requests, alignment, retries and the original
 # 2 GiB address-space limit remain under Emscripten's control.
 _GROW = "var overGrownHeapSize=oldSize*(1+.2/cutDown);"
-_BOUNDED_GROW = "var overGrownHeapSize=oldSize+Math.min(oldSize*.2,16777216)/cutDown;"
+_PREVIOUS_GROW = "var overGrownHeapSize=oldSize+Math.min(oldSize*.2,16777216)/cutDown;"
+_BOUNDED_GROW = "var overGrownHeapSize=oldSize+Math.min(oldSize*.2,4194304)/cutDown;"
 _HEAP_END = "var newSize=Math.min(maxHeapSize,alignMemory(Math.max(requestedSize,overGrownHeapSize),65536));"
 
 
@@ -97,6 +98,13 @@ def limit_heap_slack(payload: bytes) -> bytes:
     source = payload.decode("utf-8")
     retry = "for(var cutDown=1;cutDown<=4;cutDown*=2){"
     tail = "overGrownHeapSize=Math.min(overGrownHeapSize,requestedSize+100663296);" + _HEAP_END
+    # A retained engine may already have the 16 MiB guard. Upgrade only
+    # that exact retry loop, never an unknown or partially patched engine.
+    if _PREVIOUS_GROW in source:
+        source = _apply_boundary(
+            source, _BOUNDED_GROW,
+            ((retry + _PREVIOUS_GROW + tail, retry + _BOUNDED_GROW + tail),)
+        )
     return _apply_boundary(
         source, _BOUNDED_GROW, ((retry + _GROW + tail, retry + _BOUNDED_GROW + tail),)
     ).encode("utf-8")

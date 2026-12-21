@@ -2,7 +2,7 @@ extends SkeletonModifier3D
 
 const IK = preload("res://scripts/views/character_arm_ik.gd")
 const Frame = preload("res://scripts/views/dialogue_detail_frame.gd")
-const TOPIC := "nessas_cold_cup"
+const TOPIC := preload("res://scripts/models/novel_dialogue_page.gd").NESSA_CUP_TOPIC
 const LABEL := "Take the cup Nessa offers"
 const ART := "res://assets/characters/nessas_cold_cup.res"
 const LINE := "Drink. If you put your blood in my stew, I'll put my stew in your wound."
