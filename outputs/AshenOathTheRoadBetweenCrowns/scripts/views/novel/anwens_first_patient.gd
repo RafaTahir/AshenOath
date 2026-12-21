@@ -1,7 +1,7 @@
 extends Node3D
 ## Keep the patient at the bench without taking the camera or delaying dialogue.
 ## The full dressing can still be viewed by explicitly choosing the recollection.
-const ACTION := "remember_anwens_first_patient"
+const ACTION := preload("res://scripts/models/novel_dialogue_page.gd").SHRINE_PATIENT_ACTION
 const LABEL := "Remember the girl at the shrine"
 const NAME := "AnwensFirstPatient"
 const SEEN := "novel_saw_anwens_patient"

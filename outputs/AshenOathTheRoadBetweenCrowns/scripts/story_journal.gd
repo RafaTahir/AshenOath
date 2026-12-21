@@ -4,16 +4,19 @@ class_name StoryJournal
 ## Read-only interpretation of discovered evidence and explicit decisions.
 ## Quest completion never manufactures consent or an unrecorded choice.
 const CAMPAIGN_PATH := "res://data/story_campaign.json"
-const Model = preload("res://scripts/story_journal_model.gd")
+# Save summaries need the campaign catalog alone.
+static var _reader: Script:
+	get:
+		if _reader == null:
+			_reader = load("res://scripts/story_journal_model.gd")
+		return _reader
 const CampaignStory = preload("res://scripts/campaign_story_overlay.gd")
 static var _campaign_data: Dictionary = {}
 
 static func campaign() -> Dictionary:
-	if not _campaign_data.is_empty():
-		return _campaign_data
+	if not _campaign_data.is_empty(): return _campaign_data
 	var path: String = CampaignStory.BASE_CATALOG_PATH if FileAccess.file_exists(CampaignStory.BASE_CATALOG_PATH) else CAMPAIGN_PATH
-	if not FileAccess.file_exists(path):
-		return {}
+	if not FileAccess.file_exists(path): return {}
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
 	_campaign_data = CampaignStory.base_catalog(parsed) if typeof(parsed) == TYPE_DICTIONARY else {}
 	return _campaign_data
@@ -30,22 +33,22 @@ static func recap(game) -> String:
 	return str(recap_model(game.quests, game.story_state, zone_id).get("body", ""))
 
 static func sections(quests, state, zone_id: String = "") -> Array[Dictionary]:
-	return Model.sections(campaign_for(state), quests, state, zone_id)
+	return _reader.sections(campaign_for(state), quests, state, zone_id)
 
 static func creature_entries(quests, state) -> Array[Dictionary]:
-	return Model.creature_entries(campaign_for(state), quests, state)
+	return _reader.creature_entries(campaign_for(state), quests, state)
 
 static func evidence_model(quests, state, zone_id: String = "") -> Dictionary:
-	return Model.evidence_model(campaign_for(state), quests, state, zone_id)
+	return _reader.evidence_model(campaign_for(state), quests, state, zone_id)
 
 static func evidence_detail(entry_id: String, quests, state, zone_id: String = "") -> Dictionary:
-	return Model.evidence_detail(campaign_for(state), entry_id, quests, state, zone_id)
+	return _reader.evidence_detail(campaign_for(state), entry_id, quests, state, zone_id)
 
 static func recap_model(quests, state, zone_id: String = "") -> Dictionary:
-	return Model.recap_model(campaign_for(state), quests, state, zone_id)
+	return _reader.recap_model(campaign_for(state), quests, state, zone_id)
 
 static func encounter_record(speaker_id: String, zone_id: String) -> Dictionary:
-	return Model.encounter_record(speaker_id, zone_id)
+	return _reader.encounter_record(speaker_id, zone_id)
 
 static func build_from_state(quests, state) -> String:
 	var result: Array[String] = []
@@ -57,8 +60,7 @@ static func build_from_state(quests, state) -> String:
 	return "\n\n".join(result)
 
 static func active_chapter(quests, data: Dictionary = {}) -> Dictionary:
-	if quests == null:
-		return {}
+	if quests == null: return {}
 	if data.is_empty():
 		data = campaign()
 	var tracked := str(quests.get_tracked_quest())
@@ -72,8 +74,7 @@ static func active_chapter(quests, data: Dictionary = {}) -> Dictionary:
 
 static func decision_preview(action: Dictionary) -> String:
 	var explicit := str(action.get("preview", action.get("consequence_preview", "")))
-	if explicit != "":
-		return explicit
+	if explicit != "": return explicit
 	var flags: Dictionary = action.get("sets_flags", {})
 	for decision in campaign().get("decisions", []):
 		var flag := str(decision.get("flag", ""))
@@ -98,8 +99,7 @@ static func _discovered(evidence: Dictionary, quests, state) -> bool:
 			return true
 		return quests.is_active(str(gate.quest)) and quests.is_objective_done(str(gate.quest), str(gate.objective))
 	if gate.has("flag"):
-		if state == null:
-			return false
+		if state == null: return false
 		var actual = state.get_flag(str(gate.flag), null)
 		return actual == gate.value if gate.has("value") else actual != null and actual != false and str(actual) != ""
 	# Unspecified discovery cannot expose future revelations.

@@ -19,7 +19,7 @@ static func paths(host: Node, target: String) -> Array[String]:
 	elif target == "wychwood":
 		required.append_array(preload("res://scripts/core/wychwood_ground_geometry.gd").resource_paths())
 		if host.quests.is_active("main_road_of_crows") and not host.quests.is_objective_done("main_road_of_crows", "fight_ghoulkin"):
-			var roles := preload("res://scripts/views/enemy_body_view.gd").CREATURE_VISUAL_ROLES
+			var roles := preload("res://scripts/models/creature_visual_roles.gd").CREATURE_VISUAL_ROLES
 			for enemy_id: String in WYCHWOOD_OPENING_WAVES:
 				var path: String = host.asset_helper.role_resource_path(roles[enemy_id], true)
 				if path not in required:

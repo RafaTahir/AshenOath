@@ -572,17 +572,17 @@ func _recover_failed_zone_load(previous_zone_id: String) -> void:
 	zone_runtime_coordinator.recover_failed_transition(previous_zone_id)
 
 func _grounded_spawn_position(candidate: Vector3) -> Variant:
-	if _host.get_world_3d() == null:
+	if _host.get_world_3d() == null or not is_instance_valid(zone_root):
 		return null
 	var excluded: Array[RID] = []
 	if player != null:
 		excluded.append(player.get_rid())
-	if not is_instance_valid(zone_root):
-		return null
 	var hit := SpatialSurfaceContract.support_hit(_host.get_world_3d().direct_space_state, candidate + Vector3.UP * 6.0, candidate - Vector3.UP * 12.0, excluded, zone_root)
 	if hit.is_empty():
 		return null
-	return Vector3(candidate.x, float(hit.position.y) + 0.95, candidate.z)
+	# CombatCapsuleView offsets the shape up by its half-height. The player
+	# origin is already at the soles, including after a saved journey restore.
+	return Vector3(candidate.x, float(hit.position.y), candidate.z)
 
 func _zone_display_name(zone_id: String) -> String:
 	return zone_id.replace("_", " ").capitalize()

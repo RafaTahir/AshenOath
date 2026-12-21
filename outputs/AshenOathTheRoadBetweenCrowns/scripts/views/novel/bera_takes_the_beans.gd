@@ -3,7 +3,7 @@ extends RefCounted
 const Cast = preload("res://scripts/story_cast_profile.gd")
 const Presence = preload("res://scripts/character_presence.gd")
 const Direction = preload("res://scripts/views/novel/cinematic_direction.gd")
-const ACTION := "revisit_beras_winning_move"
+const ACTION := preload("res://scripts/models/novel_dialogue_page.gd").BERAS_GAME_ACTION
 const BOARD := "res://assets/narrative_props/greyfen/bera_three_marks.tscn"
 const BERA := "res://assets/narrative_props/greyfen/bera_after_supper.tscn"
 const PLACE := Vector3(-.445, .84, .170)

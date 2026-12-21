@@ -9,7 +9,7 @@ const Cast = preload("res://scripts/views/novel/field_cast.gd")
 const Presence = preload("res://scripts/character_presence.gd")
 const Hand = preload("res://scripts/views/character_arm_ik.gd")
 const Direction = preload("res://scripts/views/novel/cinematic_direction.gd")
-const ACTION := "tor_show_bent_pin"
+const ACTION := preload("res://scripts/models/novel_dialogue_page.gd").PIN_DEMONSTRATION_ACTION
 
 var game: Node
 var actor: Node3D

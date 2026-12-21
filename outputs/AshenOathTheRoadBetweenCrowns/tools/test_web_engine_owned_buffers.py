@@ -12,7 +12,7 @@ from web_program_cache import enable_opening_programs
 from web_engine_owned_buffers import (
     BUFFER_REPLACEMENTS, MAIN_PACK_MARKER, MAIN_PACK_REPLACEMENTS, MARKER,
     PACK_PATH_REPLACEMENTS, REPLACEMENTS, enable_owned_pack_buffers, enable_packed_resource_probes,
-    _BOUNDED_GROW, _GROW, _PREVIOUS_GROW, limit_heap_slack, SAVE_REPLACEMENTS, overlap_save_open,
+    _BOUNDED_GROW, _GROW, _PREVIOUS_GROW, _FIXED_GROW, limit_heap_slack, SAVE_REPLACEMENTS, overlap_save_open,
 )
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -30,6 +30,7 @@ def engine_source():
 
 STOCK = engine_source().replace(_BOUNDED_GROW.encode(), _GROW.encode(), 1)
 STOCK = STOCK.replace(_PREVIOUS_GROW.encode(), _GROW.encode(), 1)
+STOCK = STOCK.replace(_FIXED_GROW.encode(), _GROW.encode(), 1)
 if b"const discovery=Module['ashenSaveDiscovery']" in STOCK:
     for original, replacement in reversed(SAVE_REPLACEMENTS):
         STOCK = STOCK.replace(replacement.encode(), original.encode(), 1)
@@ -206,6 +207,10 @@ async function check(mode) {
         self.assertEqual(tuned, limit_heap_slack(tuned))
         previous = STOCK.replace(_GROW.encode(), _PREVIOUS_GROW.encode(), 1)
         self.assertEqual(tuned, limit_heap_slack(previous))
+        fixed = STOCK.replace(_GROW.encode(), _FIXED_GROW.encode(), 1)
+        self.assertEqual(tuned, limit_heap_slack(fixed))
+        with self.assertRaises(ValueError):
+            limit_heap_slack(tuned + _FIXED_GROW.encode())
         self.assertEqual(STOCK, tuned.replace(_BOUNDED_GROW.encode(), _GROW.encode()))
         for src in (STOCK, tuned):
             with self.assertRaises(ValueError):
@@ -223,7 +228,16 @@ const alignMemory=(v,n)=>Math.ceil(v/n)*n;
 let calls=[], allow=1;
 function growMemory(n) { calls.push(n); return calls.length>=allow; }
 assert(resize(HEAPU8.length+1));
-assert.deepEqual(calls,[36*mb]);
+assert.deepEqual(calls,[alignMemory(32*mb*1.2,65536)]);
+while (calls.at(-1)<120*mb) {
+  HEAPU8.length=calls.at(-1);
+  assert(resize(HEAPU8.length+1));
+}
+assert(calls.length<14); // was 22 reallocations
+assert(calls.at(-1)<124*mb);
+HEAPU8.length=96*mb; calls=[];
+assert(resize(96*mb+1));
+assert.deepEqual(calls,[100*mb]);
 HEAPU8.length=160*mb; calls=[]; allow=3;
 assert(resize(160*mb+1));
 assert.deepEqual(calls,[164*mb,162*mb,161*mb]);

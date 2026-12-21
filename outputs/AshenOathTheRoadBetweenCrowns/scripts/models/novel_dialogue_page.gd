@@ -3,6 +3,21 @@ extends RefCounted
 const Visit = preload("res://scripts/models/novel_visit_history.gd")
 const History = preload("res://scripts/dialogue_history.gd")
 
+# Do not parse every regional memory to install the opening care scene.
+# One shared Script per requested performance, with no actor or zone retained.
+static var _recollections: Dictionary = {}
+static func recollection(path: String) -> Script:
+	if not _recollections.has(path):
+		_recollections[path] = load(path)
+	return _recollections[path]
+
+const PALM_EXAMINATION_ACTION := "mira_examine_palm"
+const PIN_DEMONSTRATION_ACTION := "tor_show_bent_pin"
+const BERAS_GAME_ACTION := "revisit_beras_winning_move"
+const MUDDY_BOOT_ACTION := "look_at_kaels_muddy_boot"
+const PELLS_CUP_ACTION := "remember_pells_half_cup"
+const SHRINE_PATIENT_ACTION := "remember_anwens_first_patient"
+const VALE_CUFF_ACTION := "look_at_vales_cuff"
 # Routing keys belong to the page data. Matching a page should not have to
 # construct or compile every actor's performance in order to read its tag.
 const YARD_BUCKLE_TOPIC := "nera_yard_buckle"

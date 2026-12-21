@@ -495,8 +495,7 @@ func advance_transition() -> void:
 	if not host.zone_transition_pending or (not _restoring_source and not host.world_transition.accepts(_transition_epoch, host.current_zone_id)):
 		return
 	host.zone_transition_frames += 1
-	if host.player == null or host.spatial_service == null:
-		return
+	if host.player == null or host.spatial_service == null: return
 	var grounded: Variant = host._grounded_spawn_position(host.pending_spawn_position)
 	_arrival_recovered = false
 	if grounded == null and (host.zone_transition_frames > 3 or Time.get_ticks_msec() >= _support_deadline_msec):
@@ -515,12 +514,17 @@ func advance_transition() -> void:
 			host._systems["zone_lifecycle"]._record_loading_metrics({"zone": failed_zone, "support_ready": false, "error": "arrival_support_missing"})
 			host._systems["zone_lifecycle"]._recover_failed_zone_load(source_zone)
 		return
-	if host.zone_transition_frames < 2:
-		return
+	if host.zone_transition_frames < 2: return
 	if _restoring_source:
 		_complete_source_recovery(grounded)
 		return
 	_complete_supported_arrival(grounded)
+
+func _place_supported_player(grounded: Vector3) -> void:
+	host.player.global_position = grounded
+	# Seed floor contact before the first movement tick on arrivals and recoveries.
+	if host.player is CharacterBody3D: host.player.apply_floor_snap()
+	host.player.reset_physics_interpolation()
 
 func _complete_supported_arrival(grounded: Vector3) -> void:
 	var zone_id: String = host.current_zone_id
@@ -543,10 +547,8 @@ func _complete_supported_arrival(grounded: Vector3) -> void:
 	host.active_zone_signature = host._zone_state_signature(zone_id)
 	sync_zone(zone_id)
 	host._refresh_tracker()
-	host.player.global_position = grounded
-	host.player.reset_physics_interpolation()
-	if host.camera_rig != null:
-		if _continuous_arrival.is_empty(): host.camera_rig.reset_follow()
+	_place_supported_player(grounded)
+	if host.camera_rig != null and _continuous_arrival.is_empty(): host.camera_rig.reset_follow()
 	host.player.rotation.y = host.pending_spawn_facing
 	host.player.velocity = Vector3.ZERO
 	host.player.set_transition_locked(false)
@@ -675,14 +677,12 @@ func recover_failed_transition(previous_zone_id: String) -> void:
 func _complete_source_recovery(grounded: Vector3) -> void:
 	if not host.world_transition.commit(host.current_zone_id, _transition_epoch, true, is_instance_valid(host.zone_root)): return
 	host.zone_root.remove_meta("arrival_support_pending")
-	host.player.global_position = grounded
-	host.player.reset_physics_interpolation()
+	_place_supported_player(grounded)
 	host.player.velocity = Vector3.ZERO
 	host.player.set_transition_locked(false)
 	host.last_safe_player_position = grounded
 	host.zone_transition_pending = false
 	_restoring_source = false
-	if host.camera_rig != null:
-		host.camera_rig.reset_follow()
+	if host.camera_rig != null: host.camera_rig.reset_follow()
 	if host.seamless_world != null:
 		host.seamless_world.on_zone_activated(host.current_zone_id, grounded)

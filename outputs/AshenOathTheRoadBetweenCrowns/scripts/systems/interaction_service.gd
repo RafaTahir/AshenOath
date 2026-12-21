@@ -17,7 +17,7 @@ func _handle_interaction(area) -> void:
 		area.use_home(_host)
 		return
 	if is_instance_valid(area) and area.interaction_id=="sister_anwen":
-		preload("res://scripts/views/novel/anwens_first_patient.gd").on_greeting(_host, area)
+		load("res://scripts/views/novel/anwens_first_patient.gd").on_greeting(_host, area)
 	if area is SellaInTheBracken or area is PellWindow or area is HenAndChildren or area is BramsReturnedPurse or (is_instance_valid(area) and area.get("interaction_id") in ["halverns_lantern_star", "oren_in_the_water", "brams_roadside_stone"]):
 		area.look(_host)
 		return

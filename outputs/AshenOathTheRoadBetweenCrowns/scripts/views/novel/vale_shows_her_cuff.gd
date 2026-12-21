@@ -9,7 +9,7 @@ const Presence = preload("res://scripts/character_presence.gd")
 const Direction = preload("res://scripts/views/novel/cinematic_direction.gd")
 const Shot = preload("res://scripts/views/novel/cinematic_shot.gd")
 const HandFit = preload("res://scripts/views/mira_hand_fit.gd")
-const ACTION := "look_at_vales_cuff"
+const ACTION := preload("res://scripts/models/novel_dialogue_page.gd").VALE_CUFF_ACTION
 const LABEL := "Look at Vale’s turned cuff"
 const VALE := "vargan_record_keeper"
 

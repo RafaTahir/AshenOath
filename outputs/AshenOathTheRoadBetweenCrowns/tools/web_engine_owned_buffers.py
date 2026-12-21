@@ -90,7 +90,12 @@ def enable_packed_resource_probes(payload: bytes) -> bytes:
 # 2 GiB address-space limit remain under Emscripten's control.
 _GROW = "var overGrownHeapSize=oldSize*(1+.2/cutDown);"
 _PREVIOUS_GROW = "var overGrownHeapSize=oldSize+Math.min(oldSize*.2,16777216)/cutDown;"
-_BOUNDED_GROW = "var overGrownHeapSize=oldSize+Math.min(oldSize*.2,4194304)/cutDown;"
+_FIXED_GROW = "var overGrownHeapSize=oldSize+Math.min(oldSize*.2,4194304)/cutDown;"
+# The engine starts at 32 MiB and even the first UI pass uses over 120 MiB.
+# A flat 4 MiB step recreates the typed views on every small startup growth.
+# Let the engine ramp up normally below 96 MiB. Even a 16 MiB step there
+# stays inside that working set. Keep the tighter cap for the resident world.
+_BOUNDED_GROW = "var overGrownHeapSize=oldSize+Math.min(oldSize*.2,oldSize<100663296?16777216:4194304)/cutDown;"
 _HEAP_END = "var newSize=Math.min(maxHeapSize,alignMemory(Math.max(requestedSize,overGrownHeapSize),65536));"
 
 
@@ -98,15 +103,13 @@ def limit_heap_slack(payload: bytes) -> bytes:
     source = payload.decode("utf-8")
     retry = "for(var cutDown=1;cutDown<=4;cutDown*=2){"
     tail = "overGrownHeapSize=Math.min(overGrownHeapSize,requestedSize+100663296);" + _HEAP_END
-    # A retained engine may already have the 16 MiB guard. Upgrade only
-    # that exact retry loop, never an unknown or partially patched engine.
-    if _PREVIOUS_GROW in source:
-        source = _apply_boundary(
-            source, _BOUNDED_GROW,
-            ((retry + _PREVIOUS_GROW + tail, retry + _BOUNDED_GROW + tail),)
-        )
+    # Normalize only known, intact loops. A mixed or partial upgrade cannot ship.
+    versions = (_GROW, _PREVIOUS_GROW, _FIXED_GROW, _BOUNDED_GROW)
+    if sum(source.count(rule) for rule in versions) != 1:
+        raise ValueError("Unknown or duplicated Web heap policy")
+    rule = next(rule for rule in versions if rule in source)
     return _apply_boundary(
-        source, _BOUNDED_GROW, ((retry + _GROW + tail, retry + _BOUNDED_GROW + tail),)
+        source, _BOUNDED_GROW, ((retry + rule + tail, retry + _BOUNDED_GROW + tail),)
     ).encode("utf-8")
 
 

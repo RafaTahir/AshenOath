@@ -3,7 +3,6 @@ extends Node
 ## Short, saved work in the places the story changes. Progress is in StoryState;
 ## a cached sector can be discarded without losing a carried sack or a promise.
 const NameBoard = preload("res://scripts/models/woodland_name_board.gd")
-const BoardScene = preload("res://scripts/views/deep_wood_name_board.gd")
 const MillYard = preload("res://scripts/views/mill_yard_arrival.gd")
 const MillRoute = preload("res://scripts/models/mill_escape_route.gd")
 const KitchenReturn = preload("res://scripts/views/greyfen_kitchen_return.gd")
@@ -133,7 +132,7 @@ static func add_personal_invitation(game, area: Node3D, content: Dictionary) -> 
 	var novel: Node = preload("res://scripts/views/novel/novel_scenes.gd").current(game)
 	if novel != null: novel.invitations(area,content)
 	elif area.get("interaction_id") == "sister_anwen":
-		var patient = preload("res://scripts/views/novel/anwens_first_patient.gd")
+		var patient = load("res://scripts/views/novel/anwens_first_patient.gd")
 		if patient.can_remember(game, area):
 			content.actions.append({"type":patient.ACTION, "label":patient.LABEL, "record_in_history":false, "source":area.get_instance_id()})
 	if str(game.current_zone_id) == "greyfen" and str(area.get("interaction_id")) == "mira":
@@ -628,7 +627,7 @@ func activate(id: String) -> void:
 		"root_testimony":
 			var form := NameBoard.condition(host.story_state)
 			if form in ["whole", "fragments"]:
-				if not BoardScene.present(self):
+				if not load("res://scripts/views/deep_wood_name_board.gd").present(self):
 					host.hud.toast("The whole name-board lies in dry cloth." if form == "whole" else "The cloth holds the surviving pieces of the name-board.")
 				return
 			var broken := form == "broken"
@@ -641,7 +640,7 @@ func activate(id: String) -> void:
 				host.story_state.record_evidence("protected_name_board", {"kind": "fact", "zone": zone, "title": "A name-board lifted out of the binding"})
 			host.story_state.end_change()
 			_announce_change("The broken board yields several names. Its surviving pieces are wrapped in dry cloth." if broken else "The name-board is lifted into dry cloth. Redirect the marked roots to expose the heart without sacrificing this testimony.")
-			BoardScene.present(self)
+			load("res://scripts/views/deep_wood_name_board.gd").present(self)
 		"vargan_service_shortcut":
 			if not host.story_state.has_evidence("vargan_ledger") and not _flag("command_proof_recovered") and not host.quests.is_objective_done("main_blood_under_stone", "recover_ledger"):
 				host.hud.toast("The passage lock bears the record keeper's seal. Find the command ledger inside Vargan first.")

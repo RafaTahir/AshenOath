@@ -858,7 +858,7 @@ test('global bootstrap shutdown aborts shared metadata and blocks new pack reque
 });
 
 function transferWorker(assist) {
-  const replies = [], inflight = new Map(), starts = [];
+  const replies = [], inflight = new Map(), starts = [], policies = [];
   const bytes = new Uint8Array(25), header = new DataView(bytes.buffer);
   for (const [offset, value] of [[0, 0x315a4f41], [4, 1], [12, 1], [16, 1]]) header.setUint32(offset, value, true);
   bytes[24] = 91;
@@ -866,9 +866,10 @@ function transferWorker(assist) {
   const codec = { decoder: { ...spec, href: 'decoder' }, basis: { ...spec, href: 'basis' } };
   const self = { postMessage: reply => replies.push(reply) };
   const response = () => ({ ok: true, arrayBuffer: async () => bytes.slice().buffer });
-  const fetch = async (key, { signal }) => {
+  const fetch = async (key, { signal, cache, priority }) => {
     if (key === 'decoder' || key === 'basis') return assist ? assist(key, response, signal) : response();
     starts.push(key);
+    policies.push([key, cache, priority]);
     const request = deferred();
     inflight.set(key, request);
     signal.addEventListener('abort', () => request.reject(signal.reason), { once: true });
@@ -894,10 +895,28 @@ function transferWorker(assist) {
     remote: { url: job, limit: 2, bytes: spec.bytes, sha256: spec.sha256,
       nativeHash: spec.decoded_sha256, ...changes } });
   const finish = async job => { inflight.get(job).resolve(); await flush(); };
-  return { starts, start, finish, abort: job => send({ job, cancel: true }),
+  return { starts, policies, start, finish, abort: job => send({ job, cancel: true }),
     root: job => send({ job, codec, size: 1, root: true, body: bytes.slice().buffer }),
     results: () => replies.filter(reply => reply.progress === undefined) };
 }
+
+test('a cold pack overlaps its verified decoder and basis while yielding to the engine', async () => {
+  const helpers = [];
+  const w = transferWorker((key, respond) => { helpers.push(key); return respond(); });
+  w.start(1, { district: true, yieldToEngine: true, deferWrite: true });
+  w.start(2, { yieldToEngine: true });
+  await flush();
+  assert.deepEqual(helpers, ['decoder', 'basis']);
+  assert.deepEqual(w.policies, [[1, 'no-store', 'low']]);
+  assert.deepEqual(w.results(), []);
+  w.root(3);
+  await flush();
+  assert.deepEqual(w.policies[1], [2, 'force-cache', 'auto']);
+  await w.finish(2);
+  await w.finish(1);
+  assert.deepEqual(helpers, ['decoder', 'basis']);
+  assert.deepEqual(w.results().map(r => r.job), [3, 2, 1]);
+});
 
 test('the root can finish during a stalled shared basis download, including cancellation', async () => {
   const hold = deferred(), helpers = [];

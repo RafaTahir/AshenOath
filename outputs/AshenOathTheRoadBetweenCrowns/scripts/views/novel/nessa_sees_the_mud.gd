@@ -3,7 +3,7 @@ extends RefCounted
 const Boot = preload("res://scripts/views/kaels_bakery_boot.gd")
 const Direction = preload("res://scripts/views/novel/cinematic_direction.gd")
 const Presence = preload("res://scripts/character_presence.gd")
-const ACTION := "look_at_kaels_muddy_boot"
+const ACTION := preload("res://scripts/models/novel_dialogue_page.gd").MUDDY_BOOT_ACTION
 const LABEL := "Look down at your boots"
 
 var baker: Node3D

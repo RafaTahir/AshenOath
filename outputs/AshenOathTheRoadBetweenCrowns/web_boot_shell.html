@@ -707,21 +707,28 @@
           new Uint8Array(api.memory.buffer, api.heap(), data.byteLength).set(new Uint8Array(data));
           basisSize = data.byteLength;
         }
-        async function restore(task, signal) {
+        // Start the small decoder and the shared basis during the first pack
+        // transfer. The root never uses the basis, even when it is in flight.
+        async function prepareCodec(task) {
           if (!api) {
             loadingDecoder ??= loadDecoder(task.codec.decoder).finally(() => { loadingDecoder = null; });
             await loadingDecoder;
           }
-          if (signal.aborted) throw signal.reason;
           if (!task.root && !basisSize) {
             loadingBasis ??= loadBasis(task.codec.basis).finally(() => { loadingBasis = null; });
             await loadingBasis;
           }
+        }
+        async function restore(task, signal) {
+          if (!api || (!task.root && !basisSize)) await prepareCodec(task);
           if (signal.aborted) throw signal.reason;
           return unpack(task.body, task.size, !task.root, task.blocks);
         }
         async function download(job, remote, signal) {
-          const response = await fetch(remote.url, { cache: 'force-cache', signal, priority: 'auto' });
+          const response = await fetch(remote.url, {
+            cache: remote.deferWrite ? 'no-store' : 'force-cache', signal,
+            priority: remote.yieldToEngine && !bootReceived ? 'low' : 'auto',
+          });
           if (!response.ok) throw new Error('Opening pack HTTP ' + response.status);
           const size = remote.bytes;
           if (!Number.isSafeInteger(size) || size < 16 || size > 64 * 1048576) throw new Error('Invalid opening transfer size');
@@ -756,7 +763,8 @@
           try {
             if (remote) {
               self.postMessage({ job, progress: 0 });
-              task.body = await download(job, remote, signal);
+              const [body] = await Promise.all([download(job, remote, signal), prepareCodec(task)]);
+              task.body = body;
             }
             if (signal.aborted) throw signal.reason;
             const result = await restore(task, signal);
@@ -1136,6 +1144,7 @@
       // after the first interactive screen. Demand and Retry never wait.
       const PACK_CACHE_NAME = 'ashenoath-runtime-packs-content-v2';
       let startingPackCache, openingPackCache;
+      let emptyBootStore = false, freshOrigin = false;
       function openPackCache() {
         // Several streaming slots can begin in one frame. Only coalesce the
         // open itself. Each read, cancellation and hash check stays separate.
@@ -1151,7 +1160,10 @@
       async function existingPackCache() {
         // CacheStorage.open creates the store on a miss. On a clean origin
         // don't race that disk write against the initial IDBFS transaction.
-        if (typeof caches.has === 'function' && !await caches.has(PACK_CACHE_NAME)) return null;
+        if (typeof caches.has === 'function' && !await caches.has(PACK_CACHE_NAME)) {
+          emptyBootStore = true;
+          return null;
+        }
         return openPackCache();
       }
       function lookupPackCache(bootstrap, reload) {
@@ -1304,6 +1316,10 @@
             const remote = {
               url: packUrl, bytes: receipt.wire_bytes, sha256: receipt.wire_sha256,
               nativeHash: pack.sha256, limit: touchBrowser ? 2 : 3,
+              // Only a confirmed first visit with delayed persistence can skip
+              // writing two copies on the same disk while WebAssembly starts.
+              deferWrite: bootLookup && freshOrigin && emptyBootStore &&
+                engine?.supportsOwnedPackBuffers === true && (!touchBrowser || pack.bytes < 32 * 1024 * 1024),
               yieldToEngine: !bootMetrics.filesystem_ready_ms, district: id === 'opening',
             };
             waitingForSlot = true;
@@ -1524,6 +1540,7 @@
         for (const id of opening) if (!common.includes(id)) requestPack(id, null, false, true);
       }
       const fresh = freshBrowser();
+      fresh.then(result => { freshOrigin = result; });
       void getPackManifest().then(manifest => preparePacks(manifest, fresh)).catch(recoverReleaseIdentity);
       window.__ashenOathBeginOpeningPackMount = mountOpeningPackAfterReady;
       window.__ashenOathStart = async () => {

@@ -5,11 +5,11 @@ extends Node
 const StewardVisit = preload("res://scripts/core/novel/vargan_steward_visit.gd")
 const Edition = preload("res://scripts/core/novel/novel_campaign.gd")
 const Direction = preload("res://scripts/views/novel/cinematic_direction.gd")
+const PageKeys = preload("res://scripts/models/novel_dialogue_page.gd")
 const VisitHistory = preload("res://scripts/models/novel_visit_history.gd")
 var _result_pages: Script:
 	get:
-		if _result_pages == null:
-			_result_pages = load("res://scripts/views/novel/novel_result_pages.gd")
+		if _result_pages == null: _result_pages = load("res://scripts/views/novel/novel_result_pages.gd")
 		return _result_pages
 const Tableau = preload("res://scripts/builders/novel/tabletop.gd")
 const WestPost = preload("res://scripts/views/novel/west_post_ring.gd")
@@ -58,13 +58,13 @@ const CabbageUnload = preload("res://scripts/views/novel/gate_cabbage_unload.gd"
 var cabbage_unload: CabbageUnload
 const GateCart = preload("res://scripts/builders/novel/greyfen_gate_cart.gd")
 const RestingPack = preload("res://scripts/views/novel/kael_pack_at_work.gd")
-const PalmExamination = preload("res://scripts/views/novel/mira_examines_kael.gd")
-const PinDemonstration = preload("res://scripts/views/tor_reads_the_bent_pin.gd")
-const BerasGame = preload("res://scripts/views/novel/bera_takes_the_beans.gd")
-const MuddyBoot = preload("res://scripts/views/novel/nessa_sees_the_mud.gd")
-const PellsCup = preload("res://scripts/views/novel/pell_drinks_half.gd")
-const ShrinePatient = preload("res://scripts/views/novel/anwens_first_patient.gd")
-const ValeCuff = preload("res://scripts/views/novel/vale_shows_her_cuff.gd")
+const PALM_EXAMINATION_SCRIPT := "res://scripts/views/novel/mira_examines_kael.gd"
+const PIN_DEMONSTRATION_SCRIPT := "res://scripts/views/tor_reads_the_bent_pin.gd"
+const BERAS_GAME_SCRIPT := "res://scripts/views/novel/bera_takes_the_beans.gd"
+const MUDDY_BOOT_SCRIPT := "res://scripts/views/novel/nessa_sees_the_mud.gd"
+const PELLS_CUP_SCRIPT := "res://scripts/views/novel/pell_drinks_half.gd"
+const SHRINE_PATIENT_SCRIPT := "res://scripts/views/novel/anwens_first_patient.gd"
+const VALE_CUFF_SCRIPT := "res://scripts/views/novel/vale_shows_her_cuff.gd"
 const RoadBoots = preload("res://scripts/views/kaels_damp_road_boots.gd")
 const Dressing = preload("res://scripts/views/kael_mira_dressing.gd")
 var dressed_player: WeakRef
@@ -230,7 +230,7 @@ func refresh() -> void:
 	_refresh_burden()
 	_refresh_dressing()
 	if zone == "wychwood": BramsPurse.dress_body(BramsPurse.roadside(game.zone_root), game.story_state)
-	if zone == "lantern_reach": BerasGame.leave_plank(game)
+	if zone == "lantern_reach": PageKeys.recollection(BERAS_GAME_SCRIPT).leave_plank(game)
 	if zone == "greyfen":
 		preload("res://scripts/views/anwen_working_hands.gd").project(game)
 		BramsPurse.shrine_table(game)
@@ -429,20 +429,20 @@ func invitations(area: Node3D, content: Dictionary) -> void:
 	content.actions.append_array(fresh)
 	if actor == "rook" and RookLoaf.offered(game, area):
 		content.actions.append({"type":RookLoaf.ASK,"label":"Ask about the loaf for the north road","source":area.get_instance_id(),"record_in_history":false})
-	if actor=="mira" and PalmExamination.offered(game,area):
-		content.actions.append({"type":PalmExamination.ACTION,"label":PalmExamination.LABEL,"record_in_history":false,"source":area.get_instance_id()})
-	if actor == "blacksmith_tor" and PinDemonstration.offered(game, area):
-		content.actions.append({"type":PinDemonstration.ACTION,"label":"Show me the crack in the pin again","record_in_history":false,"source":area.get_instance_id()})
-	if actor == "saga_nessa" and zone == "lantern_reach" and BerasGame.can_recall(game.story_state):
-		content.actions.append({"type":BerasGame.ACTION,"label":"Remember Bera’s winning move","record_in_history":false,"source":area.get_instance_id()})
-	if actor == "saga_nessa" and MuddyBoot.at_kitchen(game, area):
-		content.actions.push_front({"type":MuddyBoot.ACTION, "label":MuddyBoot.LABEL, "record_in_history":false, "source":area.get_instance_id()})
-	if actor == "farmer_toma" and zone == "greyfen" and PellsCup.can_remember(game.story_state):
-		content.actions.append({"type":PellsCup.ACTION,"label":"Remember how Pell took her medicine","record_in_history":false,"source":area.get_instance_id()})
-	if actor == "sister_anwen" and zone == "greyfen" and ShrinePatient.can_remember(game, area):
-		content.actions.append({"type":ShrinePatient.ACTION, "label":ShrinePatient.LABEL, "record_in_history":false, "source":area.get_instance_id()})
-	if actor == "vargan_record_keeper" and zone == "record_hall" and ValeCuff.can_revisit(game, area):
-		content.actions.append({"type":ValeCuff.ACTION, "label":ValeCuff.LABEL, "record_in_history":false, "source":area.get_instance_id()})
+	if actor=="mira" and PageKeys.recollection(PALM_EXAMINATION_SCRIPT).offered(game,area):
+		content.actions.append({"type":PageKeys.PALM_EXAMINATION_ACTION,"label":PageKeys.recollection(PALM_EXAMINATION_SCRIPT).LABEL,"record_in_history":false,"source":area.get_instance_id()})
+	if actor == "blacksmith_tor" and PageKeys.recollection(PIN_DEMONSTRATION_SCRIPT).offered(game, area):
+		content.actions.append({"type":PageKeys.PIN_DEMONSTRATION_ACTION,"label":"Show me the crack in the pin again","record_in_history":false,"source":area.get_instance_id()})
+	if actor == "saga_nessa" and zone == "lantern_reach" and PageKeys.recollection(BERAS_GAME_SCRIPT).can_recall(game.story_state):
+		content.actions.append({"type":PageKeys.BERAS_GAME_ACTION,"label":"Remember Bera’s winning move","record_in_history":false,"source":area.get_instance_id()})
+	if actor == "saga_nessa" and PageKeys.recollection(MUDDY_BOOT_SCRIPT).at_kitchen(game, area):
+		content.actions.push_front({"type":PageKeys.MUDDY_BOOT_ACTION, "label":PageKeys.recollection(MUDDY_BOOT_SCRIPT).LABEL, "record_in_history":false, "source":area.get_instance_id()})
+	if actor == "farmer_toma" and zone == "greyfen" and PageKeys.recollection(PELLS_CUP_SCRIPT).can_remember(game.story_state):
+		content.actions.append({"type":PageKeys.PELLS_CUP_ACTION,"label":"Remember how Pell took her medicine","record_in_history":false,"source":area.get_instance_id()})
+	if actor == "sister_anwen" and zone == "greyfen" and PageKeys.recollection(SHRINE_PATIENT_SCRIPT).can_remember(game, area):
+		content.actions.append({"type":PageKeys.SHRINE_PATIENT_ACTION, "label":PageKeys.recollection(SHRINE_PATIENT_SCRIPT).LABEL, "record_in_history":false, "source":area.get_instance_id()})
+	if actor == "vargan_record_keeper" and zone == "record_hall" and PageKeys.recollection(VALE_CUFF_SCRIPT).can_revisit(game, area):
+		content.actions.append({"type":PageKeys.VALE_CUFF_ACTION, "label":PageKeys.recollection(VALE_CUFF_SCRIPT).LABEL, "record_in_history":false, "source":area.get_instance_id()})
 
 func _valid(key: String, index: int, area: Node3D) -> bool:
 	if not is_instance_valid(area) or area.is_queued_for_deletion() or not is_instance_valid(game.player) or not turns.has(key): return false
@@ -485,34 +485,34 @@ static func use_station(host: Node, area: Node3D) -> void:
 
 static func choose(host: Node, action: Dictionary) -> void:
 	var layer := current(host)
-	if str(action.type)==PalmExamination.ACTION:
+	if str(action.type)==PageKeys.PALM_EXAMINATION_ACTION:
 		var source := instance_from_id(int(action.source)) as Node3D
 		host._resume_game()
-		PalmExamination.show_palm.call_deferred(layer,host,source)
-	elif str(action.type) == PinDemonstration.ACTION:
+		Callable(PageKeys.recollection(PALM_EXAMINATION_SCRIPT), "show_palm").call_deferred(layer,host,source)
+	elif str(action.type) == PageKeys.PIN_DEMONSTRATION_ACTION:
 		var source := instance_from_id(int(action.get("source", 0))) as Node3D
 		host._resume_game()
-		PinDemonstration.revisit.call_deferred(layer, host, source)
-	elif str(action.type) == MuddyBoot.ACTION:
+		Callable(PageKeys.recollection(PIN_DEMONSTRATION_SCRIPT), "revisit").call_deferred(layer, host, source)
+	elif str(action.type) == PageKeys.MUDDY_BOOT_ACTION:
 		var source := instance_from_id(int(action.get("source", 0))) as Node3D
 		host._resume_game()
-		MuddyBoot.look.call_deferred(layer, host, source)
-	elif str(action.type) == BerasGame.ACTION:
+		Callable(PageKeys.recollection(MUDDY_BOOT_SCRIPT), "look").call_deferred(layer, host, source)
+	elif str(action.type) == PageKeys.BERAS_GAME_ACTION:
 		var source := instance_from_id(int(action.get("source", 0))) as Node3D
 		host._resume_game()
 		_revisit_bera.call_deferred(layer, host, source)
-	elif str(action.type) == PellsCup.ACTION:
+	elif str(action.type) == PageKeys.PELLS_CUP_ACTION:
 		var source := instance_from_id(int(action.get("source", 0))) as Node3D
 		host._resume_game()
-		PellsCup.remember.call_deferred(layer, host, source)
-	elif str(action.type) == ShrinePatient.ACTION:
+		Callable(PageKeys.recollection(PELLS_CUP_SCRIPT), "remember").call_deferred(layer, host, source)
+	elif str(action.type) == PageKeys.SHRINE_PATIENT_ACTION:
 		var source := instance_from_id(int(action.get("source", 0))) as Node3D
 		host._resume_game()
-		ShrinePatient.remember.call_deferred(layer, host, source)
-	elif str(action.type) == ValeCuff.ACTION:
+		Callable(PageKeys.recollection(SHRINE_PATIENT_SCRIPT), "remember").call_deferred(layer, host, source)
+	elif str(action.type) == PageKeys.VALE_CUFF_ACTION:
 		var source := instance_from_id(int(action.get("source", 0))) as Node3D
 		host._resume_game()
-		ValeCuff.revisit.call_deferred(layer, host, source)
+		Callable(PageKeys.recollection(VALE_CUFF_SCRIPT), "revisit").call_deferred(layer, host, source)
 	elif str(action.type)=="novel_visit":
 		host._resume_game()
 		if layer != null: layer.activate(str(action.id),int(action.index),instance_from_id(int(action.source)) as Node3D)
@@ -529,7 +529,7 @@ static func _revisit_bera(layer: Node, host: Node, source: Node3D) -> void:
 			return is_instance_valid(source) and source.is_inside_tree() and is_instance_valid(layer) and host.input_router.is_gameplay_context()
 		):
 			return
-	BerasGame.revisit(layer, host, source)
+	PageKeys.recollection(BERAS_GAME_SCRIPT).revisit(layer, host, source)
 
 const VISIT_ART := {
 	"gate_hub": "novel_greyfen_square",
@@ -593,7 +593,7 @@ func _activate_after(key: String, index: int, source: WeakRef) -> void:
 				reply_action["decision_model"] = model
 			actions.append(reply_action)
 		actions.append({"type":"close","label":"Leave it for now","record_in_history":false})
-		var page := preload("res://scripts/models/novel_dialogue_page.gd").build(turns[key].scene, index, beat, _actor_id(area))
+		var page := PageKeys.build(turns[key].scene, index, beat, _actor_id(area))
 		var content := {"name":turns[key].scene.title,"pages":[page],"actions":actions}
 		if beat.has("actor") and page.speaker_id == beat.actor:
 			game._stage_dialogue_moment(area)
@@ -862,7 +862,7 @@ func _finish() -> void:
 		var bowl := MiraWindowWash.settled_bowl(game)
 		if is_instance_valid(bowl): game.audio.play_cinematic_detail(bowl, "mira_bowl_set_down", bowl.global_position)
 	var receipt := {"key":request.key, "scene":turn.scene, "step":int(request.index) + 1, "action":generation, "flags":state.flags, "hint":game.hud.raw_hint}
-	if request.key=="mira_basin" and int(request.index)==1 and PalmExamination.offered(game,request.area.get_ref()):
+	if request.key=="mira_basin" and int(request.index)==1 and PageKeys.recollection(PALM_EXAMINATION_SCRIPT).offered(game,request.area.get_ref()):
 		receipt["palm_offer"]=true
 	if not Direction.play(self, request.key, request.index, "after", request.area.get_ref(), _show_result.bind(receipt, words), str(turn.scene.title)):
 		_show_result(receipt, words)

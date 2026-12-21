@@ -8,7 +8,7 @@ const IK = preload("res://scripts/views/character_arm_ik.gd")
 const Heat = preload("res://scripts/models/kael_oathfire_mark.gd")
 const LAMP := "res://assets/narrative_props/greyfen/mira_examination_lamp.tscn"
 const GLOVE := "res://assets/characters/kael_right_glove.res"
-const ACTION := "mira_examine_palm"
+const ACTION := preload("res://scripts/models/novel_dialogue_page.gd").PALM_EXAMINATION_ACTION
 const LABEL := "Show Mira your right palm"
 
 var host: Node

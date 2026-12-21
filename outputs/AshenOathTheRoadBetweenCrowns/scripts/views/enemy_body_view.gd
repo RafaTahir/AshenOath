@@ -1,19 +1,7 @@
 extends RefCounted
 ## enemy body view: scene-only responsibilities.
 
-const CREATURE_VISUAL_ROLES := {
-	"ghoulkin": "ghoulkin_creature",
-	"wychwood_stalker": "wychwood_stalker_creature",
-	"wychwood_raider": "wychwood_raider_creature",
-	"wychwood_brute": "wychwood_brute_creature",
-	"bog_wretch": "bog_wretch_creature",
-	"gravebound_knight": "gravebound_knight_creature",
-	"bell_eater": "bell_eater_boss",
-	"rootbound_colossus": "rootbound_colossus_boss",
-	"ashwing": "ashwing_boss",
-	"halvern_boss": "halvern_boss",
-	"white_hart_avatar": "white_hart_boss",
-}
+const CREATURE_VISUAL_ROLES = preload("res://scripts/models/creature_visual_roles.gd").CREATURE_VISUAL_ROLES
 
 var _actor: CharacterBody3D
 

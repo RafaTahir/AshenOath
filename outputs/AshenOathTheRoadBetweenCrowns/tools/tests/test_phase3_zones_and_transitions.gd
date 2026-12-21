@@ -160,6 +160,38 @@ func _surface_contract(context: Context) -> bool:
 	context.make_named_interactable("phase3_evidence", "inspect", "Inspect", Vector3(3, 0, 9), Color(0.3, 0.4, 0.2))
 	return true
 
+func _supported_arrival() -> void:
+	var host := Host.new()
+	root.add_child(host)
+	host.setup()
+	var lifecycle := Lifecycle.new()
+	host.add_child(lifecycle)
+	lifecycle.configure(host, host._state, host._systems)
+	var player := CharacterBody3D.new()
+	host.add_child(player)
+	host.player = player
+	preload("res://scripts/views/combat_capsule_view.gd").install_player(player)
+	player.position = Vector3(0, 4, 0)
+	var platform := StaticBody3D.new()
+	var floor_shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(6, 1, 6)
+	floor_shape.shape = box
+	platform.add_child(floor_shape)
+	platform.position.y = 1.5
+	host.zone_root.add_child(platform)
+	await physics_frame
+	await physics_frame
+	_check(lifecycle._grounded_spawn_position(Vector3(10, 0, 0)) == null, "missing floor cannot release the player")
+	var landing: Variant = lifecycle._grounded_spawn_position(Vector3(0, 3, 0))
+	_check(landing != null, "raised destination floor owns the hit")
+	if landing != null:
+		var coordinator := preload("res://scripts/zone_runtime_coordinator.gd").new(host)
+		coordinator._place_supported_player(landing)
+		_check(is_equal_approx(player.position.y, 2.0), "player starts at the soles on the first playable frame")
+		_check(player.is_on_floor(), "first input already has floor contact")
+	host.free()
+
 func _construction() -> void:
 	var before_orphans: int = int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 	var host: Host = Host.new()
@@ -249,6 +281,7 @@ func _registered_and_source_contracts() -> void:
 func _run() -> void:
 	_fsm()
 	_registered_and_source_contracts()
+	await _supported_arrival()
 	await _construction()
 	print("PHASE 3 ZONES AND TRANSITIONS: %s (%d checks)" % ["PASS" if failures.is_empty() else "FAIL", checks])
 	for failure: String in failures:
