@@ -109,3 +109,43 @@ await delay(550);
 await assert.rejects(writes[1].response.body.getReader().read(), { name: 'AbortError' });
 assert.equal(sha256(Buffer.from(mounts[1].bytes)), digest);
 console.log('PASS verified-pack streaming, promotion, cancellation and mount readiness');
+
+// Run the worker's real scheduler with in-memory transport and decode functions.
+// Hold both transfer slots at the engine barrier. Cancelling a waiter must
+// admit the next download, and the root must always bypass the barrier.
+{
+  const start = shell.indexOf('      function deliveryWorker()');
+  const end = shell.indexOf('      let delivery =', start);
+  assert(start > 0 && end > start);
+  const transfers = [], expanded = [], completed = [];
+  const self = {
+    postMessage(message) {
+      if (message.result) completed.push(message.job);
+      if (message.error) throw new Error(message.error);
+    },
+  };
+  const worker = vm.createContext({ self, AbortController, crypto: webcrypto, Uint8Array, transfers, expanded });
+  const source = shell.slice(start, end).replace('        self.onmessage =', `
+        download = async job => { transfers.push(job); return new Uint8Array([1]).buffer; };
+        prepareCodec = async () => {};
+        restore = async task => { expanded.push(task.job); return task.body; };
+        self.onmessage =`);
+  vm.runInContext(source + '\ndeliveryWorker();', worker);
+  const remote = { limit: 2, waitForEngine: true, nativeHash: sha256(Buffer.from([1])) };
+  const send = data => self.onmessage({ data });
+  for (const job of [1, 2, 3]) send({ job, remote, size: 1 });
+  await delay(0);
+  assert.deepEqual(transfers, [1, 2]);
+  assert.deepEqual(expanded, []);
+  send({ cancel: true, job: 1 });
+  send({ root: true, job: 4, body: new Uint8Array([1]).buffer });
+  await waitFor(() => transfers.length === 3 && completed.includes(4));
+  assert.deepEqual(expanded, [4]);
+  send({ engineStarted: true });
+  await waitFor(() => completed.length === 3);
+  assert.deepEqual(completed.sort(), [2, 3, 4]);
+  send({ job: 5, remote, size: 1 });
+  await waitFor(() => completed.includes(5));
+  assert.deepEqual(expanded.sort(), [2, 3, 4, 5]);
+}
+console.log('PASS bounded transfers, root priority, cancellation and retry through engine startup');

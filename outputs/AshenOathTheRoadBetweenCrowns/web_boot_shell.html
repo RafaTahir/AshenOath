@@ -695,6 +695,22 @@
         let loadingDecoder, loadingBasis, active = 0, bootReceived = false;
         let districtInFlight = false;
         const waiting = [], requests = new Map();
+        const waitingForEngine = new Set();
+        let engineStarted = false;
+        async function afterEngineStart(signal) {
+          if (engineStarted || signal.aborted) return;
+          // Keep only the bounded in-flight wire buffers across the engine's
+          // high-water mark. Cancellation must also release the queue slot.
+          await new Promise(resolve => {
+            function release() {
+              waitingForEngine.delete(release);
+              signal.removeEventListener('abort', release);
+              resolve();
+            }
+            waitingForEngine.add(release);
+            signal.addEventListener('abort', release, { once: true });
+          });
+        }
         async function loadDecoder(spec) {
           const binary = await attachment(spec);
           api = (await WebAssembly.instantiate(binary, {})).instance.exports;
@@ -765,6 +781,7 @@
               self.postMessage({ job, progress: 0 });
               const [body] = await Promise.all([download(job, remote, signal), prepareCodec(task)]);
               task.body = body;
+              if (remote.waitForEngine) await afterEngineStart(signal);
             }
             if (signal.aborted) throw signal.reason;
             const result = await restore(task, signal);
@@ -800,6 +817,11 @@
           }
         }
         self.onmessage = ({ data }) => {
+          if (data.engineStarted) {
+            engineStarted = true;
+            for (const release of waitingForEngine) release();
+            return;
+          }
           if (data.cancel) {
             requests.get(data.job)?.abort();
             requests.delete(data.job);
@@ -1311,11 +1333,11 @@
           let payload, cacheWrite = null;
           if (!fromCache && operation.bootstrap && !operation.reload && !operation.cacheOnly &&
               delivery && receipt?.delivery === 'AOZ1' && typeof Worker === 'function') {
-            // Engine.start() blocks window callbacks until Godot returns. Let
-            // the decoder keep the bounded opening queue moving in that time.
+            // Keep the transfer and transport validation parallel. Expand
+            // these packs only after engine.start frees its temporary storage.
             const remote = {
               url: packUrl, bytes: receipt.wire_bytes, sha256: receipt.wire_sha256,
-              nativeHash: pack.sha256, limit: touchBrowser ? 2 : 3,
+              nativeHash: pack.sha256, limit: touchBrowser ? 2 : 3, waitForEngine: !engineBooted,
               // Only a confirmed first visit with delayed persistence can skip
               // writing two copies on the same disk while WebAssembly starts.
               deferWrite: bootLookup && freshOrigin && emptyBootStore &&
@@ -1611,6 +1633,7 @@
           } finally { restoreAudioConstructors(); }
           if (failed) return;
           engineBooted = true;
+          assetWorker?.postMessage({ engineStarted: true });
           updateAudioNotice();
           startupProgressAt = visibleNow();
           bootMetrics.engine_ready_ms = performance.now();
