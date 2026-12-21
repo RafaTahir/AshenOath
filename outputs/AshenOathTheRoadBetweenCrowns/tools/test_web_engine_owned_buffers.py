@@ -12,7 +12,7 @@ from web_program_cache import enable_opening_programs
 from web_engine_owned_buffers import (
     BUFFER_REPLACEMENTS, MAIN_PACK_MARKER, MAIN_PACK_REPLACEMENTS, MARKER,
     PACK_PATH_REPLACEMENTS, REPLACEMENTS, enable_owned_pack_buffers, enable_packed_resource_probes,
-    _BOUNDED_GROW, _GROW, limit_heap_slack,
+    _BOUNDED_GROW, _GROW, limit_heap_slack, SAVE_REPLACEMENTS, overlap_save_open,
 )
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -29,6 +29,9 @@ def engine_source():
 
 
 STOCK = engine_source().replace(_BOUNDED_GROW.encode(), _GROW.encode(), 1)
+if b"const discovery=Module['ashenSaveDiscovery']" in STOCK:
+    for original, replacement in reversed(SAVE_REPLACEMENTS):
+        STOCK = STOCK.replace(replacement.encode(), original.encode(), 1)
 if b"missingPackPath(path){" in STOCK:
     for original, replacement in reversed(PACK_PATH_REPLACEMENTS):
         STOCK = STOCK.replace(replacement.encode(), original.encode(), 1)
@@ -81,10 +84,106 @@ class OwnedPackBuffers(unittest.TestCase):
             compress_engine_script(script)
             first = script.read_bytes()
             pack_glue = enable_packed_resource_probes(enable_owned_pack_buffers(STOCK))
-            self.assertEqual(gzip.decompress(first), enable_opening_programs(limit_heap_slack(pack_glue)))
+            self.assertEqual(gzip.decompress(first), enable_opening_programs(overlap_save_open(limit_heap_slack(pack_glue))))
             compress_engine_script(script)
             self.assertEqual(script.read_bytes(), first)
 
+
+    def test_parallel_save_open_keeps_stock_mount_and_error_paths(self):
+        tuned = overlap_save_open(STOCK)
+        self.assertEqual(tuned, overlap_save_open(tuned))
+        with self.assertRaisesRegex(ValueError, "IDBFS"):
+            overlap_save_open(STOCK.replace(b"IDBFS.dbs[name]=db", b"unknown", 1))
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            overlap_save_open(tuned.replace(b"if(opening)await opening;", b"", 1))
+        # Exercise the actual glue boundaries, including Godot's connection
+        # cache, without touching a real browser profile or any journey data.
+        script = r"""
+const assert = require('node:assert/strict');
+const src = require('node:fs').readFileSync(0, 'utf8');
+new (require('node:vm').Script)(src);
+function section(a, b) {
+  const i = src.indexOf(a), j = src.indexOf(b, i);
+  assert.ok(i > 0 && j > i);
+  return src.slice(i, j);
+}
+const boot = new Function('Module','IDBFS','createWasm',
+  'return (async()=>{' + section('var wasmExports;\n{\n const discovery=', 'var calledRun;') +
+  'return wasmExports;})()');
+const init = new Function('me','Godot','loadPath','response',
+  section('function doInit(promise)', 'preloader.setProgressFunc(this.config.onProgress)') +
+  'return doInit(response)');
+const getDB = new Function('IDBFS', 'return ({' + section('getDB:(name,callback)=>', ',getLocalSet:') + '}).getDB');
+const instantiate = new Function('WebAssembly','r',
+  'return ({' + section("'instantiateWasm': function (imports", "'locateFile':") + '}).instantiateWasm');
+const tick = () => new Promise(r => setImmediate(r));
+const gate = () => {
+  let resolve, reject;
+  const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
+  return {resolve, reject, promise};
+};
+async function check(mode) {
+  const wasm = gate(), listed = gate(), calls = [];
+  let closed = 0, mounts = 0;
+  const db = {close(){ closed++; }};
+  const fs = {dbs:{}, indexedDB:()=>({open(name){
+    assert.equal(name, '/userfs');
+    const req = {result: db};
+    calls.push(req);
+    return req;
+  }})};
+  fs.getDB = getDB(fs);
+  const me = {config:{persistentPaths:mode === 'custom' ? [] : ['/userfs'], getModuleConfig:()=>({})}};
+  if (mode !== 'off') me.ashenSaveDiscovery = listed.promise;
+  const godot = opts => boot(opts,fs,()=>wasm.promise);
+  const module = {initFS:async paths=>{
+    mounts++;
+    if (paths.length) await new Promise(resolve => fs.getDB('/userfs',resolve));
+  }};
+  const ready = init(me,godot,'index',Promise.resolve(new Response('test')));
+  await tick();
+  assert.equal(calls.length,0);
+  if (mode !== 'late') listed.resolve(mode === 'new');
+  await tick();
+  const early = !['late','off','custom'].includes(mode);
+  assert.equal(calls.length,Number(early));
+  if (mode === 'failed') {
+    const error = assert.rejects(ready,/assembly/);
+    wasm.reject(Error('assembly'));
+    await error;
+    calls[0].onsuccess();
+    await tick();
+    assert.equal(closed,1);
+    assert.equal(mounts,0);
+    assert.deepEqual(fs.dbs,{});
+    return;
+  }
+  if (mode === 'denied') calls[0].onerror({target:{error:Error('denied')},preventDefault(){}});
+  if (mode === 'new') calls[0].onsuccess();
+  wasm.resolve(module);
+  await tick();
+  if (mode === 'late') listed.resolve(true);
+  if (mode === 'existing') assert.equal(mounts,0);
+  if (!['new','custom'].includes(mode)) calls.at(-1).onsuccess();
+  await ready;
+  assert.equal(me.rtenv,module);
+  assert.equal(mounts,1);
+  assert.equal(closed,0);
+  assert.equal(calls.length,mode === 'denied' ? 2 : mode === 'custom' ? 0 : 1);
+}
+(async()=>{
+  for (const mode of ['new','existing','late','off','custom','denied','failed']) await check(mode);
+  for (const api of ['instantiateStreaming','instantiate']) {
+    const bad = {[api]:async () => { throw Error(api); }};
+    const run = instantiate(bad,new Response('test'));
+    await assert.rejects(new Promise((yes,no)=>run({},yes,no)),new RegExp(api));
+  }
+  await assert.rejects(init({},null,'index',Promise.reject(Error('network'))),/network/);
+  console.log('complete');
+})().catch(e=>{console.error(e); process.exitCode=1;});
+"""
+        result = subprocess.run(["node", "-e", script], input=tuned, stdout=subprocess.PIPE, check=True, timeout=15)
+        self.assertEqual(result.stdout.strip(), b"complete")
 
     def test_opening_links_are_version_locked_and_refreshable(self):
         first = enable_opening_programs(STOCK)

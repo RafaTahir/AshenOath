@@ -212,7 +212,7 @@ function harness(options = {}) {
     setRoute: replacement => { route = replacement; },
     count: path => requests.filter(request => request.path === path).length,
     startEngine: Engine => {
-      Object.assign(context, { Engine, GODOT_CONFIG: {
+      Object.assign(context, { Engine, fresh: Promise.resolve(false), GODOT_CONFIG: {
         executable: 'engine', mainPack: 'index.pck', fileSizes: { 'index.pck': data.root.byteLength, 'engine.wasm': 128 }, args: [],
       }, started: false,
         engineBooted: false, startupResourceError: '', performance: { now: () => clock.now, mark() {} },
@@ -452,7 +452,10 @@ test('verified packs enter the initialized filesystem before project startup fin
   let loads = 0;
   class Engine {
     static getMissingFeatures() { return []; }
-    init() { return initialized.promise; }
+    init() {
+      assert.equal(typeof this.ashenSaveDiscovery.then, 'function');
+      return initialized.promise;
+    }
     start({ args }) {
       assert.equal(args[0], '--main-pack');
       assert.equal(args[1], '/index.pck');
@@ -834,7 +837,7 @@ test('global bootstrap shutdown aborts shared metadata and blocks new pack reque
   assert.equal(h.clock.timers.size, 0);
 });
 
-function transferWorker() {
+function transferWorker(assist) {
   const replies = [], inflight = new Map(), starts = [];
   const bytes = new Uint8Array(25), header = new DataView(bytes.buffer);
   for (const [offset, value] of [[0, 0x315a4f41], [4, 1], [12, 1], [16, 1]]) header.setUint32(offset, value, true);
@@ -844,7 +847,7 @@ function transferWorker() {
   const self = { postMessage: reply => replies.push(reply) };
   const response = () => ({ ok: true, arrayBuffer: async () => bytes.slice().buffer });
   const fetch = async (key, { signal }) => {
-    if (key === 'decoder' || key === 'basis') return response();
+    if (key === 'decoder' || key === 'basis') return assist ? assist(key, response, signal) : response();
     starts.push(key);
     const request = deferred();
     inflight.set(key, request);
@@ -862,7 +865,7 @@ function transferWorker() {
   } };
   const worker = sourceBetween('      function deliveryWorker() {', '      let delivery = null');
   vm.runInNewContext(worker + '\ndeliveryWorker();', {
-    self, AbortController, fetch,
+    self, AbortController, fetch, setTimeout, clearTimeout,
     crypto: { subtle: { digest: async (_, body) => digestBuffer(body) } },
     WebAssembly: { instantiate: async () => ({ instance: { exports: api } }) },
   });
@@ -875,6 +878,44 @@ function transferWorker() {
     root: job => send({ job, codec, size: 1, root: true, body: bytes.slice().buffer }),
     results: () => replies.filter(reply => reply.progress === undefined) };
 }
+
+test('the root can finish during a stalled shared basis download, including cancellation', async () => {
+  const hold = deferred(), helpers = [];
+  const w = transferWorker(async (key, response) => {
+    helpers.push(key);
+    if (key === 'basis') await hold.promise;
+    return response();
+  });
+  w.start(1);
+  w.start(2);
+  await w.finish(1);
+  await w.finish(2);
+  w.root(3);
+  await flush();
+  assert.deepEqual(helpers, ['decoder', 'basis']);
+  assert.deepEqual(w.results().map(r => r.job), [3]);
+  w.abort(1);
+  hold.resolve();
+  await flush();
+  assert.deepEqual(w.results().map(r => r.job), [3, 2]);
+  assert.equal(new Uint8Array(w.results()[1].result)[0], 91);
+});
+
+test('a failed basis does not poison retries or download the decoder again', async () => {
+  let tries = 0, decoders = 0;
+  const w = transferWorker((key, response) => {
+    if (key === 'decoder') decoders++;
+    if (key === 'basis' && ++tries === 1) return { ok: false, status: 503 };
+    return response();
+  });
+  w.start(1);
+  await w.finish(1);
+  assert.match(w.results()[0].error, /helper HTTP 503/);
+  w.start(2);
+  await w.finish(2);
+  assert.equal(new Uint8Array(w.results()[1].result)[0], 91);
+  assert.deepEqual([decoders, tries], [1, 2]);
+});
 
 test('a cold transfer gives the root priority and releases slots even when the district is cancelled', async () => {
   const w = transferWorker();

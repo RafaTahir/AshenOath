@@ -631,12 +631,17 @@
         const hash = async buffer => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', buffer)))
           .map(byte => byte.toString(16).padStart(2, '0')).join('');
         async function attachment(spec) {
-          const response = await fetch(spec.href, { cache: 'force-cache' });
-          if (!response.ok) throw new Error('Asset helper HTTP ' + response.status);
-          const body = await response.arrayBuffer();
-          if (body.byteLength !== spec.bytes || await hash(body) !== spec.sha256)
-            throw new Error('Asset helper identity mismatch');
-          return body;
+          // A shared helper must not leave every later Retry on a hung fetch.
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 45000);
+          try {
+            const response = await fetch(spec.href, { cache: 'force-cache', signal: controller.signal });
+            if (!response.ok) throw new Error('Asset helper HTTP ' + response.status);
+            const body = await response.arrayBuffer();
+            if (body.byteLength !== spec.bytes || await hash(body) !== spec.sha256)
+              throw new Error('Asset helper identity mismatch');
+            return body;
+          } finally { clearTimeout(timeout); }
         }
         function unpack(input, expected, useBasis, blocks) {
           const header = new DataView(input);
@@ -677,24 +682,35 @@
           if (written !== count || offset !== input.byteLength) throw new Error('Incomplete asset transfer');
           return output.buffer;
         }
-        // Root, actor and environment requests share one decoder. Fetches may
-        // overlap, but only one restoration uses the WASM scratch area at a time.
-        let decoding = Promise.resolve(), active = 0, bootReceived = false;
+        // A single worker runs each synchronous unpack atomically. Share helper
+        // downloads, but never queue the independent boot pack behind the basis.
+        let loadingDecoder, loadingBasis, active = 0, bootReceived = false;
         let districtInFlight = false;
         const waiting = [], requests = new Map();
-        async function restore(body, root, codec, size, blocks) {
+        async function loadDecoder(spec) {
+          const binary = await attachment(spec);
+          api = (await WebAssembly.instantiate(binary, {})).instance.exports;
+        }
+        async function loadBasis(spec) {
+          // unpack returns a private buffer, so a root read during the hash
+          // cannot damage it. Publish the shared prefix only once verified.
+          const data = unpack(await attachment(spec), spec.decoded_bytes, false);
+          if (await hash(data) !== spec.decoded_sha256) throw new Error('Shared array identity mismatch');
+          new Uint8Array(api.memory.buffer, api.heap(), data.byteLength).set(new Uint8Array(data));
+          basisSize = data.byteLength;
+        }
+        async function restore(task, signal) {
           if (!api) {
-            const binary = await attachment(codec.decoder);
-            api = (await WebAssembly.instantiate(binary, {})).instance.exports;
+            loadingDecoder ??= loadDecoder(task.codec.decoder).finally(() => { loadingDecoder = null; });
+            await loadingDecoder;
           }
-          if (!root && !basisSize) {
-            const spec = codec.basis;
-            const data = unpack(await attachment(spec), spec.decoded_bytes, false);
-            if (await hash(data) !== spec.decoded_sha256) throw new Error('Shared array identity mismatch');
-            new Uint8Array(api.memory.buffer, api.heap(), data.byteLength).set(new Uint8Array(data));
-            basisSize = data.byteLength;
+          if (signal.aborted) throw signal.reason;
+          if (!task.root && !basisSize) {
+            loadingBasis ??= loadBasis(task.codec.basis).finally(() => { loadingBasis = null; });
+            await loadingBasis;
           }
-          return unpack(body, size, !root, blocks);
+          if (signal.aborted) throw signal.reason;
+          return unpack(task.body, task.size, !task.root, task.blocks);
         }
         async function download(job, remote, signal) {
           const response = await fetch(remote.url, { cache: 'force-cache', signal, priority: 'auto' });
@@ -726,7 +742,7 @@
           return body;
         }
         async function run(task) {
-          const { job, remote, size, root, blocks, codec } = task;
+          const { job, remote, size } = task;
           const request = requests.get(job);
           const { signal } = request;
           try {
@@ -734,12 +750,8 @@
               self.postMessage({ job, progress: 0 });
               task.body = await download(job, remote, signal);
             }
-            const work = decoding.then(() => {
-              if (signal.aborted) throw signal.reason;
-              return restore(task.body, root, codec, size, blocks);
-            });
-            decoding = work.then(() => {}, () => {});
-            const result = await work;
+            if (signal.aborted) throw signal.reason;
+            const result = await restore(task, signal);
             task.body = null;
             if (remote && (result.byteLength !== size || await hash(result) !== remote.nativeHash))
               throw new Error('Opening pack identity mismatch');
@@ -1552,6 +1564,8 @@
             },
           });
           engine.ownsWasmDownload = true;
+          // Never race creation of /userfs against the fresh-browser decision.
+          engine.ashenSaveDiscovery = fresh;
           const restoreAudioConstructors = captureEngineAudioContext();
           try {
             const [payload] = await Promise.all([

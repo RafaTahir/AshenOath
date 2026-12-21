@@ -100,3 +100,66 @@ def limit_heap_slack(payload: bytes) -> bytes:
     return _apply_boundary(
         source, _BOUNDED_GROW, ((retry + _GROW + tail, retry + _BOUNDED_GROW + tail),)
     ).encode("utf-8")
+
+
+# Use Emscripten's own connection and upgrade handler. Only the connection
+# overlaps compilation. Godot still mounts, reads, syncs and closes the store.
+# Wait for the shell to classify this browser before creating a new database.
+# If enumeration loses the race, leave everything to the normal initFS call.
+_SAVE_HANDOFF = """const options = me.config.getModuleConfig(loadPath, wasm);
+\t\t\t\t\t\t\tconst persistent = me.config.persistentPaths;
+\t\t\t\t\t\t\tif (me['ashenSaveDiscovery'] && Array.isArray(persistent) &&
+\t\t\t\t\t\t\t\tpersistent.length === 1 && persistent[0] === '/userfs') {
+\t\t\t\t\t\t\t\toptions['ashenSaveDiscovery'] = me['ashenSaveDiscovery'];
+\t\t\t\t\t\t\t}
+\t\t\t\t\t\t\treturn Godot(options).then(function (module) {"""
+_SAVE_BOOT = """var wasmExports;
+{
+ const discovery=Module['ashenSaveDiscovery'];
+ let compiling=true,opening;
+ if(discovery)Promise.resolve(discovery).then(()=>{
+   if(!compiling)return;
+   opening=new Promise(done=>IDBFS.getDB('/userfs',()=>done())).catch(()=>{});
+ },()=>{});
+ try{wasmExports=await createWasm();}
+ catch(error){
+   if(opening)opening.then(()=>{
+     const db=IDBFS.dbs['/userfs'];
+     if(db){delete IDBFS.dbs['/userfs'];db.close();}
+   });
+   throw error;
+ }finally{compiling=false;}
+ if(opening)await opening;
+}
+"""
+# Propagate asynchronous failures through both the streaming and array-buffer
+# adapters. A dropped rejection would leave init waiting with a live handle.
+_INSTANTIATE = 'Module["instantiateWasm"](info,(mod,inst)=>{resolve(receiveInstance(mod,inst))})'
+_INIT_END = "\t\t\t\t\t\t});\n\t\t\t\t\t});\n\t\t\t\t}\n\t\t\t\tpreloader.setProgressFunc"
+SAVE_REPLACEMENTS = (
+    ("Godot(me.config.getModuleConfig(loadPath, wasm)).then(function (module) {", _SAVE_HANDOFF),
+    ("var wasmExports=await createWasm();", _SAVE_BOOT),
+    (_INSTANTIATE, _INSTANTIATE[:-1] + ",reject)"),
+    ("'instantiateWasm': function (imports, onSuccess) {",
+     "'instantiateWasm': function (imports, onSuccess, onFailure) {"),
+    ("WebAssembly.instantiateStreaming(Promise.resolve(r), imports).then(done);",
+     "WebAssembly.instantiateStreaming(Promise.resolve(r), imports).then(done).catch(onFailure);"),
+    ("WebAssembly.instantiate(buffer, imports).then(done);\n\t\t\t\t\t});",
+     "return WebAssembly.instantiate(buffer, imports);\n\t\t\t\t\t}).then(done).catch(onFailure);"),
+    ("module['initFS'](paths).then(function (err) {", "return module['initFS'](paths).then(function (err) {"),
+    (_INIT_END, _INIT_END.replace("});", "}).catch(reject);", 1)),
+)
+
+
+def overlap_save_open(payload: bytes) -> bytes:
+    source = payload.decode("utf-8")
+    for boundary in (
+        "var IDBFS={dbs:{},",
+        "getDB:(name,callback)=>{var db=IDBFS.dbs[name];if(db){return callback(null,db)}",
+        "IDBFS.dbs[name]=db;callback(null,db)",
+        "FS.syncfs(true,function(err){",
+        "IDBFS.dbs[path].close();delete IDBFS.dbs[path]",
+    ):
+        if source.count(boundary) != 1:
+            raise ValueError("Unsupported IDBFS save connection contract")
+    return _apply_boundary(source, "const discovery=Module['ashenSaveDiscovery']", SAVE_REPLACEMENTS).encode("utf-8")
