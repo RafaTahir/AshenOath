@@ -693,23 +693,18 @@
         // A single worker runs each synchronous unpack atomically. Share helper
         // downloads, but never queue the independent boot pack behind the basis.
         let loadingDecoder, loadingBasis, active = 0, bootReceived = false;
-        let districtInFlight = false;
-        const waiting = [], requests = new Map();
-        const waitingForEngine = new Set();
-        let engineStarted = false;
-        async function afterEngineStart(signal) {
-          if (engineStarted || signal.aborted) return;
-          // Keep only the bounded in-flight wire buffers across the engine's
-          // high-water mark. Cancellation must also release the queue slot.
-          await new Promise(resolve => {
-            function release() {
-              waitingForEngine.delete(release);
-              signal.removeEventListener('abort', release);
-              resolve();
-            }
-            waitingForEngine.add(release);
-            signal.addEventListener('abort', release, { once: true });
-          });
+        // The transfer queue can keep working during engine startup. Count
+        // compressed bytes until consumed, including active fetches. Let a
+        // single larger item run alone and never wait on the root's decoder.
+        const wireLimit = 30 * 1048576;
+        const waiting = [], ready = [], requests = new Map();
+        let retained = 0, expanding = false, engineStarted = false, districtInFlight = false;
+        function releaseWire(task) {
+          retained -= task.remote.bytes;
+          // The worker owns this temporary buffer. Never detach a verified
+          // result, a caller's view, or the decoder's shared prefix.
+          if (typeof task.body?.transfer === 'function') task.body.transfer(0);
+          task.body = null;
         }
         async function loadDecoder(spec) {
           const binary = await attachment(spec);
@@ -772,59 +767,89 @@
           if (body.byteLength !== size || await hash(body) !== remote.sha256) throw new Error('Opening transport identity mismatch');
           return body;
         }
+        function fail(task, error) {
+          const owner = requests.get(task.job);
+          if (!owner) return;
+          requests.delete(task.job);
+          owner.abort();
+          self.postMessage({ job: task.job, error: String(error) });
+        }
+        async function receive(task) {
+          const { job, remote } = task;
+          const { signal } = requests.get(job);
+          try {
+            self.postMessage({ job, progress: 0 });
+            const [body] = await Promise.all([download(job, remote, signal), prepareCodec(task)]);
+            task.body = body;
+            if (signal.aborted) releaseWire(task);
+            else ready.push(task);
+          } catch (error) {
+            releaseWire(task);
+            fail(task, error);
+          } finally {
+            if (remote.district) districtInFlight = false;
+            active--;
+            pump();
+          }
+        }
         async function run(task) {
           const { job, remote, size } = task;
-          const request = requests.get(job);
-          const { signal } = request;
+          const { signal } = requests.get(job);
           try {
-            if (remote) {
-              self.postMessage({ job, progress: 0 });
-              const [body] = await Promise.all([download(job, remote, signal), prepareCodec(task)]);
-              task.body = body;
-              if (remote.waitForEngine) await afterEngineStart(signal);
-            }
-            if (signal.aborted) throw signal.reason;
-            const result = await restore(task, signal);
-            task.body = null;
+            let result;
+            try { result = await restore(task, signal); }
+            finally { if (remote) releaseWire(task); }
+            if (signal.aborted) return;
             if (remote && (result.byteLength !== size || await hash(result) !== remote.nativeHash))
               throw new Error('Opening pack identity mismatch');
             if (!signal.aborted) self.postMessage({ job, result }, [result]);
           } catch (error) {
-            if (!signal.aborted) self.postMessage({ job, error: String(error) });
-            request.abort();
+            fail(task, error);
           } finally {
             requests.delete(job);
             if (remote) {
-              if (remote.district) districtInFlight = false;
-              active--;
+              expanding = false;
               pump();
             }
           }
         }
         function pump() {
+          // One decoded result can be awaiting its digest at a time. While
+          // that digest runs, the next actor can use the vacated network slot.
+          if (!expanding && ready.length && (engineStarted || !ready[0].remote.waitForEngine)) {
+            expanding = true;
+            void run(ready.shift());
+          }
           while (waiting.length) {
-            const { limit, yieldToEngine } = waiting[0].remote;
-            // Leave bandwidth for index.pck and the renderer on slow links.
-            // Once the root is in, overlap one actor stream with the large
-            // scenery archive. Use every available slot once it is through.
+            const task = waiting[0];
+            if (!requests.has(task.job)) { waiting.shift(); continue; }
+            const { limit, yieldToEngine, bytes } = task.remote;
             const slots = !bootReceived && yieldToEngine ? 1 : districtInFlight ? Math.min(limit, 2) : limit;
             if (active >= slots) return;
-            const item = waiting.shift();
-            if (!requests.has(item.job)) continue;
+            if (!Number.isSafeInteger(bytes) || bytes < 16 || bytes > 64 * 1048576) {
+              fail(waiting.shift(), 'Invalid opening transfer size');
+              continue;
+            }
+            if (retained && retained + bytes > wireLimit) return;
+            waiting.shift();
             active++;
-            if (item.remote.district) districtInFlight = true;
-            void run(item);
+            if (task.remote.district) districtInFlight = true;
+            retained += bytes;
+            void receive(task);
           }
         }
         self.onmessage = ({ data }) => {
           if (data.engineStarted) {
             engineStarted = true;
-            for (const release of waitingForEngine) release();
+            pump();
             return;
           }
           if (data.cancel) {
             requests.get(data.job)?.abort();
             requests.delete(data.job);
+            const at = ready.findIndex(task => task.job === data.job);
+            if (at >= 0) releaseWire(ready.splice(at, 1)[0]);
+            pump();
             return;
           }
           requests.set(data.job, new AbortController());
@@ -882,7 +907,10 @@
             if (!assetJobs.delete(job)) return;
             signal.removeEventListener('abort', cancel);
             window.clearTimeout(timer);
-            if (!assetJobs.size && worker === assetWorker) idleTimer = window.setTimeout(retireWorker, 1200);
+            if (!assetJobs.size && worker === assetWorker) {
+              if (remote && engineBooted) retireWorker();
+              else idleTimer = window.setTimeout(retireWorker, 1200);
+            }
             if (data.error) reject(new Error(String(data.error)));
             else resolve(data.result);
           }

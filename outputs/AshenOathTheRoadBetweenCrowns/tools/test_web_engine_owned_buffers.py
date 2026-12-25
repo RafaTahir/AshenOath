@@ -12,7 +12,7 @@ from web_program_cache import enable_opening_programs
 from web_engine_owned_buffers import (
     BUFFER_REPLACEMENTS, MAIN_PACK_MARKER, MAIN_PACK_REPLACEMENTS, MARKER,
     PACK_PATH_REPLACEMENTS, REPLACEMENTS, enable_owned_pack_buffers, enable_packed_resource_probes,
-    _BOUNDED_GROW, _GROW, _PREVIOUS_GROW, _FIXED_GROW, limit_heap_slack, SAVE_REPLACEMENTS, overlap_save_open,
+    _BOUNDED_GROW, _GROW, _PREVIOUS_GROW, _FIXED_GROW, limit_heap_slack, SAVE_REPLACEMENTS, _SAVE_V1, overlap_save_open,
 )
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -32,6 +32,7 @@ STOCK = engine_source().replace(_BOUNDED_GROW.encode(), _GROW.encode(), 1)
 STOCK = STOCK.replace(_PREVIOUS_GROW.encode(), _GROW.encode(), 1)
 STOCK = STOCK.replace(_FIXED_GROW.encode(), _GROW.encode(), 1)
 if b"const discovery=Module['ashenSaveDiscovery']" in STOCK:
+    STOCK = overlap_save_open(STOCK)
     for original, replacement in reversed(SAVE_REPLACEMENTS):
         STOCK = STOCK.replace(replacement.encode(), original.encode(), 1)
 if b"missingPackPath(path){" in STOCK:
@@ -186,6 +187,68 @@ async function check(mode) {
 """
         result = subprocess.run(["node", "-e", script], input=tuned, stdout=subprocess.PIPE, check=True, timeout=15)
         self.assertEqual(result.stdout.strip(), b"complete")
+
+
+    def test_network_and_compile_precede_linking_without_hiding_errors(self):
+        # Run the actual patched startup with a controllable streaming compiler.
+        # Link a real empty module only after its complete body is available.
+        tuned = overlap_save_open(STOCK)
+        v1 = tuned.decode()
+        for old, (_, new) in zip(_SAVE_V1, SAVE_REPLACEMENTS):
+            v1 = v1.replace(new, old, 1)
+        self.assertEqual(overlap_save_open(v1.encode()), tuned)
+        self.assertIn(b'err("still waiting on run dependencies:")', tuned)
+        script = r"""
+const assert = require('node:assert/strict');
+const src = require('node:fs').readFileSync(0, 'utf8');
+const body = src.slice(src.indexOf('var wasmExports;\n{\n const discovery='), src.indexOf('var calledRun;'));
+const start = new Function('Module','IDBFS','WebAssembly','createWasm',
+  'return (async()=>{' + body + 'return wasmExports;})()');
+const tick = () => new Promise(resolve => setImmediate(resolve));
+const empty = new Uint8Array([0,97,115,109,1,0,0,0]);
+async function trial(streaming, problem) {
+  let release, linked = 0, closed = 0;
+  const response = new Response(new ReadableStream({start(s){ release = () => {
+    if(problem==='network') return s.error(Error('wire failed'));
+    s.enqueue(problem==='compile' ? empty.slice(0,2) : empty);
+    s.close();
+  }; }}), {headers:{'Content-Type':'application/wasm'}});
+  const opts = {ashenWasmResponse:response, ashenSaveDiscovery:Promise.resolve(true)};
+  const fs = {dbs:{},getDB(path,done){this.dbs[path]={close(){closed++;}}; done();}};
+  const api = {
+    compileStreaming:streaming ? WebAssembly.compileStreaming : undefined,
+    compile: WebAssembly.compile,
+    instantiate:problem==='link' ? async()=>{throw Error('link failed');} : WebAssembly.instantiate,
+  };
+  const pending = start(opts,fs,api,()=>{
+    linked++;
+    return new Promise((resolve,reject)=>opts.instantiateWasm({},(instance,module)=>{
+      assert.ok(module instanceof WebAssembly.Module);
+      resolve(instance);
+    },reject));
+  });
+  await tick();
+  assert.equal(linked,0);
+  assert.ok(fs.dbs['/userfs']);
+  release();
+  if (problem) {
+    await assert.rejects(pending, problem==='compile' ? WebAssembly.CompileError : /failed/);
+    await tick();
+    assert.equal(closed,1);
+    assert.equal(linked,Number(problem==='link'));
+  } else {
+    assert.ok((await pending) instanceof WebAssembly.Instance);
+    assert.equal(linked,1);
+    assert.equal(closed,0);
+  }
+  assert.equal(opts.ashenWasmResponse,undefined);
+  assert.equal(opts.instantiateWasm,undefined);
+}
+(async()=>{
+  for(const stream of [true,false]) for(const mode of ['', 'network','compile','link']) await trial(stream,mode);
+})().catch(e=>{console.error(e);process.exitCode=1;});
+"""
+        subprocess.run(["node", "-e", script], input=tuned, check=True, timeout=20)
 
     def test_opening_links_are_version_locked_and_refreshable(self):
         first = enable_opening_programs(STOCK)

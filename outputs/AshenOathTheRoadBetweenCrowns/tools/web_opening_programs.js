@@ -169,9 +169,10 @@
       if (window.__ashenOathBoot) window.__ashenOathBoot.programs = metrics;
       window.addEventListener('ashen-oath-menu-ready', menu, { once: true });
       window.addEventListener('ashen-oath-opening-progress', progress);
-      // On touch devices try just the boot programs. The body of the
-      // queue is admitted only after the real renderer has reused them.
-      if (window.__ashenOathTouchBrowser) batch(6);
+      // The seven boot programs include both canvas variants. Leaving the
+      // attributes variant for scene() stalls the first mobile menu behind
+      // the 3D links. Keep the scene gated on real renderer reuse below.
+      if (window.__ashenOathTouchBrowser) batch(7);
       else {
         batch(18);
         if (gl) timer = setTimeout(advance, 450);

@@ -168,12 +168,12 @@ test('touch screens require successful reuse of boot programs before queuing sce
   const opts = { touch: true, count: 134 };
   for (const hits of [0, 1, 2]) {
     const { q, gl, use, programs } = await load(opts);
-    assert.equal(programs.length, 6);
+    assert.equal(programs.length, 7);
     q.engine();
     for (let i = 0; i < hits; i++) assert.ok(q.take(gl, use().p));
     q.scene();
-    assert.equal(programs.length, hits >= 2 ? 89 : 6);
-    if (hits < 2) assert.equal(programs.filter(p => p.deleted).length, 6 - hits);
+    assert.equal(programs.length, hits >= 2 ? 89 : 7);
+    if (hits < 2) assert.equal(programs.filter(p => p.deleted).length, 7 - hits);
     q.clear();
   }
 });

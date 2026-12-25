@@ -147,6 +147,32 @@ _SAVE_BOOT = """var wasmExports;
 # adapters. A dropped rejection would leave init waiting with a live handle.
 _INSTANTIATE = 'Module["instantiateWasm"](info,(mod,inst)=>{resolve(receiveInstance(mod,inst))})'
 _INIT_END = "\t\t\t\t\t\t});\n\t\t\t\t\t});\n\t\t\t\t}\n\t\t\t\tpreloader.setProgressFunc"
+# Only the release shell opts into owning this response. Separate the network
+# and compilation phases from Emscripten's run dependency for linking imports.
+# Keep the real dependency watchdog, progress stream and rejection path intact.
+_COMPILE_REQUEST = """if (me['ownsWasmDownload'] === true && me.config.unloadAfterInit) {
+\t\t\t\t\t\t\t\toptions['ashenWasmResponse'] = wasm;
+\t\t\t\t\t\t\t}
+\t\t\t\t\t\t\tconst persistent = me.config.persistentPaths;"""
+_COMPILE_BOOT = """try{
+   const response=Module['ashenWasmResponse'];
+   if(response){
+     delete Module['ashenWasmResponse'];
+     const compiled=typeof WebAssembly.compileStreaming==='function'
+       ?await WebAssembly.compileStreaming(response)
+       :await WebAssembly.compile(await response.arrayBuffer());
+     Module['instantiateWasm']=function(imports,done,fail){
+       delete Module['instantiateWasm'];
+       WebAssembly.instantiate(compiled,imports).then(instance=>done(instance,compiled)).catch(fail);
+       return {};
+     };
+   }
+   wasmExports=await createWasm();
+ }"""
+
+_SAVE_V1 = (_SAVE_HANDOFF, _SAVE_BOOT)
+_SAVE_HANDOFF = _SAVE_HANDOFF.replace("const persistent = me.config.persistentPaths;", _COMPILE_REQUEST)
+_SAVE_BOOT = _SAVE_BOOT.replace("try{wasmExports=await createWasm();}", _COMPILE_BOOT)
 SAVE_REPLACEMENTS = (
     ("Godot(me.config.getModuleConfig(loadPath, wasm)).then(function (module) {", _SAVE_HANDOFF),
     ("var wasmExports=await createWasm();", _SAVE_BOOT),
@@ -173,4 +199,9 @@ def overlap_save_open(payload: bytes) -> bytes:
     ):
         if source.count(boundary) != 1:
             raise ValueError("Unsupported IDBFS save connection contract")
+    # Previously published builds already have the discovery and rejection
+    # adapters. Upgrade only an intact pair of handoff/boot fragments.
+    if all(source.count(v) == 1 for v in _SAVE_V1):
+        for old, (_, new) in zip(_SAVE_V1, SAVE_REPLACEMENTS):
+            source = source.replace(old, new, 1)
     return _apply_boundary(source, "const discovery=Module['ashenSaveDiscovery']", SAVE_REPLACEMENTS).encode("utf-8")

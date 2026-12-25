@@ -111,7 +111,7 @@ assert.equal(sha256(Buffer.from(mounts[1].bytes)), digest);
 console.log('PASS verified-pack streaming, promotion, cancellation and mount readiness');
 
 // Run the worker's real scheduler with in-memory transport and decode functions.
-// Hold both transfer slots at the engine barrier. Cancelling a waiter must
+// Fill the compressed-byte budget at the engine barrier. Cancelling a waiter must
 // admit the next download, and the root must always bypass the barrier.
 {
   const start = shell.indexOf('      function deliveryWorker()');
@@ -128,10 +128,10 @@ console.log('PASS verified-pack streaming, promotion, cancellation and mount rea
   const source = shell.slice(start, end).replace('        self.onmessage =', `
         download = async job => { transfers.push(job); return new Uint8Array([1]).buffer; };
         prepareCodec = async () => {};
-        restore = async task => { expanded.push(task.job); return task.body; };
+        restore = async task => { expanded.push(task.job); return task.body.slice(0); };
         self.onmessage =`);
   vm.runInContext(source + '\ndeliveryWorker();', worker);
-  const remote = { limit: 2, waitForEngine: true, nativeHash: sha256(Buffer.from([1])) };
+  const remote = { bytes: 15 * 1048576, limit: 2, waitForEngine: true, nativeHash: sha256(Buffer.from([1])) };
   const send = data => self.onmessage({ data });
   for (const job of [1, 2, 3]) send({ job, remote, size: 1 });
   await delay(0);
@@ -147,5 +147,22 @@ console.log('PASS verified-pack streaming, promotion, cancellation and mount rea
   send({ job: 5, remote, size: 1 });
   await waitFor(() => completed.includes(5));
   assert.deepEqual(expanded.sort(), [2, 3, 4, 5]);
+
+  // A new worker can be created after startup, without an engineStarted event.
+  const later = { ...remote, waitForEngine: false, bytes: 31 * 1048576 };
+  vm.runInContext(source + '\ndeliveryWorker();', worker);
+  send({ job: 6, remote: later, size: 1 });
+  send({ job: 7, remote: later, size: 1 });
+  await waitFor(() => completed.includes(7));
+  assert.deepEqual(completed.slice(-2), [6, 7]);
+
+  // A transfer slot is reusable before engine startup, independently of decode.
+  vm.runInContext(source + '\ndeliveryWorker();', worker);
+  for (const job of [8, 9, 10]) send({ job, remote: { ...remote, bytes: 10 * 1048576 }, size: 1 });
+  await waitFor(() => transfers.includes(10));
+  assert.equal(expanded.includes(8), false);
+  send({ engineStarted: true });
+  await waitFor(() => completed.includes(10));
+  assert.deepEqual(completed.slice(-3), [8, 9, 10]);
 }
 console.log('PASS bounded transfers, root priority, cancellation and retry through engine startup');
