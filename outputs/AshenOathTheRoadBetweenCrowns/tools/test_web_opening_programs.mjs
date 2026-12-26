@@ -7,7 +7,7 @@ import { runInNewContext } from 'node:vm';
 const cache = readFileSync(new URL('./web_opening_programs.js', import.meta.url), 'utf8');
 const data = gzipSync(JSON.stringify([['frag', 'vert'], [[0], [1]], [[0, 1], [0, 1]]])).toString('base64');
 
-async function load({ available = true, valid = true, touch = false, count = 2, memory, cores } = {}) {
+async function load({ available = true, valid = true, touch = false, count = 2, memory, cores, clock } = {}) {
   const programs = [], shaders = [];
   const gl = {
     FRAGMENT_SHADER: 1, VERTEX_SHADER: 2, LINK_STATUS: 3,
@@ -30,7 +30,7 @@ async function load({ available = true, valid = true, touch = false, count = 2, 
     addEventListener(type, cb) { events[type] = cb; },
     removeEventListener(type, cb) { if (events[type] === cb) delete events[type]; } };
   const world = {
-    window, navigator: { deviceMemory: memory, hardwareConcurrency: cores }, DecompressionStream, Blob, Response, atob, setTimeout() {}, clearTimeout() {},
+    window, navigator: { deviceMemory: memory, hardwareConcurrency: cores }, DecompressionStream, Blob, Response, atob, performance, setTimeout() {}, clearTimeout() {}, ...clock,
   };
   const seed = count === 2 ? data : gzipSync(JSON.stringify([
     ['frag', 'vert'], [[0], [1]], Array.from({ length: count }, () => [0, 1]),
@@ -123,6 +123,73 @@ test('menu without a selection stops advancing and can release without a world r
   onIdle();
   assert.equal(world.__ashenOpeningPrograms, null);
   assert.ok(programs.every(p => p.deleted));
+});
+
+function fakeClock() {
+  let now = 0;
+  const scheduled = new Map();
+  return {
+    performance: { now: () => now },
+    setTimeout(callback, delay) {
+      const token = {};
+      scheduled.set(token, { callback, due: now + delay });
+      return token;
+    },
+    clearTimeout(token) { scheduled.delete(token); },
+    advanceTo(ms) {
+      now = ms;
+      for (const [token, timer] of scheduled) {
+        if (timer.due > now) continue;
+        scheduled.delete(token);
+        timer.callback();
+      }
+    },
+  };
+}
+
+test('late construction keeps exact shaders through first view once, without a rolling deadline', async () => {
+  const clock = fakeClock();
+  const { q, use, programs, events, gl, world } = await load({ count: 141, clock });
+  q.engine();
+  q.scene();
+  const building = () => events['ashen-oath-opening-progress']({ detail: { state: 'building' } });
+  clock.advanceTo(88000);
+  building();
+  clock.advanceTo(90001);
+  assert.equal(world.__ashenOpeningPrograms, q);
+  assert.equal(programs.length, 141);
+  clock.advanceTo(107000);
+  building();
+  const taken = q.take(gl, use().p);
+  assert.ok(taken);
+  clock.advanceTo(108000);
+  assert.equal(world.__ashenOpeningPrograms, null);
+  assert.equal(programs.filter(p => p.deleted).length, 140);
+  assert.ok(!taken.deleted);
+});
+
+test('early construction, idle downloads and failed openings retain their original bounds', async () => {
+  for (const state of ['building', 'downloading', 'failed', 'pagehide']) {
+    const clock = fakeClock();
+    const { q, events, programs, world } = await load({ count: 141, clock });
+    q.engine();
+    q.scene();
+    const progress = value => events['ashen-oath-opening-progress']({ detail: { state: value } });
+    if (state === 'building') progress(state);
+    clock.advanceTo(88000);
+    if (state === 'failed' || state === 'pagehide') {
+      progress('building');
+      if (state === 'failed') progress(state);
+      else events.pagehide();
+    } else {
+      progress(state);
+      clock.advanceTo(89999);
+      assert.equal(world.__ashenOpeningPrograms, q);
+      clock.advanceTo(90000);
+    }
+    assert.equal(world.__ashenOpeningPrograms, null);
+    assert.ok(programs.every(p => p.deleted));
+  }
 });
 
 test('a failed link is discarded and returned to the native compiler', async () => {

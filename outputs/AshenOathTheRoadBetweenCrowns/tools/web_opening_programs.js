@@ -6,6 +6,8 @@
   let gl, extension, queue, timer, timeout, pending;
   let sourceIds, codes, lines, recipes, menuTimer;
   const sceneBudget = 89;
+  const startupLimit = 90000, firstViewWindow = 20000;
+  let startupDeadline, buildingStarted = false;
   const submitted = new Map();
   const source = new WeakMap();
   const compiled = new WeakMap();
@@ -99,7 +101,20 @@
         break;
       case 'services': target = 101; break;
       case 'resources': target = 126; break;
-      case 'building': target = metrics.submitted + queue.length; break;
+      case 'building':
+        // A long engine frame can consume almost the entire startup timeout.
+        // Give a real district build one bounded chance to use the links it
+        // just requested. Repeated progress cannot keep the cache alive.
+        if (!buildingStarted) {
+          buildingStarted = true;
+          const remaining = startupDeadline - performance.now();
+          if (remaining > 0 && remaining < firstViewWindow) {
+            clearTimeout(timeout);
+            timeout = setTimeout(clear, firstViewWindow);
+          }
+        }
+        target = metrics.submitted + queue.length;
+        break;
       case 'failed': return clear();
       default: return;
     }
@@ -165,7 +180,8 @@
       window.addEventListener('ashen-oath-first-control', () => {
         requestAnimationFrame(() => requestAnimationFrame(firstSteps));
       }, { once: true });
-      timeout = setTimeout(clear, 90000);
+      startupDeadline = performance.now() + startupLimit;
+      timeout = setTimeout(clear, startupLimit);
       if (window.__ashenOathBoot) window.__ashenOathBoot.programs = metrics;
       window.addEventListener('ashen-oath-menu-ready', menu, { once: true });
       window.addEventListener('ashen-oath-opening-progress', progress);
