@@ -37,8 +37,13 @@ class PackCompleteness(unittest.TestCase):
         self.assertEqual([], verify_pack_files(self.root, self.manifest))
 
     def test_corrupt_pack_fails(self):
-        self.write_pack()
         (self.root / "packs/opening.pck").write_bytes(b"broken")
+        self.assertIn("compressed pack is corrupt", " ".join(verify_pack_files(self.root, self.manifest)))
+
+    def test_decoded_pack_must_match_both_size_and_hash(self):
+        # A malformed transport stops at decoding. A changed Godot payload
+        # reaches the separate byte count and content-identity checks.
+        (self.root / "packs/opening.pck").write_bytes(b"GDPCwrong")
         errors = " ".join(verify_pack_files(self.root, self.manifest))
         self.assertIn("byte count", errors)
         self.assertIn("SHA-256", errors)

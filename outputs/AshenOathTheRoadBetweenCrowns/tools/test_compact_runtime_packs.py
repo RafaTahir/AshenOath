@@ -157,7 +157,7 @@ class CompactionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "UID mapping"):
                 compact.verify_authority(fixture(stale), report)
             stale = dict(self.root_resources, **{"assets/icons/icon.svg": b"different"})
-            with self.assertRaisesRegex(ValueError, "metadata"):
+            with self.assertRaisesRegex(ValueError, r"shared resource: assets/icons/icon\.svg"):
                 compact.verify_authority(fixture(stale), report)
             with self.assertRaisesRegex(ValueError, "receipt"):
                 compact.verify_authority(self.root, {})
