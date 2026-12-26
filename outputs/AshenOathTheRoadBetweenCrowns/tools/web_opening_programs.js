@@ -172,7 +172,9 @@
       // The seven boot programs include both canvas variants. Leaving the
       // attributes variant for scene() stalls the first mobile menu behind
       // the 3D links. Keep the scene gated on real renderer reuse below.
-      if (window.__ashenOathTouchBrowser) batch(7);
+      // On small desktop CPUs, keep speculative scene programs out of the
+      // transfer and filesystem phase too. The scene budget stays unchanged.
+      if (window.__ashenOathTouchBrowser || navigator.hardwareConcurrency <= 4) batch(7);
       else {
         batch(18);
         if (gl) timer = setTimeout(advance, 450);

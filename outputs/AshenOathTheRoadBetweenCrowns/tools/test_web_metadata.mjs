@@ -879,8 +879,10 @@ function transferWorker(assist) {
   const memory = { buffer: new ArrayBuffer(65536) };
   // Exercise the real bounds checks and worker queue. Only the codec's
   // one-byte block operation stands in for native decompression here.
+  let restoreCount = 0;
   const api = { memory, heap: () => 32, restore: (out, size, input) => {
     const view = new Uint8Array(memory.buffer);
+    restoreCount++;
     view[out] = view[input + 24];
     return 1;
   } };
@@ -896,9 +898,30 @@ function transferWorker(assist) {
       nativeHash: spec.decoded_sha256, ...changes } });
   const finish = async job => { inflight.get(job).resolve(); await flush(); };
   return { starts, policies, start, finish, abort: job => send({ job, cancel: true }),
+    started: () => send({ engineStarted: true }), restores: () => restoreCount,
     root: job => send({ job, codec, size: 1, root: true, body: bytes.slice().buffer }),
     results: () => replies.filter(reply => reply.progress === undefined) };
 }
+
+test('prefetches the basis once but does not expand it across the engine peak', async () => {
+  const helpers = [];
+  const w = transferWorker((key, respond) => { helpers.push(key); return respond(); });
+  for (const id of [1, 2]) w.start(id, { waitForEngine: true });
+  await flush();
+  await w.finish(1);
+  await w.finish(2);
+  assert.deepEqual(helpers, ['decoder', 'basis']);
+  assert.equal(w.restores(), 0);
+  w.root(3);
+  await flush();
+  assert.equal(w.restores(), 1);
+  assert.deepEqual(w.results().map(r => r.job), [3]);
+  w.started();
+  await flush();
+  assert.equal(w.restores(), 4);
+  assert.deepEqual(w.results().map(r => r.job), [3, 1, 2]);
+  assert.deepEqual(helpers, ['decoder', 'basis']);
+});
 
 test('a cold pack overlaps its verified decoder and basis while yielding to the engine', async () => {
   const helpers = [];

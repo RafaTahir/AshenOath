@@ -700,7 +700,7 @@
         const waiting = [], ready = [], requests = new Map();
         let retained = 0, expanding = false, engineStarted = false, districtInFlight = false;
         function releaseWire(task) {
-          retained -= task.remote.bytes;
+          if (task.remote) retained -= task.remote.bytes;
           // The worker owns this temporary buffer. Never detach a verified
           // result, a caller's view, or the decoder's shared prefix.
           if (typeof task.body?.transfer === 'function') task.body.transfer(0);
@@ -710,23 +710,39 @@
           const binary = await attachment(spec);
           api = (await WebAssembly.instantiate(binary, {})).instance.exports;
         }
-        async function loadBasis(spec) {
+        let basisWire;
+        async function loadBasis(spec, wire) {
           // unpack returns a private buffer, so a root read during the hash
           // cannot damage it. Publish the shared prefix only once verified.
-          const data = unpack(await attachment(spec), spec.decoded_bytes, false);
+          const data = unpack(await wire, spec.decoded_bytes, false);
           if (await hash(data) !== spec.decoded_sha256) throw new Error('Shared array identity mismatch');
           new Uint8Array(api.memory.buffer, api.heap(), data.byteLength).set(new Uint8Array(data));
           basisSize = data.byteLength;
         }
         // Start the small decoder and the shared basis during the first pack
         // transfer. The root never uses the basis, even when it is in flight.
-        async function prepareCodec(task) {
+        async function prepareCodec(task, deferBasis = false) {
           if (!api) {
             loadingDecoder ??= loadDecoder(task.codec.decoder).finally(() => { loadingDecoder = null; });
             await loadingDecoder;
           }
           if (!task.root && !basisSize) {
-            loadingBasis ??= loadBasis(task.codec.basis).finally(() => { loadingBasis = null; });
+            // The root consumes no basis. Keep its shared scratch space small
+            // until engine startup has released its own working set. A retry
+            // can replace a failed wire request or a failed native digest.
+            const wire = basisWire ??= attachment(task.codec.basis);
+            if (deferBasis) {
+              try { await wire; }
+              catch (error) {
+                if (basisWire === wire) basisWire = null;
+                throw error;
+              }
+              return;
+            }
+            loadingBasis ??= loadBasis(task.codec.basis, wire).finally(() => {
+              if (basisWire === wire) basisWire = null;
+              loadingBasis = null;
+            });
             await loadingBasis;
           }
         }
@@ -779,7 +795,10 @@
           const { signal } = requests.get(job);
           try {
             self.postMessage({ job, progress: 0 });
-            const [body] = await Promise.all([download(job, remote, signal), prepareCodec(task)]);
+            const [body] = await Promise.all([
+              download(job, remote, signal),
+              prepareCodec(task, remote.waitForEngine && !engineStarted),
+            ]);
             task.body = body;
             if (signal.aborted) releaseWire(task);
             else ready.push(task);
@@ -798,7 +817,7 @@
           try {
             let result;
             try { result = await restore(task, signal); }
-            finally { if (remote) releaseWire(task); }
+            finally { releaseWire(task); }
             if (signal.aborted) return;
             if (remote && (result.byteLength !== size || await hash(result) !== remote.nativeHash))
               throw new Error('Opening pack identity mismatch');

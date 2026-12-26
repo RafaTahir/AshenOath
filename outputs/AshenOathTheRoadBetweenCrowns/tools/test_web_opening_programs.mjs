@@ -164,6 +164,15 @@ test('a slow download overlaps more work only when the driver reports completion
   q.clear();
 });
 
+test('four logical cores link only the seven menu programs before the scene', async () => {
+  const { q, programs } = await load({ count: 134, cores: 4 });
+  assert.equal(programs.length, 7);
+  q.engine();
+  q.scene();
+  assert.equal(programs.length, 89);
+  q.clear();
+});
+
 test('touch screens require successful reuse of boot programs before queuing scene work', async () => {
   const opts = { touch: true, count: 134 };
   for (const hits of [0, 1, 2]) {
