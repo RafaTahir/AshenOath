@@ -20,7 +20,7 @@ from urllib.parse import urlsplit
 
 from compact_runtime_packs import encode_archive, parse_archive
 from build_web_runtime_manifest import build_manifest, inspect_packaged_export, prepare_engine_transport
-from delivery_layout import Layout, CLOSEUPS, VisitDetails
+from delivery_layout import Layout, CLOSEUPS, VisitDetails, geometry_groups
 from delivery_release import decoded_pck, digest, http_body
 from encode_delivery import Delivery
 from optimize_web_resources import read_blocks
@@ -268,9 +268,9 @@ def assemble(
         for key in original_ids:
             native = archive(key)
             record = delta.apply(key, native) if delta else native
-            yield key, visits.apply(key, record) if visits else record
+            yield key, record
 
-    delivery = codec.prepare(stage, inputs(), build / "zstd-license.txt")
+    delivery = codec.prepare(stage, geometry_groups(inputs()), build / "zstd-license.txt")
     retained = retained or {}
     expected = Counter()
     reports = {}

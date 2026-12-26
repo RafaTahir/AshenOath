@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from unittest import TestCase
 
-from delivery_layout import GREYFEN, VisitDetails
+from delivery_layout import GREYFEN, VisitDetails, geometry_groups
 from partition_novel_pack import presentation_owner
 
 
@@ -65,6 +65,19 @@ class VisitPackTests(TestCase):
         again = VisitDetails(self.runtime, first, self.fail)
         self.assertIs(again.apply(self.owner, late), late)
         self.assertIs(again.apply("opening", first), first)
+
+    def test_codec_prefix_groups_survive_migration_and_later_rebuilds(self):
+        split = self.split()
+        original = [(self.owner, self.bera), ("opening", self.opening)]
+        def geometry_inputs(archives):
+            return {k: [e for e in a.entries if e.path.endswith(".res")]
+                    for k, a in geometry_groups(archives)}
+        migrated = [(k, split.apply(k, a)) for k, a in original]
+        self.assertEqual(geometry_inputs(original), geometry_inputs(migrated))
+        self.assertIn(self.bread, migrated[0][1].entries)
+        self.assertNotIn(self.bread, migrated[1][1].entries)
+        with self.assertRaises(ValueError):
+            list(geometry_groups(reversed(migrated)))
 
     def test_incomplete_or_conflicting_package_fails(self):
         split = self.split()

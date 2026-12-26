@@ -3,7 +3,7 @@
 from dataclasses import replace
 import re
 
-from partition_novel_pack import visit_detail_owner
+from partition_novel_pack import VISIT_MESHES, visit_detail_owner
 
 CLOSEUPS = "novel_greyfen_closeups"
 WILDLIFE = ("actor_m15", "actor_m13")
@@ -39,6 +39,32 @@ VISIT_SCENES = {
     "tor_lets_go_of_the_chain": "novel_greyfen_tor",
     "elna_beside_harls_grave": "novel_greyfen_elna",
 }
+
+
+def geometry_groups(archives):
+    """Keep the codec dictionary stable when visit meshes change pack owners.
+
+    The encoder counts identical arrays across groups to build its prefix.
+    A new grouping shifts offsets in unrelated actors and invalidates their
+    HTTP cache. Use the original opening group for dictionary selection only.
+    The assembler supplies sorted owners and emits the actual visit archives
+    separately. Textures and scene remaps do not contribute geometry.
+    """
+    pending = []
+    for key, archive in archives:
+        if key.startswith("novel_"):
+            moved = [e for e in archive.entries
+                     if e.path.startswith(GREYFEN) and e.path[len(GREYFEN):] in VISIT_MESHES]
+            if moved:
+                pending.extend(moved)
+                paths = {e.path for e in moved}
+                archive = replace(archive, entries=tuple(e for e in archive.entries if e.path not in paths))
+        elif key == "opening" and pending:
+            archive = replace(archive, entries=archive.entries + tuple(pending))
+            pending.clear()
+        yield key, archive
+    if pending:
+        raise ValueError("Missing opening group after visit archives")
 
 
 class VisitDetails:
