@@ -192,6 +192,40 @@ test('early construction, idle downloads and failed openings retain their origin
   }
 });
 
+test('construction resuming across the cutoff gets one bounded first view', async () => {
+  const clock = fakeClock();
+  const { q, use, gl, world, events } = await load({ count: 141, clock });
+  q.engine();
+  q.scene();
+  const progress = value => events['ashen-oath-opening-progress']({ detail: { state: 'building', progress: value } });
+  clock.advanceTo(54773);
+  progress(0);
+  clock.advanceTo(88889);
+  progress(0.18);
+  clock.advanceTo(90472);
+  progress(0.20);
+  clock.advanceTo(93623);
+  progress(0.95);
+  assert.equal(world.__ashenOpeningPrograms, q);
+  assert.ok(q.take(gl, use().p));
+  clock.advanceTo(108889);
+  assert.equal(world.__ashenOpeningPrograms, null);
+});
+
+test('an unchanged or decreasing fraction cannot renew a stale construction', async () => {
+  const clock = fakeClock();
+  const { q, world, events } = await load({ count: 141, clock });
+  q.engine();
+  q.scene();
+  const progress = value => events['ashen-oath-opening-progress']({ detail: { state: 'building', progress: value } });
+  progress(0.5);
+  clock.advanceTo(89000);
+  progress(0.5);
+  progress(0.4);
+  clock.advanceTo(90000);
+  assert.equal(world.__ashenOpeningPrograms, null);
+});
+
 test('a failed link is discarded and returned to the native compiler', async () => {
   const { q, programs, use, gl } = await load({ valid: false });
   assert.equal(q.take(gl, use().p), undefined);

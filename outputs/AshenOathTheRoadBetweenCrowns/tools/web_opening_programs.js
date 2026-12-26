@@ -7,7 +7,7 @@
   let sourceIds, codes, lines, recipes, menuTimer;
   const sceneBudget = 89;
   const startupLimit = 90000, firstViewWindow = 20000;
-  let startupDeadline, buildingStarted = false;
+  let startupDeadline, lastBuildFraction = -Infinity, firstViewDeadline = 0;
   const submitted = new Map();
   const source = new WeakMap();
   const compiled = new WeakMap();
@@ -87,6 +87,12 @@
   // The driver serializes some uploads behind pending links. Pace work
   // against actual boot phases so neither the last UI shaders nor the
   // first textures have to wait for one large block of links.
+  function expireStartup() {
+    // Check once. No progress event can re-arm this timer after expiration.
+    const remaining = firstViewDeadline - performance.now();
+    if (remaining > 0) timeout = setTimeout(clear, remaining);
+    else clear();
+  }
   function progress(event) {
     if (stopped || !gl) return;
     let target;
@@ -101,20 +107,20 @@
         break;
       case 'services': target = 101; break;
       case 'resources': target = 126; break;
-      case 'building':
-        // A long engine frame can consume almost the entire startup timeout.
-        // Give a real district build one bounded chance to use the links it
-        // just requested. Repeated progress cannot keep the cache alive.
-        if (!buildingStarted) {
-          buildingStarted = true;
-          const remaining = startupDeadline - performance.now();
-          if (remaining > 0 && remaining < firstViewWindow) {
-            clearTimeout(timeout);
-            timeout = setTimeout(clear, firstViewWindow);
-          }
+      case 'building': {
+        // A long frame can fall before or inside district construction. A
+        // new high-water mark near expiry earns at most one first-view
+        // window. Repeated, stale and post-deadline notices earn nothing.
+        const value = event.detail.progress;
+        const fraction = Number.isFinite(value) && value >= 0 && value <= 1 ? value : -1;
+        if (fraction > lastBuildFraction) {
+          lastBuildFraction = fraction;
+          const now = performance.now();
+          if (now < startupDeadline) firstViewDeadline = now + firstViewWindow;
         }
         target = metrics.submitted + queue.length;
         break;
+      }
       case 'failed': return clear();
       default: return;
     }
@@ -181,7 +187,7 @@
         requestAnimationFrame(() => requestAnimationFrame(firstSteps));
       }, { once: true });
       startupDeadline = performance.now() + startupLimit;
-      timeout = setTimeout(clear, startupLimit);
+      timeout = setTimeout(expireStartup, startupLimit);
       if (window.__ashenOathBoot) window.__ashenOathBoot.programs = metrics;
       window.addEventListener('ashen-oath-menu-ready', menu, { once: true });
       window.addEventListener('ashen-oath-opening-progress', progress);
