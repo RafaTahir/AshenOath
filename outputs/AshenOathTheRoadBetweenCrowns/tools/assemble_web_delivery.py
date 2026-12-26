@@ -20,7 +20,7 @@ from urllib.parse import urlsplit
 
 from compact_runtime_packs import encode_archive, parse_archive
 from build_web_runtime_manifest import build_manifest, inspect_packaged_export, prepare_engine_transport
-from delivery_layout import Layout, CLOSEUPS
+from delivery_layout import Layout, CLOSEUPS, VisitDetails
 from delivery_release import decoded_pck, digest, http_body
 from encode_delivery import Delivery
 from optimize_web_resources import read_blocks
@@ -260,10 +260,15 @@ def assemble(
         return replace(a, entries=tuple(entries), was_gzip=False)
 
     codec = Delivery(build / "stream.wasm", cache, level=19)
+    visits = None
+    if not first_migration:
+        visits = VisitDetails(runtime, revised("opening", archive("opening")), archive)
+
     def inputs():
         for key in original_ids:
             native = archive(key)
-            yield key, delta.apply(key, native) if delta else native
+            record = delta.apply(key, native) if delta else native
+            yield key, visits.apply(key, record) if visits else record
 
     delivery = codec.prepare(stage, inputs(), build / "zstd-license.txt")
     retained = retained or {}
@@ -280,7 +285,10 @@ def assemble(
 
     for key in original_ids:
         record = revised(key, archive(key))
+        # Audit the original inventory independently of both transfer passes.
         expected.update(inventory(record))
+        if visits:
+            record = visits.apply(key, record)
         if first_migration:
             record = owners.take(key, record)
             if key == "actor_shared":

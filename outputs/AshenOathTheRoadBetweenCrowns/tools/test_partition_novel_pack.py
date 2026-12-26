@@ -148,9 +148,11 @@ class NovelPack(unittest.TestCase):
         campaign = sections["Runtime Pack Campaign"]
         options = dict(config[campaign + ".options"])
         field_paths = set().union(*FIELD_PACK_PATHS.values())
-        self.assertEqual({"novel_field_willow": 13, "novel_field_gallery": 3, "novel_field_culvert": 10},
+        self.assertEqual({"novel_field_willow": 16, "novel_field_gallery": 4, "novel_field_culvert": 10},
                          {pack: len(paths) for pack, paths in FIELD_PACK_PATHS.items()})
-        self.assertEqual(26, len(field_paths))
+        self.assertEqual(30, len(field_paths))
+        for pack, paths in FIELD_PACK_PATHS.items():
+            self.assertEqual({"res://" + p for p in paths}, set(manifest["packs"][pack]["contents"]))
         common = {f"data/novel/act_{act}.json" for act in range(1, 5)} | {
             "assets/narrative_props/library.json", "assets/narrative_props/crow/OrenPaintedCrow.tscn"}
         extras = {"assets/narrative_props/field/authoring_draft.tscn",

@@ -3,6 +3,8 @@
 from dataclasses import replace
 import re
 
+from partition_novel_pack import visit_detail_owner
+
 CLOSEUPS = "novel_greyfen_closeups"
 WILDLIFE = ("actor_m15", "actor_m13")
 GREYFEN = "assets/narrative_props/greyfen/"
@@ -26,6 +28,81 @@ CLOSEUP_FILES = frozenset(
         "pell_feed_bill.res",
     )
 ) | {"assets/characters/kaels_bakery_boot.res"}
+
+
+# Older partial exports put four generated scenes in opening even though
+# their public .tscn remaps and scene partners belong to later visits.
+# Derive the generated names from those remaps, never from a filename hash.
+VISIT_SCENES = {
+    "bera_at_nessas": "novel_greyfen_bera",
+    "tor_feeds_the_chain": "novel_greyfen_tor",
+    "tor_lets_go_of_the_chain": "novel_greyfen_tor",
+    "elna_beside_harls_grave": "novel_greyfen_elna",
+}
+
+
+class VisitDetails:
+    """Move existing entries intact before computing the shared codec basis."""
+
+    def __init__(self, runtime, opening, archive):
+        packs = runtime["packs"]
+        self.moves = {}
+        entries = {e.path: e for e in opening.entries}
+        for path in sorted(entries):
+            owner = visit_detail_owner(path)
+            if owner:
+                self.moves[path] = owner
+        if not self.moves:
+            return
+        # A fresh departure can play the prologue before entering the road.
+        # Its shared mare is guaranteed by the existing square dependency.
+        if "novel_greyfen_square" not in packs["novel_prologue"]["dependencies"]:
+            raise ValueError("The prologue needs the square's mare")
+        for owner in sorted(set(self.moves.values())):
+            if owner in runtime["startup_dependencies"] or "opening" not in packs[owner]["dependencies"]:
+                raise ValueError("Not a deferred visit pack: " + owner)
+            members = {e.path: e for e in archive(owner).entries}
+            for stem, expected in VISIT_SCENES.items():
+                if owner != expected:
+                    continue
+                remap = members[GREYFEN + stem + ".tscn.remap"]
+                found = re.search(rb'(?m)^path="res://(\.godot/exported/[^"]+\.scn)"', remap.payload)
+                if not found:
+                    raise ValueError("Missing visit remap: " + stem)
+                path = found[1].decode()
+                if not path.endswith("-" + stem + ".scn") or (path in entries) == (path in members):
+                    raise ValueError("Invalid visit scene ownership: " + stem)
+                if path in entries:
+                    self.moves[path] = owner
+        self.additions = {}
+        for path, owner in sorted(self.moves.items()):
+            self.additions.setdefault(owner, []).append(entries[path])
+            if path.startswith(".godot/"):
+                continue
+            url = "res://" + path
+            old = packs["opening"]["contents"]
+            if url in old:
+                old.remove(url)
+            contents = packs[owner]["contents"]
+            if url not in contents:
+                contents.append(url)
+            for key in ("actor_resource_owners", "community_resource_owners"):
+                if url in runtime.get(key, {}):
+                    runtime[key][url] = owner
+
+    def apply(self, key, archive):
+        if not self.moves:
+            return archive
+        if key == "opening":
+            kept = tuple(e for e in archive.entries if e.path not in self.moves)
+            if len(kept) + len(self.moves) != len(archive.entries):
+                raise ValueError("Opening inventory changed during visit split")
+            return replace(archive, entries=kept)
+        if key not in self.additions:
+            return archive
+        if any(e.path in self.moves for e in archive.entries):
+            raise ValueError("Duplicate visit detail in " + key)
+        return replace(archive, entries=archive.entries + tuple(self.additions[key]))
 
 
 class Layout:

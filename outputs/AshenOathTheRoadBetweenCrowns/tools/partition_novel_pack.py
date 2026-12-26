@@ -2,6 +2,7 @@
 
 import fnmatch
 import json
+import re
 
 
 ACT_DIRECTORY = "data/novel/"
@@ -96,7 +97,44 @@ GREYFEN_PRESENTATIONS = {
 }
 
 
+# Only these scene-local meshes and textures are exclusively used behind
+# the named visit gates. Siv's portraits and the shared shrine still life
+# are visible during first control and must remain available there.
+VISIT_MESHES = {
+    "bera_bread_bundle.res": "novel_greyfen_bera",
+    "bera_street_broom.res": "novel_greyfen_bera",
+    "nessas_little_roll.res": "novel_greyfen_bera",
+    "nessas_roll_grip.res": "novel_greyfen_bera",
+    "tors_clean_shirt_sleeves.res": "novel_greyfen_tor",
+    "elna_fallen_leaf.res": "novel_greyfen_elna",
+    "brams_mare_parted_foreleg.res": "novel_greyfen_square",
+}
+VISIT_MAPS = {
+    "portrait_maps/bera/": "novel_greyfen_bera",
+    "portrait_maps/oren/": "novel_prologue",
+    "portrait_maps/sella/": "novel_prologue",
+    "greyfen/tor_costume/map_": "novel_greyfen_tor",
+}
+
+
+def visit_detail_owner(path):
+    if not path.startswith(PROP_DIRECTORY):
+        return None
+    relative = path[len(PROP_DIRECTORY):]
+    if relative.startswith("greyfen/"):
+        owner = VISIT_MESHES.get(relative[len("greyfen/"):])
+        if owner:
+            return owner
+    for prefix, owner in VISIT_MAPS.items():
+        if relative.startswith(prefix) and re.fullmatch(r"[0-9a-f]{64}\.res", relative[len(prefix):]):
+            return owner
+    return None
+
+
 def presentation_owner(path):
+    owner = visit_detail_owner(path)
+    if owner:
+        return owner
     if path.startswith(PROP_DIRECTORY + "prologue/") and not path.endswith("/shrine_still_life.res"):
         return "novel_prologue"
     if path.startswith(PROP_DIRECTORY + "greyfen/"):
