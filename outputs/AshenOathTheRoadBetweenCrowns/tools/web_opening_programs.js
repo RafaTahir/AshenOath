@@ -4,7 +4,7 @@
 (() => {
   if (typeof window === 'undefined' || typeof DecompressionStream !== 'function') return;
   let gl, extension, queue, timer, timeout, pending;
-  let sourceIds, codes, lines, recipes, menuTimer;
+  let sourceIds, codes, uses, lines, recipes, menuTimer;
   const sceneBudget = 89;
   const startupLimit = 90000, firstViewWindow = 20000;
   let startupDeadline, lastBuildFraction = -Infinity, firstViewDeadline = 0;
@@ -28,7 +28,7 @@
       for (const bucket of submitted.values()) for (const p of bucket) gl.deleteProgram(p);
     }
     submitted.clear();
-    queue = sourceIds = codes = lines = recipes = pending = extension = gl = rawSource = null;
+    queue = sourceIds = codes = uses = lines = recipes = pending = extension = gl = rawSource = null;
     globalThis.__ashenOpeningPrograms = null;
   }
   function batch(limit) {
@@ -69,7 +69,7 @@
         pending = p;
         metrics.submitted++;
       }
-      if (!queue.length) lines = recipes = codes = null;
+      if (!queue.length) lines = recipes = null;
       gl.flush();
     } catch (_) { clear(); }
     finally {
@@ -140,20 +140,17 @@
     stopMenuTimer();
     batch(target - metrics.submitted);
   }
+  function releaseSource(id) {
+    if (--uses[id] !== 0) return;
+    if (sourceIds.get(codes[id]) === id) sourceIds.delete(codes[id]);
+    codes[id] = undefined;
+  }
   function firstSteps() {
     // Keep only unclaimed variants visible on Greyfen's first walk. Other
     // destinations and incomplete matches drop the entire queue as usual.
     if (stopped || !gl || queue.length || gl.isContextLost()) return clear();
     const left = metrics.submitted - metrics.reused - metrics.failed;
     if (left < 1 || left > 8) return clear();
-    const stages = new Set();
-    for (const [key, bucket] of submitted) {
-      if (!bucket.length) submitted.delete(key);
-      else for (const id of key.split('/')) stages.add(Number(id));
-    }
-    for (const [code, id] of sourceIds) {
-      if (!stages.has(id)) sourceIds.delete(code);
-    }
     window.removeEventListener('ashen-oath-opening-progress', progress);
     stopMenuTimer();
     clearTimeout(timeout);
@@ -208,6 +205,13 @@
       rawSource = submitSource;
       [lines, recipes, queue] = seed;
       codes = [];
+      uses = new Uint32Array(recipes.length);
+      // A shader can appear in more than one batch, including after a
+      // menu pause. Count future consumers before submitting the first.
+      for (const [frag, vert] of queue) {
+        uses[frag]++;
+        uses[vert]++;
+      }
       sourceIds = new Map();
       canvas.addEventListener('webglcontextlost', clear, { once: true });
       window.addEventListener('pagehide', clear, { once: true });
@@ -274,9 +278,14 @@
       const pair = pairs.get(program);
       pairs.delete(program);
       if (pair?.length !== 2 || gl.isContextLost()) return;
-      const key = compiled.get(pair[0]) + '/' + compiled.get(pair[1]);
-      const hit = submitted.get(key)?.pop();
+      const frag = compiled.get(pair[0]), vert = compiled.get(pair[1]);
+      const key = frag + '/' + vert;
+      const bucket = submitted.get(key);
+      const hit = bucket?.pop();
       if (!hit) return;
+      if (!bucket.length) submitted.delete(key);
+      releaseSource(frag);
+      releaseSource(vert);
       if (pending === hit) pending = null;
       if (!gl.getProgramParameter(hit, gl.LINK_STATUS)) {
         metrics.failed++;

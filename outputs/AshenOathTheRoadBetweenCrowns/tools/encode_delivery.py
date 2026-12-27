@@ -156,7 +156,11 @@ class Delivery:
         slot = locations[0]
         records[slot] = Record(records[slot].source.replace(image, bytes(len(image)), 1))
         self.encoder.cache.clear()
-        wire = self.encoder.encode(records)
+        # The root is decoded alongside the engine compiler. Keep its
+        # temporary storage below one full copy of the boot pack. The
+        # shared dictionary and all subsequent packs keep their existing
+        # interval targets and byte identities.
+        wire = self.encoder.encode(records, frame_limit=3 * 1024 * 1024)
         if self.wasm.restore(wire) != blank:
             raise ValueError("Root reconstruction failed")
         (out / "index.pck").write_bytes(gzip_transport(wire))

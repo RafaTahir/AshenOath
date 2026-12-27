@@ -890,8 +890,10 @@ function transferWorker(assist, hashBody = digestBuffer, pauseInterval = null) {
   // Exercise the real bounds checks and worker queue. Only the codec's
   // one-byte block operation stands in for native decompression here.
   let restoreCount = 0;
-  const api = { memory, heap: () => 32, restore: (out, size, input) => {
+  const dictionaryReads = [];
+  const api = { memory, heap: () => 32, restore: (out, size, input, span, dictionary, used) => {
     const view = new Uint8Array(memory.buffer);
+    if (used) dictionaryReads.push([...view.subarray(dictionary, dictionary + used)]);
     restoreCount++;
     view[out] = view[input + 24];
     return 1;
@@ -910,8 +912,14 @@ function transferWorker(assist, hashBody = digestBuffer, pauseInterval = null) {
       nativeHash: digest(blocks.map(() => 91)), ...changes } });
   const finish = async job => { inflight.get(job).resolve(); await flush(); };
   return { starts, policies, start, finish, abort: job => send({ job, cancel: true }),
+    filesystem: () => send({ filesystemReady: true }),
     started: () => send({ engineStarted: true }), restores: () => restoreCount,
-    root: job => send({ job, codec, size: 1, root: true, body: bytes.slice().buffer }),
+    dictionaryReads, memory,
+    root: (job, value = 91) => {
+      const copy = bytes.slice();
+      copy[24] = value;
+      send({ job, codec, size: 1, root: true, body: copy.buffer });
+    },
     results: () => replies.filter(reply => reply.progress === undefined) };
 }
 
@@ -975,6 +983,50 @@ test('the root can finish during a stalled shared basis download, including canc
   assert.equal(new Uint8Array(w.results()[1].result)[0], 91);
 });
 
+test('the basis stays in the decoder across a root read during its digest', async () => {
+  const digesting = deferred(), resume = deferred();
+  let native = 0;
+  const w = transferWorker(null, async body => {
+    const snapshot = digestBuffer(body);
+    if (body.byteLength === 1 && ++native === 1) {
+      digesting.resolve(body);
+      await resume.promise;
+    }
+    return snapshot;
+  });
+  w.start(1);
+  await w.finish(1);
+  const bytes = await digesting.promise;
+  w.root(2, 68);
+  await flush();
+  assert.deepEqual(w.results().map(reply => reply.job), [2]);
+  assert.equal(new Uint8Array(w.results()[0].result)[0], 68);
+  assert.ok(ArrayBuffer.isView(bytes) && bytes.buffer === w.memory.buffer);
+  assert.equal(bytes[0], 91);
+  // Simulate a grow. No stale view may be used to install the dictionary.
+  w.memory.buffer = structuredClone(w.memory.buffer, { transfer: [w.memory.buffer] });
+  resume.resolve();
+  await flush();
+  assert.deepEqual(w.results().map(reply => reply.job), [2, 1]);
+  assert.deepEqual(w.dictionaryReads, [[91]]);
+});
+
+test('an invalid basis digest frees the reservation without exposing bytes before Retry', async () => {
+  let native = 0;
+  const w = transferWorker(null, body => {
+    if (body.byteLength === 1 && ++native === 1) return digestBuffer([87]);
+    return digestBuffer(body);
+  });
+  w.start(1);
+  await w.finish(1);
+  assert.match(w.results()[0].error, /Shared array identity mismatch/);
+  assert.deepEqual(w.dictionaryReads, []);
+  w.start(2);
+  await w.finish(2);
+  assert.equal(new Uint8Array(w.results()[1].result)[0], 91);
+  assert.deepEqual(w.dictionaryReads, [[91]]);
+});
+
 test('a failed basis does not poison retries or download the decoder again', async () => {
   let tries = 0, decoders = 0;
   const w = transferWorker((key, response) => {
@@ -1023,6 +1075,47 @@ test('the engine peak only reserves one district-sized transfer and releases act
   w.abort(2);
   await flush();
   assert.deepEqual(w.results().map(reply => reply.job), [9]);
+});
+
+test('filesystem handoff frees one small transfer while all native assets still wait for startup', async () => {
+  const w = transferWorker();
+  const MiB = 1048576;
+  const trial = { limit: 3, waitForEngine: true };
+  w.start(1, { ...trial, district: true, bytes: 17 * MiB });
+  w.start(2, { ...trial, bytes: 6 * MiB });
+  w.start(3, trial);
+  w.root(9);
+  await flush();
+  assert.deepEqual(w.starts, [1]);
+  const before = w.restores();
+  w.filesystem();
+  w.filesystem();
+  assert.deepEqual(w.starts, [1, 2]);
+  w.abort(2);
+  await flush();
+  assert.deepEqual(w.starts, [1, 2, 3]);
+  await w.finish(3);
+  assert.equal(w.restores(), before);
+  assert.deepEqual(w.results().map(reply => reply.job), [9]);
+  w.started();
+  w.abort(1);
+  await flush();
+  assert.deepEqual(w.results().map(reply => reply.job), [9, 3]);
+});
+
+test('filesystem handoff cannot overlap another district or an oversized actor with the reserved transfer', async () => {
+  for (const extra of [{ district: true }, { bytes: 6 * 1048576 + 1 }]) {
+    const w = transferWorker();
+    w.start(1, { waitForEngine: true, district: true });
+    w.start(2, { waitForEngine: true, ...extra });
+    w.filesystem();
+    assert.deepEqual(w.starts, [1]);
+    w.started();
+    assert.deepEqual(w.starts, [1, 2]);
+    w.abort(1);
+    w.abort(2);
+    await flush();
+  }
 });
 
 test('a multi-interval opening yields to the next transfer and cancels without a partial result', async () => {

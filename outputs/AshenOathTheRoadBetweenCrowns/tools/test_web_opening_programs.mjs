@@ -7,7 +7,7 @@ import { runInNewContext } from 'node:vm';
 const cache = readFileSync(new URL('./web_opening_programs.js', import.meta.url), 'utf8');
 const data = gzipSync(JSON.stringify([['frag', 'vert'], [[0], [1]], [[0, 1], [0, 1]]])).toString('base64');
 
-async function load({ available = true, valid = true, touch = false, count = 2, memory, cores, clock } = {}) {
+async function load({ available = true, valid = true, touch = false, count = 2, stages, memory, cores, clock } = {}) {
   const programs = [], shaders = [];
   const gl = {
     FRAGMENT_SHADER: 1, VERTEX_SHADER: 2, LINK_STATUS: 3,
@@ -32,7 +32,7 @@ async function load({ available = true, valid = true, touch = false, count = 2, 
   const world = {
     window, navigator: { deviceMemory: memory, hardwareConcurrency: cores }, DecompressionStream, Blob, Response, atob, performance, setTimeout() {}, clearTimeout() {}, ...clock,
   };
-  const seed = count === 2 ? data : gzipSync(JSON.stringify([
+  const seed = stages ? gzipSync(JSON.stringify(stages)).toString('base64') : count === 2 ? data : gzipSync(JSON.stringify([
     ['frag', 'vert'], [[0], [1]], Array.from({ length: count }, () => [0, 1]),
   ])).toString('base64');
   runInNewContext(cache.replace('ASHEN_PROGRAM_DATA', seed), world);
@@ -65,6 +65,40 @@ test('exact pairs transfer one executable at a time, with the engine shaders att
   assert.equal(q.take(gl, use().p), undefined);
   q.clear();
   assert.ok(programs.every(p => !p.deleted));
+});
+
+test('stage text retires once its last queued or submitted executable is taken', async () => {
+  const ids = new Set();
+  class Tracked extends Map {
+    set(code, id) {
+      if (typeof id === 'number') ids.add(code);
+      return super.set(code, id);
+    }
+    delete(code) {
+      ids.delete(code);
+      return super.delete(code);
+    }
+  }
+  // A shared vertex crosses the seven-program boundary. A later duplicate
+  // of the pair must still match, even after every early program is used.
+  const stages = [
+    ['frag', 'vert', 'early', 'late'], [[0], [1], [2], [3]],
+    [[2, 1], ...Array.from({ length: 6 }, () => [0, 1]), [0, 1], [3, 1]],
+  ];
+  const { q, use, gl } = await load({ stages, cores: 4, clock: { Map: Tracked } });
+  assert.equal(ids.size, 3);
+  assert.equal(q.take(gl, use('early ').p), undefined);
+  assert.ok(q.take(gl, use('early').p));
+  assert.deepEqual([...ids].sort(), ['frag', 'vert']);
+  for (let i = 0; i < 6; i++) assert.ok(q.take(gl, use().p));
+  assert.deepEqual([...ids].sort(), ['frag', 'vert']);
+  q.scene();
+  assert.ok(q.take(gl, use().p));
+  assert.deepEqual([...ids].sort(), ['late', 'vert']);
+  assert.ok(q.take(gl, use('late').p));
+  assert.equal(ids.size, 0);
+  assert.equal(q.take(gl, use('late').p), undefined);
+  q.clear();
 });
 
 test('other contexts, different text, transform feedback, relink and uncompiled shaders miss', async () => {

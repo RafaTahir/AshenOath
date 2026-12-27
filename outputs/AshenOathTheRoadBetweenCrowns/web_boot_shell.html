@@ -635,7 +635,7 @@
       // A dedicated worker is the only owner of the large scratch arena.
       // Its module has no imports. Only verified private buffers cross back.
       function deliveryWorker() {
-        let api, basisSize = 0;
+        let api, basisSize = 0, basisEnd = 0;
         const hash = async buffer => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', buffer)))
           .map(byte => byte.toString(16).padStart(2, '0')).join('');
         async function attachment(spec) {
@@ -651,7 +651,7 @@
             return body;
           } finally { clearTimeout(timeout); }
         }
-        async function unpack(input, expected, useBasis, blocks, transferSignal) {
+        async function unpack(input, expected, { useBasis = false, blocks, transferSignal, installBasis = false }) {
           const header = new DataView(input);
           const count = header.getUint32(4, true);
           const scratch = header.getUint32(8, true);
@@ -661,9 +661,14 @@
               count > 64 * 1048576 || scratch > 48 * 1048576)
             throw new Error('Invalid asset decoder bounds');
           const memory = api.memory;
-          const shared = api.heap();
-          const src = shared + basisSize;
-          const output = new Uint8Array(count);
+          // A shared basis is one self-contained interval. Keep its output
+          // in the decoder instead of making a second multi-MiB JS copy.
+          // Reserve the prefix even during verification so the independent
+          // root can still run safely before publication.
+          if (installBasis && (basisEnd || lengths.length !== 1)) throw new Error('Invalid shared array layout');
+          const src = basisEnd || api.heap();
+          const shared = src - basisSize;
+          const output = installBasis ? null : new Uint8Array(count);
           let offset = 16, written = 0;
           for (const size of lengths) {
             // Each interval is self-contained except for the shared basis.
@@ -687,7 +692,7 @@
             new Uint8Array(memory.buffer, src + 16, bytes).set(new Uint8Array(input, offset, bytes));
             if (!api.restore(dst, size, src, 16 + bytes, shared, useBasis ? basisSize : 0, work, scratch))
               throw new Error('Cannot restore this game pack');
-            output.set(new Uint8Array(memory.buffer, dst, size), written);
+            if (output) output.set(new Uint8Array(memory.buffer, dst, size), written);
             written += size;
             offset += bytes;
             // The large opening has independent intervals. Once the output
@@ -700,7 +705,8 @@
             }
           }
           if (written !== count || offset !== input.byteLength) throw new Error('Incomplete asset transfer');
-          return output.buffer;
+          if (output) return output.buffer;
+          basisEnd = src + 24 + count;
         }
         // Each decoder interval runs atomically on this worker. Share helper
         // downloads, but never queue the independent boot pack behind the basis.
@@ -709,16 +715,18 @@
         // compressed bytes until consumed, including active fetches. Let a
         // single larger item run alone and never wait on the root's decoder.
         // Keep a large district or an unusually large transfer on its own
-        // during the engine's memory peak. Actor-only queues still get
-        // their normal bounded overlap, including replacement workers.
+        // through root setup. Actor-only queues and replacements keep
+        // their normal bounded overlap.
         const largeTransfer = 18 * 1048576;
-        let bootReservation = null;
+        let bootReservation = null, sharedReservation = null, filesystemReady = false;
+        const sharedWireLimit = 6 * 1048576;
         const wireLimit = 30 * 1048576;
         const waiting = [], ready = [], requests = new Map();
         let retained = 0, expanding = false, engineStarted = false, districtInFlight = false;
         function releaseWire(task) {
           if (task.remote) retained -= task.remote.bytes;
           if (bootReservation === task.job) bootReservation = null;
+          if (sharedReservation === task.job) sharedReservation = null;
           // The worker owns this temporary buffer. Never detach a verified
           // result, a caller's view, or the decoder's shared prefix.
           if (typeof task.body?.transfer === 'function') task.body.transfer(0);
@@ -730,12 +738,19 @@
         }
         let basisWire;
         async function loadBasis(spec, wire) {
-          // unpack returns a private buffer, so a root read during the hash
-          // cannot damage it. Publish the shared prefix only once verified.
-          const data = await unpack(await wire, spec.decoded_bytes, false);
-          if (await hash(data) !== spec.decoded_sha256) throw new Error('Shared array identity mismatch');
-          new Uint8Array(api.memory.buffer, api.heap(), data.byteLength).set(new Uint8Array(data));
-          basisSize = data.byteLength;
+          const length = spec.decoded_bytes;
+          await unpack(await wire, length, { installBasis: true });
+          try {
+            // A root job may grow memory while the digest is pending.
+            // Web Crypto snapshots the view at invocation. Keep offsets,
+            // never a view across that asynchronous boundary.
+            if (await hash(new Uint8Array(api.memory.buffer, basisEnd - length, length)) !== spec.decoded_sha256) {
+              throw new Error('Shared array identity mismatch');
+            }
+            basisSize = length;
+          } finally {
+            if (!basisSize) basisEnd = 0;
+          }
         }
         // Start the small decoder and the shared basis during the first pack
         // transfer. The root never uses the basis, even when it is in flight.
@@ -767,7 +782,9 @@
         async function restore(task, signal) {
           if (!api || (!task.root && !basisSize)) await prepareCodec(task);
           if (signal.aborted) throw signal.reason;
-          return unpack(task.body, task.size, !task.root, task.blocks, task.remote ? signal : null);
+          return unpack(task.body, task.size, {
+            useBasis: !task.root, blocks: task.blocks, transferSignal: task.remote ? signal : null,
+          });
         }
         async function download(job, remote, signal) {
           const response = await fetch(remote.url, {
@@ -875,8 +892,14 @@
             }
             if (retained && retained + bytes > wireLimit) return;
             if (!engineStarted && task.remote.waitForEngine) {
-              if (bootReservation !== null) return;
-              if (task.remote.district || bytes > largeTransfer) {
+              if (bootReservation !== null) {
+                // Once the root has moved into the filesystem, use at most
+                // one small wire slot alongside the district. Keep the basis
+                // and all native output gated on engine startup as before.
+                if (!filesystemReady || sharedReservation !== null ||
+                    task.remote.district || bytes > sharedWireLimit) return;
+                sharedReservation = task.job;
+              } else if (task.remote.district || bytes > largeTransfer) {
                 if (retained) return;
                 bootReservation = task.job;
               }
@@ -889,9 +912,14 @@
           }
         }
         self.onmessage = ({ data }) => {
+          if (data.filesystemReady) {
+            filesystemReady = true;
+            pump();
+            return;
+          }
           if (data.engineStarted) {
             engineStarted = true;
-            bootReservation = null;
+            bootReservation = sharedReservation = null;
             pump();
             return;
           }
@@ -1707,6 +1735,7 @@
             bootMetrics.filesystem_ready_ms = performance.now();
             startupProgressAt = visibleNow();
             filesystemReadyResolve(true);
+          assetWorker?.postMessage({ filesystemReady: true });
             window.__ashenOpeningPrograms?.engine();
             await engine.start({ args: ['--main-pack', mainPack, ...GODOT_CONFIG.args] });
           } finally { restoreAudioConstructors(); }

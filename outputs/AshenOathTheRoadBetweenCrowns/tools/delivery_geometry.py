@@ -448,7 +448,9 @@ class Encoder:
             struct.pack_into("<I", header, p, lanes[k] + u32(header, p))
         return bytes(header) + gaps + b"".join(v for k, v in sorted(pieces.items()))
 
-    def encode(self, records, offsets=None):
+    def encode(self, records, offsets=None, *, frame_limit=FRAME_LIMIT):
+        if not 2 <= frame_limit <= FRAME_LIMIT:
+            raise ValueError("Invalid AOZ1 interval target")
         # Each frame generalises independently of the previous one. No
         # per-document dependency chains or references into the last world.
         if not records:
@@ -472,16 +474,16 @@ class Encoder:
 
         def limited():
             for item in records:
-                if not item.fields and not item.level and len(item.source) > FRAME_LIMIT:
-                    for first in range(0, len(item.source), FRAME_LIMIT // 2):
-                        yield Record(item.source[first : first + FRAME_LIMIT // 2])
+                if not item.fields and not item.level and len(item.source) > frame_limit:
+                    for first in range(0, len(item.source), frame_limit // 2):
+                        yield Record(item.source[first : first + frame_limit // 2])
                 else:
                     yield item
 
         for rec in limited():
             if not len(rec.source):
                 continue
-            if parts and occupied + len(rec.source) > FRAME_LIMIT:
+            if parts and occupied + len(rec.source) > frame_limit:
                 flush()
             parts.append(rec)
             occupied += len(rec.source)

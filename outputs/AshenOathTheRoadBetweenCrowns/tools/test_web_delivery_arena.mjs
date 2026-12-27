@@ -30,7 +30,7 @@ test('every single-interval decoder output reuses the spent compressed payload w
   assert.ok(start >= 0 && end > start);
   const { decoder, basis, poster } = release.delivery;
   const codec = { decoder: { ...decoder, href: decoder.path }, basis: { ...basis, href: basis.path } };
-  let deliver, memory, frameCount = 0, separateEnd = 0;
+  let deliver, memory, frameCount = 0, separateEnd = 0, sharedStart;
   const self = { postMessage: reply => deliver(reply) };
   // Observe the native call boundary. Use the unmodified Wasm for every restore.
   const wasm = {
@@ -40,6 +40,12 @@ test('every single-interval decoder output reuses the spent compressed payload w
       memory = api.memory;
       function restore(dst, count, src, length, dict, used, work, size) {
         assert.ok(dict + used <= src);
+        if (used) {
+          assert.equal(used, basis.decoded_bytes);
+          assert.equal(dict, sharedStart, 'use the verified dictionary in place');
+        } else if (count === basis.decoded_bytes) {
+          sharedStart = dst;
+        }
         assert.equal(new DataView(memory.buffer).getUint32(src + 12, true), 1);
         assert.equal(dst, src + 24);
         assert.equal(work, Math.max(dst + count, src + length));
@@ -74,6 +80,7 @@ test('every single-interval decoder output reuses the spent compressed payload w
     assert.equal(reply.result.byteLength, size, pack.path);
     if (root) {
       new Uint8Array(reply.result, poster.offset, poster.bytes).set(new Uint8Array(response(poster.path)));
+      assert.ok(memory.buffer.byteLength < size, 'boot scratch must fit below the full restored pack');
       console.log('Boot decoder bytes', memory.buffer.byteLength, 'separate buffers', Math.ceil(separateEnd / 65536) * 65536);
     }
     assert.equal(sha(reply.result), pack.decoded_sha256, pack.path);
