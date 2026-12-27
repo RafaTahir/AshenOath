@@ -651,7 +651,7 @@
             return body;
           } finally { clearTimeout(timeout); }
         }
-        function unpack(input, expected, useBasis, blocks) {
+        async function unpack(input, expected, useBasis, blocks, transferSignal) {
           const header = new DataView(input);
           const count = header.getUint32(4, true);
           const scratch = header.getUint32(8, true);
@@ -690,26 +690,35 @@
             output.set(new Uint8Array(memory.buffer, dst, size), written);
             written += size;
             offset += bytes;
+            // The large opening has independent intervals. Once the output
+            // has been copied, let an active fetch drain and handle cancellation
+            // before occupying this worker for the next interval. The root and
+            // the shared basis must finish without any such interruption.
+            if (transferSignal && active && written < count) {
+              await new Promise(resolve => setTimeout(resolve, 0));
+              if (transferSignal.aborted) throw transferSignal.reason;
+            }
           }
           if (written !== count || offset !== input.byteLength) throw new Error('Incomplete asset transfer');
           return output.buffer;
         }
-        // A single worker runs each synchronous unpack atomically. Share helper
+        // Each decoder interval runs atomically on this worker. Share helper
         // downloads, but never queue the independent boot pack behind the basis.
         let loadingDecoder, loadingBasis, active = 0, bootReceived = false;
         // The transfer queue can keep working during engine startup. Count
         // compressed bytes until consumed, including active fetches. Let a
         // single larger item run alone and never wait on the root's decoder.
-        // The engine and its compiler reach their memory peak before
-        // this worker is allowed to restore actor data. Keep Greyfen's
-        // transfer moving, but leave the remaining slots for after startup.
-        // An oversized first item must still be able to run on its own.
-        const startupWireLimit = 18 * 1048576;
+        // Keep a large district or an unusually large transfer on its own
+        // during the engine's memory peak. Actor-only queues still get
+        // their normal bounded overlap, including replacement workers.
+        const largeTransfer = 18 * 1048576;
+        let bootReservation = null;
         const wireLimit = 30 * 1048576;
         const waiting = [], ready = [], requests = new Map();
         let retained = 0, expanding = false, engineStarted = false, districtInFlight = false;
         function releaseWire(task) {
           if (task.remote) retained -= task.remote.bytes;
+          if (bootReservation === task.job) bootReservation = null;
           // The worker owns this temporary buffer. Never detach a verified
           // result, a caller's view, or the decoder's shared prefix.
           if (typeof task.body?.transfer === 'function') task.body.transfer(0);
@@ -723,7 +732,7 @@
         async function loadBasis(spec, wire) {
           // unpack returns a private buffer, so a root read during the hash
           // cannot damage it. Publish the shared prefix only once verified.
-          const data = unpack(await wire, spec.decoded_bytes, false);
+          const data = await unpack(await wire, spec.decoded_bytes, false);
           if (await hash(data) !== spec.decoded_sha256) throw new Error('Shared array identity mismatch');
           new Uint8Array(api.memory.buffer, api.heap(), data.byteLength).set(new Uint8Array(data));
           basisSize = data.byteLength;
@@ -758,7 +767,7 @@
         async function restore(task, signal) {
           if (!api || (!task.root && !basisSize)) await prepareCodec(task);
           if (signal.aborted) throw signal.reason;
-          return unpack(task.body, task.size, !task.root, task.blocks);
+          return unpack(task.body, task.size, !task.root, task.blocks, task.remote ? signal : null);
         }
         async function download(job, remote, signal) {
           const response = await fetch(remote.url, {
@@ -827,6 +836,9 @@
             let result;
             try { result = await restore(task, signal); }
             finally { releaseWire(task); }
+            // Retained bytes are free now. Keep expansion exclusive through
+            // the native digest, but let the next bounded transfer start.
+            if (remote && waiting.length) fillTransfers();
             if (signal.aborted) return;
             if (remote && (result.byteLength !== size || await hash(result) !== remote.nativeHash))
               throw new Error('Opening pack identity mismatch');
@@ -842,12 +854,15 @@
           }
         }
         function pump() {
-          // One decoded result can be awaiting its digest at a time. While
-          // that digest runs, the next actor can use the vacated network slot.
+          // Fetch before starting potentially expensive synchronous expansion.
+          // Only one decoded result can be awaiting its digest at a time.
+          fillTransfers();
           if (!expanding && ready.length && (engineStarted || !ready[0].remote.waitForEngine)) {
             expanding = true;
             void run(ready.shift());
           }
+        }
+        function fillTransfers() {
           while (waiting.length) {
             const task = waiting[0];
             if (!requests.has(task.job)) { waiting.shift(); continue; }
@@ -858,8 +873,14 @@
               fail(waiting.shift(), 'Invalid opening transfer size');
               continue;
             }
-            const budget = task.remote.waitForEngine && !engineStarted ? startupWireLimit : wireLimit;
-            if (retained && retained + bytes > budget) return;
+            if (retained && retained + bytes > wireLimit) return;
+            if (!engineStarted && task.remote.waitForEngine) {
+              if (bootReservation !== null) return;
+              if (task.remote.district || bytes > largeTransfer) {
+                if (retained) return;
+                bootReservation = task.job;
+              }
+            }
             waiting.shift();
             active++;
             if (task.remote.district) districtInFlight = true;
@@ -870,6 +891,7 @@
         self.onmessage = ({ data }) => {
           if (data.engineStarted) {
             engineStarted = true;
+            bootReservation = null;
             pump();
             return;
           }

@@ -8,6 +8,7 @@
   const sceneBudget = 89;
   const startupLimit = 90000, firstViewWindow = 20000;
   let startupDeadline, lastBuildFraction = -Infinity, firstViewDeadline = 0;
+  let reachedResources = false;
   const submitted = new Map();
   const source = new WeakMap();
   const compiled = new WeakMap();
@@ -19,7 +20,7 @@
     if (stopped) return;
     stopped = true;
     clearTimeout(timeout);
-    clearTimeout(menuTimer);
+    stopMenuTimer();
     window.removeEventListener('ashen-oath-opening-progress', progress);
     window.removeEventListener('ashen-oath-menu-ready', menu);
     clearTimeout(timer);
@@ -87,6 +88,10 @@
   // The driver serializes some uploads behind pending links. Pace work
   // against actual boot phases so neither the last UI shaders nor the
   // first textures have to wait for one large block of links.
+  function reserveFirstView() {
+    const now = performance.now();
+    if (now < startupDeadline) firstViewDeadline = now + firstViewWindow;
+  }
   function expireStartup() {
     // Check once. No progress event can re-arm this timer after expiration.
     const remaining = firstViewDeadline - performance.now();
@@ -106,7 +111,16 @@
         target = metrics.submitted + 4;
         break;
       case 'services': target = 101; break;
-      case 'resources': target = 126; break;
+      case 'resources':
+        // The renderer can spend the whole cutoff frame loading textures.
+        // The first confirmed handoff to resources earns the same bounded
+        // first-view window as construction. Ignore repeats and regressions.
+        if (!reachedResources && lastBuildFraction === -Infinity) {
+          reachedResources = true;
+          reserveFirstView();
+        }
+        target = 126;
+        break;
       case 'building': {
         // A long frame can fall before or inside district construction. A
         // new high-water mark near expiry earns at most one first-view
@@ -115,8 +129,7 @@
         const fraction = Number.isFinite(value) && value >= 0 && value <= 1 ? value : -1;
         if (fraction > lastBuildFraction) {
           lastBuildFraction = fraction;
-          const now = performance.now();
-          if (now < startupDeadline) firstViewDeadline = now + firstViewWindow;
+          reserveFirstView();
         }
         target = metrics.submitted + queue.length;
         break;
@@ -124,7 +137,7 @@
       case 'failed': return clear();
       default: return;
     }
-    clearTimeout(menuTimer);
+    stopMenuTimer();
     batch(target - metrics.submitted);
   }
   function firstSteps() {
@@ -142,14 +155,29 @@
       if (!stages.has(id)) sourceIds.delete(code);
     }
     window.removeEventListener('ashen-oath-opening-progress', progress);
-    clearTimeout(menuTimer);
+    stopMenuTimer();
     clearTimeout(timeout);
     timeout = setTimeout(clear, 8000);
+  }
+  function stopMenuTimer() {
+    clearTimeout(menuTimer);
+    menuTimer = undefined;
   }
   function menu() {
     // No selected journey yet. Bound unused program lifetime on the
     // save picker. After expiry the renderer compiles any misses itself.
-    if (!stopped) menuTimer = setTimeout(clear, 20000);
+    if (stopped || menuTimer !== undefined) return;
+    const waiting = window.__ashenOathPreloadedPacks?.opening?.state === 'loading';
+    menuTimer = setTimeout(() => {
+      const packs = window.__ashenOathPreloadedPacks;
+      // A touch menu can appear before the village. Give its verified
+      // handoff one more window only while actors are still arriving.
+      // The startup cutoff and cancellation continue to apply.
+      if (waiting && packs?.opening?.state === 'preloaded' &&
+          Object.keys(packs).some(id => id.startsWith('actor_') && packs[id]?.state === 'loading')) {
+        menuTimer = setTimeout(clear, 20000);
+      } else clear();
+    }, 20000);
   }
   // Use a single WebGL 2 context for the shell, Godot feature probes, and
   // rendering. Disposing scratch contexts can serialize GPU and script work.
@@ -216,7 +244,7 @@
       // Continue does not pass through New Game's progress events. The
       // journey owner has now validated a save and chosen this destination.
       if (stopped || !gl) return;
-      clearTimeout(menuTimer);
+      stopMenuTimer();
       batch(queue.length);
     },
     scene() {

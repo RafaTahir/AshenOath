@@ -857,11 +857,21 @@ test('global bootstrap shutdown aborts shared metadata and blocks new pack reque
   assert.equal(h.clock.timers.size, 0);
 });
 
-function transferWorker(assist) {
+function transferWorker(assist, hashBody = digestBuffer, pauseInterval = null) {
   const replies = [], inflight = new Map(), starts = [], policies = [];
   const bytes = new Uint8Array(25), header = new DataView(bytes.buffer);
   for (const [offset, value] of [[0, 0x315a4f41], [4, 1], [12, 1], [16, 1]]) header.setUint32(offset, value, true);
   bytes[24] = 91;
+  // The decoder and its basis each have one block. Optionally deliver the
+  // remote pack as two independent one-byte intervals.
+  const pack = pauseInterval ? new Uint8Array(34) : bytes;
+  if (pauseInterval) {
+    pack.set(bytes);
+    pack.set(bytes.subarray(16), 25);
+    const view = new DataView(pack.buffer);
+    view.setUint32(4, 2, true);
+    view.setUint32(12, 2, true);
+  }
   const spec = { bytes: 25, sha256: digest(bytes), decoded_bytes: 1, decoded_sha256: digest([91]) };
   const codec = { decoder: { ...spec, href: 'decoder' }, basis: { ...spec, href: 'basis' } };
   const self = { postMessage: reply => replies.push(reply) };
@@ -874,7 +884,7 @@ function transferWorker(assist) {
     inflight.set(key, request);
     signal.addEventListener('abort', () => request.reject(signal.reason), { once: true });
     await request.promise;
-    return response();
+    return { ok: true, arrayBuffer: async () => pack.slice().buffer };
   };
   const memory = { buffer: new ArrayBuffer(65536) };
   // Exercise the real bounds checks and worker queue. Only the codec's
@@ -888,14 +898,16 @@ function transferWorker(assist) {
   } };
   const worker = sourceBetween('      function deliveryWorker() {', '      let delivery = null');
   vm.runInNewContext(worker + '\ndeliveryWorker();', {
-    self, AbortController, fetch, setTimeout, clearTimeout,
-    crypto: { subtle: { digest: async (_, body) => digestBuffer(body) } },
+    self, AbortController, fetch, clearTimeout,
+    setTimeout: (fn, ms) => pauseInterval && ms === 0 ? pauseInterval(fn) : setTimeout(fn, ms),
+    crypto: { subtle: { digest: async (_, body) => hashBody(body) } },
     WebAssembly: { instantiate: async () => ({ instance: { exports: api } }) },
   });
   const send = data => self.onmessage({ data });
-  const start = (job, changes = {}) => send({ job, codec, size: 1, root: false, blocks: [1],
-    remote: { url: job, limit: 2, bytes: spec.bytes, sha256: spec.sha256,
-      nativeHash: spec.decoded_sha256, ...changes } });
+  const blocks = pauseInterval ? [1, 1] : [1];
+  const start = (job, changes = {}) => send({ job, codec, size: blocks.length, root: false, blocks,
+    remote: { url: job, limit: 2, bytes: pack.length, sha256: digest(pack),
+      nativeHash: digest(blocks.map(() => 91)), ...changes } });
   const finish = async job => { inflight.get(job).resolve(); await flush(); };
   return { starts, policies, start, finish, abort: job => send({ job, cancel: true }),
     started: () => send({ engineStarted: true }), restores: () => restoreCount,
@@ -1011,6 +1023,55 @@ test('the engine peak only reserves one district-sized transfer and releases act
   w.abort(2);
   await flush();
   assert.deepEqual(w.results().map(reply => reply.job), [9]);
+});
+
+test('a multi-interval opening yields to the next transfer and cancels without a partial result', async () => {
+  const paused = deferred();
+  const w = transferWorker(null, digestBuffer, resume => paused.resolve(resume));
+  w.started();
+  w.start(1, { district: true });
+  w.start(2);
+  await w.finish(1);
+  const resume = await paused.promise;
+  assert.equal(w.restores(), 2); // Basis and the first interval.
+  await w.finish(2);
+  w.abort(1);
+  assert.deepEqual(w.results(), []);
+  resume();
+  await flush();
+  assert.deepEqual(w.results().map(reply => reply.job), [2]);
+  assert.deepEqual([...new Uint8Array(w.results()[0].result)], [91, 91]);
+  assert.equal(w.restores(), 4);
+});
+
+test('a pending native hash holds the decoder but yields its wire budget', async () => {
+  const hold = deferred(), verifying = deferred();
+  let native = 0;
+  const w = transferWorker(null, async bytes => {
+    // The first native digest is the shared basis, the next is the first pack.
+    if (bytes.byteLength === 1 && ++native === 2) {
+      verifying.resolve();
+      await hold.promise;
+    }
+    return digestBuffer(bytes);
+  });
+  w.started();
+  w.start(1);
+  w.start(2, { bytes: 30 * 1048576 });
+  w.start(3);
+  assert.deepEqual(w.starts, [1]);
+  await w.finish(1);
+  await verifying.promise;
+  assert.deepEqual(w.starts, [1, 2]);
+  w.abort(2);
+  await flush();
+  await w.finish(3);
+  assert.equal(w.restores(), 2);
+  assert.deepEqual(w.results(), []);
+  hold.resolve();
+  await flush();
+  assert.deepEqual(w.results().map(reply => reply.job), [1, 3]);
+  assert.equal(w.restores(), 3);
 });
 
 test('an oversized first pack runs alone and cancelling it unblocks the next request', async () => {

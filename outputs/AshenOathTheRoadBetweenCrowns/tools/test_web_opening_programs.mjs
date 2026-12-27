@@ -226,6 +226,87 @@ test('an unchanged or decreasing fraction cannot renew a stale construction', as
   assert.equal(world.__ashenOpeningPrograms, null);
 });
 
+test('resource setup near expiry protects the first view across a blocked Godot frame', async () => {
+  const clock = fakeClock();
+  const { q, use, gl, programs, world, events } = await load({ count: 141, clock });
+  q.engine();
+  q.scene();
+  const report = events['ashen-oath-opening-progress'];
+  const progress = state => report({ detail: { state } });
+  // From the desktop trace, relative to shader startup. Resource setup
+  // consumed an entire frame across the cutoff before building could report.
+  clock.advanceTo(84268);
+  progress('resources');
+  clock.advanceTo(93000);
+  progress('building');
+  clock.advanceTo(100260);
+  progress('first_view');
+  const taken = q.take(gl, use().p);
+  assert.ok(taken);
+  clock.advanceTo(104268);
+  assert.equal(world.__ashenOpeningPrograms, null);
+  assert.equal(programs.filter(p => p.deleted).length, 140);
+  assert.ok(!taken.deleted);
+});
+
+test('stale resource events cannot refresh the shader reservation', async () => {
+  for (const first of ['resources', 'building']) {
+    const clock = fakeClock();
+    const { q, world, events, programs } = await load({ count: 141, clock });
+    q.engine();
+    q.scene();
+    const progress = state => events['ashen-oath-opening-progress']({ detail: { state } });
+    progress(first);
+    clock.advanceTo(89000);
+    progress('resources');
+    clock.advanceTo(90000);
+    assert.equal(world.__ashenOpeningPrograms, null);
+    assert.ok(programs.every(p => p.deleted));
+  }
+});
+
+test('a verified village handoff keeps the touch menu ready while the last actors arrive', async () => {
+  const clock = fakeClock();
+  const { q, use, gl, world, events } = await load({ count: 141, clock, touch: true });
+  const packs = world.window.__ashenOathPreloadedPacks = { opening: { state: 'loading' }, actor_c12: { state: 'loading' } };
+  q.engine();
+  assert.ok(q.take(gl, use().p));
+  assert.ok(q.take(gl, use().p));
+  q.scene();
+  clock.advanceTo(27600);
+  events['ashen-oath-menu-ready']();
+  clock.advanceTo(35100);
+  packs.opening.state = 'preloaded';
+  clock.advanceTo(55000);
+  assert.equal(world.__ashenOpeningPrograms, q);
+  events['ashen-oath-opening-progress']({ detail: { state: 'preparing' } });
+  clock.advanceTo(68000);
+  assert.ok(q.take(gl, use().p));
+  q.clear();
+});
+
+test('the picker cannot keep unused shaders alive on a stalled, failed or completed queue', async () => {
+  for (const end of ['loading', 'failed', 'finished', 'actors']) {
+    const clock = fakeClock();
+    const { q, events, programs, world } = await load({ count: 141, clock });
+    const packs = world.window.__ashenOathPreloadedPacks = { opening: { state: 'loading' }, actor_c01: { state: 'loading' } };
+    q.engine();
+    q.scene();
+    events['ashen-oath-menu-ready']();
+    packs.opening.state = ['actors', 'finished'].includes(end) ? 'preloaded' : end;
+    if (end === 'finished') packs.actor_c01.state = 'preloaded';
+    clock.advanceTo(20000);
+    if (end === 'actors') {
+      assert.equal(world.__ashenOpeningPrograms, q);
+      clock.advanceTo(37000);
+      events['ashen-oath-menu-ready']();
+      clock.advanceTo(40000);
+    }
+    assert.equal(world.__ashenOpeningPrograms, null);
+    assert.ok(programs.every(p => p.deleted));
+  }
+});
+
 test('a failed link is discarded and returned to the native compiler', async () => {
   const { q, programs, use, gl } = await load({ valid: false });
   assert.equal(q.take(gl, use().p), undefined);
