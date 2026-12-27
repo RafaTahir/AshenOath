@@ -671,8 +671,12 @@
             const bytes = header.getUint32(offset, true) + 8;
             if (!Number.isSafeInteger(size) || size <= 0 || written + size > count ||
                 offset + bytes > input.byteLength) throw new Error('Invalid asset interval');
-            const dst = src + 16 + bytes;
-            const work = dst + size;
+            // Supply exactly one interval to restore(). AOZ1 expands the
+            // compressed payload into disjoint scratch before writing output,
+            // so only the two headers must stay outside that output. Keep
+            // scratch beyond both ranges, even on incompressible intervals.
+            const dst = src + 24;
+            const work = dst + Math.max(bytes - 8, size);
             const extra = work + scratch - memory.buffer.byteLength;
             if (extra > 0) memory.grow(Math.ceil(extra / 65536));
             const frame = new DataView(memory.buffer, src, 16);
@@ -696,6 +700,11 @@
         // The transfer queue can keep working during engine startup. Count
         // compressed bytes until consumed, including active fetches. Let a
         // single larger item run alone and never wait on the root's decoder.
+        // The engine and its compiler reach their memory peak before
+        // this worker is allowed to restore actor data. Keep Greyfen's
+        // transfer moving, but leave the remaining slots for after startup.
+        // An oversized first item must still be able to run on its own.
+        const startupWireLimit = 18 * 1048576;
         const wireLimit = 30 * 1048576;
         const waiting = [], ready = [], requests = new Map();
         let retained = 0, expanding = false, engineStarted = false, districtInFlight = false;
@@ -849,7 +858,8 @@
               fail(waiting.shift(), 'Invalid opening transfer size');
               continue;
             }
-            if (retained && retained + bytes > wireLimit) return;
+            const budget = task.remote.waitForEngine && !engineStarted ? startupWireLimit : wireLimit;
+            if (retained && retained + bytes > budget) return;
             waiting.shift();
             active++;
             if (task.remote.district) districtInFlight = true;

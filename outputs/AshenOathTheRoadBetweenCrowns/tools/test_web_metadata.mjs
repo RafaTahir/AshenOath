@@ -994,6 +994,40 @@ test('a cold transfer gives the root priority and releases slots even when the d
   assert.deepEqual(w.results().map(r => r.job), [9, 2, 3, 4]);
 });
 
+test('the engine peak only reserves one district-sized transfer and releases actors at startup', async () => {
+  const w = transferWorker();
+  const MiB = 1048576;
+  w.start(1, { waitForEngine: true, district: true, bytes: 17 * MiB });
+  w.start(2, { waitForEngine: true, bytes: 5 * MiB });
+  w.start(3, { waitForEngine: true, bytes: 2 * MiB });
+  w.root(9);
+  await flush();
+  assert.deepEqual(w.results().map(reply => reply.job), [9]);
+  assert.deepEqual(w.starts, [1]);
+  w.abort(3);
+  w.started();
+  assert.deepEqual(w.starts, [1, 2]);
+  w.abort(1);
+  w.abort(2);
+  await flush();
+  assert.deepEqual(w.results().map(reply => reply.job), [9]);
+});
+
+test('an oversized first pack runs alone and cancelling it unblocks the next request', async () => {
+  const w = transferWorker();
+  w.start(1, { waitForEngine: true, bytes: 21 * 1048576 });
+  w.start(2, { waitForEngine: true });
+  assert.deepEqual(w.starts, [1]);
+  w.abort(1);
+  await flush();
+  assert.deepEqual(w.starts, [1, 2]);
+  await w.finish(2);
+  assert.deepEqual(w.results(), []);
+  w.started();
+  await flush();
+  assert.deepEqual(w.results().map(reply => reply.job), [2]);
+});
+
 test('a replacement worker without a root message still drains the queue', async () => {
   const w = transferWorker();
   for (const id of [1, 2]) w.start(id, { yieldToEngine: true });

@@ -276,6 +276,9 @@ static u32 frame(u8 *dst,u32 cap,const u8 *data,u32 n,u8 *tmp,u32 avail,
     return total;
 }
 
+/* For one interval, the browser worker places out at input+24. Keep the
+ * payload fully consumed by unpack() into disjoint work space before frame()
+ * writes the first output byte. Multi-interval callers keep buffers separate. */
 API u32 restore(u8 *out,u32 size,const u8 *input,u32 length,
                 const u8 *dict,u32 dict_size,u8 *work,u32 work_size) {
     if (length<16 || word(input)!=0x315a4f41u || word(input+4)!=size ||
