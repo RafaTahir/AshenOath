@@ -61,7 +61,6 @@ func _ready() -> void:
 	_phase_scroll.add_child(_phase)
 	_content.add_child(_phase_scroll)
 	_bar = ProgressBar.new()
-	_bar.custom_minimum_size.y = 4.0
 	_bar.show_percentage = false
 	_bar.indeterminate = true
 	var track := StyleBoxFlat.new()
@@ -73,7 +72,6 @@ func _ready() -> void:
 	_content.add_child(_bar)
 	_retry = Button.new()
 	_retry.text = "Retry"
-	_retry.custom_minimum_size.y = 48.0
 	_retry.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_retry.add_theme_font_override("font", MENU_FONT)
 	for key in ["normal", "hover", "pressed", "disabled"]:
@@ -96,9 +94,7 @@ func _ready() -> void:
 	)
 	_retry.hide()
 	_content.add_child(_retry)
-	# Touch and Continue can replace this first backdrop with the picker
-	# in two frames. Only a surviving view needs the four chapter tiles.
-	# Keep the original first-slide deadline and backdrop.
+	# Skip the chapter atlas if touch or Continue replaces this view within two frames.
 	_atlas_after_frame = Engine.get_process_frames() + 2
 	_next_slide_msec = Time.get_ticks_msec() + 8000
 	resized.connect(_layout)
@@ -150,6 +146,8 @@ func _layout() -> void:
 	var unit: float = float(policy.get("unit_scale", 1.0))
 	var fonts: Dictionary = policy.get("fonts", {})
 	var padding := minf(40.0 * unit, maxf(16.0 * unit, safe.size.x * 0.04))
+	_retry.custom_minimum_size.y = maxf(48.0 * unit, float(policy.get("button_min_height", 48.0)))
+	_bar.custom_minimum_size.y = 4.0 * unit
 	var content_height := maxf(180.0 * unit, _content.get_combined_minimum_size().y)
 	_content.position = safe.position + Vector2(padding, maxf(padding, safe.size.y - content_height - padding))
 	_content.size = Vector2(minf(480.0 * unit, maxf(0.0, safe.size.x - padding * 2.0)), 0.0)
@@ -157,8 +155,6 @@ func _layout() -> void:
 	_title.add_theme_font_size_override("font_size", int(fonts.get("heading", 32)))
 	_phase.add_theme_font_size_override("font_size", int(fonts.get("caption", 18)))
 	_retry.add_theme_font_size_override("font_size", int(fonts.get("button", 22)))
-	_retry.custom_minimum_size.y = maxf(48.0 * unit, float(policy.get("button_min_height", 48.0)))
-	_bar.custom_minimum_size.y = 4.0 * unit
 	# Long resource errors scroll independently so Retry stays reachable.
 	var available := maxf(32.0 * unit, safe.size.y - padding * 2.0 - _title.get_minimum_size().y - _retry.custom_minimum_size.y - 60.0 * unit)
 	var text_height := float(maxi(1, _phase.get_line_count()) * _phase.get_line_height())
@@ -185,11 +181,9 @@ func _process(_delta: float) -> void:
 		elif status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 			_resource_requests.release(ATLAS_PATH, self)
 			_atlas_requested = false
-	if _failed:
-		return
 	# Construction/render stalls clamp frame delta; artwork uses elapsed time.
 	var now := Time.get_ticks_msec()
-	if now < _next_slide_msec or _atlas == null:
+	if _failed or _atlas == null or now < _next_slide_msec:
 		return
 	_next_slide_msec = now + 8000
 	var image: Texture2D = BACKDROP
