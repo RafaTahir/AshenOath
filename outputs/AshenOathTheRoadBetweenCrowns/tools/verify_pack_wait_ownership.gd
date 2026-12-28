@@ -1,9 +1,16 @@
 extends SceneTree
 
+const Inputs = preload("res://scripts/core/opening_build_inputs.gd")
 const Packs = preload("res://scripts/runtime_pack_manager.gd")
 const JourneyLoad = preload("res://scripts/journey_load_runtime.gd")
 
 class PackProbe extends Node:
+	func required_zone_packs(zone_id: String, extras: Array[String] = []) -> Array[String]:
+		var ids: Array[String] = [zone_id]
+		ids.append_array(extras)
+		return ids
+	func get_progress(_id: String) -> float:
+		return 0.5
 	var content_ready := false
 	var failed := false
 	var ready_checks := 0
@@ -67,9 +74,13 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
-	_check(Packs.PREPARATION_TIMEOUT_MSEC == 120000, "shared preparation deadline must be 120 seconds")
-	_check(JourneyLoad.PREPARATION_TIMEOUT_MSEC == Packs.PREPARATION_TIMEOUT_MSEC, "restore and travel must share the deadline")
+	_browser_intervals()
+	_mounted_actor_requests()
+	print("Pack waits, browser intervals and both travel directions")
+	_check(Packs.PackWait.INACTIVITY_MSEC == 120000, "shared preparation deadline must be 120 seconds")
+	_check(JourneyLoad.Preparation.PackWait == Packs.PackWait and ClockLifecycle.PackWait == Packs.PackWait, "restore and travel must share the deadline")
 	for opening in [false, true]:
+		print("Pack wait cases start, opening destination ", opening)
 		await _slow_success(opening)
 		await _expiry(opening)
 		await _ready_at_deadline(opening)
@@ -81,6 +92,48 @@ func _run() -> void:
 		push_error(failure)
 	print("PACK WAIT OWNERSHIP: ", "PASS" if failures.is_empty() else "FAIL", "; monotonic 30-second success, 120-second expiry, frame independence, deadline readiness, stale/cancelled ownership, explicit failure and resident source recovery")
 	quit(0 if failures.is_empty() else 1)
+
+class ActorProbe extends Node:
+	var mounted := {}
+	var requested: Array = []
+	var fail_next := false
+	func actor_pack(role: String) -> String:
+		return "owner_" + role
+	func is_ready(id: String) -> bool:
+		return mounted.has(id)
+	func request_role_resources(roles: Array) -> Error:
+		if fail_next: return ERR_CANT_OPEN
+		requested.append_array(roles)
+		return OK
+	func request_resource_paths(_paths: Array) -> Error:
+		return OK
+
+func _mounted_actor_requests() -> void:
+	var probe := ActorProbe.new()
+	var remaining: Array[String] = ["kael", "anwen", "mira"]
+	_check(Inputs.request_mounted_actor(probe, probe, remaining) == OK and probe.requested.is_empty(), "unmounted actors must wait")
+	probe.mounted = {"owner_mira": true, "owner_anwen": true}
+	_check(Inputs.request_mounted_actor(probe, probe, remaining) == OK and probe.requested == ["anwen"], "queue one mounted actor even when the first is late")
+	probe.fail_next = true
+	_check(Inputs.request_mounted_actor(probe, probe, remaining) == ERR_CANT_OPEN and remaining == ["kael", "mira"], "failed work must stay pending")
+	probe.fail_next = false
+	_check(Inputs.request_characters(probe, [], remaining).is_empty() and probe.requested == ["anwen", "kael", "mira"], "final pass must cover every remaining actor exactly once")
+	probe.free()
+
+func _browser_intervals() -> void:
+	var wait := preload("res://scripts/core/pack_preparation_wait.gd").new(0)
+	var request := {}
+	var metadata := {"state": "loading", "received_bytes": 8, "total_bytes": 16}
+	_check(not wait.browser_stalled(request, metadata, 100, 100), "wire in progress")
+	_check(is_equal_approx(request.progress, 0.45), "network progress uses transport bytes")
+	metadata.received_bytes = 16
+	_check(not wait.browser_stalled(request, metadata, 100, 90000), "wire received")
+	_check(is_equal_approx(request.progress, 0.9), "wire complete still requires restore")
+	metadata.restored_bytes = 50
+	_check(not wait.browser_stalled(request, metadata, 100, 180000), "interval completed")
+	_check(is_equal_approx(request.progress, 0.92), "restoring uses native bytes")
+	_check(not wait.browser_stalled(request, metadata, 100, 299999), "live until deadline")
+	_check(wait.browser_stalled(request, metadata, 100, 300000), "duplicate interval cannot renew timeout")
 
 func _case(opening: bool) -> Dictionary:
 	var game := TestGame.new()
@@ -103,7 +156,7 @@ func _case(opening: bool) -> Dictionary:
 	game.player = actor
 	game.game_started = true
 	game.pending_player_restore = {"health": {"health": 47.0}}
-	game.zone_pack_request_serial = 2
+	game.zone_pack_request_serial = game.world_transition.request_travel("greyfen" if opening else "hart_glade")
 	game.opening_pack_waiting = opening
 	game.campaign_pack_waiting = not opening
 	game.neighbor_crossing_pending = true
@@ -118,10 +171,10 @@ func _case(opening: bool) -> Dictionary:
 func _watch(context: Dictionary) -> void:
 	if context.opening:
 		var extras: Array[String] = ["monsters"]
-		await context.waiter._wait_for_opening_pack("greyfen", Vector3.ZERO, 2, extras)
+		await context.waiter._wait_for_opening_pack("greyfen", Vector3.ZERO, context.game.zone_pack_request_serial, extras)
 	else:
 		var extras: Array[String] = ["community"]
-		await context.waiter._wait_for_campaign_pack("hart_glade", Vector3.ZERO, 2,extras)
+		await context.waiter._wait_for_campaign_pack("hart_glade", Vector3.ZERO, context.game.zone_pack_request_serial, extras)
 	context.done = true
 
 func _slow_success(opening: bool) -> void:
@@ -166,7 +219,7 @@ func _ready_at_deadline(opening: bool) -> void:
 func _stale_or_cancelled(opening: bool, stale: bool) -> void:
 	var context := _case(opening)
 	if stale:
-		context.game.zone_pack_request_serial += 1
+		context.game.zone_pack_request_serial = context.game.world_transition.request_travel("wychwood", true)
 	else:
 		context.game.opening_pack_waiting = false
 		context.game.campaign_pack_waiting = false

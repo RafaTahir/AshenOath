@@ -45,11 +45,18 @@ func stalled(now_msec: int) -> bool:
 			_observe(id, _packs.get_progress(id), now_msec)
 	return now_msec - maxi(_advanced_at, _last_return_msec) >= INACTIVITY_MSEC
 
-## The shell reports decoded bytes. Only an actual byte advance or completion
-## of the bounded SHA-256 phase renews the individual browser request.
+## AOZ1 has distinct wire and native lengths. The shell reports real
+## transferred bytes, then restored intervals, before verifying both
+## identities. No progress indication can authorize a mount.
 func browser_stalled(request: Dictionary, metadata: Dictionary, expected_bytes: int, now_msec: int) -> bool:
-	var received := clampi(int(metadata.get("received_bytes", 0)), 0, expected_bytes)
-	var progress := 0.95 if metadata.get("state") == "verified" else 0.9 * float(received) / maxi(expected_bytes, 1)
+	var total := maxi(int(metadata.get("total_bytes", expected_bytes)), 1)
+	var received := clampi(int(metadata.get("received_bytes", 0)), 0, total)
+	var progress := 0.9 * float(received) / total
+	if metadata.get("state") == "verified":
+		progress = 0.95
+	elif received == total and expected_bytes > 0:
+		var restored := clampi(int(metadata.get("restored_bytes", 0)), 0, expected_bytes)
+		progress += 0.04 * float(restored) / expected_bytes
 	request["progress"] = progress
 	_observe("", progress, now_msec)
 	return stalled(now_msec)

@@ -651,7 +651,7 @@
             return body;
           } finally { clearTimeout(timeout); }
         }
-        async function unpack(input, expected, { useBasis = false, blocks, transferSignal, installBasis = false }) {
+        async function unpack(input, expected, { useBasis = false, blocks, transferSignal, onInterval, installBasis = false }) {
           const header = new DataView(input);
           const count = header.getUint32(4, true);
           const scratch = header.getUint32(8, true);
@@ -695,6 +695,7 @@
             if (output) output.set(new Uint8Array(memory.buffer, dst, size), written);
             written += size;
             offset += bytes;
+            if (onInterval) onInterval(written);
             // The large opening has independent intervals. Once the output
             // has been copied, let an active fetch drain and handle cancellation
             // before occupying this worker for the next interval. The root and
@@ -785,6 +786,9 @@
           if (signal.aborted) throw signal.reason;
           return unpack(task.body, task.size, {
             useBasis: !task.root, blocks: task.blocks, transferSignal: task.remote ? signal : null,
+            onInterval: task.remote ? restored => self.postMessage({
+              job: task.job, progress: task.remote.bytes, restored,
+            }) : null,
           });
         }
         async function download(job, remote, signal) {
@@ -817,7 +821,10 @@
             } finally { reader.releaseLock(); }
             if (offset !== size) throw new Error('Incomplete opening transfer');
             body = bytes.buffer;
-          } else body = await response.arrayBuffer();
+          } else {
+            body = await response.arrayBuffer();
+            if (body.byteLength === size) self.postMessage({ job, progress: size });
+          }
           if (body.byteLength !== size || await hash(body) !== remote.sha256) throw new Error('Opening transport identity mismatch');
           return body;
         }
@@ -973,7 +980,7 @@
               if (worker !== assetWorker) return;
               const task = assetJobs.get(data.job);
               if (!task) return;
-              if (data.progress !== undefined) task.progress(data.progress);
+              if (data.progress !== undefined) task.progress(data.progress, data.restored);
               else task.finish(data);
             };
           }
@@ -1383,7 +1390,7 @@
       async function fetchPack(id, operation, expected) {
         const { controller } = operation;
         operation.lastProgressAt = visibleNow();
-        let waitingForFilesystem = false, waitingForSlot = false;
+        let waitingForFilesystem = false, waitingForSlot = false, restoring = false;
         let timeoutReason = '';
         // The engine enters WASM synchronously. A delayed JS turn can run
         // this timer before a completed network or worker task gets its turn.
@@ -1398,8 +1405,13 @@
           // A verified pack can arrive ahead of a slowly downloading engine.
           const waiting = waitingForFilesystem || waitingForSlot;
           const lastProgress = Math.max(foregroundSince, operation.lastProgressAt, waiting ? startupProgressAt : 0);
-          if (now - lastProgress < (waiting ? STARTUP_IDLE_MS : 30000)) return;
-          timeoutReason = waitingForFilesystem ? 'The game filesystem did not finish starting.' : 'The pack stopped making progress.';
+          // Once every wire byte has arrived the job can still be queued
+          // behind the engine, the basis or a different native digest.
+          // Give that work its own bounded clock. Only this job's actual
+          // restored intervals extend it, never another pack's activity.
+          if (now - lastProgress < (waiting || restoring ? STARTUP_IDLE_MS : 30000)) return;
+          timeoutReason = waitingForFilesystem ? 'The game filesystem did not finish starting.' :
+            restoring ? 'The pack stopped unpacking.' : 'The pack stopped making progress.';
           controller.abort(new Error(timeoutReason));
         }, 1000);
         let packCache = null, packUrl = '', failedCacheKey = '';
@@ -1458,15 +1470,21 @@
               yieldToEngine: !bootMetrics.filesystem_ready_ms, district: id === 'opening',
             };
             waitingForSlot = true;
-            payload = await decodeAsset(null, pack.bytes, false, controller.signal, receipt.blocks, remote, received => {
+            let transferred = -1, decoded = 0;
+            payload = await decodeAsset(null, pack.bytes, false, controller.signal, receipt.blocks, remote, (received, restored = 0) => {
+              if (controller.signal.aborted || packOperations.get(id) !== operation) return;
+              if (received <= transferred && restored <= decoded) return;
+              transferred = received;
+              decoded = restored;
               waitingForSlot = false;
+              restoring = received === remote.bytes;
               operation.lastProgressAt = visibleNow();
               if (watchingStartup) startupProgressAt = operation.lastProgressAt;
-              if (packOperations.get(id) === operation) {
-                window.__ashenOathPreloadedPacks[id] = { state: 'loading', received_bytes: received,
-                  total_bytes: remote.bytes, progress: received / remote.bytes * 0.9 };
-              }
+              window.__ashenOathPreloadedPacks[id] = { state: 'loading', received_bytes: received,
+                total_bytes: remote.bytes, restored_bytes: restored,
+                progress: received / remote.bytes * 0.9 + restored / pack.bytes * 0.04 };
             });
+            restoring = false;
             // The worker verified both hashes before transferring ownership.
           } else {
             if (!response) response = await awaitWithAbort(fetch(packUrl, { cache: operation.reload ? 'reload' : 'force-cache', signal: controller.signal, priority: operation.cacheOnly ? 'low' : 'high' }), controller.signal);

@@ -319,9 +319,14 @@ func _prepare_opening_services(generation: int) -> void:
 	if not issue.is_empty():
 		_opening_prepare_failed(issue)
 		return
-	# Actor bodies and quality-specific materials belong to other packs. The
-	# download owner handles Retry and invalidates this generation on failure.
+	# Keep the pack wait in charge of retries and cancellation. Start at
+	# most one eligible body per frame without mounting or publishing here.
+	var remaining := OpeningBuildInputs.actor_roles(_host)
 	while startup_packs_waiting and _opening_attempt_current(generation):
+		if not remaining.is_empty() and runtime_packs != null:
+			if OpeningBuildInputs.request_mounted_actor(asset_helper, runtime_packs, remaining) != OK:
+				_opening_prepare_failed("Greyfen's opening characters could not be prepared. %s Select Retry to try again." % asset_helper.resource_prewarm_error)
+				return
 		await _host.get_tree().process_frame
 	if not _opening_attempt_current(generation):
 		return
@@ -330,7 +335,7 @@ func _prepare_opening_services(generation: int) -> void:
 			world_transition.pack_mounted(pack, generation)
 	if DisplayServer.get_name().to_lower() != "headless":
 		world_materials.prewarm_surfaces(world_materials.PBR_SURFACE_IDS, str(settings.settings.get("quality_preset", "balanced")))
-		issue = OpeningBuildInputs.request_characters(_host, CharacterPresentation.OPENING_OCCUPATION_PROP_PATHS)
+		issue = OpeningBuildInputs.request_characters(asset_helper, CharacterPresentation.OPENING_OCCUPATION_PROP_PATHS, remaining)
 		if not issue.is_empty():
 			_opening_prepare_failed(issue)
 			return

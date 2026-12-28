@@ -199,6 +199,7 @@ function harness(options = {}) {
       shutdown: () => showStartupError('Fixture shutdown'),
     };
   `, context, { filename: 'web_boot_shell.html:metadata' });
+  if (options.remote) Object.assign(context, { Worker: class {}, engineBooted: true });
   if (options.decode) {
     context.mockDecoder = options.decode;
     vm.runInContext('decodeAsset = mockDecoder', context);
@@ -857,6 +858,74 @@ test('global bootstrap shutdown aborts shared metadata and blocks new pack reque
   assert.equal(h.clock.timers.size, 0);
 });
 
+async function queuedOpening() {
+  const wire = encode('AOZ1:delayed_pack');
+  const data = fixture((_, release) => {
+    Object.assign(release.artifacts[0], { delivery: 'AOZ1', wire_bytes: wire.length, wire_sha256: digest(wire) });
+    const helper = { path: 'helper.bin', bytes: 1, sha256: digest([1]) };
+    release.artifacts.push(helper);
+    release.delivery = { format: 'AOZ1', decoder: helper, basis: helper, poster: helper };
+  });
+  const native = data.bodies.get('campaign').buffer;
+  const restore = deferred();
+  let record;
+  const h = harness({ data, remote: true, decode(_wire, size, root, signal, blocks, remote, progress) {
+    if (!remote) return native; // Retry uses the ordinary authenticated transfer path.
+    assert.equal(remote.bytes, wire.length);
+    record = progress;
+    signal.addEventListener('abort', () => restore.reject(signal.reason), { once: true });
+    progress(0);
+    return restore.promise;
+  }, route: (req, next) => req.path === '/packs/campaign.pck' ? new Response(wire) : next() });
+  h.api.bootstrap('campaign');
+  await flush();
+  assert.equal(typeof record, 'function');
+  return { h, record, wire, native, restore };
+}
+
+test('a complete wire can queue for expansion and restore intervals without a false transfer timeout', async () => {
+  const { h, record, wire, native, restore } = await queuedOpening();
+  record(wire.length);
+  await h.clock.advance(70000);
+  assert.equal(h.state('campaign').progress, 0.9);
+  record(wire.length, 1);
+  await h.clock.advance(70000);
+  assert.equal(h.state('campaign').received_bytes, wire.length);
+  assert.equal(h.state('campaign').restored_bytes, 1);
+  assert.ok(h.state('campaign').progress > 0.9);
+  record(wire.length, native.byteLength);
+  assert.ok(h.state('campaign').progress < 0.95);
+  assert.equal(h.state('campaign').state, 'loading');
+  assert.equal(h.copied.length, 0);
+  restore.resolve(native);
+  await h.api.operation('campaign').promise;
+  assert.equal(h.state('campaign').state, 'preloaded');
+  assert.equal(h.copied.length, 1);
+});
+
+for (const [stage, timeout, message] of [
+  ['transfer', 30000, /stopped making progress/],
+  ['expansion', 120000, /stopped unpacking/],
+]) {
+  test('a stalled worker ' + stage + ' still times out and allows Retry', async () => {
+    const { h, record, wire } = await queuedOpening();
+    const size = stage === 'transfer' ? wire.length - 1 : wire.length;
+    record(size);
+    await h.clock.advance(timeout / 2);
+    record(size); // An identical notification is not new work.
+    await h.clock.advance(timeout / 2 - 1);
+    assert.equal(h.state('campaign').state, 'loading');
+    await h.clock.advance(1);
+    assert.equal(h.state('campaign').state, 'failed');
+    assert.match(h.state('campaign').error, message);
+    h.request('campaign');
+    record(wire.length, 1); // Old worker message after cancellation.
+    await h.api.operation('campaign').promise;
+    assert.equal(h.state('campaign').state, 'preloaded');
+    assert.equal(h.copied.length, 1);
+  });
+}
+
 function transferWorker(assist, hashBody = digestBuffer, pauseInterval = null) {
   const replies = [], inflight = new Map(), starts = [], policies = [];
   const bytes = new Uint8Array(25), header = new DataView(bytes.buffer);
@@ -914,7 +983,7 @@ function transferWorker(assist, hashBody = digestBuffer, pauseInterval = null) {
   return { starts, policies, start, finish, abort: job => send({ job, cancel: true }),
     filesystem: (ownsBuffers = false) => send({ filesystemReady: true, ownsBuffers }),
     started: () => send({ engineStarted: true }), restores: () => restoreCount,
-    dictionaryReads, memory,
+    dictionaryReads, memory, replies,
     root: (job, value = 91) => {
       const copy = bytes.slice();
       copy[24] = value;
@@ -1126,6 +1195,8 @@ test('a multi-interval opening yields to the next transfer and cancels without a
   w.start(2);
   await w.finish(1);
   const resume = await paused.promise;
+  assert.deepEqual(w.replies.filter(r => r.job === 1).map(r => [r.progress, r.restored]),
+    [[0, undefined], [34, undefined], [34, 1]]);
   assert.equal(w.restores(), 2); // Basis and the first interval.
   await w.finish(2);
   w.abort(1);

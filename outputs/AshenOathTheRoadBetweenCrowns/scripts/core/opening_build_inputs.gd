@@ -34,9 +34,23 @@ static func request_environment(helper: Node) -> String:
 		return "Greyfen's environment could not be prepared. %s Select Retry to try again." % helper.resource_prewarm_error
 	return ""
 
-static func request_characters(game: Node, prop_paths: Array) -> String:
-	if game.asset_helper.request_resource_paths(prop_paths) != OK:
+# Use idle download frames for already mounted actors. is_ready only
+# follows a successful mount, including the actor's shared dependencies.
+# A late owner stays in the list for the normal full-readiness pass.
+static func request_mounted_actor(helper: Node, packs: Node, remaining: Array[String]) -> Error:
+	for index in remaining.size():
+		var role := remaining[index]
+		if not packs.is_ready(packs.actor_pack(role)):
+			continue
+		var result: Error = helper.request_role_resources([role])
+		if result == OK:
+			remaining.remove_at(index)
+		return result
+	return OK
+
+static func request_characters(helper: Node, prop_paths: Array, remaining: Array[String]) -> String:
+	if helper.request_resource_paths(prop_paths) != OK:
 		return "Greyfen's opening props could not be prepared. Select New Game to retry."
-	if game.asset_helper.request_role_resources(actor_roles(game)) != OK:
+	if not remaining.is_empty() and helper.request_role_resources(remaining) != OK:
 		return "Greyfen's opening characters could not be prepared. Select New Game to retry."
 	return ""
