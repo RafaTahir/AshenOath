@@ -98,3 +98,41 @@ test('every single-interval decoder output reuses the spent compressed payload w
   console.log('All archives', packs.length, 'intervals', frameCount, 'arena bytes', memory.buffer.byteLength,
     'separate buffers', Math.ceil(separateEnd / 65536) * 65536);
 });
+
+test('the decoder workspace handles all native levels, exact block boundaries and a short destination', async () => {
+  const { decoder } = release.delivery;
+  const payload = response(decoder.path);
+  assert.equal(sha(payload), decoder.sha256);
+  const { instance: { exports: api } } = await WebAssembly.instantiate(payload, {});
+  const block = 1 << 20;
+  const source = api.heap() + 3; // The real record stream does not guarantee alignment.
+  const dest = source + block + 32, room = 2 * block + 8192, restored = dest + room;
+  const grow = restored + block - api.memory.buffer.byteLength;
+  if (grow > 0) api.memory.grow(Math.ceil(grow / 65536));
+  const bytes = new Uint8Array(api.memory.buffer);
+  const view = new DataView(api.memory.buffer);
+  for (const level of [1, 2, 3, 4]) {
+    const tokens = level === 4;
+    const header = tokens ? 12 : 4;
+    view.setUint32(source, tokens ? 0x43534447 : 0x43525352, true);
+    if (tokens) view.setUint32(source + 8, block, true);
+    const raw = bytes.subarray(source + header, source + header + block);
+    for (let i = 0; i < block; i++) raw[i] = (i * 23 + (i >>> 13)) & 255;
+    const size = api.native(dest, room, source, header + block, level);
+    assert.ok(size > header);
+    // A resource exactly one block long has a second, empty final block.
+    const input = dest + (tokens ? 12 : 24);
+    const length = tokens ? size - 12 : view.getUint32(dest + 16, true);
+    if (!tokens) {
+      assert.equal(view.getUint32(dest + 8, true), block);
+      assert.equal(size, 24 + length + view.getUint32(dest + 20, true) + 4);
+    }
+    assert.equal(api.unpack(restored, block, input, length), 1);
+    assert.deepEqual(bytes.subarray(restored, restored + block), raw);
+    assert.equal(api.native(dest, size, source, header + block, level), size);
+    bytes[dest + size - 1] = 0x9a;
+    assert.equal(api.native(dest, size - 1, source, header + block, level), 0);
+    assert.equal(bytes[dest + size - 1], 0x9a);
+  }
+  assert.equal(api.native(dest, room, source, block + 12, 5), 0);
+});

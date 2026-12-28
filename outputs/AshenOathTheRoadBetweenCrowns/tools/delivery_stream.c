@@ -30,7 +30,10 @@ typedef uint64_t u64;
 typedef int64_t i64;
 extern unsigned char __heap_base;
 #define API __attribute__((visibility("default")))
-static u64 aligned_workspace[2*1024*1024/8];
+/* The pinned wasm32 Zstd build needs 1,300,016 bytes for the largest
+ * supported compression level (1-3), and 95,808 for decompression.
+ * They never run concurrently. Round up to a whole WebAssembly page. */
+static u64 aligned_workspace[20 * 65536 / sizeof(u64)];
 API u32 heap(void) { return (u32)(uintptr_t)&__heap_base; }
 
 static u32 word(const u8 *p) { u32 w; memcpy(&w,p,4);return w; }
@@ -39,13 +42,11 @@ static void put(u8 *p, u32 w) { memcpy(p,&w,4); }
 /* Encode a normal Godot compressed file for the virtual filesystem.
  * Match the block count convention even at exact multiples. */
 static u8 block_out[ZSTD_COMPRESSBOUND(1048576)];
-API u32 native(u8 *dst, u32 cap, const u8 *src, u32 length, u32 level) {
+static u32 encode_native(ZSTD_CCtx *ctx, u8 *dst, u32 cap, const u8 *src, u32 length, u32 level) {
     if (level==4) {
         /* Preserve version, uncompressed size and every tokenizer byte. */
         if (length<=12 || word(src)!=0x43534447u || word(src+8)!=length-12 ||
             length-12>1048576 || cap<12) return 0;
-        ZSTD_CCtx *ctx=ZSTD_initStaticCCtx(aligned_workspace,sizeof(aligned_workspace));
-        if (!ctx) return 0;
         size_t n=ZSTD_compressCCtx(ctx,block_out,sizeof(block_out),src+12,length-12,2);
         if (ZSTD_isError(n) || n>cap-12) return 0;
         memcpy(dst,src,12);
@@ -60,8 +61,6 @@ API u32 native(u8 *dst, u32 cap, const u8 *src, u32 length, u32 level) {
     if (cap<pos+4) return 0;
     put(dst,0x43435352u);
     put(dst+4,2); put(dst+8,block);put(dst+12,length);
-    ZSTD_CCtx *ctx=ZSTD_initStaticCCtx(aligned_workspace,sizeof(aligned_workspace));
-    if (!ctx) return 0;
     for (u32 i=0;i<n;i++) {
         u32 bytes=length<block ? length : block;
         size_t len=ZSTD_compressCCtx(ctx,block_out,sizeof(block_out),src,bytes,(int)level);
@@ -74,6 +73,11 @@ API u32 native(u8 *dst, u32 cap, const u8 *src, u32 length, u32 level) {
     }
     put(dst+pos,0x43435352u);
     return pos+4;
+}
+
+API u32 native(u8 *dst, u32 cap, const u8 *src, u32 length, u32 level) {
+    ZSTD_CCtx *ctx=ZSTD_initStaticCCtx(aligned_workspace,sizeof(aligned_workspace));
+    return ctx ? encode_native(ctx,dst,cap,src,length,level) : 0;
 }
 
 API u32 unpack(u8 *dst, u32 size, const u8 *src,u32 bytes) {
@@ -134,7 +138,7 @@ static u32 plane(const u8 *p,u32 rows,u32 width) {
     return a;
 }
 
-static int field(u8 *dst, u32 n, const u8 *base,
+static inline __attribute__((always_inline)) int expand_rows(u8 *dst, u32 n, const u8 *base,
                  const u8 *src,u32 len,u32 coding) {
     u32 op=coding&127, repeat=coding&REPEATS;
     u32 width=(coding>>8)&255, cols=coding>>16;
@@ -223,6 +227,40 @@ static int field(u8 *dst, u32 n, const u8 *base,
     return j==rows && k==repeats;
 }
 
+/* The same checked row loop restores every field. Specialize only the
+ * common layouts in the opening so the compiler folds predictor branches,
+ * unrolls short vectors and emits constant-width WebAssembly stores. */
+static int field(u8 *dst, u32 n, const u8 *base, const u8 *src, u32 len, u32 coding) {
+#define COMMON_FIELD(op, width, cols) \
+    case ((op) | ((width) << 8) | ((cols) << 16)): \
+        return expand_rows(dst, n, base, src, len, (op) | ((width) << 8) | ((cols) << 16));
+    switch (coding) {
+    COMMON_FIELD(17, 4, 2)
+    COMMON_FIELD(4 | REPEATS, 4, 3)
+    COMMON_FIELD(13, 2, 1)
+    COMMON_FIELD(4, 4, 3)
+    COMMON_FIELD(4, 4, 6)
+    COMMON_FIELD(4, 2, 4)
+    COMMON_FIELD(4, 2, 8)
+    COMMON_FIELD(11, 2, 4)
+    COMMON_FIELD(4, 4, 2)
+    COMMON_FIELD(4, 1, 3)
+    COMMON_FIELD(11 | REPEATS, 2, 4)
+    COMMON_FIELD(5, 4, 3)
+    COMMON_FIELD(2, 2, 1)
+    COMMON_FIELD(14, 2, 1)
+    COMMON_FIELD(6, 4, 6)
+    COMMON_FIELD(4 | REPEATS, 2, 4)
+    COMMON_FIELD(5 | REPEATS, 4, 3)
+    COMMON_FIELD(10, 2, 4)
+    COMMON_FIELD(0 | REPEATS, 4, 3)
+    COMMON_FIELD(3 | REPEATS, 4, 3)
+    default:
+        return expand_rows(dst, n, base, src, len, coding);
+    }
+#undef COMMON_FIELD
+}
+
 static int fits(u32 start,u32 size,u32 total) {
     return start<=total && size<=total-start;
 }
@@ -241,6 +279,9 @@ static u32 frame(u8 *dst,u32 cap,const u8 *data,u32 n,u8 *tmp,u32 avail,
         if (fields>(n-head)/20) return 0;
         head+=fields*20;
     }
+    /* unpack() and native compression share one arena. Hold it only after
+     * the frame has been decompressed, never across interval boundaries. */
+    ZSTD_CCtx *ctx=NULL;
     u32 at=4,total=0;
     for (u32 i=0;i<count;i++) {
         u32 size=word(data+at), raw=word(data+at+4), level=word(data+at+8);
@@ -270,7 +311,10 @@ static u32 frame(u8 *dst,u32 cap,const u8 *data,u32 n,u8 *tmp,u32 avail,
         }
         if (!fits(gap,raw-pos,n)) return 0;
         memcpy(s+pos,data+gap,raw-pos);
-        if (level && native(dst+total,size,s,raw,level)!=size) return 0;
+        if (level) {
+            if (!ctx) ctx=ZSTD_initStaticCCtx(aligned_workspace,sizeof(aligned_workspace));
+            if (!ctx || encode_native(ctx,dst+total,size,s,raw,level)!=size) return 0;
+        }
         total+=size;
     }
     return total;
