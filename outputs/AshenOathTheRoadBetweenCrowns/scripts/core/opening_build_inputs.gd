@@ -16,6 +16,11 @@ static func scene_paths() -> Array[String]:
 
 static func actor_roles(game: Node) -> Array[String]:
 	var named_roles: Array[String] = ["player_kael", "sister_anwen"]
+	# The kitchen is installed during publication. On touch the first draw
+	# can still occupy the GPU when that scene first uploads its textures.
+	# Queue the existing C11 scene here. Story ownership stays with the kitchen.
+	if OS.has_feature("web") and bool(JavaScriptBridge.eval("window.__ashenOathTouchBrowser === true", true)):
+		named_roles.append("saga_nessa")
 	for actor_id in game.OPENING_NAMED_ACTOR_IDS:
 		named_roles.append(game._role_for_interactable(actor_id))
 	return named_roles
