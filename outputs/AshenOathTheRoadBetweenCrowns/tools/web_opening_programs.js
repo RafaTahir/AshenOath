@@ -8,7 +8,7 @@
   const sceneBudget = 89;
   const startupLimit = 90000, firstViewWindow = 20000;
   let startupDeadline, lastBuildFraction = -Infinity, firstViewDeadline = 0;
-  let reachedResources = false;
+  let reachedResources = false, compactBoot = false;
   const submitted = new Map();
   const source = new WeakMap();
   const compiled = new WeakMap();
@@ -107,9 +107,13 @@
   // previous group reports completion without a synchronous status request.
   function advance() {
     if (!gl || !queue.length || !pending || gl.isContextLost()) return;
-    const room = sceneBudget - metrics.submitted;
-    if (room > 0 && gl.getProgramParameter(pending, extension.COMPLETION_STATUS_KHR)) batch(Math.min(room, 4));
-    if (gl && queue.length && metrics.submitted < sceneBudget) timer = setTimeout(advance, 350);
+    const ceiling = compactBoot ? 31 : sceneBudget;
+    const room = ceiling - metrics.submitted;
+    if (room > 0 && gl.getProgramParameter(pending, extension.COMPLETION_STATUS_KHR)) {
+      if (compactBoot && !gl.getProgramParameter(pending, gl.LINK_STATUS)) return;
+      batch(Math.min(room, 4));
+    }
+    if (gl && queue.length && metrics.submitted < ceiling) timer = setTimeout(advance, 350);
   }
   // The driver serializes some uploads behind pending links. Pace work
   // against actual boot phases so neither the last UI shaders nor the
@@ -255,16 +259,12 @@
       if (window.__ashenOathBoot) window.__ashenOathBoot.programs = metrics;
       window.addEventListener('ashen-oath-menu-ready', menu, { once: true });
       window.addEventListener('ashen-oath-opening-progress', progress);
-      // The seven boot programs include both canvas variants. Leaving the
-      // attributes variant for scene() stalls the first mobile menu behind
-      // the 3D links. Keep the scene gated on real renderer reuse below.
-      // On small desktop CPUs, keep speculative scene programs out of the
-      // transfer and filesystem phase too. The scene budget stays unchanged.
-      if (window.__ashenOathTouchBrowser || navigator.hardwareConcurrency <= 4) batch(7);
-      else {
-        batch(18);
-        if (gl) timer = setTimeout(advance, 450);
-      }
+      // Always submit the seven canvas variants first on small devices.
+      // Only advance during a long download and when the driver has finished
+      // the previous group. Stop at the filesystem handoff, even on a miss.
+      compactBoot = window.__ashenOathTouchBrowser || navigator.hardwareConcurrency <= 4;
+      batch(compactBoot ? 7 : 18);
+      if (gl) timer = setTimeout(advance, compactBoot ? 900 : 450);
     } catch (_) { clear(); }
   }
   globalThis.__ashenOpeningPrograms = {

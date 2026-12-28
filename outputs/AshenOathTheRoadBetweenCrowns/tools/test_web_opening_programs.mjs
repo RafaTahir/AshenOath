@@ -469,3 +469,47 @@ test('long program stages match every line, share length buckets and retire inde
   assert.ok(!held.has(shaderA.length));
   q.clear();
 });
+
+test('small devices reuse long download gaps only after the previous links finish', async () => {
+  for (const options of [{ cores: 4 }, { touch: true, cores: 6 }]) {
+    const clock = fakeClock();
+    const { q, programs, gl } = await load({ ...options, clock, count: 141 });
+    let finished = false;
+    let statusChecks = 0;
+    gl.getProgramParameter = (_, key) => {
+      if (key !== gl.LINK_STATUS) return finished;
+      statusChecks++;
+      return true;
+    };
+    clock.advanceTo(900);
+    assert.equal(programs.length, 7);
+    assert.equal(statusChecks, 0);
+    finished = true;
+    clock.advanceTo(1250);
+    assert.equal(programs.length, 11);
+    for (let i = 1; i <= 12; i++) clock.advanceTo(1250 + i * 350);
+    assert.equal(programs.length, 31);
+    assert.equal(statusChecks, 6);
+    q.engine();
+    q.scene();
+    // Touch still requires actual reuse before the full scene is submitted.
+    assert.equal(programs.length, options.touch ? 31 : 89);
+    if (options.touch) assert.ok(programs.every(p => p.deleted));
+    q.clear();
+  }
+});
+
+test('an invalid link or engine handoff stops small-device download work', async () => {
+  for (const valid of [false, true]) {
+    const clock = fakeClock();
+    const { q, programs, gl } = await load({ cores: 4, clock, count: 141 });
+    gl.getProgramParameter = (_, key) => key !== gl.LINK_STATUS || valid;
+    clock.advanceTo(899);
+    assert.equal(programs.length, 7);
+    if (valid) q.engine();
+    clock.advanceTo(900);
+    clock.advanceTo(2400);
+    assert.equal(programs.length, 7);
+    q.clear();
+  }
+});
