@@ -38,6 +38,8 @@ static func request_environment(helper: Node) -> String:
 # follows a successful mount, including the actor's shared dependencies.
 # A late owner stays in the list for the normal full-readiness pass.
 static func request_mounted_actor(helper: Node, packs: Node, remaining: Array[String]) -> Error:
+	if packs == null or remaining.is_empty():
+		return OK
 	for index in remaining.size():
 		var role := remaining[index]
 		if not packs.is_ready(packs.actor_pack(role)):

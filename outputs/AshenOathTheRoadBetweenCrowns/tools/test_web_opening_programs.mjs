@@ -513,3 +513,121 @@ test('an invalid link or engine handoff stops small-device download work', async
     q.clear();
   }
 });
+
+test('a full Greyfen wire delivery awaiting unpack protects existing links once, through first draw', async () => {
+  const clock = fakeClock();
+  const { q, gl, use, programs, events, world } = await load({ count: 141, clock, touch: true });
+  q.engine();
+  const canvasPrograms = [q.take(gl, use().p), q.take(gl, use().p)];
+  assert.ok(canvasPrograms.every(Boolean));
+  q.scene();
+  const boot = world.window.__ashenOathBoot;
+  const opening = { state: 'loading', total_bytes: 2500, received_bytes: 2500, restored_bytes: 0 };
+  world.window.__ashenOathPreloadedPacks = { opening };
+  const progress = (state, fraction) => {
+    boot.opening_phase = state;
+    events['ashen-oath-opening-progress']({ detail: { state, progress: fraction } });
+  };
+  clock.advanceTo(58000);
+  events['ashen-oath-menu-ready']();
+  progress('preparing', 0);
+  progress('downloading', 0.3);
+  clock.advanceTo(90000);
+  assert.equal(world.__ashenOpeningPrograms, q);
+  assert.equal(boot.programs.restoring, 1);
+  clock.advanceTo(114000);
+  opening.state = 'preloaded';
+  progress('services', 0.4);
+  clock.advanceTo(139000);
+  progress('resources', 0.55);
+  clock.advanceTo(147000);
+  progress('building', 0.85);
+  clock.advanceTo(155000);
+  assert.equal(programs.length, 141);
+  const match = q.take(gl, use().p);
+  assert.ok(match && !match.deleted);
+  clock.advanceTo(180000);
+  assert.equal(world.__ashenOpeningPrograms, null);
+  assert.ok(canvasPrograms.every(p => !p.deleted));
+  assert.equal(programs.filter(p => p.deleted).length, 138);
+  assert.ok(!match.deleted);
+});
+
+test('incomplete, unrelated and stale deliveries earn no extra program lifetime', async () => {
+  for (const [phase, state, received, total] of [
+    ['downloading', 'loading', 99, 100], ['downloading', 'loading', 0, 0],
+    ['downloading', 'loading', 101, 100], ['downloading', 'loading', 1.5, 1.5],
+    ['downloading', 'loading'], ['downloading', 'failed', 100, 100],
+    ['downloading', 'preloaded', 100, 100], ['ready', 'loading', 100, 100],
+    ['idle', 'loading', 100, 100], ['failed', 'loading', 100, 100],
+  ]) {
+    const clock = fakeClock();
+    const { q, programs, world } = await load({ count: 141, clock });
+    q.engine();
+    q.scene();
+    world.window.__ashenOathBoot.opening_phase = phase;
+    world.window.__ashenOathPreloadedPacks = {
+      opening: { state, received_bytes: received, total_bytes: total, restored_bytes: 0 },
+      actor_c01: { state: 'loading', received_bytes: 25, total_bytes: 25 },
+    };
+    clock.advanceTo(90000);
+    assert.equal(world.__ashenOpeningPrograms, null);
+    assert.ok(programs.every(p => p.deleted));
+  }
+});
+
+test('the unpack extension is capped from the original deadline and respects cancellation', async () => {
+  for (const end of ['stalled', 'late', 'failed', 'pagehide']) {
+    const clock = fakeClock();
+    const { q, events, programs, world } = await load({ count: 141, clock });
+    q.engine();
+    q.scene();
+    world.window.__ashenOathBoot.opening_phase = 'downloading';
+    world.window.__ashenOathPreloadedPacks = {
+      opening: { state: 'loading', received_bytes: 100, total_bytes: 100, restored_bytes: 0 },
+    };
+    clock.advanceTo(end === 'late' ? 151000 : 110000);
+    if (end !== 'late') {
+      assert.equal(world.__ashenOpeningPrograms, q);
+      if (end === 'stalled') {
+        clock.advanceTo(119999);
+        events['ashen-oath-opening-progress']({ detail: { state: 'downloading' } });
+        clock.advanceTo(120000);
+      } else if (end === 'pagehide') events.pagehide();
+      else events['ashen-oath-opening-progress']({ detail: { state: 'failed' } });
+    }
+    assert.equal(world.__ashenOpeningPrograms, null);
+    assert.ok(programs.every(p => p.deleted));
+  }
+});
+
+test('only the same boot actor moving into verified delivery earns the bounded handoff', async () => {
+  for (const outcome of ['verified', 'preloaded', 'unrelated', 'stalled', 'idle', 'first_control']) {
+    const clock = fakeClock();
+    const { q, programs, world } = await load({ count: 141, clock });
+    const boot = world.window.__ashenOathBoot;
+    const actor = { state: 'loading', total_bytes: 500, received_bytes: 500, restored_bytes: 24 };
+    const packs = world.window.__ashenOathPreloadedPacks = {
+      opening: { state: 'preloaded' }, actor_c01: actor,
+      actor_c02: { state: 'loading', total_bytes: 700, received_bytes: 270, restored_bytes: 0 },
+    };
+    q.engine();
+    q.scene();
+    boot.opening_phase = 'downloading';
+    clock.advanceTo(95000);
+    assert.equal(world.__ashenOpeningPrograms, q);
+    if (outcome === 'unrelated') packs.actor_c02.state = 'preloaded';
+    else if (outcome !== 'stalled') actor.state = outcome === 'verified' ? 'verified' : 'preloaded';
+    if (outcome === 'idle') boot.opening_phase = 'idle';
+    if (outcome === 'first_control') boot.first_control_ms = 115000;
+    clock.advanceTo(120000);
+    if (['verified', 'preloaded'].includes(outcome)) {
+      assert.equal(boot.programs.restored, 1);
+      clock.advanceTo(179999);
+      assert.equal(world.__ashenOpeningPrograms, q);
+      clock.advanceTo(180000);
+    }
+    assert.equal(world.__ashenOpeningPrograms, null);
+    assert.ok(programs.every(p => p.deleted));
+  }
+});

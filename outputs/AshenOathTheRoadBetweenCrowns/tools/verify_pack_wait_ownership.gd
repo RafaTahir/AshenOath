@@ -111,6 +111,7 @@ class ActorProbe extends Node:
 func _mounted_actor_requests() -> void:
 	var probe := ActorProbe.new()
 	var remaining: Array[String] = ["kael", "anwen", "mira"]
+	_check(Inputs.request_mounted_actor(probe, null, remaining) == OK and remaining.size() == 3 and probe.requested.is_empty(), "without a pack owner, leave every actor for the final pass")
 	_check(Inputs.request_mounted_actor(probe, probe, remaining) == OK and probe.requested.is_empty(), "unmounted actors must wait")
 	probe.mounted = {"owner_mira": true, "owner_anwen": true}
 	_check(Inputs.request_mounted_actor(probe, probe, remaining) == OK and probe.requested == ["anwen"], "queue one mounted actor even when the first is late")

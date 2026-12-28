@@ -402,6 +402,41 @@ test('unavailable persistent cache does not prevent HTTP-cached pack loading', a
   assert.equal(h.count('/packs/campaign.pck'), 1);
 });
 
+test('fresh cache creation gives the first interactive menu a turn and still fills while idle', async () => {
+  for (const playing of [true, false]) {
+    let opened = 0;
+    const writes = [];
+    const h = harness({ ownedBuffers: true, cache: {
+      has: async () => false,
+      open: async () => {
+        opened++;
+        return { keys: async () => [], put: async (url, response) => {
+          writes.push(digest(await response.arrayBuffer()));
+        } };
+      },
+    } });
+    h.api.bootstrap('campaign');
+    await h.api.operation('campaign').promise;
+    assert.equal(h.state('campaign').state, 'preloaded');
+    h.api.bootMetrics.menu_ready_ms = 1;
+    h.api.scheduleBootWrites();
+    await h.clock.advance(playing ? 6000 : 29999);
+    assert.equal(opened, 0);
+    if (playing) {
+      h.api.bootMetrics.first_control_ms = 6000;
+      h.api.scheduleBootWrites(1000);
+      await h.clock.advance(999);
+      assert.equal(opened, 0);
+    }
+    await h.clock.advance(1);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(opened, 1);
+    assert.deepEqual(writes, [h.data.manifest.packs.campaign.sha256]);
+    await h.clock.advance(35000);
+    assert.equal(opened, 1);
+  }
+});
+
 test('an immediate Continue defers both bootstrap and selected packs past first input', async () => {
   const writes = [];
   const h = harness({ ownedBuffers: true, cache: { open: async () => ({

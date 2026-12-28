@@ -244,11 +244,13 @@ func _recovery_screen(hud: Hud) -> void:
 	hud.apply_accessibility({"subtitle_scale":1.0})
 	hud.set_input_device("keyboard")
 	for frame in 8: await process_frame
-	_check(hud.state._journey_card.is_visible_in_tree() and hud.state._journey_card.text.contains("Greyfen") and preview.text == "The road keeps its dead.", "Desktop defeat keeps the full selected journey card and original prose")
+	_check(hud.state._journey_card.is_visible_in_tree() and hud.state._journey_card.text.contains("Greyfen"), "Desktop defeat shows the selected journey card")
+	_check(preview.text == "The road keeps its dead.\nReturn to Greyfen · Previous copy of Autosave", "Desktop defeat keeps the account of the fall and names the exact return without duplicating the card details")
 	hud.set_display_metrics({"width":667,"height":375,"coarse_pointer":true})
 	hud.set_journey_models({"recovery":{"available":false,"reason":"No readable checkpoint for this journey."}})
 	for frame in 8: await process_frame
-	_check(recover.disabled and preview.text == "No readable checkpoint for this journey." and not _button(hud,"saved_journeys").disabled, "A missing checkpoint explains what happened and leaves Saved Journeys available")
+	_check(preview.text == "The road keeps its dead.\nNo readable checkpoint for this journey.", "A missing checkpoint preserves the fall and replaces the outdated backup text with the reason")
+	_check(recover.disabled and not _button(hud, "saved_journeys").disabled, "A missing checkpoint disables recovery and leaves Saved Journeys available")
 
 func _run() -> void:
 	_cast_checks()

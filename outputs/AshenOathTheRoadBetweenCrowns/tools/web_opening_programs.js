@@ -6,7 +6,7 @@
   let gl, extension, queue, timer, timeout, pending;
   let sourceIds, codes, uses, lines, recipes, menuTimer;
   const sceneBudget = 89;
-  const startupLimit = 90000, firstViewWindow = 20000;
+  const startupLimit = 90000, firstViewWindow = 20000, restoreGrace = 30000;
   let startupDeadline, lastBuildFraction = -Infinity, firstViewDeadline = 0;
   let reachedResources = false, compactBoot = false;
   const submitted = new Map();
@@ -122,9 +122,50 @@
     const now = performance.now();
     if (now < startupDeadline) firstViewDeadline = now + firstViewWindow;
   }
-  function expireStartup() {
-    // Check once. No progress event can re-arm this timer after expiration.
-    const remaining = firstViewDeadline - performance.now();
+  // A full worker transfer can still be behind the native decoder when
+  // startup expires. Only Greyfen's opening and its boot actors report both
+  // byte counts and restored intervals here. Never extend for a cache fill.
+  function pendingRestore() {
+    if (reachedResources || lastBuildFraction !== -Infinity ||
+        window.__ashenOathBoot?.opening_phase !== 'downloading' ||
+        window.__ashenOathBoot.first_control_ms) return [];
+    const packs = window.__ashenOathPreloadedPacks;
+    if (!packs?.opening) return [];
+    return Object.keys(packs).filter(id => {
+      if (id !== 'opening' && !(packs.opening.state === 'preloaded' && id.startsWith('actor_'))) return false;
+      const pack = packs[id];
+      return pack?.state === 'loading' && Number.isSafeInteger(pack.total_bytes) &&
+        pack.total_bytes > 0 && pack.received_bytes === pack.total_bytes &&
+        Number.isSafeInteger(pack.restored_bytes) && pack.restored_bytes >= 0;
+    });
+  }
+  function expireStartup(checkRestore = true) {
+    const now = performance.now();
+    // Check these exact owners once. Anchor both cutoffs to the original
+    // deadline so neither callbacks nor repeated byte notices can roll it.
+    if (checkRestore && now < startupDeadline + restoreGrace) {
+      const ids = pendingRestore();
+      if (ids.length) {
+        const limit = startupDeadline + startupLimit;
+        startupDeadline += restoreGrace;
+        metrics.restoring = 1;
+        timeout = setTimeout(() => {
+          if (stopped) return;
+          const boot = window.__ashenOathBoot;
+          const packs = window.__ashenOathPreloadedPacks;
+          const advanced = ids.some(id => ['verified', 'preloaded'].includes(packs?.[id]?.state));
+          const active = ['downloading', 'services', 'resources', 'building', 'finalizing', 'first_view'];
+          const left = limit - performance.now();
+          if (advanced && left > 0 && !boot?.first_control_ms && active.includes(boot?.opening_phase)) {
+            startupDeadline = limit;
+            metrics.restored = 1;
+            timeout = setTimeout(() => expireStartup(false), left);
+          } else expireStartup(false);
+        }, startupDeadline - now);
+        return;
+      }
+    }
+    const remaining = firstViewDeadline - now;
     if (remaining > 0) timeout = setTimeout(clear, remaining);
     else clear();
   }

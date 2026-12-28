@@ -1319,7 +1319,11 @@
       function scheduleBootWrites(delay = 3000) {
         window.clearTimeout(bootWriteTimer);
         if (!failed && pendingBootWrites.length) {
-          bootWriteTimer = window.setTimeout(drainBootWrites, delay);
+          // Creating an empty store can compete with the first menu paint
+          // and input. An immediate start replaces this idle fallback with
+          // the existing post-control write. Existing caches stay on schedule.
+          const firstStore = emptyBootStore && !bootMetrics.first_control_ms;
+          bootWriteTimer = window.setTimeout(drainBootWrites, firstStore ? 30000 : delay);
         }
       }
       async function drainBootWrites() {
