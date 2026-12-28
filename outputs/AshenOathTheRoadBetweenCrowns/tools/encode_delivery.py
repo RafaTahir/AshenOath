@@ -12,7 +12,7 @@ import hashlib
 import struct
 from pathlib import Path
 from compact_runtime_packs import encode_archive, parse_archive
-from delivery_geometry import Encoder, Record, geometry, pack_records, shared_ranges, token_record
+from delivery_geometry import FRAME_LIMIT, Encoder, Record, geometry, pack_records, shared_ranges, token_record
 from delivery_wasm import Wasm
 
 
@@ -36,6 +36,13 @@ def as_file(folder, kind, data):
     path = "packs/" + kind + "-" + digest(data)[:24] + ".bin"
     (folder / path).write_bytes(gzip_transport(data))
     return dict(path=path, **stamp(data))
+
+
+# Greyfen is the largest transfer on the first visit. Multi-frame decoding
+# shares one arena, so the largest interval determines how much memory every
+# subsequent actor inherits until the delivery worker retires.
+OPENING_FRAME_LIMIT = 4 * 1024**2
+OPENING_REUSE_WORK = 6 * 1024**2
 
 
 class Delivery:
@@ -78,14 +85,16 @@ class Delivery:
         (out / "zstd-license.txt").write_bytes(license_path.read_bytes())
         return self.metadata
 
-    def encode(self, archive, previous=None, retained=None):
+    def encode(self, archive, previous=None, retained=None, *, opening=False):
         """Return deployed gzip bytes, native GDPC and wire receipt."""
         model = native_model(archive)
         native, records = pack_records(archive, model, self.wasm)
         self.encoder.cache.clear()
+        frame_limit = OPENING_FRAME_LIMIT if opening else FRAME_LIMIT
         cached = None
         if self.cache:
             key = self.cache_id.copy()
+            key.update(struct.pack("<I", frame_limit))
             key.update(native)
             cached = self.cache / (key.hexdigest() + ".gz")
         # A previous build can supply an interval stream only when the
@@ -93,7 +102,9 @@ class Delivery:
         reuse = None
         if retained and retained.startswith(b"\x1f\x8b"):
             wire = gzip.decompress(retained)
-            if wire.startswith(b"AOZ1") and int.from_bytes(wire[8:12], "little") <= 16 * 1024**2:
+            # A matching native hash alone cannot retire a high-scratch stream.
+            work_limit = OPENING_REUSE_WORK if opening else 16 * 1024**2
+            if wire.startswith(b"AOZ1") and int.from_bytes(wire[8:12], "little") <= work_limit:
                 try:
                     if self.wasm.restore(wire, self.basis) == native:
                         reuse = wire
@@ -105,7 +116,7 @@ class Delivery:
             packed = cached.read_bytes()
             data = gzip.decompress(packed)
         else:
-            data = self.encoder.encode(records, self.offsets)
+            data = self.encoder.encode(records, self.offsets, frame_limit=frame_limit)
             packed = gzip_transport(data)
         check = self.wasm.restore(data, self.basis)
         if check != native:

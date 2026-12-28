@@ -63,8 +63,11 @@ test('every single-interval decoder output reuses the spent compressed payload w
   });
   const packs = [...artifacts.values()].filter(item => item.delivery === 'AOZ1');
   assert.ok(packs.length > 1);
-  packs.sort((a, b) => Number(b.path === 'index.pck') - Number(a.path === 'index.pck'));
+  // Measure the real opening before any of the later worlds grow the worker.
+  const order = new Map([['index.pck', 0], ['packs/opening.pck', 1]]);
+  packs.sort((a, b) => (order.get(a.path) ?? 2) - (order.get(b.path) ?? 2));
   assert.equal(packs[0].path, 'index.pck');
+  assert.equal(packs[1].path, 'packs/opening.pck');
   let job = 0;
   for (const pack of packs) {
     const root = pack.path === 'index.pck';
@@ -82,6 +85,11 @@ test('every single-interval decoder output reuses the spent compressed payload w
       new Uint8Array(reply.result, poster.offset, poster.bytes).set(new Uint8Array(response(poster.path)));
       assert.ok(memory.buffer.byteLength < size, 'boot scratch must fit below the full restored pack');
       console.log('Boot decoder bytes', memory.buffer.byteLength, 'separate buffers', Math.ceil(separateEnd / 65536) * 65536);
+    }
+    if (pack.path === 'packs/opening.pck') {
+      assert.ok(pack.blocks.length > 1);
+      assert.ok(memory.buffer.byteLength < size, 'Greyfen must decode in less than one full district of scratch');
+      console.log('Greyfen decoder bytes', memory.buffer.byteLength);
     }
     assert.equal(sha(reply.result), pack.decoded_sha256, pack.path);
   }

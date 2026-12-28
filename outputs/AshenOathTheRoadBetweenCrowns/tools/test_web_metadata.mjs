@@ -912,7 +912,7 @@ function transferWorker(assist, hashBody = digestBuffer, pauseInterval = null) {
       nativeHash: digest(blocks.map(() => 91)), ...changes } });
   const finish = async job => { inflight.get(job).resolve(); await flush(); };
   return { starts, policies, start, finish, abort: job => send({ job, cancel: true }),
-    filesystem: () => send({ filesystemReady: true }),
+    filesystem: (ownsBuffers = false) => send({ filesystemReady: true, ownsBuffers }),
     started: () => send({ engineStarted: true }), restores: () => restoreCount,
     dictionaryReads, memory,
     root: (job, value = 91) => {
@@ -1297,4 +1297,25 @@ test('a bad archive is evicted before decode and retry obtains fresh network byt
   await h.api.operation('campaign').promise;
   assert.equal(h.state('campaign').state, 'preloaded');
   assert.equal(h.count('/packs/campaign.pck'), 2);
+});
+
+test('only a confirmed fresh queued download can skip a redundant HTTP write after engine ownership arrives', async () => {
+  for (const [owns, eligible] of [[true, true], [true, false], [false, true]]) {
+    const w = transferWorker();
+    w.start(1, { district: true, yieldToEngine: true, waitForEngine: true, deferIfOwned: true });
+    w.start(2, { yieldToEngine: true, waitForEngine: true, deferIfOwned: eligible });
+    w.root(3);
+    await flush();
+    assert.deepEqual(w.policies, [[1, 'force-cache', 'low']]);
+    w.filesystem(owns);
+    await flush();
+    assert.deepEqual(w.policies[1], [2, owns && eligible ? 'no-store' : 'force-cache', 'auto']);
+    await w.finish(1);
+    await w.finish(2);
+    assert.equal(w.restores(), 1);
+    w.started();
+    await flush();
+    assert.deepEqual(w.results().map(reply => reply.job), [3, 1, 2]);
+    assert.ok(w.results().every(reply => !reply.error));
+  }
 });

@@ -1,4 +1,5 @@
 """Verify the isolated Web startup overlay cannot rewrite unrelated settings."""
+import re
 import struct
 import tempfile
 import unittest
@@ -55,6 +56,29 @@ class WebEntryTests(unittest.TestCase):
             self.assertEqual(delta.apply("base", base).entries[0].payload, config(**self.after))
             self.assertEqual(delta.apply("actor_c01", other), other)
             delta.finish(Path(tmp))
+
+    def test_grouped_scripts_are_already_in_game_preload_tree(self):
+        """Avoid turning optional features into opening work."""
+        project = Path(__file__).resolve().parents[1]
+        dependency = re.compile(
+            r'(?:^\s*extends\s+|\bpreload\(\s*)'
+            r'["\x27]res://(scripts/[^"\x27]+\.gd)["\x27]', re.M
+        )
+        required = set()
+        pending = ["scripts/game.gd"]
+        while pending:
+            path = pending.pop()
+            if path in required:
+                continue
+            required.add(path)
+            source = (project / path).read_text(encoding="utf-8")
+            pending.extend(dependency.findall(re.sub(r"#.*", "", source)))
+
+        loader = (project / "scripts/core/web_main_scene.gd").read_text(encoding="utf-8")
+        grouped = re.findall(r'preload\("res://([^"]+)"\)', loader)
+        self.assertIn("scripts/game.gd", grouped)
+        self.assertEqual(len(grouped), len(set(grouped)))
+        self.assertEqual(set(grouped) - required, set())
 
     def test_missing_or_truncated(self):
         with self.assertRaises(ValueError):

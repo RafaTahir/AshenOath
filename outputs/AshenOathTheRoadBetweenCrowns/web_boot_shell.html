@@ -719,6 +719,7 @@
         // their normal bounded overlap.
         const largeTransfer = 18 * 1048576;
         let bootReservation = null, sharedReservation = null, filesystemReady = false;
+        let ownsBootBuffers = false;
         const sharedWireLimit = 6 * 1048576;
         const wireLimit = 30 * 1048576;
         const waiting = [], ready = [], requests = new Map();
@@ -788,7 +789,9 @@
         }
         async function download(job, remote, signal) {
           const response = await fetch(remote.url, {
-            cache: remote.deferWrite ? 'no-store' : 'force-cache', signal,
+            // Jobs may queue before the engine exists. Check its confirmed
+            // capability when starting a queued fetch, never in mid-transfer.
+            cache: remote.deferWrite || (ownsBootBuffers && remote.deferIfOwned) ? 'no-store' : 'force-cache', signal,
             priority: remote.yieldToEngine && !bootReceived ? 'low' : 'auto',
           });
           if (!response.ok) throw new Error('Opening pack HTTP ' + response.status);
@@ -914,6 +917,7 @@
         self.onmessage = ({ data }) => {
           if (data.filesystemReady) {
             filesystemReady = true;
+            ownsBootBuffers = data.ownsBuffers === true;
             pump();
             return;
           }
@@ -1442,13 +1446,15 @@
               delivery && receipt?.delivery === 'AOZ1' && typeof Worker === 'function') {
             // Keep the transfer and transport validation parallel. Expand
             // these packs only after engine.start frees its temporary storage.
+            const freshBootWrite = bootLookup && freshOrigin && emptyBootStore &&
+              (!touchBrowser || pack.bytes < 32 * 1024 * 1024);
             const remote = {
               url: packUrl, bytes: receipt.wire_bytes, sha256: receipt.wire_sha256,
               nativeHash: pack.sha256, limit: touchBrowser ? 2 : 3, waitForEngine: !engineBooted,
               // Only a confirmed first visit with delayed persistence can skip
               // writing two copies on the same disk while WebAssembly starts.
-              deferWrite: bootLookup && freshOrigin && emptyBootStore &&
-                engine?.supportsOwnedPackBuffers === true && (!touchBrowser || pack.bytes < 32 * 1024 * 1024),
+              deferWrite: freshBootWrite && engine?.supportsOwnedPackBuffers === true,
+              deferIfOwned: freshBootWrite && !engine,
               yieldToEngine: !bootMetrics.filesystem_ready_ms, district: id === 'opening',
             };
             waitingForSlot = true;
@@ -1735,7 +1741,7 @@
             bootMetrics.filesystem_ready_ms = performance.now();
             startupProgressAt = visibleNow();
             filesystemReadyResolve(true);
-          assetWorker?.postMessage({ filesystemReady: true });
+            assetWorker?.postMessage({ filesystemReady: true, ownsBuffers: engine.supportsOwnedPackBuffers === true });
             window.__ashenOpeningPrograms?.engine();
             await engine.start({ args: ['--main-pack', mainPack, ...GODOT_CONFIG.args] });
           } finally { restoreAudioConstructors(); }

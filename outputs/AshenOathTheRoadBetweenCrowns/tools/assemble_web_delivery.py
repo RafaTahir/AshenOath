@@ -136,7 +136,8 @@ def output_pack(stage, codec, key, archive, source, retained, runtime, rows):
     prior = source / name
     reuse = retained.get(key)
     packed, native, wire = codec.encode(
-        archive, prior.read_bytes() if prior.is_file() else None, reuse.read_bytes() if reuse else None
+        archive, prior.read_bytes() if prior.is_file() else None, reuse.read_bytes() if reuse else None,
+        opening=key == "opening",
     )
     (stage / name).write_bytes(packed)
     sha = digest(native)
