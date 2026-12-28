@@ -293,6 +293,11 @@
         async confirm(serialized, generation, callback) {
           const attempt = ++saveConfirmation;
           const expected = JSON.parse(serialized);
+          // Godot requests sync inside a frame that can also construct or
+          // restore a world. Let that turn finish before timing IndexedDB.
+          // Only confirmation waits. The original filesystem sync is immediate.
+          await new Promise(resolve => setTimeout(resolve, 0));
+          if (attempt !== saveConfirmation) return;
           const deadline = performance.now() + 20000;
           const read = () => new Promise((resolve, reject) => {
             let expired = false, database = null, transaction = null;

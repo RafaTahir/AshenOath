@@ -144,6 +144,20 @@
     // Check these exact owners once. Anchor both cutoffs to the original
     // deadline so neither callbacks nor repeated byte notices can roll it.
     if (checkRestore && now < startupDeadline + restoreGrace) {
+      // When a single Godot frame straddles the cutoff, the timeout itself
+      // arrives late. Give that frame one chance to draw, only for a recent,
+      // mounted village already under construction when the timer was due.
+      // Keep the original cutoff for idle tabs, menus and stalled transfers.
+      const boot = window.__ashenOathBoot;
+      const started = boot?.opening_phase_started_ms;
+      if (now - startupDeadline >= 1000 && reachedResources && lastBuildFraction !== -Infinity &&
+          !window.document?.hidden && !boot?.first_control_ms && boot?.opening_phase === 'building' &&
+          boot.opening_prefetch_state === 'preloaded' && Number.isFinite(started) &&
+          started >= startupDeadline - restoreGrace && started < startupDeadline) {
+        metrics.delayedFrame = 1;
+        timeout = setTimeout(clear, firstViewWindow);
+        return;
+      }
       const ids = pendingRestore();
       if (ids.length) {
         const limit = startupDeadline + startupLimit;

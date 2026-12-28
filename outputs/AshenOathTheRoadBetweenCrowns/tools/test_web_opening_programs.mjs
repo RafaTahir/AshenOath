@@ -631,3 +631,58 @@ test('only the same boot actor moving into verified delivery earns the bounded h
     assert.ok(programs.every(p => p.deleted));
   }
 });
+
+test('a blocked construction frame can deliver the cutoff timer late without losing the first draw', async () => {
+  const clock = fakeClock();
+  const { q, gl, use, events, programs, world } = await load({ count: 141, clock, touch: true });
+  q.engine();
+  const taken = [q.take(gl, use().p), q.take(gl, use().p)];
+  assert.ok(taken.every(Boolean));
+  q.scene();
+  const boot = world.window.__ashenOathBoot;
+  boot.opening_prefetch_state = 'preloaded';
+  const show = (state, at) => {
+    Object.assign(boot, { opening_phase: state, opening_phase_started_ms: at });
+    events['ashen-oath-opening-progress']({ detail: { state, progress: -1 } });
+  };
+  clock.advanceTo(46000);
+  show('resources', 46000);
+  clock.advanceTo(71000);
+  show('building', 71000);
+  // A single observed touch frame ran from resource preparation past the timer.
+  // No other timer or GL link could run on the main thread until 110 seconds.
+  clock.advanceTo(110000);
+  assert.equal(world.__ashenOpeningPrograms, q);
+  assert.equal(boot.programs.delayedFrame, 1);
+  clock.advanceTo(122000);
+  show('first_view', 122000);
+  taken.push(q.take(gl, use().p));
+  assert.ok(taken[2]);
+  clock.advanceTo(130000);
+  assert.equal(world.__ashenOpeningPrograms, null);
+  assert.equal(programs.filter(p => p.deleted).length, 138);
+  assert.ok(taken.every(p => !p.deleted));
+});
+
+test('a late timer cannot protect abandoned, unmounted, hidden, finished or stale construction', async () => {
+  for (const reason of ['menu', 'failed', 'unmounted', 'hidden', 'playing', 'early', 'late', 'too late', 'on time']) {
+    const clock = fakeClock();
+    const { q, events, programs, world } = await load({ count: 141, clock });
+    q.engine();
+    q.scene();
+    const boot = world.window.__ashenOathBoot;
+    const phase = reason === 'menu' ? 'idle' : reason === 'failed' ? 'failed' : 'building';
+    Object.assign(boot, {
+      opening_phase: phase, opening_prefetch_state: reason === 'unmounted' ? 'loading' : 'preloaded',
+      opening_phase_started_ms: reason === 'early' ? 3000 : reason === 'late' ? 92000 : 65000,
+      first_control_ms: reason === 'playing' ? 85000 : 0,
+    });
+    world.window.document = { hidden: reason === 'hidden' };
+    events['ashen-oath-opening-progress']({ detail: { state: 'resources' } });
+    clock.advanceTo(65000);
+    events['ashen-oath-opening-progress']({ detail: { state: 'building' } });
+    clock.advanceTo(reason === 'on time' ? 90000 : reason === 'too late' ? 121000 : 110000);
+    assert.equal(world.__ashenOpeningPrograms, null, reason);
+    assert.ok(programs.every(p => p.deleted), reason);
+  }
+});

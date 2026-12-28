@@ -1425,3 +1425,87 @@ test('only a confirmed fresh queued download can skip a redundant HTTP write aft
     assert.ok(w.results().every(reply => !reply.error));
   }
 });
+
+function storageProbe() {
+  const source = sourceBetween('      let saveConfirmation = 0;', '      function setBootState(');
+  const window = {}, due = new Map(), reads = [], messages = [];
+  const content = new Uint8Array([7, 9, 3]);
+  let now = 0;
+  vm.runInNewContext(source, {
+    window, performance: { now: () => now },
+    setTimeout(fn, ms) { const id = {}; due.set(id, [now + ms, fn]); return id; },
+    clearTimeout(id) { due.delete(id); },
+    indexedDB: {
+      open(path) {
+        assert.equal(path, '/userfs');
+        const request = {};
+        reads.push(request);
+        return request;
+      },
+    },
+    crypto: { subtle: { digest: async (algorithm, bytes) => {
+      assert.equal(algorithm, 'SHA-256');
+      return digestBuffer(bytes);
+    } } },
+  });
+  const flush = () => new Promise(resolve => setImmediate(resolve));
+  const advance = async ms => {
+    now += ms;
+    for (const [id, [when, fn]] of [...due]) {
+      if (when <= now && due.delete(id)) fn();
+    }
+    await flush();
+  };
+  const respond = async (request, bytes = content) => {
+    const lookup = {};
+    const tx = { objectStore() { return { get() { return lookup; } }; } };
+    request.result = { close() {}, objectStoreNames: { contains: name => name === 'FILE_DATA' }, transaction: () => tx };
+    request.onsuccess();
+    lookup.onsuccess?.({ target: { result: { contents: bytes } } });
+    tx.oncomplete?.();
+    await flush();
+  };
+  const confirm = generation => window.__ashenOathSaveDurability.confirm(
+    JSON.stringify({ '/userfs/resume': digest(content) }), generation, text => messages.push(JSON.parse(text)));
+  return { confirm, reads, advance, respond, messages, due };
+}
+
+test('storage confirmation starts after Godot gives the browser its first turn', async () => {
+  const s = storageProbe();
+  const first = s.confirm(4), last = s.confirm(5);
+  // A long Web frame held the original read and its timeout for 38.66 seconds.
+  assert.equal(s.reads.length, 0);
+  await s.advance(38660);
+  assert.equal(s.reads.length, 1);
+  await s.respond(s.reads[0]);
+  await Promise.all([first, last]);
+  assert.deepEqual(s.messages, [{ generation: 5, ok: true }]);
+  assert.equal(s.due.size, 0);
+});
+
+test('a save mismatch stays pending until the matching bytes are readable', async () => {
+  const s = storageProbe();
+  const result = s.confirm(11);
+  await s.advance(0);
+  await s.respond(s.reads[0], new Uint8Array([0]));
+  assert.deepEqual(s.messages, []);
+  await s.advance(250);
+  await s.respond(s.reads[1]);
+  await result;
+  assert.deepEqual(s.messages, [{ generation: 11, ok: true }]);
+});
+
+test('an unresponsive storage backend still expires and late reads cannot acknowledge a save', async () => {
+  const s = storageProbe();
+  const result = s.confirm(6);
+  await s.advance(0);
+  for (let i = 0; i < 8; i++) {
+    await s.advance(2500);
+    await s.advance(250);
+  }
+  await result;
+  assert.deepEqual(s.messages, [{ generation: 6, ok: false, error: 'Browser storage did not respond.' }]);
+  for (const read of s.reads) await s.respond(read);
+  assert.equal(s.messages.length, 1);
+  assert.equal(s.due.size, 0);
+});
