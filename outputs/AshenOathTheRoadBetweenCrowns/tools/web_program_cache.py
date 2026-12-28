@@ -8,6 +8,8 @@ from __future__ import annotations
 import base64
 import gzip
 import hashlib
+import json
+import zlib
 from pathlib import Path
 
 from web_engine_owned_buffers import _apply_boundary
@@ -47,6 +49,27 @@ HOOKS = (
 )
 
 
+def group_stage_lines(seed):
+    """Intern common blocks without changing a byte submitted to WebGL."""
+    lines, stages, links = seed
+    blocks = {}
+    recipes = []
+    # Anchor on the content, not a line number. A per-material define near
+    # the top should not split every shared block at a different offset.
+    end = {i for i, text in enumerate(lines)
+           if zlib.crc32(text.encode("utf-8")) % 32 == 0 and text.strip()}
+    for stage in stages:
+        recipe = []
+        start = 0
+        for pos, line in enumerate(stage, 1):
+            if line in end or pos == len(stage):
+                block = "\n".join(lines[i] for i in stage[start:pos])
+                recipe.append(blocks.setdefault(block, len(blocks)))
+                start = pos
+        recipes.append(recipe)
+    return [list(blocks), recipes, links]
+
+
 def enable_opening_programs(payload: bytes) -> bytes:
     source = payload.decode()
     if HEADER in source:
@@ -63,8 +86,11 @@ def enable_opening_programs(payload: bytes) -> bytes:
     if logic.count("ASHEN_PROGRAM_DATA") != 1:
         raise ValueError("Invalid opening program queue")
     recipes = (HERE / "opening_programs.json.gz").read_bytes()
-    if hashlib.sha256(gzip.decompress(recipes)).hexdigest() != RECIPE_HASH:
+    source_data = gzip.decompress(recipes)
+    if hashlib.sha256(source_data).hexdigest() != RECIPE_HASH:
         raise ValueError("Unreviewed opening WebGL programs")
+    blocks = group_stage_lines(json.loads(source_data))
+    recipes = gzip.compress(json.dumps(blocks, separators=(",", ":")).encode(), mtime=0)
     logic = logic.replace("ASHEN_PROGRAM_DATA", base64.b64encode(recipes).decode("ascii"))
     return (source + HEADER + logic + END).encode()
 

@@ -386,15 +386,15 @@ func zone_pack_failures(zone_id: String, encounter_packs: Array[String] = []) ->
 			failures.append("%s: %s" % [id, get_last_error(id)])
 	return failures
 
-func startup_packs_ready() -> bool:
-	for id in required_startup_packs():
+func startup_packs_ready(required: Array[String] = []) -> bool:
+	for id in (required_startup_packs() if required.is_empty() else required):
 		if not is_ready(id):
 			return false
 	return true
 
-func startup_pack_failures() -> Array[String]:
+func startup_pack_failures(required: Array[String] = []) -> Array[String]:
 	var failures: Array[String] = []
-	for id in required_startup_packs():
+	for id in (required_startup_packs() if required.is_empty() else required):
 		if get_state(id) == "failed":
 			failures.append("%s: %s" % [id, get_last_error(id)])
 	return failures

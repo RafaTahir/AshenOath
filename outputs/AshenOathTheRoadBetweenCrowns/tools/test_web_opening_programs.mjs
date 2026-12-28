@@ -441,3 +441,31 @@ test('constrained devices and unsupported contexts retain normal loading', async
     assert.equal(programs.length, 0);
   }
 });
+
+test('long program stages match every line, share length buckets and retire independently', async () => {
+  const intro = 'f'.repeat(6400);
+  const shaderA = intro + '\n\nA\n';
+  const shaderB = intro + '\n\nB\n';
+  const stages = [
+    [intro, 'v', '', 'A', 'B'], [[0,2,3,2], [1], [0,2,4,2]], [[0,1], [2,1], [0,1]],
+  ];
+  const held = new Set();
+  class Tracked extends Map {
+    set(key,value) { held.add(key); return super.set(key,value); }
+    delete(key) { held.delete(key); return super.delete(key); }
+  }
+  const { q, use, gl } = await load({ stages, clock: { Map: Tracked } });
+  assert.ok(held.has(shaderA.length));
+  assert.ok([...held].every(k => typeof k !== 'string' || k.length < 4096));
+  for (const wrong of [shaderA.slice(0,-1), shaderA+' ', intro+' \nA\n', intro+'\n\nA ', intro+'\n\nC\n']) {
+    assert.equal(q.take(gl, use(wrong, 'v').p), undefined);
+  }
+  assert.deepEqual(q.take(gl, use(shaderB, 'v').p).linked, [shaderB, 'v']);
+  assert.ok(held.has(shaderA.length));
+  assert.equal(q.take(gl, use(shaderB, 'v').p), undefined);
+  assert.deepEqual(q.take(gl, use(shaderA, 'v').p).linked, [shaderA, 'v']);
+  assert.deepEqual(q.take(gl, use(shaderA, 'v').p).linked, [shaderA, 'v']);
+  assert.equal(q.take(gl, use(shaderA, 'v').p), undefined);
+  assert.ok(!held.has(shaderA.length));
+  q.clear();
+});

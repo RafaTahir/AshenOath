@@ -20,6 +20,7 @@ var _bar: ProgressBar
 var _retry: Button
 var _atlas: Texture2D
 var _atlas_requested := false
+var _atlas_after_frame := -1
 var _resource_requests = SharedResourceRequests.acquire()
 var _slide := 0
 var _next_slide_msec := 0
@@ -95,8 +96,10 @@ func _ready() -> void:
 	)
 	_retry.hide()
 	_content.add_child(_retry)
-	# The already-exported journal atlas is optional decoration, never a gate.
-	_atlas_requested = ResourceLoader.exists(ATLAS_PATH) and _resource_requests.request(ATLAS_PATH, self) == OK
+	# Touch and Continue can replace this first backdrop with the picker
+	# in two frames. Only a surviving view needs the four chapter tiles.
+	# Keep the original first-slide deadline and backdrop.
+	_atlas_after_frame = Engine.get_process_frames() + 2
 	_next_slide_msec = Time.get_ticks_msec() + 8000
 	resized.connect(_layout)
 	_layout()
@@ -171,6 +174,9 @@ func _place_content() -> void:
 	_content.position.y = maxf(safe.position.y + padding, safe.end.y - padding - _content.size.y)
 
 func _process(_delta: float) -> void:
+	if _atlas_after_frame >= 0 and Engine.get_process_frames() >= _atlas_after_frame:
+		_atlas_after_frame = -1
+		_atlas_requested = ResourceLoader.exists(ATLAS_PATH) and _resource_requests.request(ATLAS_PATH, self) == OK
 	if _atlas_requested and _atlas == null:
 		var status: int = _resource_requests.status(ATLAS_PATH)
 		if status == ResourceLoader.THREAD_LOAD_LOADED:

@@ -31,6 +31,27 @@
     queue = sourceIds = codes = uses = lines = recipes = pending = extension = gl = rawSource = null;
     globalThis.__ashenOpeningPrograms = null;
   }
+  // Godot repeats the full scene text for each material variant. Keep
+  // the shared block dictionary instead of a second multi-megabyte
+  // collection of joined strings until the first real draw. A length
+  // bucket narrows the search only. Every character must still match.
+  const inlineLimit = 4096;
+  function stageId(text) {
+    if (text.length <= inlineLimit) return sourceIds.get(text);
+    const bucket = sourceIds.get(text.length);
+    if (!bucket) return;
+    candidate: for (const id of bucket) {
+      const recipe = recipes[id];
+      let offset = 0;
+      for (let i = 0; i < recipe.length; i++) {
+        if (i && text.charCodeAt(offset++) !== 10) continue candidate;
+        const line = lines[recipe[i]];
+        if (text.slice(offset, offset + line.length) !== line) continue candidate;
+        offset += line.length;
+      }
+      if (offset === text.length) return id;
+    }
+  }
   function batch(limit) {
     if (!queue || !queue.length || limit <= 0 || !gl || gl.isContextLost()) return;
     const owner = gl;
@@ -41,12 +62,18 @@
       shader = gl.createShader(type);
       if (!shader) throw Error('Shader unavailable');
       shaders.set(id, shader);
+      const code = recipes[id].map(i => lines[i]).join('\n');
       if (codes[id] === undefined) {
-        const code = recipes[id].map(i => lines[i]).join('\n');
-        codes[id] = code;
-        sourceIds.set(code, id);
+        if (code.length <= inlineLimit) {
+          codes[id] = code;
+          sourceIds.set(code, id);
+        } else {
+          codes[id] = code.length;
+          if (!sourceIds.has(code.length)) sourceIds.set(code.length, new Set());
+          sourceIds.get(code.length).add(id);
+        }
       }
-      rawSource.call(gl, shader, codes[id]);
+      rawSource.call(gl, shader, code);
       gl.compileShader(shader);
       return shader;
     };
@@ -69,7 +96,6 @@
         pending = p;
         metrics.submitted++;
       }
-      if (!queue.length) lines = recipes = null;
       gl.flush();
     } catch (_) { clear(); }
     finally {
@@ -142,8 +168,14 @@
   }
   function releaseSource(id) {
     if (--uses[id] !== 0) return;
-    if (sourceIds.get(codes[id]) === id) sourceIds.delete(codes[id]);
-    codes[id] = undefined;
+    const key = codes[id];
+    const entry = sourceIds.get(key);
+    if (typeof key === 'number') {
+      entry.delete(id);
+      if (!entry.size) sourceIds.delete(key);
+    } else if (entry === id) sourceIds.delete(key);
+    codes[id] = recipes[id] = undefined;
+    if (!queue.length && !sourceIds.size) lines = recipes = null;
   }
   function firstSteps() {
     // Keep only unclaimed variants visible on Greyfen's first walk. Other
@@ -259,7 +291,7 @@
     },
     source(ctx, shader, text) {
       if (ctx !== gl) return;
-      source.set(shader, sourceIds.get(text));
+      source.set(shader, stageId(text));
       compiled.delete(shader);
     },
     compiled(shader) {

@@ -260,15 +260,20 @@ func _begin_opening_prewarm_if_ready(generation: int) -> void:
 		startup_packs_waiting = false
 
 func _wait_for_startup_packs_then_prewarm(generation: int) -> void:
-	var wait := PackWait.new(PackWait.clock_msec(), runtime_packs, runtime_packs.required_startup_packs() if runtime_packs != null else [])
+	# The request and timeout watch the same dependency order. A preset
+	# change or Retry creates a new generation; readiness stays live.
+	var required: Array[String] = []
+	if runtime_packs != null:
+		required = runtime_packs.required_startup_packs()
+	var wait := PackWait.new(PackWait.clock_msec(), runtime_packs, required)
 	while true:
 		if not _opening_attempt_current(generation) or not startup_packs_waiting:
 			return
-		if runtime_packs != null and runtime_packs.has_method("startup_packs_ready") and runtime_packs.startup_packs_ready():
+		if runtime_packs != null and runtime_packs.has_method("startup_packs_ready") and runtime_packs.startup_packs_ready(required):
 			startup_packs_waiting = false
 			_begin_opening_prewarm()
 			return
-		var failures: Array[String] = runtime_packs.startup_pack_failures() if runtime_packs != null and runtime_packs.has_method("startup_pack_failures") else []
+		var failures: Array[String] = runtime_packs.startup_pack_failures(required) if runtime_packs != null and runtime_packs.has_method("startup_pack_failures") else []
 		if not failures.is_empty():
 			startup_packs_waiting = false
 			_opening_prepare_failed("Opening content could not be prepared: %s. Select Retry to try again." % "; ".join(failures))

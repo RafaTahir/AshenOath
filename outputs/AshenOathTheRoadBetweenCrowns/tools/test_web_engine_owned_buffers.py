@@ -1,5 +1,6 @@
 """Check the opt-in adapter against the actual committed engine glue."""
 
+import base64
 import gzip
 import json
 import os
@@ -249,6 +250,22 @@ async function trial(streaming, problem) {
 })().catch(e=>{console.error(e);process.exitCode=1;});
 """
         subprocess.run(["node", "-e", script], input=tuned, check=True, timeout=20)
+
+    def test_opening_shader_blocks_round_trip_godots_sources(self):
+        source = Path(__file__).with_name("opening_programs.json.gz")
+        lines, stages, pairs = json.loads(gzip.decompress(source.read_bytes()))
+        bundle = enable_opening_programs(STOCK)
+        blob = bundle.rsplit(b"const bytes = Uint8Array.from(atob('", 1)[1].split(b"')", 1)[0]
+        blocks, grouped, links = json.loads(gzip.decompress(base64.b64decode(blob)))
+        self.assertEqual(links, pairs)
+        self.assertEqual(len(grouped), len(stages))
+        for index, (before, after) in enumerate(zip(stages, grouped)):
+            self.assertEqual(
+                "\n".join(blocks[i] for i in after),
+                "\n".join(lines[i] for i in before),
+                f"stage {index}",
+            )
+        self.assertLess(sum(map(len, grouped)), sum(map(len, stages)) // 4)
 
     def test_opening_links_are_version_locked_and_refreshable(self):
         first = enable_opening_programs(STOCK)
