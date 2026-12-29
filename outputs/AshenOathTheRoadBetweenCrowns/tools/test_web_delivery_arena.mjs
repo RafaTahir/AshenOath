@@ -136,3 +136,128 @@ test('the decoder workspace handles all native levels, exact block boundaries an
   }
   assert.equal(api.native(dest, room, source, block + 12, 5), 0);
 });
+
+test('Greyfen gives queued actors space as each verified wire interval is consumed', async () => {
+  const start = shell.indexOf('function deliveryWorker() {');
+  const end = shell.indexOf('let delivery = null', start);
+  assert.ok(start >= 0 && end > start);
+  const { decoder, basis } = release.delivery;
+  const codec = { decoder: { ...decoder, href: decoder.path }, basis: { ...basis, href: basis.path } };
+  const district = artifacts.get('packs/opening.pck');
+  const actor = artifacts.get('packs/actor_c11.pck');
+  const limit = 30 * 1048576;
+  assert.ok(district.blocks.length > 1 && actor);
+  const code = shell.slice(start, end).replace('self.onmessage =',
+    'self.used = () => retained; self.outstanding = () => requests.size; self.onmessage =');
+  const load = (job, pack) => ({
+    job, codec, size: pack.decoded_bytes, blocks: pack.blocks,
+    remote: { url: pack.path, bytes: pack.wire_bytes, limit: 2, district: pack === district,
+      sha256: pack.wire_sha256, nativeHash: pack.decoded_sha256 }
+  });
+  for (const mode of ['normal', 'cancel', 'no-transfer', 'bad-digest']) {
+    const posted = [], restored = [], credits = [];
+    let finish, fail, nextStarted = -1, input, initialBytes;
+    const done = new Promise((resolve, reject) => { finish = resolve; fail = reject; });
+    const send = data => self.onmessage({ data });
+    const self = { postMessage(reply) {
+      posted.push(reply);
+      if (reply.job === 1 && reply.restored) {
+        restored.push(reply.restored);
+        credits.push(self.used());
+        if (mode === 'cancel' && restored.length === 1) queueMicrotask(() => send({ cancel: true, job: 1 }));
+      }
+      if (reply.error) {
+        if (mode === 'bad-digest' && reply.job === 1) finish(reply);
+        else fail(Error(reply.error));
+      }
+      if (reply.result && reply.job === 1 && mode !== 'cancel') finish(reply);
+      if (reply.result && reply.job === 3) finish(reply);
+    }};
+    const fetch = async (path, { signal }) => {
+      if (path === 'capacity') {
+        nextStarted = restored.length;
+        return new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
+      }
+      return { ok: true, arrayBuffer: async () => {
+        const bytes = response(path);
+        if (path === district.path) {
+          input = bytes;
+          initialBytes = bytes.byteLength;
+          if (mode === 'no-transfer') Object.defineProperty(bytes, 'transfer', { value: undefined });
+        }
+        return bytes;
+      }};
+    };
+    vm.runInNewContext(code + '\ndeliveryWorker()', {
+      self, fetch, crypto: webcrypto, WebAssembly, AbortController, setTimeout, clearTimeout,
+    });
+    send({ engineStarted: true });
+    const job = load(1, district);
+    if (mode === 'bad-digest') job.remote.nativeHash = '0'.repeat(64);
+    send(job);
+    // Exactly one byte over the cap until the first interval is spent.
+    const blocker = load(2, actor);
+    blocker.remote.url = 'capacity';
+    blocker.remote.bytes = limit - district.wire_bytes + 1;
+    send(blocker);
+    let watchdog, poll;
+    const deadline = new Promise((_, reject) => {
+      watchdog = setTimeout(() => reject(Error('worker did not drain ' + mode)), 30000);
+    });
+    try {
+      if (mode === 'cancel') {
+        await Promise.race([deadline, new Promise(resolve => {
+          const check = () => {
+            if (restored.length && self.used() === blocker.remote.bytes) resolve();
+            else poll = setTimeout(check, 2);
+          };
+          check();
+        })]);
+        send(load(3, actor));
+      }
+      const reply = await Promise.race([done, deadline]);
+      assert.equal(initialBytes, district.wire_bytes);
+      assert.ok(credits.every(n => n >= 0 && n <= limit));
+      const supportsTransfer = mode !== 'no-transfer' && typeof ArrayBuffer.prototype.transfer === 'function';
+      assert.equal(nextStarted, supportsTransfer ? 1 : district.blocks.length);
+      if (mode === 'cancel') {
+        assert.ok(!posted.some(p => p.job === 1 && (p.result || p.error)));
+        assert.equal(sha(reply.result), actor.decoded_sha256);
+      } else if (mode === 'bad-digest') {
+        assert.match(reply.error, /identity mismatch/);
+        assert.ok(!posted.some(p => p.result));
+      } else {
+        assert.equal(sha(reply.result), district.decoded_sha256);
+        assert.equal(restored.at(-1), district.decoded_bytes);
+      }
+      if (supportsTransfer) assert.equal(input.byteLength, 0);
+      if (mode === 'no-transfer') assert.equal(input.byteLength, initialBytes);
+      assert.equal(self.used(), blocker.remote.bytes);
+    } finally {
+      clearTimeout(watchdog);
+      clearTimeout(poll);
+      send({ cancel: true, job: 2 });
+    }
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(self.used(), 0);
+    assert.equal(self.outstanding(), 0);
+  }
+});
+
+test('mixed output and wire data must never overwrite the next header or payload', () => {
+  const start = shell.indexOf('function fitsOutputTail(');
+  const end = shell.indexOf('async function unpack(', start);
+  assert.ok(start >= 0 && end > start);
+  const fits = vm.runInNewContext(shell.slice(start, end) + '\nfitsOutputTail');
+  const header = new DataView(new ArrayBuffer(36));
+  header.setUint32(16, 4, true);
+  assert.ok(fits(header, [28, 8], 36), 'output can stop exactly at the next frame');
+  assert.ok(!fits(header, [29, 7], 36), 'overlap of even one byte needs separate buffers');
+  assert.ok(!fits(header, [24, 8], 32));
+  assert.ok(!fits(header, [28, 7], 36));
+  assert.ok(!fits(header, [28, 8, 1], 37));
+  assert.ok(!fits(header, [0, 36], 36));
+  assert.ok(!fits(header, [1.5, 34.5], 36));
+  header.setUint32(28, 1, true);
+  assert.ok(!fits(header, [28, 8], 36));
+});

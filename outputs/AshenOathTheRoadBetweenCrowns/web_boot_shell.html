@@ -656,8 +656,23 @@
             return body;
           } finally { clearTimeout(timeout); }
         }
-        async function unpack(input, expected, { useBasis = false, blocks, transferSignal, onInterval, installBasis = false }) {
-          const header = new DataView(input);
+        // A private district can occupy the tail of its own output. Prove
+        // every unread interval stays beyond the restored prefix, including
+        // any poorly compressible intervals. Unknown layouts use two buffers.
+        function fitsOutputTail(header, lengths, count) {
+          const gap = count - header.byteLength;
+          if (gap < 0) return false;
+          let offset = 16, written = 0;
+          for (const size of lengths) {
+            if (!Number.isSafeInteger(size) || size <= 0 || offset + 8 > header.byteLength) return false;
+            offset += header.getUint32(offset, true) + 8;
+            written += size;
+            if (offset > header.byteLength || written > gap + offset) return false;
+          }
+          return written === count && offset === header.byteLength;
+        }
+        async function unpack(input, expected, { useBasis = false, blocks, transferSignal, onInterval, consumeWire, installBasis = false }) {
+          let header = new DataView(input);
           const count = header.getUint32(4, true);
           const scratch = header.getUint32(8, true);
           const lengths = blocks || [expected];
@@ -674,13 +689,23 @@
           const src = basisEnd || api.heap();
           const shared = src - basisSize;
           const output = installBasis ? null : new Uint8Array(count);
+          // Only the worker-owned, hash-verified download can be detached.
+          // Root, cache, shared basis and borrowed buffers keep their lifetime.
+          const inPlace = consumeWire && output && lengths.length > 1 &&
+            typeof input.transfer === 'function' && fitsOutputTail(header, lengths, count);
+          if (inPlace) {
+            const start = count - input.byteLength;
+            output.set(new Uint8Array(input), start);
+            input.transfer(0);
+            header = new DataView(output.buffer, start);
+          }
           let offset = 16, written = 0;
           for (const size of lengths) {
             // Each interval is self-contained except for the shared basis.
             // Transfer the final buffer and reuse the largest interval's arena.
             const bytes = header.getUint32(offset, true) + 8;
             if (!Number.isSafeInteger(size) || size <= 0 || written + size > count ||
-                offset + bytes > input.byteLength) throw new Error('Invalid asset interval');
+                offset + bytes > header.byteLength) throw new Error('Invalid asset interval');
             // Supply exactly one interval to restore(). AOZ1 expands the
             // compressed payload into disjoint scratch before writing output,
             // so only the two headers must stay outside that output. Keep
@@ -694,13 +719,15 @@
             frame.setUint32(4, size, true);
             frame.setUint32(8, scratch, true);
             frame.setUint32(12, 1, true);
-            new Uint8Array(memory.buffer, src + 16, bytes).set(new Uint8Array(input, offset, bytes));
+            new Uint8Array(memory.buffer, src + 16, bytes).set(
+              new Uint8Array(header.buffer, header.byteOffset + offset, bytes));
             if (!api.restore(dst, size, src, 16 + bytes, shared, useBasis ? basisSize : 0, work, scratch))
               throw new Error('Cannot restore this game pack');
             if (output) output.set(new Uint8Array(memory.buffer, dst, size), written);
             written += size;
             offset += bytes;
             if (onInterval) onInterval(written);
+            if (inPlace && written < count) consumeWire(offset);
             // The large opening has independent intervals. Once the output
             // has been copied, let an active fetch drain and handle cancellation
             // before occupying this worker for the next interval. The root and
@@ -710,7 +737,7 @@
               if (transferSignal.aborted) throw transferSignal.reason;
             }
           }
-          if (written !== count || offset !== input.byteLength) throw new Error('Incomplete asset transfer');
+          if (written !== count || offset !== header.byteLength) throw new Error('Incomplete asset transfer');
           if (output) return output.buffer;
           basisEnd = src + 24 + count;
         }
@@ -731,12 +758,12 @@
         const waiting = [], ready = [], requests = new Map();
         let retained = 0, expanding = false, engineStarted = false, districtInFlight = false;
         function releaseWire(task) {
-          if (task.remote) retained -= task.remote.bytes;
+          if (task.remote) retained -= task.remote.bytes - task.consumed;
           if (bootReservation === task.job) bootReservation = null;
           if (sharedReservation === task.job) sharedReservation = null;
           // The worker owns this temporary buffer. Never detach a verified
           // result, a caller's view, or the decoder's shared prefix.
-          if (typeof task.body?.transfer === 'function') task.body.transfer(0);
+          if (task.body?.byteLength && typeof task.body.transfer === 'function') task.body.transfer(0);
           task.body = null;
         }
         async function loadDecoder(spec) {
@@ -791,6 +818,13 @@
           if (signal.aborted) throw signal.reason;
           return unpack(task.body, task.size, {
             useBasis: !task.root, blocks: task.blocks, transferSignal: task.remote ? signal : null,
+            // Credit only intervals whose native output is already complete.
+            // The final interval stays charged through normal worker cleanup.
+            consumeWire: task.remote?.district ? offset => {
+              retained -= offset - task.consumed;
+              task.consumed = offset;
+              if (waiting.length) fillTransfers();
+            } : null,
             onInterval: task.remote ? restored => self.postMessage({
               job: task.job, progress: task.remote.bytes, restored,
             }) : null,
@@ -922,6 +956,7 @@
             waiting.shift();
             active++;
             if (task.remote.district) districtInFlight = true;
+            task.consumed = 0;
             retained += bytes;
             void receive(task);
           }
@@ -1194,9 +1229,18 @@
         // Metadata owns this controller. A cancelled pack only stops its own
         // wait, leaving other packs and the opening-material prefetch intact.
         const attempt = { controller: new AbortController(), promise: null };
-        const timeout = window.setTimeout(() => {
-          attempt.controller.abort(new Error('Runtime metadata request timed out; retry this journey'));
-        }, MANIFEST_TIMEOUT_MS);
+        const deadline = visibleNow() + MANIFEST_TIMEOUT_MS;
+        const expire = () => attempt.controller.abort(new Error('Runtime metadata request timed out; retry this journey'));
+        let timeout = window.setTimeout(expire, MANIFEST_TIMEOUT_MS);
+        // WebGL creation can block dispatch of a response already received.
+        // Credit only the synchronous feature probe, once, with a hard cap.
+        // Neither responses nor validation give a request another deadline.
+        attempt.afterProbe = (ended, cost) => {
+          const remaining = deadline + Math.min(cost, MANIFEST_TIMEOUT_MS) - ended;
+          if (cost < 1 || remaining <= 0 || document.hidden || attempt.controller.signal.aborted) return;
+          window.clearTimeout(timeout);
+          timeout = window.setTimeout(expire, remaining);
+        };
         manifestAttempt = attempt;
         // The race also bounds body reads and hashing if their implementation
         // does not settle promptly when Fetch receives the abort signal.
@@ -1209,7 +1253,10 @@
           .catch(error => {
             if (manifestAttempt === attempt) manifestAttempt = null;
             throw error;
-          }).finally(() => window.clearTimeout(timeout));
+          }).finally(() => {
+            attempt.afterProbe = null;
+            window.clearTimeout(timeout);
+          });
         return attempt.promise;
       }
       async function readPackBody(response, id, operation, bytes) {
@@ -1713,7 +1760,11 @@
         setBootState('engine_starting');
         try {
           if (typeof Engine !== 'function') throw new Error('Game engine script unavailable');
+          const probing = visibleNow();
           const missing = Engine.getMissingFeatures({ threads: false });
+          const probed = visibleNow();
+          bootMetrics.webgl_probe_ms = probed - probing;
+          manifestAttempt?.afterProbe?.(probed, bootMetrics.webgl_probe_ms);
           if (missing.length) {
             showStartupError('This browser needs WebGL 2 and WebAssembly to open Ashen Oath.', missing.join(', '));
             return;

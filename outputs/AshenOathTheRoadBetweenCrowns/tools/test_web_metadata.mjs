@@ -1509,3 +1509,49 @@ test('an unresponsive storage backend still expires and late reads cannot acknow
   assert.equal(s.messages.length, 1);
   assert.equal(s.due.size, 0);
 });
+
+for (const unblock of [true, false]) {
+  test('WebGL startup cannot consume the metadata deadline, recovery=' + unblock, async () => {
+    const meta = deferred();
+    const h = harness({ filesystemReady: false, route: (req, next) =>
+      req.path === '/release_manifest.json' ? meta.promise : next() });
+    let runs = 0;
+    class Engine {
+      static getMissingFeatures() {
+        // The browser cannot dispatch network callbacks in this call.
+        h.clock.now += 19108;
+        return [];
+      }
+      init() { return Promise.resolve(); }
+      start() { runs++; }
+      copyToFS(path, bytes) { h.copied.push({ path, bytes }); }
+      requestQuit() {}
+    }
+    const old = observe(h.api.manifest());
+    const signal = h.api.metadataSignal();
+    await h.clock.advance(400);
+    const starting = h.startEngine(Engine);
+    await h.clock.advance(1);
+    assert.equal(signal.aborted, false);
+    assert.equal(old.state, 'pending');
+    if (unblock) {
+      meta.resolve({ ok: true, json: async () => h.data.release });
+      await starting;
+      assert.equal(old.state, 'fulfilled');
+      assert.equal(runs, 1);
+      assert.equal(h.copied.length, 1);
+      assert.equal(h.count('/release_manifest.json'), 1);
+      await h.clock.advance(30000);
+      assert.equal(signal.aborted, false);
+    } else {
+      await h.clock.advance(10490);
+      assert.equal(signal.aborted, false);
+      await h.clock.advance(1);
+      assert.equal(signal.aborted, true, 'a slow probe has at most one bounded allowance');
+      assert.equal(old.state, 'rejected');
+      await starting;
+      assert.equal(runs, 0);
+      assert.equal(h.copied.length, 0);
+    }
+  });
+}
